@@ -4,7 +4,9 @@ package main
 
 /*
 #include <stdlib.h>
+#ifdef __ANDROID__
 #include <malloc.h>
+#endif
 
 #ifndef M_PURGE
 #define M_PURGE (-101)

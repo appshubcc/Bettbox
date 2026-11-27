@@ -1,6 +1,5 @@
 package com.appshub.bettbox.extensions
 
-import org.json.JSONObject
 import java.math.BigDecimal
 import java.math.RoundingMode
 
@@ -17,7 +16,5 @@ fun formatTrafficValue(value: Long): String {
     return BigDecimal(scaled).setScale(2, RoundingMode.HALF_UP).toPlainString() + (unit?.second ?: "B")
 }
 
-fun trafficSpeedInfo(json: String): String? = runCatching {
-    val traffic = JSONObject(json)
-    "${formatTrafficValue(traffic.optLong("up"))}↑ ${formatTrafficValue(traffic.optLong("down"))}↓"
-}.getOrNull()
+fun trafficSpeedInfo(up: Long, down: Long): String =
+    "${formatTrafficValue(up)}↑ ${formatTrafficValue(down)}↓"

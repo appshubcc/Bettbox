@@ -955,15 +955,10 @@ class ClashCore {
     _forget(clashInterface.clearRequests(), 'clearRequests');
   }
 
-  Future<bool> requestGc({
-    bool forceFreeOSMemory = false,
-    bool purge = true,
-    bool idleOnly = false,
-  }) {
+  Future<bool> requestGc({bool forceFreeOSMemory = false, bool purge = true}) {
     return clashInterface.forceGc(
       forceFreeOSMemory: forceFreeOSMemory,
       purge: purge,
-      idleOnly: idleOnly,
     );
   }
 

@@ -60,12 +60,16 @@ Java_com_appshub_bettbox_core_Core_networkChanged(JNIEnv *, jobject) {
 }
 
 extern "C"
-JNIEXPORT jstring JNICALL
-Java_com_appshub_bettbox_core_Core_getTraffic(JNIEnv *env, jobject) {
-    char *traffic = getTraffic();
-    const auto result = new_string(traffic != nullptr ? traffic : "");
-    freeCString(traffic);
-    return result;
+JNIEXPORT jboolean JNICALL
+Java_com_appshub_bettbox_core_Core_fillTraffic(JNIEnv *env, jobject, jlongArray out) {
+    if (out == nullptr || env->GetArrayLength(out) < 2) {
+        return JNI_FALSE;
+    }
+    long long pair[2] = {0, 0};
+    getTrafficPair(&pair[0], &pair[1]);
+    const jlong values[2] = {static_cast<jlong>(pair[0]), static_cast<jlong>(pair[1])};
+    env->SetLongArrayRegion(out, 0, 2, values);
+    return JNI_TRUE;
 }
 
 

@@ -16,11 +16,7 @@ mixin ClashInterface {
 
   Future<bool> get isInit;
 
-  Future<bool> forceGc({
-    bool forceFreeOSMemory = false,
-    bool purge = true,
-    bool idleOnly = false,
-  });
+  Future<bool> forceGc({bool forceFreeOSMemory = false, bool purge = true});
 
   FutureOr<String> validateConfig(
     String data, {
@@ -386,16 +382,8 @@ abstract class ClashHandlerInterface with ClashInterface {
   }
 
   @override
-  Future<bool> forceGc({
-    bool forceFreeOSMemory = false,
-    bool purge = true,
-    bool idleOnly = false,
-  }) {
-    final data = !forceFreeOSMemory
-        ? 'false'
-        : idleOnly
-        ? (purge ? 'idle' : 'idle-free')
-        : (purge ? 'true' : 'free');
+  Future<bool> forceGc({bool forceFreeOSMemory = false, bool purge = true}) {
+    final data = !forceFreeOSMemory ? 'false' : (purge ? 'true' : 'free');
     return invoke<bool>(method: ActionMethod.forceGc, data: data);
   }
 

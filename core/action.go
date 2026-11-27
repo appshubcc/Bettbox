@@ -91,16 +91,15 @@ func handleAction(action *Action, result ActionResult) {
 		result.success(handleGetIsInit())
 		return
 	case forceGcMethod:
-		var forceFreeOSMemory, purge, idleOnly bool
+		var forceFreeOSMemory, purge bool
 		if strVal, ok := action.Data.(string); ok {
-			forceFreeOSMemory = strVal == "true" || strVal == "free" || strVal == "idle" || strVal == "idle-free"
-			purge = strVal == "true" || strVal == "idle"
-			idleOnly = strVal == "idle" || strVal == "idle-free"
+			forceFreeOSMemory = strVal == "true" || strVal == "free"
+			purge = strVal == "true"
 		} else if boolVal, ok := action.Data.(bool); ok {
 			forceFreeOSMemory = boolVal
 			purge = boolVal
 		}
-		result.success(handleForceGc(forceFreeOSMemory, purge, idleOnly))
+		result.success(handleForceGc(forceFreeOSMemory, purge))
 		return
 	case shutdownMethod:
 		result.success(handleShutdown())

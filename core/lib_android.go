@@ -292,6 +292,17 @@ func getRunTime() *C.char {
 	return C.CString(handleGetRunTime())
 }
 
+//export getTrafficPair
+func getTrafficPair(up *C.longlong, down *C.longlong) {
+	u, d := getTrafficNow()
+	if up != nil {
+		*up = C.longlong(u)
+	}
+	if down != nil {
+		*down = C.longlong(d)
+	}
+}
+
 //export stopTun
 func stopTun() {
 	defer func() {

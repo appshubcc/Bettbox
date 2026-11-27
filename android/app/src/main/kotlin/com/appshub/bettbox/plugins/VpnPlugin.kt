@@ -586,6 +586,10 @@ data object VpnPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
             if (speedTickerJob?.isActive == true) return
             if (!isInteractive()) return
             speedTickerJob = scope.launch {
+                val trafficPair = LongArray(2)
+                var lastUp = -1L
+                var lastDown = -1L
+                var lastProfile = ""
                 while (isActive) {
                     delay(1000)
                     if (!GlobalState.isSpeedNotificationEnabled || !isInteractive()) break
@@ -593,8 +597,17 @@ data object VpnPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                     if (GlobalState.currentRunState != RunState.START || bettBoxService == null) {
                         continue
                     }
-                    val speedInfo = Core.trafficJson()?.let(::trafficSpeedInfo) ?: continue
-                    updateNotificationSpeed(GlobalState.currentProfileName, speedInfo)
+                    if (!Core.readTraffic(trafficPair)) continue
+                    val up = trafficPair[0]
+                    val down = trafficPair[1]
+                    val profileName = GlobalState.currentProfileName
+                    if (up == lastUp && down == lastDown && profileName == lastProfile) {
+                        continue
+                    }
+                    lastUp = up
+                    lastDown = down
+                    lastProfile = profileName
+                    applyNotificationSpeed(profileName, trafficSpeedInfo(up, down))
                 }
             }
         }
@@ -607,17 +620,21 @@ data object VpnPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         }
     }
 
+    private suspend fun applyNotificationSpeed(profileName: String, speedInfo: String) {
+        runCatching {
+            when (val service = bettBoxService) {
+                is BettboxVpnService -> service.updateNotificationSpeed(profileName, speedInfo)
+                is BettboxService -> service.updateNotificationSpeed(profileName, speedInfo)
+                else -> Unit
+            }
+        }.onFailure {
+            android.util.Log.e("VpnPlugin", "updateNotificationSpeed error: ${it.message}")
+        }
+    }
+
     fun updateNotificationSpeed(profileName: String, speedInfo: String) {
         scope.launch {
-            runCatching {
-                when (val service = bettBoxService) {
-                    is BettboxVpnService -> service.updateNotificationSpeed(profileName, speedInfo)
-                    is BettboxService -> service.updateNotificationSpeed(profileName, speedInfo)
-                    else -> Unit
-                }
-            }.onFailure {
-                android.util.Log.e("VpnPlugin", "updateNotificationSpeed error: ${it.message}")
-            }
+            applyNotificationSpeed(profileName, speedInfo)
         }
     }
 

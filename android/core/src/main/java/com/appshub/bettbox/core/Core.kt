@@ -9,7 +9,7 @@ object Core {
     private external fun suspend(suspended: Int)
     private external fun setScreenState(on: Int)
     private external fun networkChanged()
-    private external fun getTraffic(): String
+    private external fun fillTraffic(out: LongArray): Boolean
     private external fun purgeMemory(all: Boolean)
     external fun stopTun()
 
@@ -58,7 +58,7 @@ object Core {
         })
     }
 
-    fun trafficJson(): String? = runCatching { getTraffic() }.getOrNull()
+    fun readTraffic(out: LongArray): Boolean = runCatching { fillTraffic(out) }.getOrDefault(false)
 
     fun purge(all: Boolean = false) {
         runCatching {

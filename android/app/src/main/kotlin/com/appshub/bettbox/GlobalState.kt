@@ -287,9 +287,8 @@ object GlobalState {
     fun isServiceEngineRunning(): Boolean = serviceEngine != null
 
     fun notifyLowMemory() {
-        runCatching {
-            (flutterEngine ?: serviceEngine)?.dartExecutor?.notifyLowMemoryWarning()
-        }
+        runCatching { flutterEngine?.dartExecutor?.notifyLowMemoryWarning() }
+        runCatching { serviceEngine?.dartExecutor?.notifyLowMemoryWarning() }
     }
 
     fun reconnectIpc() {

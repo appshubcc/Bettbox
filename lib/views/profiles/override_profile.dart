@@ -858,6 +858,7 @@ class _AddRuleDialogState extends State<AddRuleDialog>
   List<RuleAction> _actions = [];
   TabController? _tabController;
   String _seed = '';
+  final _edits = <String, String>{};
   double _extraHeight = 0;
   final _ruleTargetController = TextEditingController();
   final _contentController = TextEditingController();
@@ -907,7 +908,7 @@ class _AddRuleDialogState extends State<AddRuleDialog>
     final metadata = widget.metadata;
     _ruleAction = switch (metadata) {
       null when system.isAndroid => RuleAction.PROCESS_NAME,
-      Metadata(host: '') => RuleAction.IP_CIDR,
+      Metadata(host: '', sniffHost: '') => RuleAction.IP_CIDR,
       _ => RuleAction.DOMAIN_SUFFIX,
     };
     _applySeed();
@@ -973,10 +974,14 @@ class _AddRuleDialogState extends State<AddRuleDialog>
   }
 
   void _applySeed() {
-    final seed = _seedOf(_ruleAction);
-    if (_contentController.text == _seed) {
-      _contentController.text = seed;
+    final text = _contentController.text;
+    if (text == _seed) {
+      _edits.remove(_seed);
+    } else {
+      _edits[_seed] = text;
     }
+    final seed = _seedOf(_ruleAction);
+    _contentController.text = _edits[seed] ?? seed;
     _seed = seed;
   }
 
@@ -990,7 +995,8 @@ class _AddRuleDialogState extends State<AddRuleDialog>
       RuleAction.DOMAIN_SUFFIX ||
       RuleAction.DOMAIN_KEYWORD ||
       RuleAction.DOMAIN_WILDCARD ||
-      RuleAction.DOMAIN_REGEX => metadata.host,
+      RuleAction.DOMAIN_REGEX =>
+        metadata.host.isNotEmpty ? metadata.host : metadata.sniffHost,
       RuleAction.IP_CIDR ||
       RuleAction.IP_SUFFIX => cidr(metadata.destinationIP),
       RuleAction.SRC_IP_CIDR ||

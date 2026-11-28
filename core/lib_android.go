@@ -5,7 +5,6 @@ package main
 import "C"
 import (
 	"context"
-	bridge "core/dart-bridge"
 	"core/platform"
 	"core/state"
 	"core/toolbox"
@@ -254,26 +253,34 @@ func nextHandle(action *Action, result ActionResult) bool {
 }
 
 //export quickStart
-func quickStart(initParamsChar *C.char, paramsChar *C.char, stateParamsChar *C.char, port C.longlong) {
-	i := int64(port)
-	paramsString := C.GoString(initParamsChar)
-	bytes := []byte(C.GoString(paramsChar))
-	stateParams := C.GoString(stateParamsChar)
-	go func() {
-		defer func() {
-			if r := recover(); r != nil {
-				bridge.SendToPort(i, fmt.Sprintf("panic: %v", r))
-			}
-		}()
-		res := handleInitClash(paramsString)
-		if res == false {
-			bridge.SendToPort(i, "init error")
-			return
+func quickStart(initParamsChar *C.char, paramsChar *C.char, stateParamsChar *C.char) *C.char {
+	return C.CString(handleQuickStart(
+		C.GoString(initParamsChar),
+		C.GoString(paramsChar),
+		C.GoString(stateParamsChar),
+	))
+}
+
+func handleQuickStart(initParams, params, stateParams string) (res string) {
+	defer func() {
+		if r := recover(); r != nil {
+			res = fmt.Sprintf("panic: %v", r)
 		}
-		handleSetState(stateParams)
-		result, _ := json.Marshal(handleSetupConfig(bytes))
-		bridge.SendToPort(i, string(result))
 	}()
+	if !handleInitClash(initParams) {
+		return "init error"
+	}
+	handleSetState(stateParams)
+	result, _ := json.Marshal(handleSetupConfig([]byte(params)))
+	return string(result)
+}
+
+//export forceGc
+func forceGc() {
+	defer func() {
+		_ = recover()
+	}()
+	handleForceGc(true, true)
 }
 
 //export startTUN

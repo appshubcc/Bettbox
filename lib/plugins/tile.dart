@@ -8,8 +8,6 @@ abstract mixin class TileListener {
   void onStop() {}
 
   void onDetached() {}
-
-  void onReconnectIpc() {}
 }
 
 class Tile {
@@ -35,10 +33,6 @@ class Tile {
       case 'detached':
         for (final l in _listeners) {
           l.onDetached();
-        }
-      case 'reconnectIpc':
-        for (final l in _listeners) {
-          l.onReconnectIpc();
         }
     }
   }

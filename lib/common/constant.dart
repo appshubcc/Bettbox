@@ -134,10 +134,6 @@ const defaultPrimaryColor = 0xFF00897B;
 const maxLength = 1024;
 const maxLogLength = 1024;
 
-final mainIsolate = 'BettboxMainIsolate';
-
-final serviceIsolate = 'BettboxServiceIsolate';
-
 const defaultPrimaryColors = [
   0xFF1E293B,
   0xFF1976D2,

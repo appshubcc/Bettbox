@@ -11,6 +11,13 @@ object Core {
     private external fun networkChanged()
     private external fun fillTraffic(out: LongArray): Boolean
     private external fun purgeMemory(all: Boolean)
+    private external fun quickStart(initParams: String, setupParams: String, stateParams: String): String
+    private external fun getAndroidVpnOptions(): String
+    private external fun updateDns(dns: String)
+    private external fun startListener()
+    private external fun stopListener()
+    private external fun forceGc()
+    private external fun releaseCodePages()
     external fun stopTun()
 
     init {
@@ -59,6 +66,37 @@ object Core {
     }
 
     fun readTraffic(out: LongArray): Boolean = runCatching { fillTraffic(out) }.getOrDefault(false)
+
+    fun startCore(initParams: String, setupParams: String, stateParams: String): String =
+        runCatching { quickStart(initParams, setupParams, stateParams) }
+            .getOrElse { it.message ?: "quick start failed" }
+
+    fun readVpnOptions(): String = runCatching { getAndroidVpnOptions() }.getOrDefault("")
+
+    fun setDns(dns: String) {
+        runCatching { updateDns(dns) }
+            .onFailure { Log.e("Core", "Error calling updateDns: ${it.message}", it) }
+    }
+
+    fun startListeners() {
+        runCatching { startListener() }
+            .onFailure { Log.e("Core", "Error calling startListener: ${it.message}", it) }
+    }
+
+    fun stopListeners() {
+        runCatching { stopListener() }
+            .onFailure { Log.e("Core", "Error calling stopListener: ${it.message}", it) }
+    }
+
+    fun gc() {
+        runCatching { forceGc() }
+            .onFailure { Log.e("Core", "Error calling forceGc: ${it.message}", it) }
+    }
+
+    fun dropCodePages() {
+        runCatching { releaseCodePages() }
+            .onFailure { Log.e("Core", "Error calling releaseCodePages: ${it.message}", it) }
+    }
 
     fun purge(all: Boolean = false) {
         runCatching {

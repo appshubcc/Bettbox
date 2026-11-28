@@ -6,6 +6,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import com.appshub.bettbox.ColdStart
 import com.appshub.bettbox.GlobalState
 import com.appshub.bettbox.plugins.AppPlugin
 import org.json.JSONObject
@@ -14,6 +15,16 @@ enum class HomeWidgetStyle { LARGE, WIDE, SQUARE }
 
 abstract class HomeWidgetProvider : AppWidgetProvider() {
     abstract val style: HomeWidgetStyle
+
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == HomeWidgets.ACTION_TOGGLE) {
+            val pending = goAsync()
+            GlobalState.handleToggle()
+            ColdStart.awaitLaunch(pending::finish)
+            return
+        }
+        super.onReceive(context, intent)
+    }
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         val snapshot = HomeWidgets.snapshot(context)
@@ -56,6 +67,7 @@ object HomeWidgets {
     private const val KEY_SNAPSHOT = "snapshot"
     const val EXTRA_ACTION = "bettbox.home_widget.action"
     const val ACTION_REFRESH = "refresh"
+    const val ACTION_TOGGLE = "com.appshub.bettbox.home_widget.TOGGLE"
 
     @Volatile
     private var pendingAction: String? = null
@@ -116,6 +128,11 @@ object HomeWidgets {
             manager.updateAppWidget(id, views)
         }
     }
+
+    fun toggleIntent(context: Context, style: HomeWidgetStyle): Intent? =
+        providers.firstOrNull { it.second == style }?.let {
+            Intent(context, it.first).setAction(ACTION_TOGGLE)
+        }
 
     fun launchIntent(context: Context, action: String?): Intent? =
         context.packageManager.getLaunchIntentForPackage(context.packageName)?.apply {

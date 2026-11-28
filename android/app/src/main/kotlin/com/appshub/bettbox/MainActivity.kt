@@ -93,13 +93,14 @@ class MainActivity : FlutterActivity() {
             GeneratedPluginRegistrant.registerWith(this)
             cache.put(MAIN_ENGINE_ID, this)
             GlobalState.flutterEngine = this
+            VpnPlugin.attach()
         }
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
-        listOf(VpnPlugin, AppPlugin(), ServicePlugin(), TilePlugin()).forEach { plugin ->
+        listOf(AppPlugin(), ServicePlugin(), TilePlugin()).forEach { plugin ->
             if (flutterEngine.plugins.get(plugin.javaClass) == null) {
                 flutterEngine.plugins.add(plugin)
             }

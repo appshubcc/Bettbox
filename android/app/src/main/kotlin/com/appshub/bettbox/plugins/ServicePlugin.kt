@@ -3,6 +3,7 @@ package com.appshub.bettbox.plugins
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import com.appshub.bettbox.ColdStart
 import com.appshub.bettbox.GlobalState
 import com.appshub.bettbox.RunState
 import com.appshub.bettbox.models.VpnOptions
@@ -88,21 +89,23 @@ class ServicePlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
             "getLocalGateways" -> result.success(VpnPlugin.getLocalGateways())
             "getNetworkInfo" -> result.success(VpnPlugin.getNetworkInfo())
             "getCurrentDns" -> result.success(VpnPlugin.getCurrentDns())
-            "init" -> {
+            "requestNotificationsPermission" -> {
                 GlobalState.getCurrentAppPlugin()?.requestNotificationsPermission()
-                GlobalState.initServiceEngine()
                 result.success(true)
             }
-            "isServiceEngineRunning" -> result.success(GlobalState.isServiceEngineRunning())
+            "syncColdStart" -> {
+                ColdStart.save(
+                    call.argument<String>("data") ?: "",
+                    call.argument<String>("scriptProfile"),
+                    call.argument<String>("scriptPath"),
+                )
+                result.success(true)
+            }
+            "coldStartReady" -> {
+                ColdStart.onBuilt()
+                result.success(true)
+            }
             "status" -> result.success(GlobalState.currentRunState == RunState.START)
-            "reconnectIpc" -> {
-                GlobalState.reconnectIpc()
-                result.success(true)
-            }
-            "destroy" -> {
-                GlobalState.destroyServiceEngine()
-                result.success(true)
-            }
             "updateNotificationSpeed" -> {
                 VpnPlugin.handleUpdateNotificationSpeed(
                     call.argument<String>("profileName") ?: "",

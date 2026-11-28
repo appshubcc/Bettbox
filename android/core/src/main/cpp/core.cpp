@@ -1,6 +1,10 @@
 #include <dlfcn.h>
 #include <jni.h>
 #include <malloc.h>
+#include <sys/mman.h>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
 
 #ifndef M_PURGE
 #define M_PURGE (-101)
@@ -23,8 +27,39 @@ Java_com_appshub_bettbox_core_Core_purgeMemory(JNIEnv *, jobject, jboolean all) 
     mallopt_fn(M_PURGE, 0);
 }
 
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_appshub_bettbox_core_Core_releaseCodePages(JNIEnv *, jobject) {
+    FILE *maps = fopen("/proc/self/maps", "re");
+    if (!maps) {
+        return;
+    }
+    char *line = nullptr;
+    size_t capacity = 0;
+    ssize_t length;
+    while ((length = getline(&line, &capacity, maps)) > 0) {
+        if (line[length - 1] == '\n') {
+            line[--length] = '\0';
+        }
+        unsigned long start;
+        unsigned long end;
+        unsigned long inode;
+        char perms[5];
+        if (sscanf(line, "%lx-%lx %4s %*s %*s %lu", &start, &end, perms, &inode) != 4) continue;
+        if (strcmp(perms, "r-xp") != 0 || inode == 0) continue;
+        const char *path = strchr(line, '/');
+        if (!path) continue;
+        if (strncmp(path, "/dev/", 5) == 0 || strncmp(path, "/memfd:", 7) == 0) continue;
+        const size_t suffix = strlen(" (deleted)");
+        const size_t pathLength = strlen(path);
+        if (pathLength >= suffix && strcmp(path + pathLength - suffix, " (deleted)") == 0) continue;
+        madvise(reinterpret_cast<void *>(start), end - start, MADV_DONTNEED);
+    }
+    free(line);
+    fclose(maps);
+}
+
 #ifdef LIBCLASH
-#include <cstring>
 #include "jni_helper.h"
 #include "libmeta.h"
 
@@ -70,6 +105,53 @@ Java_com_appshub_bettbox_core_Core_fillTraffic(JNIEnv *env, jobject, jlongArray 
     const jlong values[2] = {static_cast<jlong>(pair[0]), static_cast<jlong>(pair[1])};
     env->SetLongArrayRegion(out, 0, 2, values);
     return JNI_TRUE;
+}
+
+extern "C"
+JNIEXPORT jstring JNICALL
+Java_com_appshub_bettbox_core_Core_quickStart(JNIEnv *env, jobject, jstring init_params,
+                                               jstring setup_params, jstring state_params) {
+    scoped_string init_chars = get_string(init_params);
+    scoped_string setup_chars = get_string(setup_params);
+    scoped_string state_chars = get_string(state_params);
+    const auto result = quickStart(init_chars, setup_chars, state_chars);
+    const auto value = new_string(result);
+    freeCString(result);
+    return value;
+}
+
+extern "C"
+JNIEXPORT jstring JNICALL
+Java_com_appshub_bettbox_core_Core_getAndroidVpnOptions(JNIEnv *env, jobject) {
+    const auto result = getAndroidVpnOptions();
+    const auto value = new_string(result);
+    freeCString(result);
+    return value;
+}
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_appshub_bettbox_core_Core_updateDns(JNIEnv *env, jobject, jstring dns) {
+    scoped_string dns_chars = get_string(dns);
+    updateDns(dns_chars);
+}
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_appshub_bettbox_core_Core_startListener(JNIEnv *, jobject) {
+    startListener();
+}
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_appshub_bettbox_core_Core_stopListener(JNIEnv *, jobject) {
+    stopListener();
+}
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_appshub_bettbox_core_Core_forceGc(JNIEnv *, jobject) {
+    forceGc();
 }
 
 

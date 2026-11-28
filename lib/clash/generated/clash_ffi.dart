@@ -2597,35 +2597,41 @@ class ClashFFI {
       _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Int)>>('suspend');
   late final _suspend = _suspendPtr.asFunction<void Function(int)>();
 
-  void quickStart(
+  ffi.Pointer<ffi.Char> quickStart(
     ffi.Pointer<ffi.Char> initParamsChar,
     ffi.Pointer<ffi.Char> paramsChar,
     ffi.Pointer<ffi.Char> stateParamsChar,
-    int port,
   ) {
-    return _quickStart(initParamsChar, paramsChar, stateParamsChar, port);
+    return _quickStart(initParamsChar, paramsChar, stateParamsChar);
   }
 
   late final _quickStartPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Void Function(
+          ffi.Pointer<ffi.Char> Function(
             ffi.Pointer<ffi.Char>,
             ffi.Pointer<ffi.Char>,
             ffi.Pointer<ffi.Char>,
-            ffi.LongLong,
           )
         >
       >('quickStart');
   late final _quickStart = _quickStartPtr
       .asFunction<
-        void Function(
+        ffi.Pointer<ffi.Char> Function(
           ffi.Pointer<ffi.Char>,
           ffi.Pointer<ffi.Char>,
           ffi.Pointer<ffi.Char>,
-          int,
         )
       >();
+
+  void forceGc() {
+    return _forceGc();
+  }
+
+  late final _forceGcPtr = _lookup<ffi.NativeFunction<ffi.Void Function()>>(
+    'forceGc',
+  );
+  late final _forceGc = _forceGcPtr.asFunction<void Function()>();
 
   int startTUN(int fd, ffi.Pointer<ffi.Void> callback) {
     return _startTUN(fd, callback);

@@ -31,7 +31,6 @@ class TilePlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
 
     fun handleStart() = safeInvokeMethod("start")
     fun handleStop() = safeInvokeMethod("stop")
-    fun handleReconnectIpc() = safeInvokeMethod("reconnectIpc")
 
     private fun safeInvokeMethod(method: String) {
         val ch = channel ?: return

@@ -407,6 +407,7 @@ class AppController {
     final params = await globalState.getSetupParams(
       pathConfig: realPatchConfig,
     );
+    await globalState.stageColdStartScript(params.scriptedConfig);
     _cancelDelayTests();
     var result = await clashCore.setupConfig(params);
     var message = result.message;
@@ -423,6 +424,7 @@ class AppController {
           ? await globalState.writeBundledManagedConfig(currentProfile)
           : '';
       if (!managed || fallbackScripted.isNotEmpty) {
+        await globalState.stageColdStartScript(fallbackScripted);
         result = await clashCore.setupConfig(
           params.copyWith(scriptedConfig: fallbackScripted),
         );
@@ -441,6 +443,7 @@ class AppController {
       currentProfileProvider.select((state) => state?.profileLastModified),
     );
     _setupGeneration = _coreGeneration;
+    await globalState.commitColdStartScript(currentProfile.id);
     return true;
   }
 
@@ -1692,6 +1695,7 @@ class AppController {
   Future<void> savePreferences() async {
     debouncer.cancel(FunctionTag.savePreferences);
     await preferences.saveConfig(globalState.config);
+    await globalState.syncColdStart();
   }
 
   Future<void> changeProxy({
@@ -2189,6 +2193,8 @@ class AppController {
         final state = arguments as String?;
         if (state == 'STOP' && globalState.isStart) {
           await updateStatus(false);
+        } else if (state == 'START' && !globalState.isStart) {
+          await globalState.syncVpnState();
         }
       } else if (method == 'screenStateChanged') {
         await globalState.handleScreenStateChanged(arguments as bool? ?? true);
@@ -2197,6 +2203,7 @@ class AppController {
 
     if (system.isAndroid) {
       unawaited(app.isIgnoringBatteryOptimizations().catchError((_) => false));
+      unawaited(vpn_service.service?.requestNotificationsPermission());
     }
 
     try {

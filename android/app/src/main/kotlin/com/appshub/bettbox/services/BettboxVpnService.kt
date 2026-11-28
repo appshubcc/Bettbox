@@ -14,7 +14,9 @@ import android.os.Parcel
 import android.os.PowerManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import com.appshub.bettbox.ColdStart
 import com.appshub.bettbox.GlobalState
+import com.appshub.bettbox.RunState
 import com.appshub.bettbox.core.Core
 import com.appshub.bettbox.extensions.getIpv4RouteAddress
 import com.appshub.bettbox.extensions.getIpv6RouteAddress
@@ -58,21 +60,21 @@ class BettboxVpnService : VpnService(), BaseServiceInterface {
 
     override fun onCreate() {
         super.onCreate()
-        GlobalState.initServiceEngine()
 
         unlockReceiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context?, intent: Intent?) {
                 when (intent?.action) {
                     Intent.ACTION_SCREEN_OFF -> {
-                        GlobalState.getCurrentVPNPlugin()?.notifyScreenStateChanged(false)
+                        VpnPlugin.notifyScreenStateChanged(false)
                         VpnPlugin.updateSpeedTicker(false)
                         return
                     }
                     Intent.ACTION_SCREEN_ON -> {
-                        GlobalState.getCurrentVPNPlugin()?.notifyScreenStateChanged(true)
+                        VpnPlugin.notifyScreenStateChanged(true)
                         VpnPlugin.updateSpeedTicker(true)
                     }
                 }
+                if (GlobalState.currentRunState != RunState.START && !GlobalState.isSmartStopped) return
                 lastNotificationText = null
                 resetNotificationBuilder()
                 CoroutineScope(Dispatchers.Main).launch {
@@ -94,11 +96,12 @@ class BettboxVpnService : VpnService(), BaseServiceInterface {
         fairMemoryHelper.register(
             context = this,
             onTrim = {
-                GlobalState.getCurrentVPNPlugin()?.requestGc()
+                VpnPlugin.requestGc()
                 Core.purge(all = true)
             },
             onKill = { /* system will kill process; service has no extra state to save */ }
         )
+        ColdStart.resume()
     }
 
     override suspend fun start(options: VpnOptions): Int = with(Builder()) {
@@ -177,6 +180,9 @@ class BettboxVpnService : VpnService(), BaseServiceInterface {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent == null || intent.action == SERVICE_INTERFACE) {
+            ColdStart.resume()
+        }
         if (intent?.action == "UPDATE_NOTIFICATION_SPEED") {
             val profileName = intent.getStringExtra("profileName") ?: ""
             val speedInfo = intent.getStringExtra("speedInfo") ?: ""
@@ -316,7 +322,7 @@ class BettboxVpnService : VpnService(), BaseServiceInterface {
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
         if (level == 10 || level == 15 || level >= 40) {
-            GlobalState.getCurrentVPNPlugin()?.requestGc()
+            VpnPlugin.requestGc()
             GlobalState.notifyLowMemory()
             Core.purge(all = false)
         }
@@ -330,7 +336,7 @@ class BettboxVpnService : VpnService(), BaseServiceInterface {
         override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean =
             runCatching {
                 super.onTransact(code, data, reply, flags).also { success ->
-                    if (!success) GlobalState.getCurrentTilePlugin()?.handleStop()
+                    if (!success) GlobalState.getCurrentTilePlugin()?.handleStop() ?: ColdStart.stop()
                 }
             }.getOrElse { Log.e(TAG, "onTransact failed: ${it.message}"); false }
     }
@@ -350,7 +356,7 @@ class BettboxVpnService : VpnService(), BaseServiceInterface {
     override fun onRevoke() {
         ServicePlugin.appWarn(TAG, "VPN revoked by system")
         runCatching {
-            VpnPlugin.handleStop()
+            if (GlobalState.flutterEngine == null) ColdStart.stop() else VpnPlugin.handleStop()
             getSystemService(android.app.NotificationManager::class.java)
                 ?.cancel(GlobalState.NOTIFICATION_ID)
         }.onFailure { Log.e(TAG, "onRevoke error: ${it.message}") }

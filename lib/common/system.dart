@@ -630,7 +630,9 @@ class System {
         >('madvise');
     for (final line in File('/proc/self/maps').readAsLinesSync()) {
       final fields = line.split(' ');
-      if (fields.length < 2 || fields[1] != 'r-xp') continue;
+      if (fields.length < 5 || fields[1] != 'r-xp' || fields[4] == '0') {
+        continue;
+      }
       final pathStart = line.indexOf('/');
       if (pathStart < 0) continue;
       final path = line.substring(pathStart);

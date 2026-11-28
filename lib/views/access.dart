@@ -756,28 +756,29 @@ class PackageListItem extends StatelessWidget {
 
 class PackageIcon extends ConsumerWidget {
   final String packageName;
+  final double size;
 
-  const PackageIcon({super.key, required this.packageName});
+  const PackageIcon({super.key, required this.packageName, this.size = 48});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final forceRefresh = ref.watch(forceRefreshIconProvider);
     return SizedBox(
-      width: 48,
-      height: 48,
+      width: size,
+      height: size,
       child: FutureBuilder<String?>(
         initialData: _packageIconPathCache[packageName],
         future: _getPackageIconPath(packageName, forceRefresh: forceRefresh),
         builder: (context, snapshot) {
           final path = snapshot.data;
           if (path == null || path.isEmpty) return _buildDefaultIcon(context);
-          final cacheSize = (48 * MediaQuery.devicePixelRatioOf(context))
+          final cacheSize = (size * MediaQuery.devicePixelRatioOf(context))
               .ceil();
           return Image.file(
             File(path),
             gaplessPlayback: true,
-            width: 48,
-            height: 48,
+            width: size,
+            height: size,
             cacheWidth: cacheSize,
             cacheHeight: cacheSize,
             errorBuilder: (_, _, _) {
@@ -800,7 +801,7 @@ class PackageIcon extends ConsumerWidget {
       ),
       child: Icon(
         context.resolveIcon(Icons.apps),
-        size: 24,
+        size: size / 2,
         color: context.colorScheme.onSurfaceVariant,
       ),
     );

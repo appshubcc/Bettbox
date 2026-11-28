@@ -865,6 +865,7 @@ class _AddRuleDialogState extends State<AddRuleDialog>
   final _subRuleController = TextEditingController();
   bool _noResolve = false;
   bool _src = false;
+  List<String> _packages = [];
   late bool _shared = widget.shared ?? false;
   List<String> _targetItems = [];
   List<String> _ruleProviderItems = [];
@@ -1023,23 +1024,33 @@ class _AddRuleDialogState extends State<AddRuleDialog>
     if (res == false) {
       return;
     }
-    final parsedRule = ParsedRule(
+    final text = _contentController.text;
+    final contents = _multiPackage
+        ? [..._packages, if (text.isNotEmpty) text]
+        : [text];
+    String valueOf(String content) => ParsedRule(
       ruleAction: _ruleAction,
-      content: _contentController.text,
+      content: content,
       ruleProvider: _ruleProviderController.text,
       ruleTarget: _ruleTargetController.text,
       subRule: _subRuleController.text,
       noResolve: _noResolve,
       src: _src,
-    );
+    ).value;
     final targetRule = widget.rule;
-    final rule = targetRule != null
-        ? targetRule.copyWith(value: parsedRule.value)
-        : Rule.value(parsedRule.value);
+    final rules = [
+      for (final (index, content) in contents.indexed)
+        index == 0 && targetRule != null
+            ? targetRule.copyWith(value: valueOf(content))
+            : Rule.value(valueOf(content)),
+    ];
     await context.dismissKeyboard();
     if (!mounted) return;
-    Navigator.of(context).pop((rule: rule, shared: _shared));
+    Navigator.of(context).pop((rules: rules, shared: _shared));
   }
+
+  bool get _multiPackage =>
+      system.isAndroid && _ruleAction == RuleAction.PROCESS_NAME;
 
   Future<void> _pick({
     required String title,
@@ -1066,8 +1077,43 @@ class _AddRuleDialogState extends State<AddRuleDialog>
     final selected = await showPackagePicker(context);
     if (selected == null || !mounted) return;
     setState(() {
-      _contentController.text = selected;
+      final text = _contentController.text.trim();
+      if (text.isEmpty && _packages.isEmpty) {
+        _contentController.text = selected;
+        return;
+      }
+      _packages = {..._packages, if (text.isNotEmpty) text, selected}.toList();
+      _contentController.clear();
     });
+  }
+
+  Widget _buildPackages(double maxWidth) {
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: maxWidth),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.only(left: 12, right: 4),
+        child: Row(
+          spacing: 6,
+          children: [
+            for (final package in _packages)
+              Tooltip(
+                message: package,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: () => setState(() {
+                    _packages = [
+                      for (final item in _packages)
+                        if (item != package) item,
+                    ];
+                  }),
+                  child: PackageIcon(packageName: package, size: 32),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _buildPicker({
@@ -1166,33 +1212,41 @@ class _AddRuleDialogState extends State<AddRuleDialog>
                     controller: _ruleProviderController,
                   )
                 else if (_ruleAction != RuleAction.MATCH)
-                  TvTextField(
-                    builder: (tv) => TextFormField(
-                      focusNode: tv.focusNode,
-                      readOnly: tv.readOnly,
-                      showCursor: tv.showCursor,
-                      controller: _contentController,
-                      maxLines: 1,
-                      textInputAction: TextInputAction.next,
-                      decoration: InputDecoration(
-                        labelText: appLocalizations.content,
-                        suffixIcon:
-                            system.isAndroid &&
-                                _ruleAction == RuleAction.PROCESS_NAME
-                            ? IconButton(
-                                icon: const AppIcon(Icons.add),
-                                onPressed: _pickPackage,
-                              )
-                            : null,
+                  LayoutBuilder(
+                    builder: (_, constraints) => TvTextField(
+                      builder: (tv) => TextFormField(
+                        focusNode: tv.focusNode,
+                        readOnly: tv.readOnly,
+                        showCursor: tv.showCursor,
+                        controller: _contentController,
+                        maxLines: 1,
+                        textInputAction: TextInputAction.next,
+                        decoration: InputDecoration(
+                          labelText: appLocalizations.content,
+                          floatingLabelBehavior:
+                              _multiPackage && _packages.isNotEmpty
+                              ? FloatingLabelBehavior.always
+                              : null,
+                          prefixIcon: _multiPackage && _packages.isNotEmpty
+                              ? _buildPackages(constraints.maxWidth - 120)
+                              : null,
+                          suffixIcon: _multiPackage
+                              ? IconButton(
+                                  icon: const AppIcon(Icons.add),
+                                  onPressed: _pickPackage,
+                                )
+                              : null,
+                        ),
+                        validator: (_) {
+                          if (_contentController.text.isEmpty &&
+                              !(_multiPackage && _packages.isNotEmpty)) {
+                            return appLocalizations.emptyTip(
+                              appLocalizations.content,
+                            );
+                          }
+                          return null;
+                        },
                       ),
-                      validator: (_) {
-                        if (_contentController.text.isEmpty) {
-                          return appLocalizations.emptyTip(
-                            appLocalizations.content,
-                          );
-                        }
-                        return null;
-                      },
                     ),
                   ),
                 if (_ruleAction == RuleAction.SUB_RULE)

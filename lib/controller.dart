@@ -1004,10 +1004,9 @@ class AppController {
   }
 
   Future<void> checkManagedScriptVersionUpgrade() async {
-    final currentVersion = ManagedScript.version(
-      _ref.read(managedSettingProvider),
-    );
-    if (currentVersion.isEmpty) return;
+    final digest = ManagedScript.version(_ref.read(managedSettingProvider));
+    if (digest.isEmpty) return;
+    final currentVersion = '$scriptCacheVersion:$digest';
     final prefs = await preferences.sharedPreferencesCompleter.future;
     final lastVersion = prefs?.getString(lastManagedScriptVersionKey);
     if (lastVersion == currentVersion) return;

@@ -594,29 +594,6 @@ class AssetDownloadItem {
   const AssetDownloadItem({required this.url, required this.fileName});
 }
 
-final _managedVersionPattern = RegExp(
-  r'^//\s*@version\s+(\d+)\s*$',
-  multiLine: true,
-);
-
-Future<void> _bumpManagedScriptVersion() async {
-  const path = 'assets/scripts/managed.js';
-  final file = File(path);
-  final current = await file.readAsString();
-  final currentVersion = _managedVersionPattern.firstMatch(current)?.group(1);
-  if (currentVersion == null) return;
-  final now = DateTime.now().toUtc();
-  final day =
-      '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
-  final today = int.parse('${day}01');
-  final next = int.parse(currentVersion) + 1;
-  final version = today > next ? today : next;
-  await file.writeAsString(
-    current.replaceFirst(_managedVersionPattern, '// @version $version'),
-  );
-  print('managed.js version $currentVersion -> $version');
-}
-
 class BuildCommand extends Command<void> {
   Target target;
 
@@ -973,8 +950,6 @@ class BuildCommand extends Command<void> {
       }
       return;
     }
-
-    await _bumpManagedScriptVersion();
 
     final String desc = [
       if (archName != null && archName.isNotEmpty) archName,

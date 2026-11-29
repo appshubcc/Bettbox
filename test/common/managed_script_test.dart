@@ -501,8 +501,8 @@ void main() {
   });
 
   test('custom managed script version and raw override are tracked', () async {
-    await ManagedScript.loadBundledVersion();
-    expect(ManagedScript.bundledVersion, isNotEmpty);
+    await ManagedScript.loadBundledDigest();
+    expect(ManagedScript.bundledDigest, isNotEmpty);
     const customProps = ManagedProps(syncedVersion: 'custom:12345678');
     expect(ManagedScript.isCustom(customProps), isTrue);
     expect(ManagedScript.syncedVersion(customProps), 'custom:12345678');

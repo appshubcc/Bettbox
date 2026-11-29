@@ -1335,5 +1335,6 @@
   "ruleAdded": "规则已添加",
   "applyToAllManagedDesc": "开启后，当前规则将可以针对所有托管配置生效，关闭或非托管模式下，则仅对当前配置生效",
   "lanFirewallTip": "系统防火墙放行后，局域网设备才能连接 Bettbox 内核。是否添加仅允许本地子网设备访问的防火墙规则？需要管理员授权。",
-  "localNetworkPermissionTip": "局域网代理需要「本地网络」权限，请在系统设置中为 Bettbox 开启。"
+  "localNetworkPermissionTip": "局域网代理需要「本地网络」权限，请在系统设置中为 Bettbox 开启。",
+  "sendDeviceHeaders": "发送 HWID"
 }

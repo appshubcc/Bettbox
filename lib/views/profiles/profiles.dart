@@ -240,8 +240,10 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
         await globalState.appController.updateProfile(profile);
       } on Object catch (e) {
         messages.add('${profile.label ?? profile.id}: ${e.formatError}\n');
+        final latest =
+            globalState.config.profiles.getProfile(profile.id) ?? profile;
         globalState.appController.setProfile(
-          profile.copyWith(isUpdating: false),
+          latest.copyWith(isUpdating: false),
         );
       }
     });
@@ -598,7 +600,9 @@ class ProfileItem extends StatelessWidget {
       appController.setProfile(profile.copyWith(isUpdating: true));
       await appController.updateProfile(profile);
     } on Object catch (e) {
-      appController.setProfile(profile.copyWith(isUpdating: false));
+      final latest =
+          globalState.config.profiles.getProfile(profile.id) ?? profile;
+      appController.setProfile(latest.copyWith(isUpdating: false));
       unawaited(
         globalState.showMessage(
           title: appLocalizations.tip,

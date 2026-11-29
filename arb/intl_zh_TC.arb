@@ -1335,5 +1335,6 @@
   "ruleAdded": "規則已新增",
   "applyToAllManagedDesc": "開啟後，目前規則將可以針對所有託管配置生效，關閉或非託管模式下，則僅對目前配置生效",
   "lanFirewallTip": "系統防火牆放行後，區域網路裝置才能連線 Bettbox 核心。是否新增僅允許本機子網路裝置存取的防火牆規則？需要系統管理員授權。",
-  "localNetworkPermissionTip": "區域網路代理需要「本機網路」權限，請在系統設定中為 Bettbox 開啟。"
+  "localNetworkPermissionTip": "區域網路代理需要「本機網路」權限，請在系統設定中為 Bettbox 開啟。",
+  "sendDeviceHeaders": "傳送 HWID"
 }

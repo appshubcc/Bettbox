@@ -331,6 +331,21 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
             "isAndroidTV" -> {
                 result.success(isAndroidTV())
             }
+            "getAndroidId" -> scope.launch {
+                withContext(Dispatchers.IO) {
+                    runCatching {
+                        Settings.Secure.getString(
+                            BettboxApplication.getAppContext().contentResolver,
+                            Settings.Secure.ANDROID_ID,
+                        )
+                    }
+                }.fold(
+                    onSuccess = { androidId -> result.success(androidId) },
+                    onFailure = { error ->
+                        result.error("GET_ANDROID_ID_FAILED", error.message, null)
+                    },
+                )
+            }
             "openFcmDiagnostics" -> {
                 result.success(openFcmDiagnostics())
             }

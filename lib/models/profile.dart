@@ -6,6 +6,7 @@ import 'package:bett_box/clash/core.dart';
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/state.dart';
+import 'package:dio/dio.dart' show Headers;
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'clash_config.dart';
@@ -14,6 +15,19 @@ part 'generated/profile.freezed.dart';
 part 'generated/profile.g.dart';
 
 typedef SelectedMap = Map<String, String>;
+typedef DeviceHeaders = Future<Map<String, String>> Function();
+typedef ProfileSourceFetcher =
+    Future<({String path, Headers? headers, bool remote})> Function(
+      String url,
+      String downloadPath, {
+      bool skipCertVerify,
+      String? userAgent,
+      Map<String, String> headers,
+    });
+typedef ProfileFileImporter = Future<void> Function(
+  String source,
+  List<String>? encodings,
+);
 
 @freezed
 abstract class SubscriptionInfo with _$SubscriptionInfo {
@@ -95,6 +109,7 @@ abstract class Profile with _$Profile {
     Map<String, bool> groupSwitches,
     @Default(ProfileUsageStyle.bar) ProfileUsageStyle usageStyle,
     ProfileBundle? bundle,
+    @Default(true) bool sendDeviceHeaders,
   }) = _Profile;
 
   factory Profile.fromJson(Map<String, Object?> json) =>
@@ -104,6 +119,7 @@ abstract class Profile with _$Profile {
     String? label,
     String url = '',
     String? ageSecretKey,
+    bool sendDeviceHeaders = true,
   }) {
     return Profile(
       label: label,
@@ -111,6 +127,7 @@ abstract class Profile with _$Profile {
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       autoUpdateDuration: defaultUpdateDuration,
       ageSecretKey: ageSecretKey,
+      sendDeviceHeaders: sendDeviceHeaders,
     );
   }
 }
@@ -335,18 +352,33 @@ extension ProfileExtension on Profile {
     return copyWith(lastUpdateDate: DateTime.now());
   }
 
-  Future<Profile> update({bool validate = true}) async {
+  Future<Profile> update({
+    bool validate = true,
+    ProfileSourceFetcher? fetch,
+    DeviceHeaders? deviceHeaders,
+    bool? isRussian,
+    ProfileFileImporter? importFile,
+  }) async {
     final downloadPath = _stagingPath(
       await appPath.getProfilePath(id),
       'download',
     );
     try {
       await File(downloadPath).parent.create(recursive: true);
-      final source = await request.fetchProfileSource(
+      final shouldSendDeviceHeaders =
+          !url.isFileUrl &&
+          sendDeviceHeaders &&
+          (isRussian ??
+              isRussianAppLocale(globalState.config.appSetting.locale));
+      final sentDeviceHeaders = shouldSendDeviceHeaders
+          ? await (deviceHeaders ?? deviceIdentity.headers)()
+          : const <String, String>{};
+      final source = await (fetch ?? request.fetchProfileSource)(
         url,
         downloadPath,
         skipCertVerify: skipCertVerify,
         userAgent: userAgent,
+        headers: sentDeviceHeaders,
       );
       final headers = source.headers;
       final disposition = headers?['content-disposition']?.firstOrNull;
@@ -356,11 +388,15 @@ extension ProfileExtension on Profile {
         subscriptionInfo: SubscriptionInfo.formHString(userinfo),
       );
       final encodings = headers?['content-encoding'] ?? const <String>[];
-      await profile._import(
-        source.path,
-        validate: validate,
-        encodings: source.remote ? encodings : null,
-      );
+      if (importFile != null) {
+        await importFile(source.path, source.remote ? encodings : null);
+      } else {
+        await profile._import(
+          source.path,
+          validate: validate,
+          encodings: source.remote ? encodings : null,
+        );
+      }
       return profile.copyWith(lastUpdateDate: DateTime.now());
     } finally {
       await _deleteStaging(downloadPath);

@@ -63,7 +63,7 @@ class AppController {
   int _coreGeneration = 0;
   int _setupGeneration = 0;
   String? _loadedProfileId;
-  final Set<String> _updatingProfileIds = {};
+  final Map<String, Completer<void>> _updatingProfiles = {};
   final Lock _bundleLock = Lock();
   final Set<String> _pendingBundleIds = {};
   final Set<String> _refreshingBundleIds = {};
@@ -713,13 +713,33 @@ class AppController {
     bool validate = true,
     bool applyUnchanged = true,
   }) async {
-    if (_updatingProfileIds.contains(profile.id)) {
+    final existing = _ref.read(profilesProvider).getProfile(profile.id);
+    final hasChanged =
+        existing != null &&
+        existing.copyWith(isUpdating: profile.isUpdating) != profile;
+    if (hasChanged) {
       _ref
           .read(profilesProvider.notifier)
-          .setProfile(profile.copyWith(isUpdating: false));
-      return;
+          .setProfile(profile.copyWith(isUpdating: existing.isUpdating));
     }
-    _updatingProfileIds.add(profile.id);
+    final inFlight = _updatingProfiles[profile.id];
+    if (inFlight != null) {
+      if (!hasChanged) {
+        return;
+      }
+      try {
+        await inFlight.future;
+      } catch (_) {}
+      final latest = _ref.read(profilesProvider).getProfile(profile.id);
+      if (latest == null) return;
+      return updateProfile(
+        latest,
+        validate: validate,
+        applyUnchanged: applyUnchanged,
+      );
+    }
+    final completer = Completer<void>();
+    _updatingProfiles[profile.id] = completer;
     try {
       final modified = applyUnchanged
           ? null
@@ -736,19 +756,35 @@ class AppController {
         rethrow;
       }
       commonPrint.log('Updated $name', module: 'Profile');
+      final latest = _ref.read(profilesProvider).getProfile(profile.id);
+      if (existing != null && latest == null) {
+        return;
+      }
+      final mergedProfile = latest == null
+          ? newProfile
+          : latest.copyWith(
+              label: latest.label ?? newProfile.label,
+              subscriptionInfo: newProfile.subscriptionInfo,
+              lastUpdateDate: newProfile.lastUpdateDate,
+            );
       _ref
           .read(profilesProvider.notifier)
-          .setProfile(newProfile.copyWith(isUpdating: false));
+          .setProfile(mergedProfile.copyWith(isUpdating: false));
       if (profile.id != _ref.read(currentProfileIdProvider)) return;
       if (modified != null && modified == await profile.profileLastModified) {
         return;
       }
-      if (newProfile.runsManagedScript) {
+      if (mergedProfile.runsManagedScript) {
         globalState.providerRefreshProfileId = profile.id;
       }
       applyProfileDebounce(silence: true);
     } finally {
-      _updatingProfileIds.remove(profile.id);
+      if (identical(_updatingProfiles[profile.id], completer)) {
+        _updatingProfiles.remove(profile.id);
+      }
+      if (!completer.isCompleted) {
+        completer.complete();
+      }
     }
   }
 

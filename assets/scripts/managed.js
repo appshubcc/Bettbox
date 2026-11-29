@@ -4,7 +4,6 @@
  * 自定义分流远程规则集：@appshubcc https://github.com/appshubcc/bett-rules 
  */
 
-// @version 2026112702
 const Compatible_With_Bettbox = { ruleOptionsEnable: true };
 
 const ruleOptionsEnable = {
@@ -1601,11 +1600,11 @@ function dnsHost(dns) {
   return host.indexOf(':') === host.lastIndexOf(':') ? host.split(':')[0] : host;
 }
 
-const chinaDNS = ['223.6.6.6#DIRECT', '119.29.29.29#DIRECT'];
+const chinaDNS = ['https://223.5.5.5/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT'];
 const douyinDNS = ['180.184.1.1#DIRECT', '180.184.2.2#DIRECT'];
 const policyDNS = (group) => [`tcp://1.1.1.1#${group}`, `8.8.8.8#${group}`];
 const foreignDNS = policyDNS('默认代理');
-const defaultDNS = chinaDNS;
+const defaultDNS = ['223.6.6.6#DIRECT', '119.29.29.29#DIRECT'];
 const proxyServerDNS = [
   'https://223.5.5.5/dns-query#DIRECT',
   'https://doh.pub/dns-query#DIRECT',

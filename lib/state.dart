@@ -231,7 +231,7 @@ class GlobalState {
       system.isAndroid
           ? app.isAndroidTV().then((value) => _isAndroidTV = value)
           : Future<void>.value(),
-      ManagedScript.loadBundledVersion(),
+      ManagedScript.loadBundledDigest(),
       preferences.getConfig(deferBackup: deferBackup),
     ).wait;
     config =
@@ -1139,8 +1139,7 @@ class GlobalState {
     }
     final stat = await profileFile.stat();
     return [
-      packageInfo.version,
-      packageInfo.buildNumber,
+      scriptCacheVersion,
       stat.modified.microsecondsSinceEpoch,
       stat.size,
       profile.ageSecretKey ?? '',

@@ -51,7 +51,6 @@ const _routeIconBaseUrl =
     'https://cdn.jsdelivr.net/gh/appshubcc/Qure_Style_SVG@main/icon/svg/';
 const _routeIconCommonDir = 'common/';
 const _routeIconAssetDir = 'assets/route_svg/';
-final _versionPattern = RegExp(r'^//\s*@version\s+(\d+)\s*$', multiLine: true);
 final _catalogSetPattern = RegExp(r'^(geosite|geoip):(.+)$');
 Set<String> _bundledRouteIcons = const {};
 Future<void>? _bundledRouteIconsLoad;
@@ -533,23 +532,15 @@ class ManagedScript {
 
   static const _customVersionPrefix = 'custom:';
 
-  static String _bundledVersion = '';
   static String _bundledDigest = '';
 
-  static String get bundledVersion => _bundledVersion;
-
   static String get bundledDigest => _bundledDigest;
-
-  static String? parseVersion(String content) =>
-      _versionPattern.firstMatch(content)?.group(1);
 
   static Future<String> readBundled() =>
       rootBundle.loadString(_managedScriptAsset);
 
-  static Future<void> loadBundledVersion() async {
-    final content = await readBundled();
-    _bundledVersion = parseVersion(content) ?? '';
-    _bundledDigest = content.toMd5();
+  static Future<void> loadBundledDigest() async {
+    _bundledDigest = (await readBundled()).toMd5();
   }
 
   static bool isCustom(ManagedProps props) =>
@@ -559,7 +550,7 @@ class ManagedScript {
       isCustom(props) ? props.syncedVersion : null;
 
   static String version(ManagedProps props) =>
-      syncedVersion(props) ?? bundledVersion;
+      syncedVersion(props) ?? _bundledDigest;
 
   static Future<String> read(ManagedProps props) async {
     if (syncedVersion(props) != null) {

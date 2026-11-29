@@ -2230,6 +2230,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "selectIcon": MessageLookupByLibrary.simpleMessage("Выбрать значок"),
     "selected": MessageLookupByLibrary.simpleMessage("Выбрано"),
     "selectedCountTitle": m71,
+    "sendDeviceHeaders": MessageLookupByLibrary.simpleMessage(
+      "Отправлять HWID",
+    ),
     "serviceReady": MessageLookupByLibrary.simpleMessage("Служба готова"),
     "serviceRunning": MessageLookupByLibrary.simpleMessage("Служба запущена"),
     "setcapFailedFallback": MessageLookupByLibrary.simpleMessage(

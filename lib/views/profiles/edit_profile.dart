@@ -11,10 +11,11 @@ import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/state.dart';
 import 'package:bett_box/views/profiles/managed_options.dart';
 import 'package:bett_box/widgets/widgets.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
-class EditProfileView extends StatefulWidget {
+class EditProfileView extends ConsumerStatefulWidget {
   final Profile profile;
   final BuildContext context;
   final bool isNew;
@@ -27,7 +28,7 @@ class EditProfileView extends StatefulWidget {
   });
 
   @override
-  State<EditProfileView> createState() => EditProfileViewState();
+  ConsumerState<EditProfileView> createState() => EditProfileViewState();
 }
 
 class EditProfileMenu extends StatelessWidget {
@@ -52,17 +53,19 @@ class EditProfileMenu extends StatelessWidget {
   }
 }
 
-class EditProfileViewState extends State<EditProfileView> {
+class EditProfileViewState extends ConsumerState<EditProfileView> {
   late TextEditingController labelController;
   late TextEditingController urlController;
   late TextEditingController autoUpdateDurationController;
   late bool autoUpdate;
+  late bool sendDeviceHeaders;
   late bool managed = widget.profile.managed;
   late bool skipCertVerify = widget.profile.skipCertVerify;
   late String? userAgent = widget.profile.userAgent;
   late TextEditingController ageSecretKeyController;
   FocusNode? urlFocusNode;
   bool _obscureAgeSecretKey = true;
+  bool _isSaving = false;
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final fileInfoNotifier = ValueNotifier<FileInfo?>(null);
   Uint8List? fileData;
@@ -75,6 +78,7 @@ class EditProfileViewState extends State<EditProfileView> {
     labelController = TextEditingController(text: widget.profile.label);
     urlController = TextEditingController(text: widget.profile.url);
     autoUpdate = widget.isNew ? false : widget.profile.autoUpdate;
+    sendDeviceHeaders = widget.profile.sendDeviceHeaders;
     autoUpdateDurationController = TextEditingController(
       text: widget.profile.autoUpdateDuration.inMinutes.toString(),
     );
@@ -103,89 +107,117 @@ class EditProfileViewState extends State<EditProfileView> {
     super.dispose();
   }
 
-  Future<void> _handleConfirm() async {
-    if (!_formKey.currentState!.validate()) return;
-    final appController = globalState.appController;
-    Profile profile = this.profile.copyWith(
-      url: urlController.text,
-      label: labelController.text.trim().isEmpty
-          ? null
-          : labelController.text.trim(),
-      ageSecretKey: ageSecretKeyController.text.trim().isEmpty
-          ? null
-          : ageSecretKeyController.text.trim(),
-      autoUpdate: autoUpdate,
-      managed: managed,
-      skipCertVerify: skipCertVerify,
-      userAgent: userAgent,
-      autoUpdateDuration: Duration(
-        minutes: int.parse(autoUpdateDurationController.text),
-      ),
+  bool _isRussian(BuildContext context) {
+    final localeSetting = ref.read(appSettingProvider).locale;
+    return isRussianAppLocale(
+      localeSetting,
+      fallbackLocale: Localizations.maybeLocaleOf(context),
     );
-    if (widget.isNew) {
-      final ref = appController.ref;
-      ref.read(loadingProvider.notifier).value = true;
-      try {
-        final updatedProfile = await profile.update();
-        await appController.addProfile(updatedProfile);
-      } on Object catch (e) {
-        if (mounted) {
-          await globalState.showMessage(
-            title: appLocalizations.tip,
-            message: TextSpan(text: e.formatError),
-            cancelable: false,
-          );
-        }
-        return;
-      } finally {
-        ref.read(loadingProvider.notifier).value = false;
-      }
-    } else {
-      final hasUpdate = widget.profile.url != profile.url;
-      if (fileData != null) {
-        if (profile.type == ProfileType.url && autoUpdate) {
-          final res = await globalState.showMessage(
-            title: appLocalizations.tip,
-            message: TextSpan(text: appLocalizations.profileHasUpdate),
-          );
-          if (res == true) {
-            profile = profile.copyWith(autoUpdate: false);
-          }
-        }
+  }
+
+  Future<void> _handleConfirm() async {
+    if (_isSaving) return;
+    if (!_formKey.currentState!.validate()) return;
+    setState(() {
+      _isSaving = true;
+    });
+    try {
+      final appController = globalState.appController;
+      final isRussian = _isRussian(context);
+      final baseProfile = widget.isNew
+          ? this.profile
+          : ref.read(profilesProvider).getProfile(this.profile.id) ??
+                this.profile;
+      Profile profile = baseProfile.copyWith(
+        url: urlController.text,
+        label: labelController.text.trim().isEmpty
+            ? null
+            : labelController.text.trim(),
+        ageSecretKey: ageSecretKeyController.text.trim().isEmpty
+            ? null
+            : ageSecretKeyController.text.trim(),
+        autoUpdate: autoUpdate,
+        sendDeviceHeaders: sendDeviceHeaders,
+        managed: managed,
+        skipCertVerify: skipCertVerify,
+        userAgent: userAgent,
+        autoUpdateDuration: Duration(
+          minutes: int.parse(autoUpdateDurationController.text),
+        ),
+      );
+      if (widget.isNew) {
+        final ref = appController.ref;
+        ref.read(loadingProvider.notifier).value = true;
         try {
-          final updatedProfile = await profile.saveFile(fileData!);
-          appController.setProfileAndAutoApply(updatedProfile);
-        } catch (e) {
+          final updatedProfile = await profile.update(isRussian: isRussian);
+          await appController.addProfile(updatedProfile);
+        } on Object catch (e) {
           if (mounted) {
             await globalState.showMessage(
               title: appLocalizations.tip,
-              message: TextSpan(text: e.toString()),
+              message: TextSpan(text: e.formatError),
               cancelable: false,
             );
           }
           return;
+        } finally {
+          ref.read(loadingProvider.notifier).value = false;
         }
-      } else if (!hasUpdate) {
-        appController.setProfileAndAutoApply(profile);
       } else {
-        try {
-          await Future.delayed(commonDuration);
-          await appController.updateProfile(profile);
-        } on Object catch (e) {
-          await globalState.showMessage(
-            title: appLocalizations.tip,
-            message: TextSpan(
-              text: '${profile.label ?? profile.id}: ${e.formatError}',
-            ),
-            cancelable: false,
-          );
+        final hasUpdate =
+            baseProfile.url != profile.url ||
+            baseProfile.sendDeviceHeaders != profile.sendDeviceHeaders;
+        if (fileData != null) {
+          if (profile.type == ProfileType.url && autoUpdate) {
+            final res = await globalState.showMessage(
+              title: appLocalizations.tip,
+              message: TextSpan(text: appLocalizations.profileHasUpdate),
+            );
+            if (res == true) {
+              profile = profile.copyWith(autoUpdate: false);
+            }
+          }
+          try {
+            final updatedProfile = await profile.saveFile(fileData!);
+            appController.setProfileAndAutoApply(updatedProfile);
+          } catch (e) {
+            if (mounted) {
+              await globalState.showMessage(
+                title: appLocalizations.tip,
+                message: TextSpan(text: e.toString()),
+                cancelable: false,
+              );
+            }
+            return;
+          }
+        } else if (!hasUpdate) {
+          appController.setProfileAndAutoApply(profile);
+        } else {
+          try {
+            await Future.delayed(commonDuration);
+            await appController.updateProfile(profile);
+          } on Object catch (e) {
+            await globalState.showMessage(
+              title: appLocalizations.tip,
+              message: TextSpan(
+                text: '${profile.label ?? profile.id}: ${e.formatError}',
+              ),
+              cancelable: false,
+            );
+          }
         }
       }
-    }
-    if (mounted) {
-      Navigator.of(context).pop();
-      if (widget.isNew && widget.context.mounted) {
-        Navigator.of(widget.context).pop();
+      if (mounted) {
+        Navigator.of(context).pop();
+        if (widget.isNew && widget.context.mounted) {
+          Navigator.of(widget.context).pop();
+        }
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSaving = false;
+        });
       }
     }
   }
@@ -194,6 +226,13 @@ class EditProfileViewState extends State<EditProfileView> {
     if (autoUpdate == value) return;
     setState(() {
       autoUpdate = value;
+    });
+  }
+
+  void _setSendDeviceHeaders(bool value) {
+    if (sendDeviceHeaders == value) return;
+    setState(() {
+      sendDeviceHeaders = value;
     });
   }
 
@@ -376,6 +415,13 @@ class EditProfileViewState extends State<EditProfileView> {
 
   @override
   Widget build(BuildContext context) {
+    final localeSetting = ref.watch(
+      appSettingProvider.select((state) => state.locale),
+    );
+    final isRussian = isRussianAppLocale(
+      localeSetting,
+      fallbackLocale: Localizations.maybeLocaleOf(context),
+    );
     final items = [
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -505,6 +551,21 @@ class EditProfileViewState extends State<EditProfileView> {
                   }
                   return null;
                 },
+              ),
+            ),
+          ),
+        if (isRussian)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: CommonCard(
+              type: CommonCardType.filled,
+              radius: 16,
+              child: ListItem.switchItem(
+                title: Text(appLocalizations.sendDeviceHeaders),
+                delegate: SwitchDelegate<bool>(
+                  value: sendDeviceHeaders,
+                  onChanged: _setSendDeviceHeaders,
+                ),
               ),
             ),
           ),

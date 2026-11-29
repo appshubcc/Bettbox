@@ -268,6 +268,7 @@ class Request {
     String downloadPath, {
     bool skipCertVerify = false,
     String? userAgent,
+    Map<String, String> headers = const {},
   }) async {
     if (url.isFileUrl) {
       final local = await _localFileForUrl(url);
@@ -282,6 +283,7 @@ class Request {
     final dio = skipCertVerify ? _insecureClashDio : _clashDio;
     final response = await _withPlainEncodingRetry(
       {
+        ...headers,
         ...authHeaders,
         HttpHeaders.userAgentHeader: userAgent ?? globalState.ua,
       },

@@ -11434,6 +11434,16 @@ class AppLocalizations {
       args: [],
     );
   }
+
+  /// `Send HWID`
+  String get sendDeviceHeaders {
+    return Intl.message(
+      'Send HWID',
+      name: 'sendDeviceHeaders',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

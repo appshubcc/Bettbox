@@ -192,6 +192,10 @@ class App {
     final result = await methodChannel.invokeMethod<bool>('isAndroidTV');
     return result ?? false;
   }
+
+  Future<String?> getAndroidId() async {
+    return await methodChannel.invokeMethod<String>('getAndroidId');
+  }
 }
 
 final app = App();

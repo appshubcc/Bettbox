@@ -1335,5 +1335,6 @@
   "ruleAdded": "ルールを追加しました",
   "applyToAllManagedDesc": "オンにすると、すべてのマネージドプロファイルに適用されます。オフ、またはマネージドモード以外では、現在のプロファイルにのみ適用されます",
   "lanFirewallTip": "システムのファイアウォールで許可されるまで、LAN 上のデバイスは Bettbox コアに接続できません。ローカルサブネットのデバイスのみを許可するファイアウォール規則を追加しますか？管理者の承認が必要です。",
-  "localNetworkPermissionTip": "LAN 共有には「ローカルネットワーク」権限が必要です。システム設定で Bettbox に許可してください。"
+  "localNetworkPermissionTip": "LAN 共有には「ローカルネットワーク」権限が必要です。システム設定で Bettbox に許可してください。",
+  "sendDeviceHeaders": "HWID を送信"
 }

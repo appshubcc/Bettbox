@@ -62,6 +62,7 @@ _Profile _$ProfileFromJson(Map<String, dynamic> json) => _Profile(
   ageSecretKey: json['ageSecretKey'] as String?,
   skipCertVerify: json['skipCertVerify'] as bool? ?? false,
   userAgent: json['userAgent'] as String?,
+  sendDeviceHeaders: json['sendDeviceHeaders'] as bool? ?? false,
   groupSwitches:
       (json['group-switches'] as Map<String, dynamic>?)?.map(
         (k, e) => MapEntry(k, e as bool),
@@ -94,6 +95,7 @@ Map<String, dynamic> _$ProfileToJson(_Profile instance) => <String, dynamic>{
   'ageSecretKey': instance.ageSecretKey,
   'skipCertVerify': instance.skipCertVerify,
   'userAgent': instance.userAgent,
+  'sendDeviceHeaders': instance.sendDeviceHeaders,
   'group-switches': instance.groupSwitches,
   'usageStyle': _$ProfileUsageStyleEnumMap[instance.usageStyle]!,
   'bundle': instance.bundle,

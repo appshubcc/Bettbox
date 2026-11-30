@@ -1598,6 +1598,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "selectIcon": MessageLookupByLibrary.simpleMessage("選擇圖示"),
     "selected": MessageLookupByLibrary.simpleMessage("已選擇"),
     "selectedCountTitle": m71,
+    "sendDeviceHeaders": MessageLookupByLibrary.simpleMessage("傳送 HWID"),
     "serviceReady": MessageLookupByLibrary.simpleMessage("服務已就緒"),
     "serviceRunning": MessageLookupByLibrary.simpleMessage("服務正在執行中"),
     "setcapFailedFallback": MessageLookupByLibrary.simpleMessage(

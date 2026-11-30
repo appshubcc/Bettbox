@@ -58,6 +58,88 @@ String nodeToYaml(Map<String, dynamic> proxy) {
   return buffer.toString();
 }
 
+void showOverlayHelp(String kind) => unawaited(
+  globalState.showAdaptiveSheet(child: OverlayHelpDialog(kind: kind)),
+);
+
+class OverlayHelpDialog extends StatelessWidget {
+  final String kind;
+
+  const OverlayHelpDialog({super.key, required this.kind});
+
+  (String, List<String>) _content() => switch (kind) {
+    'tailscale' => (
+      'Tailscale',
+      [
+        appLocalizations.overlayHelpTailscale1,
+        appLocalizations.overlayHelpTailscale2,
+        appLocalizations.overlayHelpTailscale3,
+      ],
+    ),
+    'zerotier' => (
+      'ZeroTier',
+      [
+        appLocalizations.overlayHelpZerotier1,
+        appLocalizations.overlayHelpZerotier2,
+        appLocalizations.overlayHelpZerotier3,
+      ],
+    ),
+    _ => (
+      'EasyTier',
+      [
+        appLocalizations.overlayHelpEasytier1,
+        appLocalizations.overlayHelpEasytier2,
+        appLocalizations.overlayHelpEasytier3,
+      ],
+    ),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final (label, steps) = _content();
+    final scheme = context.colorScheme;
+    final text = context.textTheme;
+    return CommonDialog(
+      title: appLocalizations.overlayHelpTitle(label),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(appLocalizations.confirm),
+        ),
+      ],
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final (index, step) in steps.indexed)
+            Padding(
+              padding: EdgeInsets.only(
+                bottom: index == steps.length - 1 ? 0 : 12,
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CircleAvatar(
+                    radius: 10,
+                    backgroundColor: scheme.primaryContainer,
+                    child: Text(
+                      '${index + 1}',
+                      style: text.labelSmall?.copyWith(
+                        color: scheme.onPrimaryContainer,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(step, style: text.bodyMedium)),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 void showEditNode(BuildContext context, [ProxyNode? node]) {
   final editKey = GlobalKey<EditNodeViewState>();
   final ready = ValueNotifier(node != null);
@@ -154,6 +236,8 @@ class AddNodeView extends StatelessWidget {
     String? title,
     String content = '',
     List<Language> languages = const [],
+    bool allowSaveUnmodified = false,
+    VoidCallback? onHelp,
   }) {
     BaseNavigator.push(
       context,
@@ -161,6 +245,8 @@ class AddNodeView extends StatelessWidget {
         title: title ?? appLocalizations.addNode,
         content: content,
         languages: languages,
+        allowSaveUnmodified: allowSaveUnmodified,
+        onHelp: onHelp,
         onSave: (editorContext, _, content) async {
           final nodes = await _parse(content);
           if (nodes == null) return;
@@ -210,29 +296,53 @@ class AddNodeView extends StatelessWidget {
     Navigator.of(context).pop([node]);
   }
 
-  List<(IconData, String, String, String)> get _overlayTemplates {
+  List<(IconData, String, String, String, String)> get _overlayTemplates {
     final hostname = 'bettbox-${Platform.operatingSystem}';
     return [
       (
         Icons.hub_outlined,
+        'tailscale',
         'Tailscale',
         appLocalizations.tailscaleDesc,
-        'name: Tailscale\ntype: tailscale\nhostname: $hostname\n'
-            'auth-key: ""\naccept-routes: true\nudp: true\n',
+        'name: Tailscale\n'
+            'type: tailscale\n'
+            '# ${appLocalizations.overlayCommentHostname}\n'
+            'hostname: $hostname\n'
+            '# ${appLocalizations.overlayCommentTailscaleAuthKey}\n'
+            'auth-key: ""\n'
+            '# ${appLocalizations.overlayCommentTailscaleAcceptRoutes}\n'
+            'accept-routes: true\n'
+            'udp: true\n',
       ),
       (
         Icons.lan_outlined,
+        'zerotier',
         'ZeroTier',
         appLocalizations.zerotierDesc,
-        'name: ZeroTier\ntype: zerotier\nnetwork: ""\nudp: true\n',
+        'name: ZeroTier\n'
+            'type: zerotier\n'
+            '# ${appLocalizations.overlayCommentZerotierNetwork}\n'
+            'network: ""\n'
+            'udp: true\n',
       ),
       (
         Icons.device_hub,
+        'easytier',
         'EasyTier',
         appLocalizations.easytierDesc,
-        'name: EasyTier\ntype: easytier\nhostname: $hostname\n'
-            'network-name: ""\nnetwork-secret: ""\ndhcp: true\n'
-            'peers:\n  - tcp://public.easytier.top:11010\nudp: true\n',
+        'name: EasyTier\n'
+            'type: easytier\n'
+            '# ${appLocalizations.overlayCommentHostname}\n'
+            'hostname: $hostname\n'
+            '# ${appLocalizations.overlayCommentEasytierNetwork}\n'
+            'network-name: ""\n'
+            'network-secret: ""\n'
+            '# ${appLocalizations.overlayCommentEasytierDhcp}\n'
+            'dhcp: true\n'
+            '# ${appLocalizations.overlayCommentEasytierPeers}\n'
+            'peers:\n'
+            '  - tcp://public.easytier.top:11010\n'
+            'udp: true\n',
       ),
     ];
   }
@@ -307,7 +417,7 @@ class AddNodeView extends StatelessWidget {
                 onTap: () => _handleWarp(context),
               ),
               if (AppIdentity.isStandard)
-                for (final (icon, title, desc, content)
+                for (final (icon, kind, title, desc, content)
                     in _overlayTemplates) ...[
                   divider,
                   ListItem(
@@ -319,6 +429,8 @@ class AddNodeView extends StatelessWidget {
                       title: title,
                       content: content,
                       languages: const [Language.yaml],
+                      allowSaveUnmodified: true,
+                      onHelp: () => showOverlayHelp(kind),
                     ),
                   ),
                 ],

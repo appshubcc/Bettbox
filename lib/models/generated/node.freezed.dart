@@ -907,7 +907,7 @@ as int,
 /// @nodoc
 mixin _$OverlayStatus {
 
-@JsonKey(unknownEnumValue: OverlayPhase.error) OverlayPhase get state;@JsonKey(name: 'auth-url') String get authUrl; String get network; String get node; List<String> get ips; String get error; List<OverlayPeer> get peers;
+@JsonKey(unknownEnumValue: OverlayPhase.error) OverlayPhase get state;@JsonKey(name: 'auth-url') String get authUrl; String get network; String get node; List<String> get ips; List<String> get routes; String get error; List<OverlayPeer> get peers;
 /// Create a copy of OverlayStatus
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -921,20 +921,20 @@ $OverlayStatusCopyWith<OverlayStatus> get copyWith => _$OverlayStatusCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as OverlayStatus;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OverlayStatus&&(identical(other.state, _this.state) || other.state == _this.state)&&(identical(other.authUrl, _this.authUrl) || other.authUrl == _this.authUrl)&&(identical(other.network, _this.network) || other.network == _this.network)&&(identical(other.node, _this.node) || other.node == _this.node)&&const DeepCollectionEquality().equals(other.ips, _this.ips)&&(identical(other.error, _this.error) || other.error == _this.error)&&const DeepCollectionEquality().equals(other.peers, _this.peers));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OverlayStatus&&(identical(other.state, _this.state) || other.state == _this.state)&&(identical(other.authUrl, _this.authUrl) || other.authUrl == _this.authUrl)&&(identical(other.network, _this.network) || other.network == _this.network)&&(identical(other.node, _this.node) || other.node == _this.node)&&const DeepCollectionEquality().equals(other.ips, _this.ips)&&const DeepCollectionEquality().equals(other.routes, _this.routes)&&(identical(other.error, _this.error) || other.error == _this.error)&&const DeepCollectionEquality().equals(other.peers, _this.peers));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as OverlayStatus;
-  return Object.hash(runtimeType,_this.state,_this.authUrl,_this.network,_this.node,const DeepCollectionEquality().hash(_this.ips),_this.error,const DeepCollectionEquality().hash(_this.peers));
+  return Object.hash(runtimeType,_this.state,_this.authUrl,_this.network,_this.node,const DeepCollectionEquality().hash(_this.ips),const DeepCollectionEquality().hash(_this.routes),_this.error,const DeepCollectionEquality().hash(_this.peers));
 }
 
 @override
 String toString() {
   final _this = this as OverlayStatus;
-  return 'OverlayStatus(state: ${_this.state}, authUrl: ${_this.authUrl}, network: ${_this.network}, node: ${_this.node}, ips: ${_this.ips}, error: ${_this.error}, peers: ${_this.peers})';
+  return 'OverlayStatus(state: ${_this.state}, authUrl: ${_this.authUrl}, network: ${_this.network}, node: ${_this.node}, ips: ${_this.ips}, routes: ${_this.routes}, error: ${_this.error}, peers: ${_this.peers})';
 }
 
 
@@ -945,7 +945,7 @@ abstract mixin class $OverlayStatusCopyWith<$Res>  {
   factory $OverlayStatusCopyWith(OverlayStatus value, $Res Function(OverlayStatus) _then) = _$OverlayStatusCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(unknownEnumValue: OverlayPhase.error) OverlayPhase state,@JsonKey(name: 'auth-url') String authUrl, String network, String node, List<String> ips, String error, List<OverlayPeer> peers
+@JsonKey(unknownEnumValue: OverlayPhase.error) OverlayPhase state,@JsonKey(name: 'auth-url') String authUrl, String network, String node, List<String> ips, List<String> routes, String error, List<OverlayPeer> peers
 });
 
 
@@ -962,13 +962,14 @@ class _$OverlayStatusCopyWithImpl<$Res>
 
 /// Create a copy of OverlayStatus
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? state = null,Object? authUrl = null,Object? network = null,Object? node = null,Object? ips = null,Object? error = null,Object? peers = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? state = null,Object? authUrl = null,Object? network = null,Object? node = null,Object? ips = null,Object? routes = null,Object? error = null,Object? peers = null,}) {
   return _then(OverlayStatus(
 state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
 as OverlayPhase,authUrl: null == authUrl ? _self.authUrl : authUrl // ignore: cast_nullable_to_non_nullable
 as String,network: null == network ? _self.network : network // ignore: cast_nullable_to_non_nullable
 as String,node: null == node ? _self.node : node // ignore: cast_nullable_to_non_nullable
 as String,ips: null == ips ? _self.ips : ips // ignore: cast_nullable_to_non_nullable
+as List<String>,routes: null == routes ? _self.routes : routes // ignore: cast_nullable_to_non_nullable
 as List<String>,error: null == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
 as String,peers: null == peers ? _self.peers : peers // ignore: cast_nullable_to_non_nullable
 as List<OverlayPeer>,
@@ -1056,10 +1057,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: OverlayPhase.error)  OverlayPhase state, @JsonKey(name: 'auth-url')  String authUrl,  String network,  String node,  List<String> ips,  String error,  List<OverlayPeer> peers)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: OverlayPhase.error)  OverlayPhase state, @JsonKey(name: 'auth-url')  String authUrl,  String network,  String node,  List<String> ips,  List<String> routes,  String error,  List<OverlayPeer> peers)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _OverlayStatus() when $default != null:
-return $default(_that.state,_that.authUrl,_that.network,_that.node,_that.ips,_that.error,_that.peers);case _:
+return $default(_that.state,_that.authUrl,_that.network,_that.node,_that.ips,_that.routes,_that.error,_that.peers);case _:
   return orElse();
 
 }
@@ -1077,10 +1078,10 @@ return $default(_that.state,_that.authUrl,_that.network,_that.node,_that.ips,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: OverlayPhase.error)  OverlayPhase state, @JsonKey(name: 'auth-url')  String authUrl,  String network,  String node,  List<String> ips,  String error,  List<OverlayPeer> peers)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: OverlayPhase.error)  OverlayPhase state, @JsonKey(name: 'auth-url')  String authUrl,  String network,  String node,  List<String> ips,  List<String> routes,  String error,  List<OverlayPeer> peers)  $default,) {final _that = this;
 switch (_that) {
 case _OverlayStatus():
-return $default(_that.state,_that.authUrl,_that.network,_that.node,_that.ips,_that.error,_that.peers);case _:
+return $default(_that.state,_that.authUrl,_that.network,_that.node,_that.ips,_that.routes,_that.error,_that.peers);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1097,10 +1098,10 @@ return $default(_that.state,_that.authUrl,_that.network,_that.node,_that.ips,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(unknownEnumValue: OverlayPhase.error)  OverlayPhase state, @JsonKey(name: 'auth-url')  String authUrl,  String network,  String node,  List<String> ips,  String error,  List<OverlayPeer> peers)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(unknownEnumValue: OverlayPhase.error)  OverlayPhase state, @JsonKey(name: 'auth-url')  String authUrl,  String network,  String node,  List<String> ips,  List<String> routes,  String error,  List<OverlayPeer> peers)?  $default,) {final _that = this;
 switch (_that) {
 case _OverlayStatus() when $default != null:
-return $default(_that.state,_that.authUrl,_that.network,_that.node,_that.ips,_that.error,_that.peers);case _:
+return $default(_that.state,_that.authUrl,_that.network,_that.node,_that.ips,_that.routes,_that.error,_that.peers);case _:
   return null;
 
 }
@@ -1112,7 +1113,7 @@ return $default(_that.state,_that.authUrl,_that.network,_that.node,_that.ips,_th
 @JsonSerializable()
 
 class _OverlayStatus implements OverlayStatus {
-  const _OverlayStatus({@JsonKey(unknownEnumValue: OverlayPhase.error) this.state = OverlayPhase.unloaded, @JsonKey(name: 'auth-url') this.authUrl = '', this.network = '', this.node = '',  List<String> ips = const [], this.error = '',  List<OverlayPeer> peers = const []}): _ips = ips,_peers = peers;
+  const _OverlayStatus({@JsonKey(unknownEnumValue: OverlayPhase.error) this.state = OverlayPhase.unloaded, @JsonKey(name: 'auth-url') this.authUrl = '', this.network = '', this.node = '',  List<String> ips = const [],  List<String> routes = const [], this.error = '',  List<OverlayPeer> peers = const []}): _ips = ips,_routes = routes,_peers = peers;
   factory _OverlayStatus.fromJson(Map<String, dynamic> json) => _$OverlayStatusFromJson(json);
 
 @override@JsonKey(unknownEnumValue: OverlayPhase.error) final  OverlayPhase state;
@@ -1124,6 +1125,13 @@ class _OverlayStatus implements OverlayStatus {
   if (_ips is EqualUnmodifiableListView) return _ips;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_ips);
+}
+
+ final  List<String> _routes;
+@override@JsonKey() List<String> get routes {
+  if (_routes is EqualUnmodifiableListView) return _routes;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_routes);
 }
 
 @override@JsonKey() final  String error;
@@ -1148,18 +1156,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OverlayStatus&&(identical(other.state, state) || other.state == state)&&(identical(other.authUrl, authUrl) || other.authUrl == authUrl)&&(identical(other.network, network) || other.network == network)&&(identical(other.node, node) || other.node == node)&&const DeepCollectionEquality().equals(other.ips, _ips)&&(identical(other.error, error) || other.error == error)&&const DeepCollectionEquality().equals(other.peers, _peers));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OverlayStatus&&(identical(other.state, state) || other.state == state)&&(identical(other.authUrl, authUrl) || other.authUrl == authUrl)&&(identical(other.network, network) || other.network == network)&&(identical(other.node, node) || other.node == node)&&const DeepCollectionEquality().equals(other.ips, _ips)&&const DeepCollectionEquality().equals(other.routes, _routes)&&(identical(other.error, error) || other.error == error)&&const DeepCollectionEquality().equals(other.peers, _peers));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,state,authUrl,network,node,const DeepCollectionEquality().hash(_ips),error,const DeepCollectionEquality().hash(_peers));
+    return Object.hash(runtimeType,state,authUrl,network,node,const DeepCollectionEquality().hash(_ips),const DeepCollectionEquality().hash(_routes),error,const DeepCollectionEquality().hash(_peers));
 }
 
 @override
 String toString() {
-    return 'OverlayStatus(state: $state, authUrl: $authUrl, network: $network, node: $node, ips: $ips, error: $error, peers: $peers)';
+    return 'OverlayStatus(state: $state, authUrl: $authUrl, network: $network, node: $node, ips: $ips, routes: $routes, error: $error, peers: $peers)';
 }
 
 
@@ -1170,7 +1178,7 @@ abstract mixin class _$OverlayStatusCopyWith<$Res> implements $OverlayStatusCopy
   factory _$OverlayStatusCopyWith(_OverlayStatus value, $Res Function(_OverlayStatus) _then) = __$OverlayStatusCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(unknownEnumValue: OverlayPhase.error) OverlayPhase state,@JsonKey(name: 'auth-url') String authUrl, String network, String node, List<String> ips, String error, List<OverlayPeer> peers
+@JsonKey(unknownEnumValue: OverlayPhase.error) OverlayPhase state,@JsonKey(name: 'auth-url') String authUrl, String network, String node, List<String> ips, List<String> routes, String error, List<OverlayPeer> peers
 });
 
 
@@ -1187,13 +1195,14 @@ class __$OverlayStatusCopyWithImpl<$Res>
 
 /// Create a copy of OverlayStatus
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? state = null,Object? authUrl = null,Object? network = null,Object? node = null,Object? ips = null,Object? error = null,Object? peers = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? state = null,Object? authUrl = null,Object? network = null,Object? node = null,Object? ips = null,Object? routes = null,Object? error = null,Object? peers = null,}) {
   return _then(_OverlayStatus(
 state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
 as OverlayPhase,authUrl: null == authUrl ? _self.authUrl : authUrl // ignore: cast_nullable_to_non_nullable
 as String,network: null == network ? _self.network : network // ignore: cast_nullable_to_non_nullable
 as String,node: null == node ? _self.node : node // ignore: cast_nullable_to_non_nullable
 as String,ips: null == ips ? _self._ips : ips // ignore: cast_nullable_to_non_nullable
+as List<String>,routes: null == routes ? _self._routes : routes // ignore: cast_nullable_to_non_nullable
 as List<String>,error: null == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
 as String,peers: null == peers ? _self._peers : peers // ignore: cast_nullable_to_non_nullable
 as List<OverlayPeer>,

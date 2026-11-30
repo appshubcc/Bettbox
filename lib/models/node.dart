@@ -66,6 +66,7 @@ abstract class OverlayStatus with _$OverlayStatus {
     @Default('') String network,
     @Default('') String node,
     @Default([]) List<String> ips,
+    @Default([]) List<String> routes,
     @Default('') String error,
     @Default([]) List<OverlayPeer> peers,
   }) = _OverlayStatus;

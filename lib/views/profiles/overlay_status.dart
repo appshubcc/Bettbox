@@ -23,6 +23,7 @@ class _OverlayStatusViewState extends State<OverlayStatusView> {
   Timer? _timer;
   bool _loading = false;
   bool _activating = false;
+  bool _addingRules = false;
   int _seq = 0;
 
   @override
@@ -65,6 +66,19 @@ class _OverlayStatusViewState extends State<OverlayStatusView> {
       _activating = false;
       if (status != null) _status = status;
     });
+  }
+
+  Future<void> _handleAddRules() async {
+    if (_addingRules || _status.routes.isEmpty) return;
+    setState(() => _addingRules = true);
+    try {
+      await globalState.appController.addOverlayRules(
+        widget.id,
+        _status.routes,
+      );
+    } finally {
+      if (mounted) setState(() => _addingRules = false);
+    }
   }
 
   Future<void> _copy(String text) async {
@@ -202,6 +216,23 @@ class _OverlayStatusViewState extends State<OverlayStatusView> {
         _buildInfo(appLocalizations.overlayDevice, status.node),
       if (status.ips.isNotEmpty)
         _buildInfo(appLocalizations.ipAddress, status.ips.join(', ')),
+      if (status.routes.isNotEmpty) ...[
+        _buildInfo(appLocalizations.overlayRoutes, status.routes.join(', ')),
+        ListItem(
+          title: Text(
+            appLocalizations.overlayAddRoutingRules,
+            style: TextStyle(color: scheme.primary),
+          ),
+          trailing: _addingRules
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : AppIcon(Icons.add, color: scheme.primary),
+          onTap: _addingRules ? null : _handleAddRules,
+        ),
+      ],
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

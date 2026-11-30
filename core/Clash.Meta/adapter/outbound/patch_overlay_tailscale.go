@@ -4,9 +4,11 @@ package outbound
 
 import (
 	"context"
+	"sort"
 	"strings"
 
 	"github.com/metacubex/tailscale/ipn/ipnstate"
+	"github.com/metacubex/tailscale/net/tsaddr"
 )
 
 func init() {
@@ -86,6 +88,15 @@ func (t *Tailscale) overlayStatus(ctx context.Context, activated bool) OverlaySt
 	for _, ip := range status.TailscaleIPs {
 		result.IPs = append(result.IPs, ip.String())
 	}
+	acceptRoutes := false
+	if result.State == OverlayConnected {
+		result.Routes = appendOverlayRoute(result.Routes, tsaddr.CGNATRange())
+		result.Routes = appendOverlayRoute(result.Routes, tsaddr.TailscaleULARange())
+		if prefs, err := client.GetPrefs(ctx); err == nil && prefs != nil {
+			acceptRoutes = prefs.RouteAll
+		}
+	}
+	base := len(result.Routes)
 	for _, peer := range status.Peer {
 		if peer == nil || peer.ShareeNode {
 			continue
@@ -103,8 +114,14 @@ func (t *Tailscale) overlayStatus(ctx context.Context, activated bool) OverlaySt
 		if len(peer.TailscaleIPs) > 0 {
 			item.IP = peer.TailscaleIPs[0].String()
 		}
+		if acceptRoutes && result.State == OverlayConnected && peer.PrimaryRoutes != nil {
+			for _, prefix := range peer.PrimaryRoutes.AsSlice() {
+				result.Routes = appendOverlayRoute(result.Routes, prefix)
+			}
+		}
 		result.Peers = append(result.Peers, item)
 	}
+	sort.Strings(result.Routes[base:])
 	sortOverlayPeers(result.Peers)
 	return result
 }

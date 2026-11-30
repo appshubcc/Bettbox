@@ -5,6 +5,8 @@ package outbound
 import (
 	"context"
 	"errors"
+	"net/netip"
+	"sort"
 
 	ZT "github.com/metacubex/zerotier-go"
 )
@@ -86,9 +88,54 @@ func (z *ZeroTier) overlayStatus(_ context.Context, _ bool) OverlayStatus {
 		}
 	}
 	result.Network = config.Name
+	var has4, has6 bool
 	for _, address := range config.Assigned {
-		result.IPs = append(result.IPs, address.Addr().String())
+		addr := address.Addr().Unmap()
+		if addr.Is4() {
+			has4 = true
+		} else if addr.Is6() {
+			has6 = true
+		}
+		result.IPs = append(result.IPs, addr.String())
+		result.Routes = appendOverlayRoute(result.Routes, address)
 	}
+	base := len(result.Routes)
+	for _, route := range config.Routes {
+		if !route.Target.IsValid() {
+			continue
+		}
+		target := route.Target
+		if target.Addr().Is4In6() {
+			bits := target.Bits() - 96
+			if bits < 0 {
+				continue
+			}
+			target = netip.PrefixFrom(target.Addr().Unmap(), bits)
+		}
+		if (target.Addr().Is4() && !has4) || (target.Addr().Is6() && !has6) {
+			continue
+		}
+		if route.Via.IsValid() {
+			via := route.Via.Unmap()
+			if !via.IsUnspecified() {
+				if via.BitLen() != target.Addr().BitLen() || via.IsMulticast() || via.IsLoopback() {
+					continue
+				}
+				selfVia := false
+				for _, local := range config.Assigned {
+					if via == local.Addr().Unmap() {
+						selfVia = true
+						break
+					}
+				}
+				if selfVia {
+					continue
+				}
+			}
+		}
+		result.Routes = appendOverlayRoute(result.Routes, target)
+	}
+	sort.Strings(result.Routes[base:])
 	for _, peer := range runtime.node.Peers() {
 		if peer.Role != ZT.PeerRoleLeaf {
 			continue

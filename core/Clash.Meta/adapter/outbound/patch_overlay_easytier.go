@@ -4,6 +4,9 @@ package outbound
 
 import (
 	"context"
+	"net/netip"
+	"sort"
+	"strings"
 	"time"
 
 	"github.com/metacubex/mihomo/component/easytier"
@@ -88,6 +91,9 @@ func (e *EasyTier) overlayStatus(ctx context.Context, activated bool) OverlaySta
 		if ip, err := easytier.ParseNodeIPv4(info.GetIpv4Addr()); err == nil {
 			result.IPs = []string{ip.String()}
 		}
+		if prefix, err := netip.ParsePrefix(strings.TrimSpace(info.GetIpv4Addr())); err == nil {
+			result.Routes = appendOverlayRoute(result.Routes, prefix)
+		}
 	}
 	routes, err := instance.ListRoute(ctx)
 	if err != nil {
@@ -95,6 +101,7 @@ func (e *EasyTier) overlayStatus(ctx context.Context, activated bool) OverlaySta
 		return result
 	}
 	latencyFirst := e.option.LatencyFirst != nil && *e.option.LatencyFirst
+	base := len(result.Routes)
 	for _, route := range routes {
 		if route == nil || self != 0 && route.GetPeerId() == self || instanceID != "" && route.GetInstId() == instanceID {
 			continue
@@ -112,11 +119,21 @@ func (e *EasyTier) overlayStatus(ctx context.Context, activated bool) OverlaySta
 		if inet := route.GetIpv4Addr(); inet != nil && inet.GetAddress() != nil {
 			item.IP = easytier.IPv4FromUint32(inet.GetAddress().GetAddr()).String()
 		}
+		for _, cidr := range route.GetProxyCidrs() {
+			cidr = strings.TrimSpace(cidr)
+			if _, mapped, ok := strings.Cut(cidr, "->"); ok {
+				cidr = strings.TrimSpace(mapped)
+			}
+			if prefix, err := netip.ParsePrefix(cidr); err == nil {
+				result.Routes = appendOverlayRoute(result.Routes, prefix)
+			}
+		}
 		if item.Direct && latency > 0 {
 			item.Latency = int64(latency)
 		}
 		result.Peers = append(result.Peers, item)
 	}
+	sort.Strings(result.Routes[base:])
 	sortOverlayPeers(result.Peers)
 	return result
 }

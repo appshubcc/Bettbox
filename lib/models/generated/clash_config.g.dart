@@ -271,6 +271,11 @@ _ClashConfigSnippet _$ClashConfigSnippetFromJson(Map<String, dynamic> json) =>
               ?.map((e) => ProxyGroup.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
+      proxies:
+          (json['proxies'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          const [],
       rule: json['rules'] == null ? const [] : _genRule(json['rules'] as List?),
       ruleProvider: json['rule-providers'] == null
           ? const []
@@ -283,6 +288,7 @@ _ClashConfigSnippet _$ClashConfigSnippetFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$ClashConfigSnippetToJson(_ClashConfigSnippet instance) =>
     <String, dynamic>{
       'proxy-groups': instance.proxyGroups,
+      'proxies': instance.proxies,
       'rules': instance.rule,
       'rule-providers': instance.ruleProvider,
       'sub-rules': instance.subRules,

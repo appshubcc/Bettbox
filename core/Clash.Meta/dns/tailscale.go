@@ -7,6 +7,7 @@ import (
 	"sync/atomic"
 
 	D "github.com/miekg/dns"
+	"golang.org/x/exp/slices"
 )
 
 type tailscaleDNSClient struct {
@@ -21,7 +22,7 @@ type tailscaleResolverEntry struct {
 var (
 	tailscaleResolverID atomic.Uint64
 	tailscaleResolverMu sync.RWMutex
-	tailscaleResolvers  = map[string]tailscaleResolverEntry{}
+	tailscaleResolvers  = map[string][]tailscaleResolverEntry{}
 )
 
 var _ dnsClient = (*tailscaleDNSClient)(nil)
@@ -29,16 +30,21 @@ var _ dnsClient = (*tailscaleDNSClient)(nil)
 func RegisterTailscaleDnsClient(name string, client dnsClient) func() {
 	id := tailscaleResolverID.Add(1)
 	tailscaleResolverMu.Lock()
-	tailscaleResolvers[name] = tailscaleResolverEntry{
+	tailscaleResolvers[name] = append(tailscaleResolvers[name], tailscaleResolverEntry{
 		id:     id,
 		client: client,
-	}
+	})
 	tailscaleResolverMu.Unlock()
 
 	return func() {
 		tailscaleResolverMu.Lock()
-		if entry, ok := tailscaleResolvers[name]; ok && entry.id == id {
+		entries := slices.DeleteFunc(tailscaleResolvers[name], func(entry tailscaleResolverEntry) bool {
+			return entry.id == id
+		})
+		if len(entries) == 0 {
 			delete(tailscaleResolvers, name)
+		} else {
+			tailscaleResolvers[name] = entries
 		}
 		tailscaleResolverMu.Unlock()
 	}
@@ -54,9 +60,13 @@ func (c *tailscaleDNSClient) Address() string {
 
 func (c *tailscaleDNSClient) ExchangeContext(ctx context.Context, m *D.Msg) (*D.Msg, error) {
 	tailscaleResolverMu.RLock()
-	entry, ok := tailscaleResolvers[c.name]
+	entries := tailscaleResolvers[c.name]
+	var entry tailscaleResolverEntry
+	if len(entries) > 0 {
+		entry = entries[len(entries)-1]
+	}
 	tailscaleResolverMu.RUnlock()
-	if !ok || entry.client == nil {
+	if entry.client == nil {
 		return nil, fmt.Errorf("proxy %q does not provide Tailscale DNS", c.name)
 	}
 	return entry.client.ExchangeContext(ctx, m)

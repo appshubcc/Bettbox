@@ -54,6 +54,11 @@ class _OverrideProfileViewState extends State<OverrideProfileView> {
                 overrideData: overrideData,
                 managed: managed,
                 sharedRules: {for (final rule in sharedRules) rule.id},
+                nodes: globalState.appController.ruleNodeTargets(
+                  widget.profileId,
+                  snippet,
+                  managed: managed,
+                ),
               ),
             );
       });
@@ -839,6 +844,7 @@ class AddRuleDialog extends StatefulWidget {
   final Rule? rule;
   final bool? shared;
   final Metadata? metadata;
+  final List<String> nodes;
 
   const AddRuleDialog({
     super.key,
@@ -846,6 +852,7 @@ class AddRuleDialog extends StatefulWidget {
     this.rule,
     this.shared,
     this.metadata,
+    this.nodes = const [],
   });
 
   @override
@@ -884,6 +891,7 @@ class _AddRuleDialogState extends State<AddRuleDialog>
       ...widget.snippet.proxyGroups
           .map((item) => item.name)
           .where((name) => name != 'GLOBAL'),
+      ...widget.nodes,
       ...RuleTarget.values.map((item) => item.name),
     ];
     _ruleProviderItems = [

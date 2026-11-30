@@ -1336,6 +1336,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "overlayNeedsApproval": MessageLookupByLibrary.simpleMessage("等待管理員核准"),
     "overlayNeedsLogin": MessageLookupByLibrary.simpleMessage("需要登入"),
     "overlayOffline": MessageLookupByLibrary.simpleMessage("離線"),
+    "overlayOnline": MessageLookupByLibrary.simpleMessage("線上"),
     "overlayPeers": MessageLookupByLibrary.simpleMessage("對端裝置"),
     "overlayRelay": MessageLookupByLibrary.simpleMessage("中繼"),
     "overlayRoutingTip": MessageLookupByLibrary.simpleMessage(
@@ -1344,6 +1345,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "overlayStarting": MessageLookupByLibrary.simpleMessage("連線中"),
     "overlayStatus": MessageLookupByLibrary.simpleMessage("組網狀態"),
     "overlayUnloaded": MessageLookupByLibrary.simpleMessage("未載入，儲存並注入後生效"),
+    "overlayUnsupported": MessageLookupByLibrary.simpleMessage("僅標準版支援"),
     "override": MessageLookupByLibrary.simpleMessage("覆寫"),
     "overrideDesc": MessageLookupByLibrary.simpleMessage("覆寫代理相關配置"),
     "overrideDestination": MessageLookupByLibrary.simpleMessage("覆蓋目標地址"),

@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"os"
 	"path"
 	"path/filepath"
@@ -13,6 +14,8 @@ import (
 	"github.com/metacubex/mihomo/adapter/outbound"
 	"github.com/metacubex/mihomo/common/utils"
 	"github.com/metacubex/mihomo/constant"
+	"github.com/metacubex/mihomo/constant/provider"
+	"github.com/metacubex/mihomo/log"
 	"github.com/metacubex/mihomo/tunnel"
 )
 
@@ -25,6 +28,8 @@ const (
 
 var overlayTypes = map[string]bool{"tailscale": true, "zerotier": true, "easytier": true}
 
+var errOverlayUnsupported = errors.New("overlay node is not supported by this build")
+
 type overlayStatusParams struct {
 	ID       string `json:"id"`
 	Activate bool   `json:"activate"`
@@ -35,8 +40,11 @@ func isOverlayProxy(mapping map[string]any) bool {
 	return overlayTypes[strings.ToLower(kind)]
 }
 
-func overlayStateDir(id string) string {
-	return path.Join(overlayDir, id)
+func overlayStateDir(id string) (string, bool) {
+	if id == "" || id == "." || strings.ContainsAny(id, `/\`) || !filepath.IsLocal(id) {
+		return "", false
+	}
+	return path.Join(overlayDir, id), true
 }
 
 func probeOverlayProxy(mapping map[string]any) error {
@@ -54,11 +62,46 @@ func probeOverlayProxy(mapping map[string]any) error {
 	return nil
 }
 
+func overlayProxies(proxies map[string]constant.Proxy, providers map[string]provider.ProxyProvider) []constant.Proxy {
+	var result []constant.Proxy
+	seen := map[constant.ProxyAdapter]bool{}
+	collect := func(proxy constant.Proxy) {
+		adapter := proxy.Adapter()
+		if outbound.OverlayStateDir(adapter) == "" || seen[adapter] {
+			return
+		}
+		seen[adapter] = true
+		result = append(result, proxy)
+	}
+	for _, proxy := range proxies {
+		collect(proxy)
+	}
+	for _, pr := range providers {
+		for _, proxy := range pr.Proxies() {
+			collect(proxy)
+		}
+	}
+	return result
+}
+
+func closeOverlays(proxies map[string]constant.Proxy, providers map[string]provider.ProxyProvider) {
+	for _, proxy := range overlayProxies(proxies, providers) {
+		_ = proxy.Adapter().Close()
+	}
+}
+
+func resetOverlays(proxies map[string]constant.Proxy, providers map[string]provider.ProxyProvider) {
+	for _, proxy := range overlayProxies(proxies, providers) {
+		outbound.ResetOverlay(proxy.Adapter())
+	}
+}
+
 func findOverlayProxy(id string) (constant.Proxy, bool) {
-	if id == "" {
+	stateDir, ok := overlayStateDir(id)
+	if !ok {
 		return nil, false
 	}
-	dir := constant.Path.Resolve(overlayStateDir(id))
+	dir := constant.Path.Resolve(stateDir)
 	for _, proxy := range tunnel.Proxies() {
 		if outbound.OverlayStateDir(proxy.Adapter()) == dir {
 			return proxy, true
@@ -73,7 +116,11 @@ func handleGetOverlayStatus(data string) string {
 	if err := json.Unmarshal([]byte(data), &params); err == nil {
 		if proxy, ok := findOverlayProxy(params.ID); ok {
 			ctx, cancel := context.WithTimeout(context.Background(), overlayTimeout)
-			status, _ = outbound.GetOverlayStatus(ctx, proxy.Adapter(), params.Activate)
+			if params.Activate {
+				status, _ = outbound.ActivateOverlay(ctx, proxy.Adapter())
+			} else {
+				status, _ = outbound.GetOverlayStatus(ctx, proxy.Adapter())
+			}
 			cancel()
 		}
 	}
@@ -99,17 +146,17 @@ func handlePruneOverlay(data string) string {
 		return err.Error()
 	}
 	used := map[string]bool{}
-	for _, proxy := range tunnel.Proxies() {
-		if dir := outbound.OverlayStateDir(proxy.Adapter()); dir != "" {
-			used[dir] = true
-		}
+	for _, proxy := range overlayProxies(tunnel.Proxies(), tunnel.Providers()) {
+		used[outbound.OverlayStateDir(proxy.Adapter())] = true
 	}
 	for _, entry := range entries {
 		dir := filepath.Join(root, entry.Name())
 		if keep[entry.Name()] || used[dir] {
 			continue
 		}
-		_ = os.RemoveAll(dir)
+		if err := os.RemoveAll(dir); err != nil {
+			log.Warnln("[APP] remove overlay state %s: %v", entry.Name(), err)
+		}
 	}
 	return ""
 }

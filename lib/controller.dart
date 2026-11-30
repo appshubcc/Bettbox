@@ -63,6 +63,7 @@ class AppController {
   int _coreGeneration = 0;
   int _setupGeneration = 0;
   String? _loadedProfileId;
+  String? _prunedOverlay;
   final Set<String> _updatingProfileIds = {};
   final Lock _bundleLock = Lock();
   final Set<String> _pendingBundleIds = {};
@@ -444,11 +445,22 @@ class AppController {
     );
     _setupGeneration = _coreGeneration;
     await globalState.commitColdStartScript(currentProfile.id);
-    await clashCore.pruneOverlay([
+    _pruneOverlay();
+    return true;
+  }
+
+  void _pruneOverlay() {
+    final ids = [
       for (final node in _ref.read(nodesProvider))
         if (node.isOverlay) node.id,
-    ]);
-    return true;
+    ];
+    final key = ids.join(',');
+    if (key == _prunedOverlay) return;
+    unawaited(
+      clashCore
+          .pruneOverlay(ids)
+          .then<void>((_) => _prunedOverlay = key, onError: (_) {}),
+    );
   }
 
   void _applyGlobalSelection(String global) {
@@ -942,6 +954,7 @@ class AppController {
     final res = await clashCore.parseNodes(text);
     final proxies = res['proxies'];
     if (proxies is! List || proxies.isEmpty) {
+      if (res['unsupported'] == true) throw appLocalizations.overlayUnsupported;
       final error = res['error']?.toString() ?? '';
       throw error.isEmpty ? appLocalizations.nodeImportEmpty : error;
     }
@@ -2797,11 +2810,12 @@ class AppController {
   }
 
   Future<void> handleAddOrUpdate(WidgetRef ref, [Rule? rule]) async {
-    final (managed, shared) = ref.read(
+    final (managed, shared, nodes) = ref.read(
       profileOverrideStateProvider.select(
         (state) => (
           state.managed,
           rule != null && state.sharedRules.contains(rule.id),
+          state.nodes,
         ),
       ),
     );
@@ -2810,6 +2824,7 @@ class AppController {
           child: AddRuleDialog(
             rule: rule,
             shared: managed ? shared : null,
+            nodes: nodes,
             snippet: ref.read(
               profileOverrideStateProvider.select((state) => state.snippet!),
             ),
@@ -2844,6 +2859,33 @@ class AppController {
     });
   }
 
+  List<String> ruleNodeTargets(
+    String profileId,
+    ClashConfigSnippet snippet, {
+    required bool managed,
+  }) {
+    final used = {
+      ...snippet.proxies,
+      for (final group in snippet.proxyGroups) group.name,
+      ...RuleTarget.values.map((item) => item.name),
+      'REJECT-DROP',
+      'COMPATIBLE',
+      'PASS',
+      'GLOBAL',
+    };
+    final targets = <String>[];
+    for (final node in _ref.read(nodesProvider)) {
+      if (!node.activeOf(profileId, managed: managed)) continue;
+      var name = node.name;
+      for (var index = 2; used.contains(name); index++) {
+        name = '${node.name} $index';
+      }
+      used.add(name);
+      targets.add(name);
+    }
+    return targets;
+  }
+
   Future<void> handleQuickAddRule(Metadata metadata) async {
     final profile = _ref.read(currentProfileProvider);
     if (profile == null) {
@@ -2864,6 +2906,7 @@ class AppController {
             snippet: snippet,
             metadata: metadata,
             shared: managed ? true : null,
+            nodes: ruleNodeTargets(profile.id, snippet, managed: managed),
           ),
         );
     if (result == null) return;

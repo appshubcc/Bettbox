@@ -348,9 +348,11 @@ func validateProfileContent(data []byte, ageSecretKey string) string {
 		age.SetGlobalSecretKeys(ageSecretKey)
 		defer age.SetGlobalSecretKeys()
 	}
-	if _, err := config.Parse(patchYamlShortID(patchJsonSlashEscapes(data))); err != nil {
+	cfg, err := config.Parse(patchYamlShortID(patchJsonSlashEscapes(data)))
+	if err != nil {
 		return err.Error()
 	}
+	closeOverlays(cfg.Proxies, cfg.Providers)
 	return ""
 }
 

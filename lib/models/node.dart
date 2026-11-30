@@ -48,6 +48,7 @@ abstract class OverlayPeer with _$OverlayPeer {
     @Default('') String ip,
     @Default(false) bool online,
     @Default(false) bool direct,
+    @Default(false) bool relay,
     @Default(0) int latency,
   }) = _OverlayPeer;
 
@@ -92,7 +93,7 @@ extension ProxyNodeExt on ProxyNode {
   }
 
   bool activeOf(String profileId, {required bool managed}) =>
-      enable && bindingOf(profileId, managed: managed) != null;
+      enable && isSupported && bindingOf(profileId, managed: managed) != null;
 
   Map<String, dynamic>? patchOf(String profileId, {required bool managed}) {
     final binding = bindingOf(profileId, managed: managed);

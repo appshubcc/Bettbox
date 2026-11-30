@@ -1795,6 +1795,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "overlayNeedsLogin": MessageLookupByLibrary.simpleMessage("نیاز به ورود"),
     "overlayOffline": MessageLookupByLibrary.simpleMessage("آفلاین"),
+    "overlayOnline": MessageLookupByLibrary.simpleMessage("آنلاین"),
     "overlayPeers": MessageLookupByLibrary.simpleMessage("همتایان"),
     "overlayRelay": MessageLookupByLibrary.simpleMessage("رله"),
     "overlayRoutingTip": MessageLookupByLibrary.simpleMessage(
@@ -1804,6 +1805,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "overlayStatus": MessageLookupByLibrary.simpleMessage("وضعیت شبکه"),
     "overlayUnloaded": MessageLookupByLibrary.simpleMessage(
       "بارگذاری نشده، پس از ذخیره و تزریق اعمال می‌شود",
+    ),
+    "overlayUnsupported": MessageLookupByLibrary.simpleMessage(
+      "فقط در نسخهٔ استاندارد پشتیبانی می‌شود",
     ),
     "override": MessageLookupByLibrary.simpleMessage("اورراید"),
     "overrideDesc": MessageLookupByLibrary.simpleMessage(

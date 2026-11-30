@@ -54,6 +54,9 @@ func getProxyConfig(params *ProxyConfigParams) (*ProxyConfigResult, error) {
 		return nil, err
 	}
 	delete(mapping, "dialer-proxy")
+	if isOverlayProxy(mapping) {
+		delete(mapping, "state-dir")
+	}
 	content, err := proxyMappingYaml(mapping)
 	if err != nil {
 		return nil, err

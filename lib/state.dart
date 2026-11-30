@@ -1310,6 +1310,11 @@ class GlobalState {
         return <String, dynamic>{
           for (final key in _profileSnippetKeys)
             if (decoded.containsKey(key)) key: decoded[key],
+          if (decoded['proxies'] case final List<Object?> proxies)
+            'proxies': [
+              for (final proxy in proxies)
+                if (proxy case {'name': final String name}) name,
+            ],
         };
       });
     } finally {

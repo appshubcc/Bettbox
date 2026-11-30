@@ -1347,6 +1347,8 @@
   "overlayPeers": "ピア",
   "overlayRelay": "リレー",
   "overlayOffline": "オフライン",
+  "overlayOnline": "オンライン",
+  "overlayUnsupported": "Standard 版でのみ対応しています",
   "overlayRoutingTip": "このネットワーク内のデバイスにアクセスするには、そのアドレスをこのノードへ送るルールを追加してください",
   "overlayUnloaded": "未読み込み、保存して注入すると有効になります",
   "overlayIdle": "未起動、初回使用時に自動接続",

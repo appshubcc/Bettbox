@@ -622,7 +622,7 @@ $NodeBindingCopyWith<$Res> get managed {
 /// @nodoc
 mixin _$OverlayPeer {
 
- String get name; String get ip; bool get online; bool get direct; int get latency;
+ String get name; String get ip; bool get online; bool get direct; bool get relay; int get latency;
 /// Create a copy of OverlayPeer
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -636,20 +636,20 @@ $OverlayPeerCopyWith<OverlayPeer> get copyWith => _$OverlayPeerCopyWithImpl<Over
 @override
 bool operator ==(Object other) {
   final _this = this as OverlayPeer;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OverlayPeer&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.ip, _this.ip) || other.ip == _this.ip)&&(identical(other.online, _this.online) || other.online == _this.online)&&(identical(other.direct, _this.direct) || other.direct == _this.direct)&&(identical(other.latency, _this.latency) || other.latency == _this.latency));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OverlayPeer&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.ip, _this.ip) || other.ip == _this.ip)&&(identical(other.online, _this.online) || other.online == _this.online)&&(identical(other.direct, _this.direct) || other.direct == _this.direct)&&(identical(other.relay, _this.relay) || other.relay == _this.relay)&&(identical(other.latency, _this.latency) || other.latency == _this.latency));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as OverlayPeer;
-  return Object.hash(runtimeType,_this.name,_this.ip,_this.online,_this.direct,_this.latency);
+  return Object.hash(runtimeType,_this.name,_this.ip,_this.online,_this.direct,_this.relay,_this.latency);
 }
 
 @override
 String toString() {
   final _this = this as OverlayPeer;
-  return 'OverlayPeer(name: ${_this.name}, ip: ${_this.ip}, online: ${_this.online}, direct: ${_this.direct}, latency: ${_this.latency})';
+  return 'OverlayPeer(name: ${_this.name}, ip: ${_this.ip}, online: ${_this.online}, direct: ${_this.direct}, relay: ${_this.relay}, latency: ${_this.latency})';
 }
 
 
@@ -660,7 +660,7 @@ abstract mixin class $OverlayPeerCopyWith<$Res>  {
   factory $OverlayPeerCopyWith(OverlayPeer value, $Res Function(OverlayPeer) _then) = _$OverlayPeerCopyWithImpl;
 @useResult
 $Res call({
- String name, String ip, bool online, bool direct, int latency
+ String name, String ip, bool online, bool direct, bool relay, int latency
 });
 
 
@@ -677,12 +677,13 @@ class _$OverlayPeerCopyWithImpl<$Res>
 
 /// Create a copy of OverlayPeer
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? ip = null,Object? online = null,Object? direct = null,Object? latency = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? ip = null,Object? online = null,Object? direct = null,Object? relay = null,Object? latency = null,}) {
   return _then(OverlayPeer(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,ip: null == ip ? _self.ip : ip // ignore: cast_nullable_to_non_nullable
 as String,online: null == online ? _self.online : online // ignore: cast_nullable_to_non_nullable
 as bool,direct: null == direct ? _self.direct : direct // ignore: cast_nullable_to_non_nullable
+as bool,relay: null == relay ? _self.relay : relay // ignore: cast_nullable_to_non_nullable
 as bool,latency: null == latency ? _self.latency : latency // ignore: cast_nullable_to_non_nullable
 as int,
   ));
@@ -769,10 +770,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  String ip,  bool online,  bool direct,  int latency)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  String ip,  bool online,  bool direct,  bool relay,  int latency)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _OverlayPeer() when $default != null:
-return $default(_that.name,_that.ip,_that.online,_that.direct,_that.latency);case _:
+return $default(_that.name,_that.ip,_that.online,_that.direct,_that.relay,_that.latency);case _:
   return orElse();
 
 }
@@ -790,10 +791,10 @@ return $default(_that.name,_that.ip,_that.online,_that.direct,_that.latency);cas
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  String ip,  bool online,  bool direct,  int latency)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  String ip,  bool online,  bool direct,  bool relay,  int latency)  $default,) {final _that = this;
 switch (_that) {
 case _OverlayPeer():
-return $default(_that.name,_that.ip,_that.online,_that.direct,_that.latency);case _:
+return $default(_that.name,_that.ip,_that.online,_that.direct,_that.relay,_that.latency);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -810,10 +811,10 @@ return $default(_that.name,_that.ip,_that.online,_that.direct,_that.latency);cas
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  String ip,  bool online,  bool direct,  int latency)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  String ip,  bool online,  bool direct,  bool relay,  int latency)?  $default,) {final _that = this;
 switch (_that) {
 case _OverlayPeer() when $default != null:
-return $default(_that.name,_that.ip,_that.online,_that.direct,_that.latency);case _:
+return $default(_that.name,_that.ip,_that.online,_that.direct,_that.relay,_that.latency);case _:
   return null;
 
 }
@@ -825,13 +826,14 @@ return $default(_that.name,_that.ip,_that.online,_that.direct,_that.latency);cas
 @JsonSerializable()
 
 class _OverlayPeer implements OverlayPeer {
-  const _OverlayPeer({this.name = '', this.ip = '', this.online = false, this.direct = false, this.latency = 0});
+  const _OverlayPeer({this.name = '', this.ip = '', this.online = false, this.direct = false, this.relay = false, this.latency = 0});
   factory _OverlayPeer.fromJson(Map<String, dynamic> json) => _$OverlayPeerFromJson(json);
 
 @override@JsonKey() final  String name;
 @override@JsonKey() final  String ip;
 @override@JsonKey() final  bool online;
 @override@JsonKey() final  bool direct;
+@override@JsonKey() final  bool relay;
 @override@JsonKey() final  int latency;
 
 /// Create a copy of OverlayPeer
@@ -847,18 +849,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OverlayPeer&&(identical(other.name, name) || other.name == name)&&(identical(other.ip, ip) || other.ip == ip)&&(identical(other.online, online) || other.online == online)&&(identical(other.direct, direct) || other.direct == direct)&&(identical(other.latency, latency) || other.latency == latency));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OverlayPeer&&(identical(other.name, name) || other.name == name)&&(identical(other.ip, ip) || other.ip == ip)&&(identical(other.online, online) || other.online == online)&&(identical(other.direct, direct) || other.direct == direct)&&(identical(other.relay, relay) || other.relay == relay)&&(identical(other.latency, latency) || other.latency == latency));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,name,ip,online,direct,latency);
+    return Object.hash(runtimeType,name,ip,online,direct,relay,latency);
 }
 
 @override
 String toString() {
-    return 'OverlayPeer(name: $name, ip: $ip, online: $online, direct: $direct, latency: $latency)';
+    return 'OverlayPeer(name: $name, ip: $ip, online: $online, direct: $direct, relay: $relay, latency: $latency)';
 }
 
 
@@ -869,7 +871,7 @@ abstract mixin class _$OverlayPeerCopyWith<$Res> implements $OverlayPeerCopyWith
   factory _$OverlayPeerCopyWith(_OverlayPeer value, $Res Function(_OverlayPeer) _then) = __$OverlayPeerCopyWithImpl;
 @override @useResult
 $Res call({
- String name, String ip, bool online, bool direct, int latency
+ String name, String ip, bool online, bool direct, bool relay, int latency
 });
 
 
@@ -886,12 +888,13 @@ class __$OverlayPeerCopyWithImpl<$Res>
 
 /// Create a copy of OverlayPeer
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? ip = null,Object? online = null,Object? direct = null,Object? latency = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? ip = null,Object? online = null,Object? direct = null,Object? relay = null,Object? latency = null,}) {
   return _then(_OverlayPeer(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,ip: null == ip ? _self.ip : ip // ignore: cast_nullable_to_non_nullable
 as String,online: null == online ? _self.online : online // ignore: cast_nullable_to_non_nullable
 as bool,direct: null == direct ? _self.direct : direct // ignore: cast_nullable_to_non_nullable
+as bool,relay: null == relay ? _self.relay : relay // ignore: cast_nullable_to_non_nullable
 as bool,latency: null == latency ? _self.latency : latency // ignore: cast_nullable_to_non_nullable
 as int,
   ));

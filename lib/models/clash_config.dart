@@ -581,6 +581,7 @@ List<SubRule> _genSubRules(Map<dynamic, dynamic> json) {
 abstract class ClashConfigSnippet with _$ClashConfigSnippet {
   const factory ClashConfigSnippet({
     @Default([]) @JsonKey(name: 'proxy-groups') List<ProxyGroup> proxyGroups,
+    @Default([]) List<String> proxies,
     @JsonKey(fromJson: _genRule, name: 'rules') @Default([]) List<Rule> rule,
     @JsonKey(name: 'rule-providers', fromJson: _genRuleProviders)
     @Default([])

@@ -1347,6 +1347,8 @@
   "overlayPeers": "對端裝置",
   "overlayRelay": "中繼",
   "overlayOffline": "離線",
+  "overlayOnline": "線上",
+  "overlayUnsupported": "僅標準版支援",
   "overlayRoutingTip": "存取組網內的裝置時，需新增規則將其位址指向此節點",
   "overlayUnloaded": "未載入，儲存並注入後生效",
   "overlayIdle": "未啟動，首次使用時自動連線",

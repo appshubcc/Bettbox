@@ -138,6 +138,7 @@ func handleStartTun(fd int, callback unsafe.Pointer) bool {
 		}
 		tunHandler.Store(handler)
 		initTunHook()
+		resetOverlays(tunnel.Proxies(), tunnel.Providers())
 		tunListener, _ := t.Start(fd, currentConfig.General.Tun.Device, currentConfig.General.Tun.Stack, currentConfig.General.Tun.DisableICMPForwarding, uint32(currentConfig.General.Tun.MTU), currentConfig.General.IPv6, currentConfig.General.Tun.CongestionController)
 		if tunListener == nil {
 			tunHandler.Store(nil)

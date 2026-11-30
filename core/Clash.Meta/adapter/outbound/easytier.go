@@ -50,6 +50,7 @@ type EasyTier struct {
 	mu         sync.Mutex
 	host       *corehost.Host
 	instance   *corehost.Instance
+	loopErr    error
 	unregister func()
 }
 
@@ -230,6 +231,9 @@ func (e *EasyTier) loop() {
 			return
 		}
 		err := e.init()
+		e.mu.Lock()
+		e.loopErr = err
+		e.mu.Unlock()
 		if err != nil {
 			log.Warnln("[EasyTier](%s) start failed: %v; retry in %s", e.Name(), err, backoff)
 			_ = e.shutdown()

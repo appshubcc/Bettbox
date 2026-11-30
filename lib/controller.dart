@@ -35,6 +35,7 @@ import 'common/common.dart';
 import 'common/dav_client.dart';
 import 'common/profile_recovery.dart';
 import 'models/models.dart';
+import 'views/config/network.dart' show showVpnRestartTip;
 import 'views/profiles/override_profile.dart';
 import 'views/proxies/common.dart' show cancelDelayTests, delayTest;
 
@@ -2859,7 +2860,7 @@ class AppController {
     });
   }
 
-  List<String> ruleNodeTargets(
+  Map<String, String> _ruleNodeTargetMap(
     String profileId,
     ClashConfigSnippet snippet, {
     required bool managed,
@@ -2873,7 +2874,7 @@ class AppController {
       'PASS',
       'GLOBAL',
     };
-    final targets = <String>[];
+    final targets = <String, String>{};
     for (final node in _ref.read(nodesProvider)) {
       if (!node.activeOf(profileId, managed: managed)) continue;
       var name = node.name;
@@ -2881,9 +2882,96 @@ class AppController {
         name = '${node.name} $index';
       }
       used.add(name);
-      targets.add(name);
+      targets[node.id] = name;
     }
     return targets;
+  }
+
+  List<String> ruleNodeTargets(
+    String profileId,
+    ClashConfigSnippet snippet, {
+    required bool managed,
+  }) =>
+      _ruleNodeTargetMap(profileId, snippet, managed: managed).values.toList();
+
+  Future<void> addOverlayRules(String nodeId, List<String> routes) async {
+    if (routes.isEmpty) return;
+    final profile = _ref.read(currentProfileProvider);
+    if (profile == null) {
+      globalState.showNotifier(appLocalizations.nullProfileDesc);
+      return;
+    }
+    final snippet = await safeRun(
+      () async => ClashConfigSnippet.fromJson(
+        await globalState.getProfileSnippet(profile.id, effective: true),
+      ),
+      needLoading: true,
+    );
+    if (snippet == null) return;
+    final current = _ref.read(profilesProvider).getProfile(profile.id);
+    if (current == null) return;
+    final managed = current.isManaged;
+    final target = _ruleNodeTargetMap(
+      current.id,
+      snippet,
+      managed: managed,
+    )[nodeId];
+    if (target == null) {
+      globalState.showNotifier(appLocalizations.overlayUnloaded);
+      return;
+    }
+    final existing = managed
+        ? _ref.read(managedSettingProvider).rules
+        : current.overrideData.rule.rules;
+    final covered = <String>{
+      for (final rule in existing)
+        if (ParsedRule.parseString(rule.value)
+            case ParsedRule(
+              ruleAction: RuleAction.IP_CIDR || RuleAction.IP_CIDR6,
+              src: false,
+              ruleTarget: final ruleTarget,
+              content: final content?,
+            )
+            when ruleTarget == target)
+          content,
+    };
+    final added = [
+      for (final route in routes)
+        if (covered.add(route)) Rule.value('IP-CIDR,$route,$target,no-resolve'),
+    ];
+    if (added.isEmpty && (managed || current.overrideData.enable)) {
+      globalState.showNotifier(appLocalizations.overlayRulesExist);
+      return;
+    }
+    if (managed) {
+      _ref
+          .read(managedSettingProvider.notifier)
+          .updateState(
+            (state) => state.copyWith(rules: [...added, ...state.rules]),
+          );
+    } else {
+      _ref.read(profilesProvider.notifier).updateProfile(current.id, (state) {
+        final overrideData = state.overrideData;
+        return state.copyWith(
+          overrideData: overrideData.copyWith(
+            enable: true,
+            rule: overrideData.rule.updateRules(
+              (rules) => [...added, ...rules],
+            ),
+          ),
+        );
+      });
+    }
+    setupClashConfigDebounce();
+    if (showVpnRestartTip(_ref)) return;
+    globalState.showNotifier(
+      managed ? appLocalizations.ruleAdded : appLocalizations.nonManagedRuleTip,
+      actionLabel: appLocalizations.view,
+      onAction: () {
+        if (!context.mounted) return;
+        BaseNavigator.push(context, OverrideProfileView(profileId: current.id));
+      },
+    );
   }
 
   Future<void> handleQuickAddRule(Metadata metadata) async {

@@ -43,6 +43,8 @@ class EditorPage extends ConsumerStatefulWidget {
   final bool readOnly;
   final bool delayedFocus;
   final bool simple;
+  final bool allowSaveUnmodified;
+  final VoidCallback? onHelp;
   final Function(BuildContext context, String title, String content)? onSave;
   final Future<bool> Function(BuildContext context)? onReset;
   final Future<bool> Function(
@@ -63,6 +65,8 @@ class EditorPage extends ConsumerStatefulWidget {
     this.readOnly = false,
     this.delayedFocus = false,
     this.simple = false,
+    this.allowSaveUnmodified = false,
+    this.onHelp,
     this.onSave,
     this.onReset,
     this.onPop,
@@ -296,7 +300,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
     if (widget.readOnly || widget.simple) return;
     final controller = _controller;
     if (_isLoading || controller == null) return;
-    final isNewScript = widget.title.isEmpty;
+    final isNewScript = widget.title.isEmpty || widget.allowSaveUnmodified;
     if (!isNewScript && !_isModified && _titleController.text == widget.title) {
       return;
     }
@@ -645,6 +649,36 @@ class _EditorPageState extends ConsumerState<EditorPage> {
     ];
   }
 
+  Widget _buildTitleField(BuildContext context, bool readOnly) {
+    return TvTextField(
+      focusNode: _titleFocusNode,
+      builder: (tv) => TextField(
+        focusNode: tv.focusNode,
+        readOnly: tv.readOnly,
+        showCursor: tv.showCursor,
+        enabled: widget.titleEditable && !readOnly,
+        controller: _titleController,
+        textInputAction: TextInputAction.next,
+        onSubmitted: (_) {
+          _saveButtonFocusNode.requestFocus();
+        },
+        decoration: InputDecoration(
+          filled: false,
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          disabledBorder: InputBorder.none,
+          errorBorder: InputBorder.none,
+          focusedErrorBorder: InputBorder.none,
+          contentPadding: EdgeInsets.zero,
+          hintText: appLocalizations.unnamed,
+        ),
+        style: context.textTheme.titleLarge,
+        autofocus: false,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isMobileView = ref.watch(isMobileViewProvider);
@@ -658,7 +692,8 @@ class _EditorPageState extends ConsumerState<EditorPage> {
       onPop: () async {
         if (globalState.isAndroidTV &&
             (_editorHasFocus || _titleFocusNode.hasFocus)) {
-          final isNewScript = widget.title.isEmpty;
+          final isNewScript =
+              widget.title.isEmpty || widget.allowSaveUnmodified;
           final hasChanges =
               isNewScript ||
               _isModified ||
@@ -710,37 +745,43 @@ class _EditorPageState extends ConsumerState<EditorPage> {
           child: CommonScaffold(
             scrollEdgeFade: false,
             appBar: AppBar(
-              title: TvTextField(
-                focusNode: _titleFocusNode,
-                builder: (tv) => TextField(
-                  focusNode: tv.focusNode,
-                  readOnly: tv.readOnly,
-                  showCursor: tv.showCursor,
-                  enabled: widget.titleEditable && !readOnly,
-                  controller: _titleController,
-                  textInputAction: TextInputAction.next,
-                  onSubmitted: (_) {
-                    _saveButtonFocusNode.requestFocus();
-                  },
-                  decoration: InputDecoration(
-                    filled: false,
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    disabledBorder: InputBorder.none,
-                    errorBorder: InputBorder.none,
-                    focusedErrorBorder: InputBorder.none,
-                    contentPadding: EdgeInsets.zero,
-                    hintText: appLocalizations.unnamed,
-                  ),
-                  style: context.textTheme.titleLarge,
-                  autofocus: false,
+              title: switch (widget.onHelp) {
+                null => _buildTitleField(context, readOnly),
+                final onHelp => Row(
+                  mainAxisSize: widget.titleEditable
+                      ? MainAxisSize.max
+                      : MainAxisSize.min,
+                  children: [
+                    if (widget.titleEditable)
+                      Expanded(child: _buildTitleField(context, readOnly))
+                    else
+                      Flexible(
+                        child: EmojiText(
+                          widget.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.textTheme.titleLarge,
+                        ),
+                      ),
+                    const SizedBox(width: 4),
+                    IconButton(
+                      onPressed: onHelp,
+                      visualDensity: VisualDensity.compact,
+                      tooltip: appLocalizations.overlayHelp,
+                      icon: AppIcon(
+                        Icons.help_outline_rounded,
+                        size: 22,
+                        color: context.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ),
-              ),
+              },
               actions: genActions(context, [
                 if (widget.onSave != null && !readOnly)
                   _wrapTitleController(() {
-                    final isNewScript = widget.title.isEmpty;
+                    final isNewScript =
+                        widget.title.isEmpty || widget.allowSaveUnmodified;
                     final canSave =
                         !_isLoading &&
                         (isNewScript ||

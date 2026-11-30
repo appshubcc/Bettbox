@@ -405,6 +405,9 @@ class EditNodeViewState extends ConsumerState<EditNodeView> {
       EditorPage(
         title: current.name,
         content: nodeToYaml(current.proxy),
+        onHelp: current.isOverlay
+            ? () => showOverlayHelp(current.type.toLowerCase())
+            : null,
         onSave: (editorContext, _, content) async {
           final node = await globalState.appController.safeRun(
             () => globalState.appController.updateNodeProxy(current, content),

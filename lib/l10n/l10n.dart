@@ -11604,6 +11604,211 @@ class AppLocalizations {
   String get overlayError {
     return Intl.message('Error', name: 'overlayError', desc: '', args: []);
   }
+
+  /// `Network routes`
+  String get overlayRoutes {
+    return Intl.message(
+      'Network routes',
+      name: 'overlayRoutes',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Add routing rules`
+  String get overlayAddRoutingRules {
+    return Intl.message(
+      'Add routing rules',
+      name: 'overlayAddRoutingRules',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Routing rules already exist`
+  String get overlayRulesExist {
+    return Intl.message(
+      'Routing rules already exist',
+      name: 'overlayRulesExist',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Guide`
+  String get overlayHelp {
+    return Intl.message('Guide', name: 'overlayHelp', desc: '', args: []);
+  }
+
+  /// `{name} Guide`
+  String overlayHelpTitle(Object name) {
+    return Intl.message(
+      '$name Guide',
+      name: 'overlayHelpTitle',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `Save, then tap Connect in Network status (auth-key can be left blank)`
+  String get overlayHelpTailscale1 {
+    return Intl.message(
+      'Save, then tap Connect in Network status (auth-key can be left blank)',
+      name: 'overlayHelpTailscale1',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tap Sign in to authorize in your browser; approve the device in the admin console if required`
+  String get overlayHelpTailscale2 {
+    return Intl.message(
+      'Tap Sign in to authorize in your browser; approve the device in the admin console if required',
+      name: 'overlayHelpTailscale2',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Once connected, tap Add routing rules to route Tailnet subnets to this node`
+  String get overlayHelpTailscale3 {
+    return Intl.message(
+      'Once connected, tap Add routing rules to route Tailnet subnets to this node',
+      name: 'overlayHelpTailscale3',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter the 16-character network ID, save, then tap Connect in Network status`
+  String get overlayHelpZerotier1 {
+    return Intl.message(
+      'Enter the 16-character network ID, save, then tap Connect in Network status',
+      name: 'overlayHelpZerotier1',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `For private networks, authorize the shown device ID in the ZeroTier console`
+  String get overlayHelpZerotier2 {
+    return Intl.message(
+      'For private networks, authorize the shown device ID in the ZeroTier console',
+      name: 'overlayHelpZerotier2',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Once approved and connected, tap Add routing rules to route network subnets to this node`
+  String get overlayHelpZerotier3 {
+    return Intl.message(
+      'Once approved and connected, tap Add routing rules to route network subnets to this node',
+      name: 'overlayHelpZerotier3',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Fill in matching network-name, network-secret, and peers, save, then tap Connect in Network status`
+  String get overlayHelpEasytier1 {
+    return Intl.message(
+      'Fill in matching network-name, network-secret, and peers, save, then tap Connect in Network status',
+      name: 'overlayHelpEasytier1',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No web login or approval is needed; your IP and peers appear once connected`
+  String get overlayHelpEasytier2 {
+    return Intl.message(
+      'No web login or approval is needed; your IP and peers appear once connected',
+      name: 'overlayHelpEasytier2',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tap Add routing rules to route network subnets to this node (IPv4 only)`
+  String get overlayHelpEasytier3 {
+    return Intl.message(
+      'Tap Add routing rules to route network subnets to this node (IPv4 only)',
+      name: 'overlayHelpEasytier3',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Device name shown in the network`
+  String get overlayCommentHostname {
+    return Intl.message(
+      'Device name shown in the network',
+      name: 'overlayCommentHostname',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Optional; leave blank to sign in from the status card`
+  String get overlayCommentTailscaleAuthKey {
+    return Intl.message(
+      'Optional; leave blank to sign in from the status card',
+      name: 'overlayCommentTailscaleAuthKey',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Accept subnet routes advertised by peers`
+  String get overlayCommentTailscaleAcceptRoutes {
+    return Intl.message(
+      'Accept subnet routes advertised by peers',
+      name: 'overlayCommentTailscaleAcceptRoutes',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Required; copy the 16-character network ID from the ZeroTier console`
+  String get overlayCommentZerotierNetwork {
+    return Intl.message(
+      'Required; copy the 16-character network ID from the ZeroTier console',
+      name: 'overlayCommentZerotierNetwork',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Required; network name and secret shared with your peers`
+  String get overlayCommentEasytierNetwork {
+    return Intl.message(
+      'Required; network name and secret shared with your peers',
+      name: 'overlayCommentEasytierNetwork',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Auto-assign IPv4 address, or set ipv4 manually`
+  String get overlayCommentEasytierDhcp {
+    return Intl.message(
+      'Auto-assign IPv4 address, or set ipv4 manually',
+      name: 'overlayCommentEasytierDhcp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Entry peer; can be replaced with your own server`
+  String get overlayCommentEasytierPeers {
+    return Intl.message(
+      'Entry peer; can be replaced with your own server',
+      name: 'overlayCommentEasytierPeers',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

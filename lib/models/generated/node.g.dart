@@ -97,6 +97,11 @@ _OverlayStatus _$OverlayStatusFromJson(Map<String, dynamic> json) =>
       ips:
           (json['ips'] as List<dynamic>?)?.map((e) => e as String).toList() ??
           const [],
+      routes:
+          (json['routes'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          const [],
       error: json['error'] as String? ?? '',
       peers:
           (json['peers'] as List<dynamic>?)
@@ -112,6 +117,7 @@ Map<String, dynamic> _$OverlayStatusToJson(_OverlayStatus instance) =>
       'network': instance.network,
       'node': instance.node,
       'ips': instance.ips,
+      'routes': instance.routes,
       'error': instance.error,
       'peers': instance.peers,
     };

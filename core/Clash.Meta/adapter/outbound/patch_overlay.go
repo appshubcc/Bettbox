@@ -3,6 +3,7 @@ package outbound
 import (
 	"context"
 	"errors"
+	"net/netip"
 	"sort"
 	"strings"
 	"sync"
@@ -39,6 +40,7 @@ type OverlayStatus struct {
 	Network string        `json:"network,omitempty"`
 	Node    string        `json:"node,omitempty"`
 	IPs     []string      `json:"ips,omitempty"`
+	Routes  []string      `json:"routes,omitempty"`
 	Error   string        `json:"error,omitempty"`
 	Peers   []OverlayPeer `json:"peers,omitempty"`
 }
@@ -211,11 +213,11 @@ func (o *overlayAdapter) rebuild(old overlayProxy, pending chan struct{}) {
 		o.inner, o.failure = next, err
 	}
 	o.pending = nil
-	close(pending)
 	o.mu.Unlock()
 	if discard {
 		_ = next.Close()
 	}
+	close(pending)
 }
 
 func (o *overlayAdapter) status(ctx context.Context) OverlayStatus {
@@ -300,4 +302,25 @@ func sortOverlayPeers(peers []OverlayPeer) {
 		}
 		return peers[i].Name < peers[j].Name
 	})
+}
+
+func appendOverlayRoute(routes []string, prefix netip.Prefix) []string {
+	if prefix.Addr().Is4In6() {
+		bits := prefix.Bits() - 96
+		if bits < 0 {
+			return routes
+		}
+		prefix = netip.PrefixFrom(prefix.Addr().Unmap(), bits)
+	}
+	prefix = prefix.Masked()
+	if !prefix.IsValid() || prefix.Bits() == 0 {
+		return routes
+	}
+	value := prefix.String()
+	for _, route := range routes {
+		if route == value {
+			return routes
+		}
+	}
+	return append(routes, value)
 }

@@ -84,6 +84,8 @@ extension ProxyNodeExt on ProxyNode {
 
   bool get isOverlay => overlayNodeTypes.contains(type.toLowerCase());
 
+  bool get isSupported => AppIdentity.isStandard || !isOverlay;
+
   NodeBinding? bindingOf(String profileId, {required bool managed}) {
     if (!managed) return bindings[profileId];
     return managedEnable ? this.managed : null;
@@ -94,7 +96,7 @@ extension ProxyNodeExt on ProxyNode {
 
   Map<String, dynamic>? patchOf(String profileId, {required bool managed}) {
     final binding = bindingOf(profileId, managed: managed);
-    if (!enable || binding == null) return null;
+    if (!enable || !isSupported || binding == null) return null;
     final all = managed && binding.all;
     return {
       if (isOverlay) 'id': id,
@@ -119,6 +121,7 @@ extension ProxyNodesExt on List<ProxyNode> {
   List<String> get regionNodeNames => [
     for (final node in this)
       if (node.enable &&
+          node.isSupported &&
           node.managedEnable &&
           node.managed.all &&
           !node.isLanding)

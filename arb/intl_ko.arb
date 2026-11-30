@@ -1335,5 +1335,6 @@
   "ruleAdded": "규칙이 추가되었습니다",
   "applyToAllManagedDesc": "켜면 모든 관리 프로필에 적용됩니다. 끄거나 관리 모드가 아니면 현재 프로필에만 적용됩니다",
   "lanFirewallTip": "시스템 방화벽에서 허용하기 전에는 LAN 기기가 Bettbox 코어에 연결할 수 없습니다. 로컬 서브넷 기기만 허용하는 방화벽 규칙을 추가할까요? 관리자 승인이 필요합니다.",
-  "localNetworkPermissionTip": "LAN 허용에는 '로컬 네트워크' 권한이 필요합니다. 시스템 설정에서 Bettbox에 허용해 주세요."
+  "localNetworkPermissionTip": "LAN 허용에는 '로컬 네트워크' 권한이 필요합니다. 시스템 설정에서 Bettbox에 허용해 주세요.",
+  "sendDeviceHeaders": "HWID 전송"
 }

@@ -90,6 +90,7 @@ abstract class Profile with _$Profile {
     String? ageSecretKey,
     @Default(false) bool skipCertVerify,
     String? userAgent,
+    @Default(false) bool sendDeviceHeaders,
     @JsonKey(name: 'group-switches')
     @Default({})
     Map<String, bool> groupSwitches,
@@ -347,6 +348,9 @@ extension ProfileExtension on Profile {
         downloadPath,
         skipCertVerify: skipCertVerify,
         userAgent: userAgent,
+        headers: sendDeviceHeaders
+            ? await deviceIdentity.headers
+            : const <String, String>{},
       );
       final headers = source.headers;
       final disposition = headers?['content-disposition']?.firstOrNull;

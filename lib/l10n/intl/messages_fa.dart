@@ -2179,6 +2179,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "selectIcon": MessageLookupByLibrary.simpleMessage("انتخاب نماد"),
     "selected": MessageLookupByLibrary.simpleMessage("انتخاب شده"),
     "selectedCountTitle": m71,
+    "sendDeviceHeaders": MessageLookupByLibrary.simpleMessage("ارسال HWID"),
     "serviceReady": MessageLookupByLibrary.simpleMessage("سرویس آماده است"),
     "serviceRunning": MessageLookupByLibrary.simpleMessage(
       "سرویس در حال اجرا است",

@@ -8,6 +8,7 @@ export 'dashboard_metrics.dart';
 export 'converter.dart';
 export 'datetime.dart';
 export 'fixed.dart';
+export 'device_identity.dart';
 export 'frame_probe.dart';
 export 'identity.dart';
 export 'function.dart';

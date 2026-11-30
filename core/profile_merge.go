@@ -139,6 +139,7 @@ func mergeProfileConfigs(inputs []mergeInput) (map[string]any, MergeReport) {
 	}
 	fingerprints := map[string]string{}
 	proxies := []any{}
+	proxyNames := map[string]bool{}
 	groups := map[string]map[string]any{}
 	var groupOrders [][]string
 	ruleProviders := map[string]any{}
@@ -191,6 +192,7 @@ func mergeProfileConfigs(inputs []mergeInput) (map[string]any, MergeReport) {
 				report.Proxies++
 			}
 			proxies = append(proxies, proxy)
+			proxyNames[stringValue(proxy["name"])] = true
 		}
 
 		var order []string
@@ -215,7 +217,7 @@ func mergeProfileConfigs(inputs []mergeInput) (map[string]any, MergeReport) {
 				continue
 			}
 			if len(references) > 0 {
-				existing["proxies"] = unionReferences(existing["proxies"], references)
+				existing["proxies"] = mergeReferences(existing["proxies"], references, proxyNames)
 			}
 		}
 		groupOrders = append(groupOrders, order)
@@ -656,15 +658,55 @@ func remapReferences(value any, rename map[string]string) []any {
 	return result
 }
 
-func unionReferences(current any, incoming []any) []any {
+func mergeReferences(current any, incoming []any, proxyNames map[string]bool) []any {
 	existing, _ := current.([]any)
-	result := make([]any, 0, len(existing)+len(incoming))
-	seen := map[string]bool{}
-	for _, item := range append(append([]any(nil), existing...), incoming...) {
+	names := make([]string, 0, len(existing))
+	positions := make(map[string]int, len(existing))
+	for _, item := range existing {
 		name := fmt.Sprint(item)
-		if !seen[name] {
-			seen[name] = true
+		if _, ok := positions[name]; !ok {
+			positions[name] = len(names)
+			names = append(names, name)
+		}
+	}
+	next := make([]int, len(incoming)+1)
+	next[len(incoming)] = len(names)
+	for index := len(incoming) - 1; index >= 0; index-- {
+		next[index] = next[index+1]
+		if position, ok := positions[fmt.Sprint(incoming[index])]; ok {
+			next[index] = position
+		}
+	}
+	slots := map[int][]string{}
+	added := map[string]bool{}
+	slot := -1
+	for index, item := range incoming {
+		name := fmt.Sprint(item)
+		if position, ok := positions[name]; ok {
+			slot = position + 1
+			continue
+		}
+		if added[name] {
+			continue
+		}
+		added[name] = true
+		if slot < 0 {
+			slot = next[index]
+		}
+		if proxyNames[name] {
+			for slot < len(names) && proxyNames[names[slot]] {
+				slot++
+			}
+		}
+		slots[slot] = append(slots[slot], name)
+	}
+	result := make([]any, 0, len(names)+len(added))
+	for index := 0; index <= len(names); index++ {
+		for _, name := range slots[index] {
 			result = append(result, name)
+		}
+		if index < len(names) {
+			result = append(result, names[index])
 		}
 	}
 	return result

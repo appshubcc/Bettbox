@@ -45,12 +45,12 @@ peers:
 # enable-encryption: true         # Encrypt traffic exchanged between peers.
 # encryption-algorithm: aes-gcm   # Use the cipher agreed on by your mesh.
 # private-mode: true              # Reject connections from foreign networks with a different secret.
-# secure-mode: true               # Enable secure handshakes. Supply the mesh’s nonempty network-secret.
+# secure-mode: true               # Enable secure handshakes. For shared-secret authentication, supply the mesh’s network-secret.
 # local-private-key: "<local-base64-x25519-private-key>"  # Supply your own key for a stable secure identity.
 # local-public-key: "<local-base64-x25519-public-key>"    # Optional matching public key. Requires local-private-key.
 # A local key or pinned peer key enables secure mode implicitly and conflicts with secure-mode: false.
 
-# Advanced TCP stream options forwarded to the embedded EasyTier core. Availability depends on its compiled features.
+# Advanced TCP stream options forwarded to the embedded EasyTier core. Forwarding requires the host to provide the corresponding KCP or QUIC engine.
 # enable-kcp-proxy: true          # Request KCP for outgoing TCP streams.
 # disable-kcp-input: true         # Refuse incoming KCP proxy streams.
 # enable-quic-proxy: true         # Request QUIC for outgoing TCP streams.

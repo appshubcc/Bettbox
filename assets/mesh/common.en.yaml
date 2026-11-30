@@ -7,10 +7,7 @@
 # interface-name: wlan0
 # routing-mark: 6666
 # ip-version: dual  # dual, ipv4, ipv6, ipv4-prefer or ipv6-prefer.
-# Socket options for the underlay connections. They apply to direct dialing and are not
-# used when a front proxy carries the connection. Support depends on the platform.
-# tfo: true
-# mptcp: true
+# The current mesh adapters ignore the node-level tfo and mptcp settings.
 
 # Advanced: Mihomo's generic sing-mux wrapper requires a compatible service at the other end.
 # A normal mesh peer does not speak sing-mux. Keep indentation when enabling nested options.

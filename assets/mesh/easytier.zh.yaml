@@ -45,12 +45,12 @@ peers:
 # enable-encryption: true         # 加密对端之间传输的流量。
 # encryption-algorithm: aes-gcm   # 使用组网约定的加密算法。
 # private-mode: true              # 拒绝使用不同密钥的外部网络连接。
-# secure-mode: true               # 启用安全握手，并填写组网使用的非空 network-secret。
+# secure-mode: true               # 启用安全握手。使用共享密钥认证时，填写该网络的 network-secret。
 # local-private-key: "<local-base64-x25519-private-key>"  # 填写本机自己的私钥，以固定安全身份。
 # local-public-key: "<local-base64-x25519-public-key>"    # 可选，须与 local-private-key 配套填写。
 # 填写本机密钥或固定对端公钥会自动启用安全模式，与 secure-mode: false 冲突。
 
-# 以下高级选项传给内置 EasyTier 核心，用于处理 TCP 流；是否生效取决于核心编译时启用的功能。
+# 以下高级选项传给内置 EasyTier 核心，用于处理 TCP 流；实际转发需要宿主提供对应的 KCP 或 QUIC 引擎。
 # enable-kcp-proxy: true          # 请求通过 KCP 传输出站 TCP 流。
 # disable-kcp-input: true         # 拒绝传入的 KCP 代理流。
 # enable-quic-proxy: true         # 请求通过 QUIC 传输出站 TCP 流。

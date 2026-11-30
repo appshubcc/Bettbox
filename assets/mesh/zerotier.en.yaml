@@ -8,7 +8,8 @@ network: "0123456789abcdef"  # Replace this example. Keep all 16 hex digits in q
 # that forwards traffic and has NAT or a return route. Test a mesh service first.
 
 # state-dir: "nodes/zerotier/my-laptop"  # The app assigns a private folder per import. To override, choose a unique, writable core-relative folder and keep it to retain this identity.
-# identity-secret: "<paste-your-full-identity.secret>"  # Optional private identity text, not a file path. Omit to generate and persist a new identity. Never share it or use it on two running nodes.
+# identity-secret: "<paste-your-full-identity.secret>"  # Optional private identity text, not a file path. An explicit identity takes precedence and is never written to state-dir.
+# Without it, ZeroTier reuses the saved identity or generates and saves one on first use. Never share a private identity or use it on two running nodes.
 # udp: true  # Enable UDP for applications (default false). ZeroTier can still use UDP to reach peers when this is off.
 # remote-dns-resolve: true  # Resolve destination names over ZeroTier. Uses dns below first, then controller DNS. With neither, uses the core resolver.
 # dns:  # With remote-dns-resolve enabled, set resolvers reachable over a managed route.

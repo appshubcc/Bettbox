@@ -8,7 +8,8 @@ network: "0123456789abcdef"  # 请替换示例值。用引号保留全部 16 位
 # 网关须启用转发，并配置 NAT 或回程路由。建议先测试网内服务。
 
 # state-dir: "nodes/zerotier/my-laptop"  # 应用为每个导入的节点分配独立目录。如需指定，请选内核目录下独占、可写的子目录；保留目录即可沿用身份。
-# identity-secret: "<paste-your-full-identity.secret>"  # 可选，填写私有身份的完整内容。省略时会生成并保存新身份。请勿填写文件路径、泄露密钥或让两个运行中的节点共用身份。
+# identity-secret: "<paste-your-full-identity.secret>"  # 可选，填写私有身份的完整内容。显式身份优先使用，不会写入 state-dir。
+# 省略时复用目录中的身份，首次使用空目录才生成并保存。请勿填写文件路径、泄露密钥或让两个运行中的节点共用身份。
 # udp: true  # 允许应用通过此节点发送 UDP（默认关闭）。关闭时 ZeroTier 本身仍可通过 UDP 联系对等节点。
 # remote-dns-resolve: true  # 通过 ZeroTier 解析目标域名。优先使用下方 dns，其次使用控制器下发的 DNS；两者均无则使用内核解析器。
 # dns:  # 启用 remote-dns-resolve 时，可填写托管路由可达的 DNS 服务器。

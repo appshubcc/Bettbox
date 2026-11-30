@@ -10929,20 +10929,15 @@ class AppLocalizations {
     );
   }
 
-  /// `Register Cloudflare WARP`
+  /// `WARP`
   String get registerWarp {
-    return Intl.message(
-      'Register Cloudflare WARP',
-      name: 'registerWarp',
-      desc: '',
-      args: [],
-    );
+    return Intl.message('WARP', name: 'registerWarp', desc: '', args: []);
   }
 
-  /// `Create a WireGuard landing node`
+  /// `Create a Cloudflare WireGuard landing node`
   String get registerWarpDesc {
     return Intl.message(
-      'Create a WireGuard landing node',
+      'Create a Cloudflare WireGuard landing node',
       name: 'registerWarpDesc',
       desc: '',
       args: [],
@@ -11443,6 +11438,156 @@ class AppLocalizations {
       desc: '',
       args: [],
     );
+  }
+
+  /// `Join a tailnet, sign in from the status card after saving`
+  String get tailscaleDesc {
+    return Intl.message(
+      'Join a tailnet, sign in from the status card after saving',
+      name: 'tailscaleDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Join a ZeroTier network by its network ID`
+  String get zerotierDesc {
+    return Intl.message(
+      'Join a ZeroTier network by its network ID',
+      name: 'zerotierDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Join an EasyTier network with its name and secret`
+  String get easytierDesc {
+    return Intl.message(
+      'Join an EasyTier network with its name and secret',
+      name: 'easytierDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Network status`
+  String get overlayStatus {
+    return Intl.message(
+      'Network status',
+      name: 'overlayStatus',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connect`
+  String get overlayConnect {
+    return Intl.message('Connect', name: 'overlayConnect', desc: '', args: []);
+  }
+
+  /// `Sign in`
+  String get overlayLogin {
+    return Intl.message('Sign in', name: 'overlayLogin', desc: '', args: []);
+  }
+
+  /// `This device`
+  String get overlayDevice {
+    return Intl.message(
+      'This device',
+      name: 'overlayDevice',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Peers`
+  String get overlayPeers {
+    return Intl.message('Peers', name: 'overlayPeers', desc: '', args: []);
+  }
+
+  /// `Relayed`
+  String get overlayRelay {
+    return Intl.message('Relayed', name: 'overlayRelay', desc: '', args: []);
+  }
+
+  /// `Offline`
+  String get overlayOffline {
+    return Intl.message('Offline', name: 'overlayOffline', desc: '', args: []);
+  }
+
+  /// `To reach devices in this network, add a rule that routes their addresses to this node`
+  String get overlayRoutingTip {
+    return Intl.message(
+      'To reach devices in this network, add a rule that routes their addresses to this node',
+      name: 'overlayRoutingTip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Not loaded, takes effect once saved and injected`
+  String get overlayUnloaded {
+    return Intl.message(
+      'Not loaded, takes effect once saved and injected',
+      name: 'overlayUnloaded',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Not started, connects on first use`
+  String get overlayIdle {
+    return Intl.message(
+      'Not started, connects on first use',
+      name: 'overlayIdle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connecting`
+  String get overlayStarting {
+    return Intl.message(
+      'Connecting',
+      name: 'overlayStarting',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connected`
+  String get overlayConnected {
+    return Intl.message(
+      'Connected',
+      name: 'overlayConnected',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Sign-in required`
+  String get overlayNeedsLogin {
+    return Intl.message(
+      'Sign-in required',
+      name: 'overlayNeedsLogin',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Waiting for admin approval`
+  String get overlayNeedsApproval {
+    return Intl.message(
+      'Waiting for admin approval',
+      name: 'overlayNeedsApproval',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Error`
+  String get overlayError {
+    return Intl.message('Error', name: 'overlayError', desc: '', args: []);
   }
 }
 

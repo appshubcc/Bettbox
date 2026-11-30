@@ -196,6 +196,8 @@ const (
 	parseNodesMethod                     Method = "parseNodes"
 	registerWarpMethod                   Method = "registerWarp"
 	testNodeMethod                       Method = "testNode"
+	getOverlayStatusMethod               Method = "getOverlayStatus"
+	pruneOverlayMethod                   Method = "pruneOverlay"
 	storeClearMethod                     Method = "storeClear"
 	cancelMrsLookupMethod                Method = "cancelMrsLookup"
 	startToolProxyMethod                 Method = "startToolProxy"

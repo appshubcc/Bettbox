@@ -39,6 +39,40 @@ abstract class ProxyNode with _$ProxyNode {
       _$ProxyNodeFromJson(json);
 }
 
+const overlayNodeTypes = {'tailscale', 'zerotier', 'easytier'};
+
+@freezed
+abstract class OverlayPeer with _$OverlayPeer {
+  const factory OverlayPeer({
+    @Default('') String name,
+    @Default('') String ip,
+    @Default(false) bool online,
+    @Default(false) bool direct,
+    @Default(0) int latency,
+  }) = _OverlayPeer;
+
+  factory OverlayPeer.fromJson(Map<String, Object?> json) =>
+      _$OverlayPeerFromJson(json);
+}
+
+@freezed
+abstract class OverlayStatus with _$OverlayStatus {
+  const factory OverlayStatus({
+    @JsonKey(unknownEnumValue: OverlayPhase.error)
+    @Default(OverlayPhase.unloaded)
+    OverlayPhase state,
+    @JsonKey(name: 'auth-url') @Default('') String authUrl,
+    @Default('') String network,
+    @Default('') String node,
+    @Default([]) List<String> ips,
+    @Default('') String error,
+    @Default([]) List<OverlayPeer> peers,
+  }) = _OverlayStatus;
+
+  factory OverlayStatus.fromJson(Map<String, Object?> json) =>
+      _$OverlayStatusFromJson(json);
+}
+
 extension ProxyNodeExt on ProxyNode {
   String get name => this.proxy['name']?.toString() ?? id;
 
@@ -47,6 +81,8 @@ extension ProxyNodeExt on ProxyNode {
   String get typeLabel => type.toUpperCase();
 
   bool get isLanding => role == NodeRole.landing;
+
+  bool get isOverlay => overlayNodeTypes.contains(type.toLowerCase());
 
   NodeBinding? bindingOf(String profileId, {required bool managed}) {
     if (!managed) return bindings[profileId];
@@ -61,6 +97,7 @@ extension ProxyNodeExt on ProxyNode {
     if (!enable || binding == null) return null;
     final all = managed && binding.all;
     return {
+      if (isOverlay) 'id': id,
       'proxy': this.proxy,
       'dialer': isLanding ? binding.front ?? '' : '',
       'groups': all

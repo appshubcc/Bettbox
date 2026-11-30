@@ -395,6 +395,8 @@ const _$ActionMethodEnumMap = {
   ActionMethod.parseNodes: 'parseNodes',
   ActionMethod.registerWarp: 'registerWarp',
   ActionMethod.testNode: 'testNode',
+  ActionMethod.getOverlayStatus: 'getOverlayStatus',
+  ActionMethod.pruneOverlay: 'pruneOverlay',
   ActionMethod.setState: 'setState',
   ActionMethod.startTun: 'startTun',
   ActionMethod.stopTun: 'stopTun',

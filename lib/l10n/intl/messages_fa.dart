@@ -802,6 +802,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "dualRing": MessageLookupByLibrary.simpleMessage("حلقه دوتایی"),
     "dynamicColor": MessageLookupByLibrary.simpleMessage("رنگ پویا"),
+    "easytierDesc": MessageLookupByLibrary.simpleMessage(
+      "با نام و رمز شبکه به شبکه EasyTier بپیوندید",
+    ),
     "edit": MessageLookupByLibrary.simpleMessage("ویرایش"),
     "editRoute": MessageLookupByLibrary.simpleMessage("ویرایش مسیر"),
     "editTunnel": MessageLookupByLibrary.simpleMessage("ویرایش هدایت"),
@@ -1779,6 +1782,29 @@ class MessageLookup extends MessageLookupByLibrary {
       "تغییر تنظیمات ابزارهای پیشرفته",
     ),
     "outboundMode": MessageLookupByLibrary.simpleMessage("حالت خروجی"),
+    "overlayConnect": MessageLookupByLibrary.simpleMessage("اتصال"),
+    "overlayConnected": MessageLookupByLibrary.simpleMessage("متصل"),
+    "overlayDevice": MessageLookupByLibrary.simpleMessage("این دستگاه"),
+    "overlayError": MessageLookupByLibrary.simpleMessage("خطا"),
+    "overlayIdle": MessageLookupByLibrary.simpleMessage(
+      "شروع نشده، در اولین استفاده خودکار وصل می‌شود",
+    ),
+    "overlayLogin": MessageLookupByLibrary.simpleMessage("ورود"),
+    "overlayNeedsApproval": MessageLookupByLibrary.simpleMessage(
+      "در انتظار تأیید مدیر",
+    ),
+    "overlayNeedsLogin": MessageLookupByLibrary.simpleMessage("نیاز به ورود"),
+    "overlayOffline": MessageLookupByLibrary.simpleMessage("آفلاین"),
+    "overlayPeers": MessageLookupByLibrary.simpleMessage("همتایان"),
+    "overlayRelay": MessageLookupByLibrary.simpleMessage("رله"),
+    "overlayRoutingTip": MessageLookupByLibrary.simpleMessage(
+      "برای دسترسی به دستگاه‌های این شبکه، قانونی اضافه کنید که نشانی آن‌ها را به این گره بفرستد",
+    ),
+    "overlayStarting": MessageLookupByLibrary.simpleMessage("در حال اتصال"),
+    "overlayStatus": MessageLookupByLibrary.simpleMessage("وضعیت شبکه"),
+    "overlayUnloaded": MessageLookupByLibrary.simpleMessage(
+      "بارگذاری نشده، پس از ذخیره و تزریق اعمال می‌شود",
+    ),
     "override": MessageLookupByLibrary.simpleMessage("اورراید"),
     "overrideDesc": MessageLookupByLibrary.simpleMessage(
       "اورراید تنظیمات پروکسی",
@@ -1993,9 +2019,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "regionName": MessageLookupByLibrary.simpleMessage("نام منطقه"),
     "regionRegex": MessageLookupByLibrary.simpleMessage("عبارت باقاعده منطبق"),
-    "registerWarp": MessageLookupByLibrary.simpleMessage("ثبت Cloudflare WARP"),
+    "registerWarp": MessageLookupByLibrary.simpleMessage("WARP"),
     "registerWarpDesc": MessageLookupByLibrary.simpleMessage(
-      "ایجاد گره خروجی WireGuard",
+      "ایجاد گره خروجی Cloudflare WireGuard",
     ),
     "registerWarpFailed": MessageLookupByLibrary.simpleMessage(
       "ثبت WARP ناموفق بود",
@@ -2401,6 +2427,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "تنظیمات پروکسی سیستم",
     ),
     "tab": MessageLookupByLibrary.simpleMessage("زبانه"),
+    "tailscaleDesc": MessageLookupByLibrary.simpleMessage(
+      "به Tailnet بپیوندید؛ پس از ذخیره از کارت وضعیت وارد شوید",
+    ),
     "tcpConcurrent": MessageLookupByLibrary.simpleMessage("اتصال همزمان TCP"),
     "tcpConcurrentDesc": MessageLookupByLibrary.simpleMessage(
       "اجازه به اتصال‌های همزمان TCP",
@@ -2656,5 +2685,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "سیستم فایل از قابلیت‌های فایل (xattr) پشتیبانی نمی‌کند؛ به setuid بازگشت داده شد",
     ),
     "years": m79,
+    "zerotierDesc": MessageLookupByLibrary.simpleMessage(
+      "با شناسه شبکه به شبکه ZeroTier بپیوندید",
+    ),
   };
 }

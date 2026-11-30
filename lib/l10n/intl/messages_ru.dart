@@ -823,6 +823,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "dualRing": MessageLookupByLibrary.simpleMessage("Двойное кольцо"),
     "dynamicColor": MessageLookupByLibrary.simpleMessage("Цвет обоев"),
+    "easytierDesc": MessageLookupByLibrary.simpleMessage(
+      "Подключиться к сети EasyTier по имени и секрету",
+    ),
     "edit": MessageLookupByLibrary.simpleMessage("Редактировать"),
     "editRoute": MessageLookupByLibrary.simpleMessage("Изменить маршрут"),
     "editTunnel": MessageLookupByLibrary.simpleMessage(
@@ -1828,6 +1831,29 @@ class MessageLookup extends MessageLookupByLibrary {
       "Настройка расширенных функций",
     ),
     "outboundMode": MessageLookupByLibrary.simpleMessage("Маршрутизация"),
+    "overlayConnect": MessageLookupByLibrary.simpleMessage("Подключить"),
+    "overlayConnected": MessageLookupByLibrary.simpleMessage("Подключено"),
+    "overlayDevice": MessageLookupByLibrary.simpleMessage("Это устройство"),
+    "overlayError": MessageLookupByLibrary.simpleMessage("Ошибка"),
+    "overlayIdle": MessageLookupByLibrary.simpleMessage(
+      "Не запущено, подключится при первом использовании",
+    ),
+    "overlayLogin": MessageLookupByLibrary.simpleMessage("Войти"),
+    "overlayNeedsApproval": MessageLookupByLibrary.simpleMessage(
+      "Ожидает одобрения администратора",
+    ),
+    "overlayNeedsLogin": MessageLookupByLibrary.simpleMessage("Требуется вход"),
+    "overlayOffline": MessageLookupByLibrary.simpleMessage("Не в сети"),
+    "overlayPeers": MessageLookupByLibrary.simpleMessage("Узлы сети"),
+    "overlayRelay": MessageLookupByLibrary.simpleMessage("Через ретранслятор"),
+    "overlayRoutingTip": MessageLookupByLibrary.simpleMessage(
+      "Чтобы обращаться к устройствам этой сети, добавьте правило, направляющее их адреса на этот узел",
+    ),
+    "overlayStarting": MessageLookupByLibrary.simpleMessage("Подключение"),
+    "overlayStatus": MessageLookupByLibrary.simpleMessage("Состояние сети"),
+    "overlayUnloaded": MessageLookupByLibrary.simpleMessage(
+      "Не загружено, вступит в силу после сохранения и внедрения",
+    ),
     "override": MessageLookupByLibrary.simpleMessage("Переопределение"),
     "overrideDesc": MessageLookupByLibrary.simpleMessage(
       "Переопределение конфигурации прокси",
@@ -2040,11 +2066,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "regionName": MessageLookupByLibrary.simpleMessage("Название региона"),
     "regionRegex": MessageLookupByLibrary.simpleMessage("Регулярное выражение"),
-    "registerWarp": MessageLookupByLibrary.simpleMessage(
-      "Зарегистрировать Cloudflare WARP",
-    ),
+    "registerWarp": MessageLookupByLibrary.simpleMessage("WARP"),
     "registerWarpDesc": MessageLookupByLibrary.simpleMessage(
-      "Создать выходной узел WireGuard",
+      "Создать выходной узел Cloudflare WireGuard",
     ),
     "registerWarpFailed": MessageLookupByLibrary.simpleMessage(
       "Не удалось зарегистрировать WARP",
@@ -2464,6 +2488,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Настроить системный прокси",
     ),
     "tab": MessageLookupByLibrary.simpleMessage("Вкладки"),
+    "tailscaleDesc": MessageLookupByLibrary.simpleMessage(
+      "Подключиться к tailnet; вход — в карточке статуса после сохранения",
+    ),
     "tcpConcurrent": MessageLookupByLibrary.simpleMessage(
       "Параллельные TCP-соединения",
     ),
@@ -2733,5 +2760,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Файловая система не поддерживает file capabilities (xattr), выполнен откат на setuid",
     ),
     "years": m79,
+    "zerotierDesc": MessageLookupByLibrary.simpleMessage(
+      "Подключиться к сети ZeroTier по ID сети",
+    ),
   };
 }

@@ -62,3 +62,64 @@ const _$NodeRoleEnumMap = {
   NodeRole.landing: 'landing',
   NodeRole.regular: 'regular',
 };
+
+_OverlayPeer _$OverlayPeerFromJson(Map<String, dynamic> json) => _OverlayPeer(
+  name: json['name'] as String? ?? '',
+  ip: json['ip'] as String? ?? '',
+  online: json['online'] as bool? ?? false,
+  direct: json['direct'] as bool? ?? false,
+  latency: (json['latency'] as num?)?.toInt() ?? 0,
+);
+
+Map<String, dynamic> _$OverlayPeerToJson(_OverlayPeer instance) =>
+    <String, dynamic>{
+      'name': instance.name,
+      'ip': instance.ip,
+      'online': instance.online,
+      'direct': instance.direct,
+      'latency': instance.latency,
+    };
+
+_OverlayStatus _$OverlayStatusFromJson(Map<String, dynamic> json) =>
+    _OverlayStatus(
+      state:
+          $enumDecodeNullable(
+            _$OverlayPhaseEnumMap,
+            json['state'],
+            unknownValue: OverlayPhase.error,
+          ) ??
+          OverlayPhase.unloaded,
+      authUrl: json['auth-url'] as String? ?? '',
+      network: json['network'] as String? ?? '',
+      node: json['node'] as String? ?? '',
+      ips:
+          (json['ips'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+          const [],
+      error: json['error'] as String? ?? '',
+      peers:
+          (json['peers'] as List<dynamic>?)
+              ?.map((e) => OverlayPeer.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
+    );
+
+Map<String, dynamic> _$OverlayStatusToJson(_OverlayStatus instance) =>
+    <String, dynamic>{
+      'state': _$OverlayPhaseEnumMap[instance.state]!,
+      'auth-url': instance.authUrl,
+      'network': instance.network,
+      'node': instance.node,
+      'ips': instance.ips,
+      'error': instance.error,
+      'peers': instance.peers,
+    };
+
+const _$OverlayPhaseEnumMap = {
+  OverlayPhase.unloaded: 'unloaded',
+  OverlayPhase.idle: 'idle',
+  OverlayPhase.starting: 'starting',
+  OverlayPhase.connected: 'connected',
+  OverlayPhase.needsLogin: 'needs-login',
+  OverlayPhase.needsApproval: 'needs-approval',
+  OverlayPhase.error: 'error',
+};

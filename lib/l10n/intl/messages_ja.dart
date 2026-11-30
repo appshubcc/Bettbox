@@ -678,6 +678,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "dualRing": MessageLookupByLibrary.simpleMessage("デュアルリング"),
     "dynamicColor": MessageLookupByLibrary.simpleMessage("動的カラー"),
+    "easytierDesc": MessageLookupByLibrary.simpleMessage(
+      "ネットワーク名とシークレットで EasyTier ネットワークに参加",
+    ),
     "edit": MessageLookupByLibrary.simpleMessage("編集"),
     "editRoute": MessageLookupByLibrary.simpleMessage("振り分けを編集"),
     "editTunnel": MessageLookupByLibrary.simpleMessage("転送編集"),
@@ -1475,6 +1478,25 @@ class MessageLookup extends MessageLookupByLibrary {
     "otherSettings": MessageLookupByLibrary.simpleMessage("拡張ツール"),
     "otherSettingsDesc": MessageLookupByLibrary.simpleMessage("拡張ツールの設定を変更"),
     "outboundMode": MessageLookupByLibrary.simpleMessage("アウトバウンドモード"),
+    "overlayConnect": MessageLookupByLibrary.simpleMessage("接続"),
+    "overlayConnected": MessageLookupByLibrary.simpleMessage("接続済み"),
+    "overlayDevice": MessageLookupByLibrary.simpleMessage("このデバイス"),
+    "overlayError": MessageLookupByLibrary.simpleMessage("エラー"),
+    "overlayIdle": MessageLookupByLibrary.simpleMessage("未起動、初回使用時に自動接続"),
+    "overlayLogin": MessageLookupByLibrary.simpleMessage("ログイン"),
+    "overlayNeedsApproval": MessageLookupByLibrary.simpleMessage("管理者の承認待ち"),
+    "overlayNeedsLogin": MessageLookupByLibrary.simpleMessage("ログインが必要"),
+    "overlayOffline": MessageLookupByLibrary.simpleMessage("オフライン"),
+    "overlayPeers": MessageLookupByLibrary.simpleMessage("ピア"),
+    "overlayRelay": MessageLookupByLibrary.simpleMessage("リレー"),
+    "overlayRoutingTip": MessageLookupByLibrary.simpleMessage(
+      "このネットワーク内のデバイスにアクセスするには、そのアドレスをこのノードへ送るルールを追加してください",
+    ),
+    "overlayStarting": MessageLookupByLibrary.simpleMessage("接続中"),
+    "overlayStatus": MessageLookupByLibrary.simpleMessage("ネットワーク状態"),
+    "overlayUnloaded": MessageLookupByLibrary.simpleMessage(
+      "未読み込み、保存して注入すると有効になります",
+    ),
     "override": MessageLookupByLibrary.simpleMessage("オーバーライド"),
     "overrideDesc": MessageLookupByLibrary.simpleMessage("プロキシ関連設定のオーバーライド"),
     "overrideDestination": MessageLookupByLibrary.simpleMessage("宛先アドレス上書き"),
@@ -1643,9 +1665,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "regionName": MessageLookupByLibrary.simpleMessage("国/地域名"),
     "regionRegex": MessageLookupByLibrary.simpleMessage("マッチング正規表現"),
-    "registerWarp": MessageLookupByLibrary.simpleMessage("Cloudflare WARP を登録"),
+    "registerWarp": MessageLookupByLibrary.simpleMessage("WARP"),
     "registerWarpDesc": MessageLookupByLibrary.simpleMessage(
-      "WireGuard ランディングノードを作成",
+      "Cloudflare WireGuard ランディングノードを作成",
     ),
     "registerWarpFailed": MessageLookupByLibrary.simpleMessage(
       "WARP の登録に失敗しました",
@@ -1983,6 +2005,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "systemProxy": MessageLookupByLibrary.simpleMessage("システムプロキシ"),
     "systemProxyDesc": MessageLookupByLibrary.simpleMessage("システムプロキシの設定"),
     "tab": MessageLookupByLibrary.simpleMessage("タブ"),
+    "tailscaleDesc": MessageLookupByLibrary.simpleMessage(
+      "Tailnet に参加し、保存後にステータスカードからログイン",
+    ),
     "tcpConcurrent": MessageLookupByLibrary.simpleMessage("TCP並列接続"),
     "tcpConcurrentDesc": MessageLookupByLibrary.simpleMessage("TCPの同時並列接続を許可"),
     "testUrl": MessageLookupByLibrary.simpleMessage("テストURL"),
@@ -2194,5 +2219,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "ファイルシステムがファイルケーパビリティ（xattr）に対応していないため、setuid にフォールバックしました",
     ),
     "years": m79,
+    "zerotierDesc": MessageLookupByLibrary.simpleMessage(
+      "ネットワーク ID で ZeroTier ネットワークに参加",
+    ),
   };
 }

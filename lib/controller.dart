@@ -444,6 +444,10 @@ class AppController {
     );
     _setupGeneration = _coreGeneration;
     await globalState.commitColdStartScript(currentProfile.id);
+    await clashCore.pruneOverlay([
+      for (final node in _ref.read(nodesProvider))
+        if (node.isOverlay) node.id,
+    ]);
     return true;
   }
 

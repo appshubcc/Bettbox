@@ -315,6 +315,8 @@ enum ActionMethod {
   parseNodes,
   registerWarp,
   testNode,
+  getOverlayStatus,
+  pruneOverlay,
 
   ///Android,
   setState,
@@ -751,6 +753,18 @@ enum CacheTag { logs, rules, requests, proxiesList }
 enum Language { yaml, javaScript }
 
 enum NodeRole { landing, regular }
+
+enum OverlayPhase {
+  unloaded,
+  idle,
+  starting,
+  connected,
+  @JsonValue('needs-login')
+  needsLogin,
+  @JsonValue('needs-approval')
+  needsApproval,
+  error,
+}
 
 enum ImportOption { code, url, file }
 

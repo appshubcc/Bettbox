@@ -681,6 +681,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "dualRing": MessageLookupByLibrary.simpleMessage("듀얼 링"),
     "dynamicColor": MessageLookupByLibrary.simpleMessage("동적 색상"),
+    "easytierDesc": MessageLookupByLibrary.simpleMessage(
+      "네트워크 이름과 시크릿으로 EasyTier 네트워크에 참여",
+    ),
     "edit": MessageLookupByLibrary.simpleMessage("편집"),
     "editRoute": MessageLookupByLibrary.simpleMessage("라우팅 편집"),
     "editTunnel": MessageLookupByLibrary.simpleMessage("포워딩 편집"),
@@ -1480,6 +1483,27 @@ class MessageLookup extends MessageLookupByLibrary {
     "otherSettings": MessageLookupByLibrary.simpleMessage("향상된 도구"),
     "otherSettingsDesc": MessageLookupByLibrary.simpleMessage("향상된 도구 설정 수정"),
     "outboundMode": MessageLookupByLibrary.simpleMessage("아웃바운드 모드"),
+    "overlayConnect": MessageLookupByLibrary.simpleMessage("연결"),
+    "overlayConnected": MessageLookupByLibrary.simpleMessage("연결됨"),
+    "overlayDevice": MessageLookupByLibrary.simpleMessage("이 기기"),
+    "overlayError": MessageLookupByLibrary.simpleMessage("오류"),
+    "overlayIdle": MessageLookupByLibrary.simpleMessage(
+      "시작되지 않음, 처음 사용할 때 자동 연결",
+    ),
+    "overlayLogin": MessageLookupByLibrary.simpleMessage("로그인"),
+    "overlayNeedsApproval": MessageLookupByLibrary.simpleMessage("관리자 승인 대기 중"),
+    "overlayNeedsLogin": MessageLookupByLibrary.simpleMessage("로그인 필요"),
+    "overlayOffline": MessageLookupByLibrary.simpleMessage("오프라인"),
+    "overlayPeers": MessageLookupByLibrary.simpleMessage("피어"),
+    "overlayRelay": MessageLookupByLibrary.simpleMessage("릴레이"),
+    "overlayRoutingTip": MessageLookupByLibrary.simpleMessage(
+      "이 네트워크의 기기에 접근하려면 해당 주소를 이 노드로 보내는 규칙을 추가하세요",
+    ),
+    "overlayStarting": MessageLookupByLibrary.simpleMessage("연결 중"),
+    "overlayStatus": MessageLookupByLibrary.simpleMessage("네트워크 상태"),
+    "overlayUnloaded": MessageLookupByLibrary.simpleMessage(
+      "로드되지 않음, 저장 및 주입 후 적용",
+    ),
     "override": MessageLookupByLibrary.simpleMessage("오버라이드"),
     "overrideDesc": MessageLookupByLibrary.simpleMessage("프록시 관련 설정 오버라이드"),
     "overrideDestination": MessageLookupByLibrary.simpleMessage("대상 주소 덮어쓰기"),
@@ -1644,9 +1668,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "regionName": MessageLookupByLibrary.simpleMessage("국가/지역 이름"),
     "regionRegex": MessageLookupByLibrary.simpleMessage("일치 정규식"),
-    "registerWarp": MessageLookupByLibrary.simpleMessage("Cloudflare WARP 등록"),
+    "registerWarp": MessageLookupByLibrary.simpleMessage("WARP"),
     "registerWarpDesc": MessageLookupByLibrary.simpleMessage(
-      "WireGuard 랜딩 노드 생성",
+      "Cloudflare WireGuard 랜딩 노드 생성",
     ),
     "registerWarpFailed": MessageLookupByLibrary.simpleMessage("WARP 등록 실패"),
     "registerWarpTip": m60,
@@ -1970,6 +1994,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "systemProxy": MessageLookupByLibrary.simpleMessage("시스템 프록시"),
     "systemProxyDesc": MessageLookupByLibrary.simpleMessage("시스템 프록시 설정"),
     "tab": MessageLookupByLibrary.simpleMessage("탭"),
+    "tailscaleDesc": MessageLookupByLibrary.simpleMessage(
+      "Tailnet에 참여하고 저장 후 상태 카드에서 로그인",
+    ),
     "tcpConcurrent": MessageLookupByLibrary.simpleMessage("TCP 동시 연결"),
     "tcpConcurrentDesc": MessageLookupByLibrary.simpleMessage(
       "TCP 동시 다중 연결 허용",
@@ -2181,5 +2208,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "파일 시스템이 파일 capability(xattr)를 지원하지 않아 setuid로 대체했습니다",
     ),
     "years": m79,
+    "zerotierDesc": MessageLookupByLibrary.simpleMessage(
+      "네트워크 ID로 ZeroTier 네트워크에 참여",
+    ),
   };
 }

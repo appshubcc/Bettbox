@@ -225,6 +225,12 @@ func handleAction(action *Action, result ActionResult) {
 	case testNodeMethod:
 		result.success(toolbox.HandleTestNode(action.Data.(string)))
 		return
+	case getOverlayStatusMethod:
+		result.success(handleGetOverlayStatus(action.Data.(string)))
+		return
+	case pruneOverlayMethod:
+		result.success(handlePruneOverlay(action.Data.(string)))
+		return
 	case routeTraceMethod:
 		result.success(toolbox.HandleRouteTrace(action.Data.(string)))
 		return

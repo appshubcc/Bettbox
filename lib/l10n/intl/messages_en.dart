@@ -803,6 +803,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "dualRing": MessageLookupByLibrary.simpleMessage("Dual Ring"),
     "dynamicColor": MessageLookupByLibrary.simpleMessage("Dynamic color"),
+    "easytierDesc": MessageLookupByLibrary.simpleMessage(
+      "Join an EasyTier network with its name and secret",
+    ),
     "edit": MessageLookupByLibrary.simpleMessage("Edit"),
     "editRoute": MessageLookupByLibrary.simpleMessage("Edit route"),
     "editTunnel": MessageLookupByLibrary.simpleMessage("Edit Forwarding"),
@@ -1756,6 +1759,31 @@ class MessageLookup extends MessageLookupByLibrary {
       "Modify enhanced tool settings",
     ),
     "outboundMode": MessageLookupByLibrary.simpleMessage("Outbound Mode"),
+    "overlayConnect": MessageLookupByLibrary.simpleMessage("Connect"),
+    "overlayConnected": MessageLookupByLibrary.simpleMessage("Connected"),
+    "overlayDevice": MessageLookupByLibrary.simpleMessage("This device"),
+    "overlayError": MessageLookupByLibrary.simpleMessage("Error"),
+    "overlayIdle": MessageLookupByLibrary.simpleMessage(
+      "Not started, connects on first use",
+    ),
+    "overlayLogin": MessageLookupByLibrary.simpleMessage("Sign in"),
+    "overlayNeedsApproval": MessageLookupByLibrary.simpleMessage(
+      "Waiting for admin approval",
+    ),
+    "overlayNeedsLogin": MessageLookupByLibrary.simpleMessage(
+      "Sign-in required",
+    ),
+    "overlayOffline": MessageLookupByLibrary.simpleMessage("Offline"),
+    "overlayPeers": MessageLookupByLibrary.simpleMessage("Peers"),
+    "overlayRelay": MessageLookupByLibrary.simpleMessage("Relayed"),
+    "overlayRoutingTip": MessageLookupByLibrary.simpleMessage(
+      "To reach devices in this network, add a rule that routes their addresses to this node",
+    ),
+    "overlayStarting": MessageLookupByLibrary.simpleMessage("Connecting"),
+    "overlayStatus": MessageLookupByLibrary.simpleMessage("Network status"),
+    "overlayUnloaded": MessageLookupByLibrary.simpleMessage(
+      "Not loaded, takes effect once saved and injected",
+    ),
     "override": MessageLookupByLibrary.simpleMessage("Override"),
     "overrideDesc": MessageLookupByLibrary.simpleMessage(
       "Override proxy configurations",
@@ -1962,11 +1990,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "regionName": MessageLookupByLibrary.simpleMessage("Region Name"),
     "regionRegex": MessageLookupByLibrary.simpleMessage("Matching Regex"),
-    "registerWarp": MessageLookupByLibrary.simpleMessage(
-      "Register Cloudflare WARP",
-    ),
+    "registerWarp": MessageLookupByLibrary.simpleMessage("WARP"),
     "registerWarpDesc": MessageLookupByLibrary.simpleMessage(
-      "Create a WireGuard landing node",
+      "Create a Cloudflare WireGuard landing node",
     ),
     "registerWarpFailed": MessageLookupByLibrary.simpleMessage(
       "WARP registration failed",
@@ -2364,6 +2390,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "systemProxy": MessageLookupByLibrary.simpleMessage("System Proxy"),
     "systemProxyDesc": MessageLookupByLibrary.simpleMessage("Set system proxy"),
     "tab": MessageLookupByLibrary.simpleMessage("Tab"),
+    "tailscaleDesc": MessageLookupByLibrary.simpleMessage(
+      "Join a tailnet, sign in from the status card after saving",
+    ),
     "tcpConcurrent": MessageLookupByLibrary.simpleMessage("TCP Concurrent"),
     "tcpConcurrentDesc": MessageLookupByLibrary.simpleMessage(
       "Allow concurrent TCP connections",
@@ -2609,5 +2638,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "The filesystem does not support file capabilities, falling back to setuid",
     ),
     "years": m79,
+    "zerotierDesc": MessageLookupByLibrary.simpleMessage(
+      "Join a ZeroTier network by its network ID",
+    ),
   };
 }

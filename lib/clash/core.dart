@@ -757,6 +757,21 @@ class ClashCore {
   Future<Map<String, Object?>> registerWarp() =>
       _toolboxJson(ActionMethod.registerWarp);
 
+  Future<OverlayStatus> getOverlayStatus(
+    String id, {
+    bool activate = false,
+  }) async => OverlayStatus.fromJson(
+    await _toolboxJson(
+      ActionMethod.getOverlayStatus,
+      data: json.encode({'id': id, 'activate': activate}),
+    ),
+  );
+
+  Future<void> pruneOverlay(List<String> ids) => clashInterface.toolboxInvoke(
+    ActionMethod.pruneOverlay,
+    data: json.encode(ids),
+  );
+
   Future<RouteTraceResult> routeTrace({
     required String target,
     required String network,

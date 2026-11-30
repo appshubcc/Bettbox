@@ -618,4 +618,586 @@ $NodeBindingCopyWith<$Res> get managed {
 }
 }
 
+
+/// @nodoc
+mixin _$OverlayPeer {
+
+ String get name; String get ip; bool get online; bool get direct; int get latency;
+/// Create a copy of OverlayPeer
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$OverlayPeerCopyWith<OverlayPeer> get copyWith => _$OverlayPeerCopyWithImpl<OverlayPeer>(this as OverlayPeer, _$identity);
+
+  /// Serializes this OverlayPeer to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as OverlayPeer;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OverlayPeer&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.ip, _this.ip) || other.ip == _this.ip)&&(identical(other.online, _this.online) || other.online == _this.online)&&(identical(other.direct, _this.direct) || other.direct == _this.direct)&&(identical(other.latency, _this.latency) || other.latency == _this.latency));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as OverlayPeer;
+  return Object.hash(runtimeType,_this.name,_this.ip,_this.online,_this.direct,_this.latency);
+}
+
+@override
+String toString() {
+  final _this = this as OverlayPeer;
+  return 'OverlayPeer(name: ${_this.name}, ip: ${_this.ip}, online: ${_this.online}, direct: ${_this.direct}, latency: ${_this.latency})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $OverlayPeerCopyWith<$Res>  {
+  factory $OverlayPeerCopyWith(OverlayPeer value, $Res Function(OverlayPeer) _then) = _$OverlayPeerCopyWithImpl;
+@useResult
+$Res call({
+ String name, String ip, bool online, bool direct, int latency
+});
+
+
+
+
+}
+/// @nodoc
+class _$OverlayPeerCopyWithImpl<$Res>
+    implements $OverlayPeerCopyWith<$Res> {
+  _$OverlayPeerCopyWithImpl(this._self, this._then);
+
+  final OverlayPeer _self;
+  final $Res Function(OverlayPeer) _then;
+
+/// Create a copy of OverlayPeer
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? ip = null,Object? online = null,Object? direct = null,Object? latency = null,}) {
+  return _then(OverlayPeer(
+name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,ip: null == ip ? _self.ip : ip // ignore: cast_nullable_to_non_nullable
+as String,online: null == online ? _self.online : online // ignore: cast_nullable_to_non_nullable
+as bool,direct: null == direct ? _self.direct : direct // ignore: cast_nullable_to_non_nullable
+as bool,latency: null == latency ? _self.latency : latency // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [OverlayPeer].
+extension OverlayPeerPatterns on OverlayPeer {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _OverlayPeer value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _OverlayPeer() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _OverlayPeer value)  $default,){
+final _that = this;
+switch (_that) {
+case _OverlayPeer():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _OverlayPeer value)?  $default,){
+final _that = this;
+switch (_that) {
+case _OverlayPeer() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  String ip,  bool online,  bool direct,  int latency)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _OverlayPeer() when $default != null:
+return $default(_that.name,_that.ip,_that.online,_that.direct,_that.latency);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  String ip,  bool online,  bool direct,  int latency)  $default,) {final _that = this;
+switch (_that) {
+case _OverlayPeer():
+return $default(_that.name,_that.ip,_that.online,_that.direct,_that.latency);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  String ip,  bool online,  bool direct,  int latency)?  $default,) {final _that = this;
+switch (_that) {
+case _OverlayPeer() when $default != null:
+return $default(_that.name,_that.ip,_that.online,_that.direct,_that.latency);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _OverlayPeer implements OverlayPeer {
+  const _OverlayPeer({this.name = '', this.ip = '', this.online = false, this.direct = false, this.latency = 0});
+  factory _OverlayPeer.fromJson(Map<String, dynamic> json) => _$OverlayPeerFromJson(json);
+
+@override@JsonKey() final  String name;
+@override@JsonKey() final  String ip;
+@override@JsonKey() final  bool online;
+@override@JsonKey() final  bool direct;
+@override@JsonKey() final  int latency;
+
+/// Create a copy of OverlayPeer
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$OverlayPeerCopyWith<_OverlayPeer> get copyWith => __$OverlayPeerCopyWithImpl<_OverlayPeer>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$OverlayPeerToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OverlayPeer&&(identical(other.name, name) || other.name == name)&&(identical(other.ip, ip) || other.ip == ip)&&(identical(other.online, online) || other.online == online)&&(identical(other.direct, direct) || other.direct == direct)&&(identical(other.latency, latency) || other.latency == latency));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,name,ip,online,direct,latency);
+}
+
+@override
+String toString() {
+    return 'OverlayPeer(name: $name, ip: $ip, online: $online, direct: $direct, latency: $latency)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$OverlayPeerCopyWith<$Res> implements $OverlayPeerCopyWith<$Res> {
+  factory _$OverlayPeerCopyWith(_OverlayPeer value, $Res Function(_OverlayPeer) _then) = __$OverlayPeerCopyWithImpl;
+@override @useResult
+$Res call({
+ String name, String ip, bool online, bool direct, int latency
+});
+
+
+
+
+}
+/// @nodoc
+class __$OverlayPeerCopyWithImpl<$Res>
+    implements _$OverlayPeerCopyWith<$Res> {
+  __$OverlayPeerCopyWithImpl(this._self, this._then);
+
+  final _OverlayPeer _self;
+  final $Res Function(_OverlayPeer) _then;
+
+/// Create a copy of OverlayPeer
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? ip = null,Object? online = null,Object? direct = null,Object? latency = null,}) {
+  return _then(_OverlayPeer(
+name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,ip: null == ip ? _self.ip : ip // ignore: cast_nullable_to_non_nullable
+as String,online: null == online ? _self.online : online // ignore: cast_nullable_to_non_nullable
+as bool,direct: null == direct ? _self.direct : direct // ignore: cast_nullable_to_non_nullable
+as bool,latency: null == latency ? _self.latency : latency // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$OverlayStatus {
+
+@JsonKey(unknownEnumValue: OverlayPhase.error) OverlayPhase get state;@JsonKey(name: 'auth-url') String get authUrl; String get network; String get node; List<String> get ips; String get error; List<OverlayPeer> get peers;
+/// Create a copy of OverlayStatus
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$OverlayStatusCopyWith<OverlayStatus> get copyWith => _$OverlayStatusCopyWithImpl<OverlayStatus>(this as OverlayStatus, _$identity);
+
+  /// Serializes this OverlayStatus to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as OverlayStatus;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OverlayStatus&&(identical(other.state, _this.state) || other.state == _this.state)&&(identical(other.authUrl, _this.authUrl) || other.authUrl == _this.authUrl)&&(identical(other.network, _this.network) || other.network == _this.network)&&(identical(other.node, _this.node) || other.node == _this.node)&&const DeepCollectionEquality().equals(other.ips, _this.ips)&&(identical(other.error, _this.error) || other.error == _this.error)&&const DeepCollectionEquality().equals(other.peers, _this.peers));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as OverlayStatus;
+  return Object.hash(runtimeType,_this.state,_this.authUrl,_this.network,_this.node,const DeepCollectionEquality().hash(_this.ips),_this.error,const DeepCollectionEquality().hash(_this.peers));
+}
+
+@override
+String toString() {
+  final _this = this as OverlayStatus;
+  return 'OverlayStatus(state: ${_this.state}, authUrl: ${_this.authUrl}, network: ${_this.network}, node: ${_this.node}, ips: ${_this.ips}, error: ${_this.error}, peers: ${_this.peers})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $OverlayStatusCopyWith<$Res>  {
+  factory $OverlayStatusCopyWith(OverlayStatus value, $Res Function(OverlayStatus) _then) = _$OverlayStatusCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(unknownEnumValue: OverlayPhase.error) OverlayPhase state,@JsonKey(name: 'auth-url') String authUrl, String network, String node, List<String> ips, String error, List<OverlayPeer> peers
+});
+
+
+
+
+}
+/// @nodoc
+class _$OverlayStatusCopyWithImpl<$Res>
+    implements $OverlayStatusCopyWith<$Res> {
+  _$OverlayStatusCopyWithImpl(this._self, this._then);
+
+  final OverlayStatus _self;
+  final $Res Function(OverlayStatus) _then;
+
+/// Create a copy of OverlayStatus
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? state = null,Object? authUrl = null,Object? network = null,Object? node = null,Object? ips = null,Object? error = null,Object? peers = null,}) {
+  return _then(OverlayStatus(
+state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
+as OverlayPhase,authUrl: null == authUrl ? _self.authUrl : authUrl // ignore: cast_nullable_to_non_nullable
+as String,network: null == network ? _self.network : network // ignore: cast_nullable_to_non_nullable
+as String,node: null == node ? _self.node : node // ignore: cast_nullable_to_non_nullable
+as String,ips: null == ips ? _self.ips : ips // ignore: cast_nullable_to_non_nullable
+as List<String>,error: null == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
+as String,peers: null == peers ? _self.peers : peers // ignore: cast_nullable_to_non_nullable
+as List<OverlayPeer>,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [OverlayStatus].
+extension OverlayStatusPatterns on OverlayStatus {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _OverlayStatus value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _OverlayStatus() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _OverlayStatus value)  $default,){
+final _that = this;
+switch (_that) {
+case _OverlayStatus():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _OverlayStatus value)?  $default,){
+final _that = this;
+switch (_that) {
+case _OverlayStatus() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: OverlayPhase.error)  OverlayPhase state, @JsonKey(name: 'auth-url')  String authUrl,  String network,  String node,  List<String> ips,  String error,  List<OverlayPeer> peers)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _OverlayStatus() when $default != null:
+return $default(_that.state,_that.authUrl,_that.network,_that.node,_that.ips,_that.error,_that.peers);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: OverlayPhase.error)  OverlayPhase state, @JsonKey(name: 'auth-url')  String authUrl,  String network,  String node,  List<String> ips,  String error,  List<OverlayPeer> peers)  $default,) {final _that = this;
+switch (_that) {
+case _OverlayStatus():
+return $default(_that.state,_that.authUrl,_that.network,_that.node,_that.ips,_that.error,_that.peers);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(unknownEnumValue: OverlayPhase.error)  OverlayPhase state, @JsonKey(name: 'auth-url')  String authUrl,  String network,  String node,  List<String> ips,  String error,  List<OverlayPeer> peers)?  $default,) {final _that = this;
+switch (_that) {
+case _OverlayStatus() when $default != null:
+return $default(_that.state,_that.authUrl,_that.network,_that.node,_that.ips,_that.error,_that.peers);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _OverlayStatus implements OverlayStatus {
+  const _OverlayStatus({@JsonKey(unknownEnumValue: OverlayPhase.error) this.state = OverlayPhase.unloaded, @JsonKey(name: 'auth-url') this.authUrl = '', this.network = '', this.node = '',  List<String> ips = const [], this.error = '',  List<OverlayPeer> peers = const []}): _ips = ips,_peers = peers;
+  factory _OverlayStatus.fromJson(Map<String, dynamic> json) => _$OverlayStatusFromJson(json);
+
+@override@JsonKey(unknownEnumValue: OverlayPhase.error) final  OverlayPhase state;
+@override@JsonKey(name: 'auth-url') final  String authUrl;
+@override@JsonKey() final  String network;
+@override@JsonKey() final  String node;
+ final  List<String> _ips;
+@override@JsonKey() List<String> get ips {
+  if (_ips is EqualUnmodifiableListView) return _ips;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_ips);
+}
+
+@override@JsonKey() final  String error;
+ final  List<OverlayPeer> _peers;
+@override@JsonKey() List<OverlayPeer> get peers {
+  if (_peers is EqualUnmodifiableListView) return _peers;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_peers);
+}
+
+
+/// Create a copy of OverlayStatus
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$OverlayStatusCopyWith<_OverlayStatus> get copyWith => __$OverlayStatusCopyWithImpl<_OverlayStatus>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$OverlayStatusToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OverlayStatus&&(identical(other.state, state) || other.state == state)&&(identical(other.authUrl, authUrl) || other.authUrl == authUrl)&&(identical(other.network, network) || other.network == network)&&(identical(other.node, node) || other.node == node)&&const DeepCollectionEquality().equals(other.ips, _ips)&&(identical(other.error, error) || other.error == error)&&const DeepCollectionEquality().equals(other.peers, _peers));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,state,authUrl,network,node,const DeepCollectionEquality().hash(_ips),error,const DeepCollectionEquality().hash(_peers));
+}
+
+@override
+String toString() {
+    return 'OverlayStatus(state: $state, authUrl: $authUrl, network: $network, node: $node, ips: $ips, error: $error, peers: $peers)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$OverlayStatusCopyWith<$Res> implements $OverlayStatusCopyWith<$Res> {
+  factory _$OverlayStatusCopyWith(_OverlayStatus value, $Res Function(_OverlayStatus) _then) = __$OverlayStatusCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(unknownEnumValue: OverlayPhase.error) OverlayPhase state,@JsonKey(name: 'auth-url') String authUrl, String network, String node, List<String> ips, String error, List<OverlayPeer> peers
+});
+
+
+
+
+}
+/// @nodoc
+class __$OverlayStatusCopyWithImpl<$Res>
+    implements _$OverlayStatusCopyWith<$Res> {
+  __$OverlayStatusCopyWithImpl(this._self, this._then);
+
+  final _OverlayStatus _self;
+  final $Res Function(_OverlayStatus) _then;
+
+/// Create a copy of OverlayStatus
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? state = null,Object? authUrl = null,Object? network = null,Object? node = null,Object? ips = null,Object? error = null,Object? peers = null,}) {
+  return _then(_OverlayStatus(
+state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
+as OverlayPhase,authUrl: null == authUrl ? _self.authUrl : authUrl // ignore: cast_nullable_to_non_nullable
+as String,network: null == network ? _self.network : network // ignore: cast_nullable_to_non_nullable
+as String,node: null == node ? _self.node : node // ignore: cast_nullable_to_non_nullable
+as String,ips: null == ips ? _self._ips : ips // ignore: cast_nullable_to_non_nullable
+as List<String>,error: null == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
+as String,peers: null == peers ? _self._peers : peers // ignore: cast_nullable_to_non_nullable
+as List<OverlayPeer>,
+  ));
+}
+
+
+}
+
 // dart format on

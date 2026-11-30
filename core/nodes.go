@@ -16,6 +16,7 @@ import (
 )
 
 type PatchNode struct {
+	ID      string         `json:"id"`
 	Proxy   map[string]any `json:"proxy"`
 	Dialer  string         `json:"dialer"`
 	Groups  []string       `json:"groups"`
@@ -97,6 +98,15 @@ func parseNodes(text string) ([]map[string]any, int, error) {
 			continue
 		}
 		delete(mapping, "dialer-proxy")
+		if isOverlayProxy(mapping) {
+			delete(mapping, "state-dir")
+			if err := probeOverlayProxy(mapping); err != nil {
+				lastErr = err
+				continue
+			}
+			valid = append(valid, mapping)
+			continue
+		}
 		proxy, err := adapter.ParseProxy(mapping)
 		if err != nil {
 			lastErr = err
@@ -288,6 +298,9 @@ func patchNodes(raw *config.RawConfig, nodes []PatchNode) {
 		proxy := cloneMapping(node.Proxy)
 		proxy["name"] = name
 		delete(proxy, "dialer-proxy")
+		if node.ID != "" && isOverlayProxy(proxy) {
+			proxy["state-dir"] = overlayStateDir(node.ID)
+		}
 		dialer := ""
 		if node.Dialer != "" {
 			_, isGroup := groups[node.Dialer]

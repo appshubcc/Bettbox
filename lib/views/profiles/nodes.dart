@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/enum/enum.dart';
@@ -148,12 +149,16 @@ class AddNodeView extends StatelessWidget {
     await _import(context, utf8.decode(bytes, allowMalformed: true));
   }
 
-  void _handleManual(BuildContext context) {
+  void _handleManual(
+    BuildContext context, {
+    String? title,
+    String content = '',
+  }) {
     BaseNavigator.push(
       context,
       EditorPage(
-        title: appLocalizations.addNode,
-        content: '',
+        title: title ?? appLocalizations.addNode,
+        content: content,
         languages: const [],
         onSave: (editorContext, _, content) async {
           final nodes = await _parse(content);
@@ -202,6 +207,33 @@ class AddNodeView extends StatelessWidget {
     );
     if (node == null || !context.mounted) return;
     Navigator.of(context).pop([node]);
+  }
+
+  List<(IconData, String, String, String)> get _overlayTemplates {
+    final hostname = 'bettbox-${Platform.operatingSystem}';
+    return [
+      (
+        Icons.hub_outlined,
+        'Tailscale',
+        appLocalizations.tailscaleDesc,
+        'name: Tailscale\ntype: tailscale\nhostname: $hostname\n'
+            'auth-key: ""\naccept-routes: true\nudp: true\n',
+      ),
+      (
+        Icons.lan_outlined,
+        'ZeroTier',
+        appLocalizations.zerotierDesc,
+        'name: ZeroTier\ntype: zerotier\nnetwork: ""\nudp: true\n',
+      ),
+      (
+        Icons.device_hub,
+        'EasyTier',
+        appLocalizations.easytierDesc,
+        'name: EasyTier\ntype: easytier\nhostname: $hostname\n'
+            'network-name: ""\nnetwork-secret: ""\ndhcp: true\n'
+            'peers:\n  - tcp://public.easytier.top:11010\nudp: true\n',
+      ),
+    ];
   }
 
   Widget _buildDivider(BuildContext context) {
@@ -264,11 +296,28 @@ class AddNodeView extends StatelessWidget {
         const SizedBox(height: 12),
         CommonCard(
           type: CommonCardType.filled,
-          child: ListItem(
-            leading: const AppIcon(Icons.cloud_outlined),
-            title: Text(appLocalizations.registerWarp),
-            subtitle: Text(appLocalizations.registerWarpDesc),
-            onTap: () => _handleWarp(context),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListItem(
+                leading: const AppIcon(Icons.cloud_outlined),
+                title: Text(appLocalizations.registerWarp),
+                subtitle: Text(appLocalizations.registerWarpDesc),
+                onTap: () => _handleWarp(context),
+              ),
+              if (AppIdentity.isStandard)
+                for (final (icon, title, desc, content)
+                    in _overlayTemplates) ...[
+                  divider,
+                  ListItem(
+                    leading: AppIcon(icon),
+                    title: Text(title),
+                    subtitle: Text(desc),
+                    onTap: () =>
+                        _handleManual(context, title: title, content: content),
+                  ),
+                ],
+            ],
           ),
         ),
       ],

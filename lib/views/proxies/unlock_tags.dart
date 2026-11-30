@@ -229,7 +229,6 @@ class ProxyUnlockTags extends ConsumerWidget {
                       context,
                       platform,
                       size: 13,
-                      alignment: AlignmentDirectional.centerStart,
                       colorful:
                           nodeResults?[platform]?.status ==
                           MediaUnlockStatus.unlocked,

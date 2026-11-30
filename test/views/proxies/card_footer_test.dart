@@ -315,12 +315,18 @@ void main() {
         expect(grayscaleIcon(claude), findsNothing);
         expect(grayscaleIcon(youtube), findsOneWidget);
         final badges = tester.getRect(find.byType(SingleChildScrollView));
-        final firstIcon = find.descendant(
-          of: claude,
-          matching: find.byType(SvgPicture),
-        );
         expect(badges.left, initialTitle.left);
-        expect(tester.getRect(firstIcon).left, badges.left);
+        for (final badge in [claude, youtube]) {
+          final icon = find.descendant(
+            of: badge,
+            matching: find.byType(SvgPicture),
+          );
+          final button = find.descendant(
+            of: badge,
+            matching: find.byType(InkWell),
+          );
+          expect(tester.getCenter(icon), tester.getCenter(button));
+        }
         expect(tester.getSize(claude).width, 13);
         expect(badges.top, greaterThanOrEqualTo(initialTitle.bottom));
         expect(badges.bottom, lessThan(initialDelay.top));

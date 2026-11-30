@@ -22,7 +22,7 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m0(log) => "Проанализируй лог Bettbox (Mihomo): ${log}";
 
-  static String m1(error) => "Ошибка автоматического резервирования: ${error}";
+  static String m1(error) => "Ошибка автоматического бэкапа: ${error}";
 
   static String m2(count) => "Ошибок: ${count}";
 
@@ -68,7 +68,7 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m19(label) => "${label} уже существует";
 
   static String m20(name) =>
-      "Предшествующий ${name} отсутствует, прямое подключение";
+      "Входной узел ${name} отсутствует, прямое подключение";
 
   static String m21(count) =>
       "${Intl.plural(count, one: '${count} раз', few: '${count} раза', many: '${count} раз', other: '${count} раза')}";
@@ -392,11 +392,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "authorized": MessageLookupByLibrary.simpleMessage("Авторизован"),
     "auto": MessageLookupByLibrary.simpleMessage("Авто"),
-    "autoBackup": MessageLookupByLibrary.simpleMessage(
-      "Автоматическое резервирование",
-    ),
+    "autoBackup": MessageLookupByLibrary.simpleMessage("Автоматический бэкап"),
     "autoBackupDesc": MessageLookupByLibrary.simpleMessage(
-      "Автобэкап при изменении профилей",
+      "Автоматический бэкап при изменении профилей",
     ),
     "autoBackupFailed": m1,
     "autoBackupSuccess": MessageLookupByLibrary.simpleMessage(
@@ -434,7 +432,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "back": MessageLookupByLibrary.simpleMessage("Назад"),
     "backgroundWatermark": MessageLookupByLibrary.simpleMessage(
-      "Фоновый водяной знак",
+      "Фоновые значки",
     ),
     "backup": MessageLookupByLibrary.simpleMessage("Создать копию"),
     "backupAll": MessageLookupByLibrary.simpleMessage("Все данные"),
@@ -632,7 +630,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "connectivity": MessageLookupByLibrary.simpleMessage("Подключение: "),
     "connectivityTest": MessageLookupByLibrary.simpleMessage("Проверка связи"),
     "connectivityTestDesc": MessageLookupByLibrary.simpleMessage(
-      "Проверить, работает ли линия этого узла",
+      "Проверить доступность маршрута этого узла",
     ),
     "contactMe": MessageLookupByLibrary.simpleMessage("Связаться со мной"),
     "content": MessageLookupByLibrary.simpleMessage("Содержимое"),
@@ -727,11 +725,11 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "direct": MessageLookupByLibrary.simpleMessage("Напрямую"),
     "directModeNoProxy": MessageLookupByLibrary.simpleMessage(
-      "Режим прямого подключения, прокси нет",
+      "Прямой режим, прокси не используются",
     ),
     "disableQuic": MessageLookupByLibrary.simpleMessage("Отключить QUIC"),
     "disableQuicDesc": MessageLookupByLibrary.simpleMessage(
-      "Отключить QUIC для смягчения сетевых проблем",
+      "Отключить QUIC для устранения сетевых проблем",
     ),
     "disableQuicManagedDesc": MessageLookupByLibrary.simpleMessage(
       "При включённом скрипте отключение QUIC не действует",
@@ -868,7 +866,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Экспериментальные настройки, используйте с осторожностью",
     ),
     "expirationTime": MessageLookupByLibrary.simpleMessage("Срок действия"),
-    "expired": MessageLookupByLibrary.simpleMessage("Истекший"),
+    "expired": MessageLookupByLibrary.simpleMessage("Истёк"),
     "export": MessageLookupByLibrary.simpleMessage("Экспорт"),
     "exportFile": MessageLookupByLibrary.simpleMessage("Экспорт файла"),
     "exportLogs": MessageLookupByLibrary.simpleMessage("Экспорт логов"),
@@ -931,11 +929,11 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "findProcessOff": MessageLookupByLibrary.simpleMessage("Выключено"),
     "findProcessOffDesc": MessageLookupByLibrary.simpleMessage(
-      "Правила процессов перестают действовать, эффективнее",
+      "Правила процессов не действуют — выше производительность",
     ),
     "findProcessStrict": MessageLookupByLibrary.simpleMessage("По требованию"),
     "findProcessStrictDesc": MessageLookupByLibrary.simpleMessage(
-      "Включается только при наличии правил процессов, умнее",
+      "Включается только при наличии правил процессов (оптимально)",
     ),
     "flagged": MessageLookupByLibrary.simpleMessage("Помечен"),
     "foldingCube": MessageLookupByLibrary.simpleMessage("Складывающийся куб"),
@@ -953,9 +951,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "formatError": MessageLookupByLibrary.simpleMessage("Проверьте формат"),
     "fourColumns": MessageLookupByLibrary.simpleMessage("4 колонки"),
     "frontMissing": m20,
-    "frontProxy": MessageLookupByLibrary.simpleMessage("Предшествующий прокси"),
+    "frontProxy": MessageLookupByLibrary.simpleMessage("Входной прокси"),
     "frontUdpUnsupported": MessageLookupByLibrary.simpleMessage(
-      "Текущий предшествующий узел не поддерживает UDP. Проверьте настройки",
+      "Текущий входной узел не поддерживает UDP. Проверьте настройки",
     ),
     "fruitSaladScheme": MessageLookupByLibrary.simpleMessage("Фруктовый микс"),
     "fullRestart": MessageLookupByLibrary.simpleMessage("Холодный перезапуск"),
@@ -1112,7 +1110,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Ваши внешние IP и поиск любого IP или домена",
     ),
     "ipLookupDomesticExit": MessageLookupByLibrary.simpleMessage(
-      "Внутренний локальный IP",
+      "Прямой локальный IP",
     ),
     "ipLookupHint": MessageLookupByLibrary.simpleMessage("IP или домен"),
     "ipLookupInvalid": MessageLookupByLibrary.simpleMessage(
@@ -1127,12 +1125,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Не удалось разрешить домен",
     ),
     "ipLookupResult": MessageLookupByLibrary.simpleMessage("Результаты"),
-    "ipPrivacyProtection": MessageLookupByLibrary.simpleMessage(
-      "Защита показа IP",
-    ),
-    "ipRiskAlert": MessageLookupByLibrary.simpleMessage(
-      "Предупреждение о риске IP",
-    ),
+    "ipPrivacyProtection": MessageLookupByLibrary.simpleMessage("Скрывать IP"),
+    "ipRiskAlert": MessageLookupByLibrary.simpleMessage("Индикатор риска IP"),
     "ipRiskAmountHigh": MessageLookupByLibrary.simpleMessage("Высокий"),
     "ipRiskAmountLow": MessageLookupByLibrary.simpleMessage("Низкий"),
     "ipRiskAmountMedium": MessageLookupByLibrary.simpleMessage("Средний"),
@@ -1201,7 +1195,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "ipRiskResidentialProxy": MessageLookupByLibrary.simpleMessage(
       "Резидентный прокси",
     ),
-    "ipRiskScore": MessageLookupByLibrary.simpleMessage("Оценка мошенничества"),
+    "ipRiskScore": MessageLookupByLibrary.simpleMessage("Индекс риска"),
     "ipRiskSearchRobot": MessageLookupByLibrary.simpleMessage(
       "Поисковый робот",
     ),
@@ -1225,7 +1219,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Введите адрес сервера",
     ),
     "iperfAddresses": MessageLookupByLibrary.simpleMessage("Адреса устройства"),
-    "iperfBandwidth": MessageLookupByLibrary.simpleMessage("Битрейт"),
+    "iperfBandwidth": MessageLookupByLibrary.simpleMessage("Скорость отправки"),
     "iperfBidir": MessageLookupByLibrary.simpleMessage("Оба"),
     "iperfClient": MessageLookupByLibrary.simpleMessage("Клиент"),
     "iperfCommands": MessageLookupByLibrary.simpleMessage("Команды iperf3"),
@@ -1360,13 +1354,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "layout": MessageLookupByLibrary.simpleMessage("Ширина"),
     "leftClickBehavior": MessageLookupByLibrary.simpleMessage("Действие ЛКМ"),
     "light": MessageLookupByLibrary.simpleMessage("Светлая"),
-    "limitedUnlock": MessageLookupByLibrary.simpleMessage("Только оригиналы"),
+    "limitedUnlock": MessageLookupByLibrary.simpleMessage("Только Originals"),
     "lineWrap": MessageLookupByLibrary.simpleMessage("Перенос строк"),
     "list": MessageLookupByLibrary.simpleMessage("Список"),
     "local": MessageLookupByLibrary.simpleMessage("Локальное хранилище"),
-    "localBackupDesc": MessageLookupByLibrary.simpleMessage(
-      "Резервное копирование данных в файл",
-    ),
+    "localBackupDesc": MessageLookupByLibrary.simpleMessage("Бэкап в файл"),
     "localFile": MessageLookupByLibrary.simpleMessage("Локальный файл"),
     "localNetworkPermissionTip": MessageLookupByLibrary.simpleMessage(
       "Для доступа из LAN нужно разрешение «Локальная сеть». Включите его для Bettbox в настройках системы.",
@@ -1404,7 +1396,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "localPingResult": MessageLookupByLibrary.simpleMessage("Результат Ping"),
     "localPingRttSummary": m38,
-    "localPingRunning": MessageLookupByLibrary.simpleMessage("Пингование"),
+    "localPingRunning": MessageLookupByLibrary.simpleMessage("Идёт проверка"),
     "localPingSent": MessageLookupByLibrary.simpleMessage("Отправлено"),
     "localPingSize": MessageLookupByLibrary.simpleMessage("Размер пакета"),
     "localPingStart": MessageLookupByLibrary.simpleMessage("Начать Ping"),
@@ -1444,10 +1436,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Инструмент для разблокировки UWP loopback",
     ),
     "loopbackProtection": MessageLookupByLibrary.simpleMessage(
-      "Защита от закольцовки",
+      "Loopback защита",
     ),
     "loopbackProtectionDesc": MessageLookupByLibrary.simpleMessage(
-      "Блокировать петли трафика из-за ошибок",
+      "Блокировать loopback-трафик при ошибках сети",
     ),
     "loose": MessageLookupByLibrary.simpleMessage("Максимальная"),
     "managedMode": MessageLookupByLibrary.simpleMessage("Управляемый режим"),
@@ -1502,7 +1494,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Закрепить до 3 элементов в виджете",
     ),
     "mediaUnlockRefreshByCategory": MessageLookupByLibrary.simpleMessage(
-      "Частичное обновление по текущей категории",
+      "Обновлять только текущую категорию",
     ),
     "mediaUnlockRefreshOnNodeChange": MessageLookupByLibrary.simpleMessage(
       "Автообновление при смене узла",
@@ -1512,7 +1504,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "mediaUnlocked": MessageLookupByLibrary.simpleMessage("Разблокировано"),
     "memoryAlreadyOptimal": MessageLookupByLibrary.simpleMessage(
-      "Память уже оптимальна",
+      "Память уже в норме",
     ),
     "memoryAndRuntime": MessageLookupByLibrary.simpleMessage(
       "Память и среда выполнения",
@@ -1617,7 +1609,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "natExternalPort": MessageLookupByLibrary.simpleMessage("Внешний порт"),
     "natFiltering": MessageLookupByLibrary.simpleMessage("Фильтрация"),
     "natLocalIp": MessageLookupByLibrary.simpleMessage("Локальный IP"),
-    "natMapping": MessageLookupByLibrary.simpleMessage("Отображение"),
+    "natMapping": MessageLookupByLibrary.simpleMessage("Сопоставление"),
     "natMappingAddress": MessageLookupByLibrary.simpleMessage(
       "Зависит от адреса",
     ),
@@ -1632,11 +1624,11 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "natPhaseBinding": MessageLookupByLibrary.simpleMessage("Привязка"),
     "natPhaseFiltering": MessageLookupByLibrary.simpleMessage("Фильтрация"),
-    "natPhaseMapping": MessageLookupByLibrary.simpleMessage("Отображение"),
+    "natPhaseMapping": MessageLookupByLibrary.simpleMessage("Сопоставление"),
     "natPortPreserve": MessageLookupByLibrary.simpleMessage("Сохранение порта"),
     "natPreserved": MessageLookupByLibrary.simpleMessage("Сохраняется"),
     "natProxyTip": MessageLookupByLibrary.simpleMessage(
-      "Через прокси результат относится к NAT на стороне узла, а не вашей локальной сети.",
+      "При проверке через прокси результат показывает NAT на стороне узла, а не вашей локальной сети.",
     ),
     "natRandomized": MessageLookupByLibrary.simpleMessage("Случайный"),
     "natReady": MessageLookupByLibrary.simpleMessage(
@@ -1678,7 +1670,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "navBarHapticFeedbackDesc": MessageLookupByLibrary.simpleMessage(
       "Больше анимаций и тактильной отдачи",
     ),
-    "navConnections": MessageLookupByLibrary.simpleMessage("Сессии"),
+    "navConnections": MessageLookupByLibrary.simpleMessage("Соединения"),
     "navTools": MessageLookupByLibrary.simpleMessage("Еще"),
     "network": MessageLookupByLibrary.simpleMessage("Сеть"),
     "networkDesc": MessageLookupByLibrary.simpleMessage("Настройки сети"),
@@ -1728,7 +1720,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "noProxyDesc": MessageLookupByLibrary.simpleMessage(
       "Создайте или добавьте профиль",
     ),
-    "noResolve": MessageLookupByLibrary.simpleMessage("Без разрешения IP"),
+    "noResolve": MessageLookupByLibrary.simpleMessage("Не резолвить IP"),
     "noStatusAvailable": MessageLookupByLibrary.simpleMessage(
       "Статус недоступен",
     ),
@@ -1778,7 +1770,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Высокий приоритет",
     ),
     "notificationHighPriorityDesc": MessageLookupByLibrary.simpleMessage(
-      "Высокий приоритет уведомлений",
+      "Постоянное уведомление с высоким приоритетом",
     ),
     "notificationHighPriorityTip": MessageLookupByLibrary.simpleMessage(
       "Уведомления с высоким приоритетом могут решить проблемы работы в фоне на некоторых кастомных прошивках. Если ваш VPN работает нормально, рекомендуется оставить выключенным. Включить?",
@@ -2000,7 +1992,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "quickResponse": MessageLookupByLibrary.simpleMessage("Быстрый отклик"),
     "quickResponseDesc": MessageLookupByLibrary.simpleMessage(
-      "Активно отключать соединения при смене сети или узла",
+      "Закрывать соединения при смене сети или узла",
     ),
     "rainbowScheme": MessageLookupByLibrary.simpleMessage("Радуга"),
     "realTimeSpeed": MessageLookupByLibrary.simpleMessage("Текущая скорость"),
@@ -2015,10 +2007,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Режим восстановления",
     ),
     "recoveryStrategyDesc_compatible": MessageLookupByLibrary.simpleMessage(
-      "Сохранить локальные и объединить по ID",
+      "Сохранить локальные данные и объединить по ID",
     ),
     "recoveryStrategyDesc_override": MessageLookupByLibrary.simpleMessage(
-      "Удалить локальные и заменить копией",
+      "Очистить локальные данные и заменить из копии",
     ),
     "recoveryStrategy_compatible": MessageLookupByLibrary.simpleMessage(
       "Совместимость",
@@ -2258,7 +2250,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Задержка появления",
     ),
     "sidebarFlyoutDesc": MessageLookupByLibrary.simpleMessage(
-      "Карточка настроек при наведении на панель",
+      "Быстрые настройки при наведении на боковую панель",
     ),
     "sidebarFlyoutEntries": MessageLookupByLibrary.simpleMessage(
       "Пункты панели",
@@ -2624,10 +2616,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Убедитесь, что телефон и TV подключены к одной сети Wi-Fi",
     ),
     "tvScanStep2": MessageLookupByLibrary.simpleMessage(
-      "Отсканируйте QR-код поддерживаемой камерой или браузером",
+      "Отсканируйте QR-код через камеру или браузер",
     ),
     "tvScanStep3": MessageLookupByLibrary.simpleMessage(
-      "Вставьте URL подписки или загрузите конфигурацию на веб-странице и отправьте",
+      "На веб-странице вставьте URL подписки или загрузите профиль и отправьте",
     ),
     "tvScanSuccess": MessageLookupByLibrary.simpleMessage(
       "Профиль получен, выполняется импорт...",

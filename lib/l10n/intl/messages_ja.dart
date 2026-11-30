@@ -1487,6 +1487,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "overlayNeedsApproval": MessageLookupByLibrary.simpleMessage("管理者の承認待ち"),
     "overlayNeedsLogin": MessageLookupByLibrary.simpleMessage("ログインが必要"),
     "overlayOffline": MessageLookupByLibrary.simpleMessage("オフライン"),
+    "overlayOnline": MessageLookupByLibrary.simpleMessage("オンライン"),
     "overlayPeers": MessageLookupByLibrary.simpleMessage("ピア"),
     "overlayRelay": MessageLookupByLibrary.simpleMessage("リレー"),
     "overlayRoutingTip": MessageLookupByLibrary.simpleMessage(
@@ -1496,6 +1497,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "overlayStatus": MessageLookupByLibrary.simpleMessage("ネットワーク状態"),
     "overlayUnloaded": MessageLookupByLibrary.simpleMessage(
       "未読み込み、保存して注入すると有効になります",
+    ),
+    "overlayUnsupported": MessageLookupByLibrary.simpleMessage(
+      "Standard 版でのみ対応しています",
     ),
     "override": MessageLookupByLibrary.simpleMessage("オーバーライド"),
     "overrideDesc": MessageLookupByLibrary.simpleMessage("プロキシ関連設定のオーバーライド"),

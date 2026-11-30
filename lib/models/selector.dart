@@ -238,5 +238,6 @@ abstract class ProfileOverrideStateModel with _$ProfileOverrideStateModel {
     OverrideData? overrideData,
     @Default(false) bool managed,
     @Default({}) Set<String> sharedRules,
+    @Default([]) List<String> nodes,
   }) = _ProfileOverrideStateModel;
 }

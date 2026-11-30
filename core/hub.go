@@ -111,6 +111,7 @@ func handleStopListener() bool {
 	defer runLock.Unlock()
 	isRunning = false
 	listener.StopListener()
+	resetOverlays(tunnel.Proxies(), tunnel.Providers())
 	toolbox.FlushTrafficStats()
 	return true
 }
@@ -174,9 +175,11 @@ func handleValidateConfig(params *ValidateConfigParams) string {
 		if err != nil {
 			return err.Error()
 		}
-		if constant.DefaultTestURL == params.Setup.TestURL {
+		if constant.DefaultTestURL == params.Setup.TestURL && len(overlayProxies(prepared.cfg.Proxies, prepared.cfg.Providers)) == 0 {
 			storePreparedSetup(prepared)
+			return ""
 		}
+		closeOverlays(prepared.cfg.Proxies, prepared.cfg.Providers)
 		return ""
 	}
 	return validateProfileContent([]byte(params.Data), params.AgeSecretKey)
@@ -1045,7 +1048,14 @@ func handleSetState(params string) {
 }
 
 func configSnippet(rawCfg *config.RawConfig) map[string]any {
+	proxies := make([]string, 0, len(rawCfg.Proxy))
+	for _, proxy := range rawCfg.Proxy {
+		if name, ok := proxy["name"].(string); ok {
+			proxies = append(proxies, name)
+		}
+	}
 	return map[string]any{
+		"proxies":        proxies,
 		"proxy-groups":   rawCfg.ProxyGroup,
 		"rules":          rawCfg.Rule,
 		"rule-providers": rawCfg.RuleProvider,
@@ -1372,6 +1382,7 @@ func handleSuspend(mode int) bool {
 			_ = c.Close()
 			return true
 		})
+		resetOverlays(tunnel.Proxies(), tunnel.Providers())
 		closeIdleOutbounds(tunnel.Proxies(), tunnel.Providers())
 
 		freeCoreMemory(true)

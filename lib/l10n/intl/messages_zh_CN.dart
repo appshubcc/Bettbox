@@ -1330,6 +1330,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "overlayNeedsApproval": MessageLookupByLibrary.simpleMessage("等待管理员批准"),
     "overlayNeedsLogin": MessageLookupByLibrary.simpleMessage("需要登录"),
     "overlayOffline": MessageLookupByLibrary.simpleMessage("离线"),
+    "overlayOnline": MessageLookupByLibrary.simpleMessage("在线"),
     "overlayPeers": MessageLookupByLibrary.simpleMessage("对端设备"),
     "overlayRelay": MessageLookupByLibrary.simpleMessage("中继"),
     "overlayRoutingTip": MessageLookupByLibrary.simpleMessage(
@@ -1338,6 +1339,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "overlayStarting": MessageLookupByLibrary.simpleMessage("连接中"),
     "overlayStatus": MessageLookupByLibrary.simpleMessage("组网状态"),
     "overlayUnloaded": MessageLookupByLibrary.simpleMessage("未加载，保存并注入后生效"),
+    "overlayUnsupported": MessageLookupByLibrary.simpleMessage("仅标准版支持"),
     "override": MessageLookupByLibrary.simpleMessage("覆写"),
     "overrideDesc": MessageLookupByLibrary.simpleMessage("覆写代理相关配置"),
     "overrideDestination": MessageLookupByLibrary.simpleMessage("覆盖目标地址"),

@@ -579,7 +579,12 @@ class EditNodeViewState extends ConsumerState<EditNodeView> {
         children: [
           ListItem(
             title: EmojiText(node.name),
-            subtitle: Text(node.typeLabel),
+            subtitle: node.isSupported
+                ? Text(node.typeLabel)
+                : Text(
+                    '${node.typeLabel} · ${appLocalizations.overlayUnsupported}',
+                    style: TextStyle(color: context.colorScheme.error),
+                  ),
             trailing: const AppIcon(Icons.edit_outlined),
             onTap: () => _handleEdit(node),
           ),
@@ -721,7 +726,7 @@ class EditNodeViewState extends ConsumerState<EditNodeView> {
         padding: EdgeInsets.fromLTRB(16, 12 + rise, 16, 24),
         children: [
           _buildNode(),
-          if (_node case final node? when node.isOverlay)
+          if (_node case final node? when node.isOverlay && node.isSupported)
             OverlayStatusView(key: ValueKey(node.id), id: node.id),
           ListHeader(
             title: appLocalizations.nodeRole,

@@ -646,6 +646,7 @@ rules:
 	}
 	full := decode(rawCfg)
 	want := map[string]any{
+		"proxies":        []any{"A"},
 		"proxy-groups":   full["proxy-groups"],
 		"rules":          full["rule"],
 		"rule-providers": full["rule-providers"],

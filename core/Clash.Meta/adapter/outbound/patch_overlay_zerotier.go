@@ -4,30 +4,53 @@ package outbound
 
 import (
 	"context"
+	"errors"
 
 	ZT "github.com/metacubex/zerotier-go"
 )
+
+func init() {
+	overlayKinds["zerotier"] = true
+}
 
 func (z *ZeroTier) overlayStateDir() string {
 	return z.option.StateDir
 }
 
-func (z *ZeroTier) overlayStatus(_ context.Context, activate bool) OverlayStatus {
-	if activate {
-		if err := z.start(); err != nil {
-			return overlayFailure(err)
-		}
+func (z *ZeroTier) overlayStarted() bool {
+	z.stateMu.RLock()
+	defer z.stateMu.RUnlock()
+	return z.runtime != nil
+}
+
+func (z *ZeroTier) overlayRebuild() (overlayProxy, error) {
+	next, err := NewZeroTier(z.option)
+	if err != nil {
+		return nil, err
 	}
+	return next, nil
+}
+
+func (z *ZeroTier) overlayActivate(context.Context) error {
+	if err := z.start(); err != nil {
+		return err
+	}
+	z.retryNetwork()
+	return nil
+}
+
+func (z *ZeroTier) overlayStatus(_ context.Context, _ bool) OverlayStatus {
 	z.operationMu.RLock()
 	defer z.operationMu.RUnlock()
 	z.stateMu.RLock()
 	runtime := z.runtime
 	config := z.config
+	device := z.tunDevice
 	authURL := z.authURL
 	networkErr := z.networkErr
 	z.stateMu.RUnlock()
 	if runtime == nil {
-		if networkErr != nil {
+		if networkErr != nil && !errors.Is(networkErr, errZeroTierClosed) {
 			return overlayFailure(networkErr)
 		}
 		return OverlayStatus{State: OverlayIdle}
@@ -40,7 +63,9 @@ func (z *ZeroTier) overlayStatus(_ context.Context, activate bool) OverlayStatus
 	if network, ok := runtime.node.Network(z.networkID); ok {
 		switch network.Status {
 		case ZT.NetworkStatusOK:
-			result.State = OverlayConnected
+			if device != nil {
+				result.State = OverlayConnected
+			}
 		case ZT.NetworkStatusRequestingConfiguration:
 		case ZT.NetworkStatusAccessDenied:
 			result.State = OverlayNeedsApproval
@@ -54,8 +79,11 @@ func (z *ZeroTier) overlayStatus(_ context.Context, activate bool) OverlayStatus
 			config = network.Config
 		}
 	}
-	if networkErr != nil && result.State != OverlayConnected {
+	if networkErr != nil {
 		result.Error = networkErr.Error()
+		if result.State == OverlayStarting || result.State == OverlayConnected {
+			result.State = OverlayError
+		}
 	}
 	result.Network = config.Name
 	for _, address := range config.Assigned {
@@ -65,12 +93,13 @@ func (z *ZeroTier) overlayStatus(_ context.Context, activate bool) OverlayStatus
 		if peer.Role != ZT.PeerRoleLeaf {
 			continue
 		}
-		item := OverlayPeer{Name: peer.Address.String(), Online: true}
+		item := OverlayPeer{Name: peer.Address.String(), Online: true, Relay: true}
 		for _, path := range peer.Paths {
-			if !path.Active && !path.Preferred {
+			if !path.Active {
 				continue
 			}
 			item.Direct = true
+			item.Relay = false
 			if latency := path.Latency.Milliseconds(); latency > 0 && (item.Latency == 0 || latency < item.Latency) {
 				item.Latency = latency
 			}

@@ -23,6 +23,7 @@ class _OverlayStatusViewState extends State<OverlayStatusView> {
   Timer? _timer;
   bool _loading = false;
   bool _activating = false;
+  int _seq = 0;
 
   @override
   void initState() {
@@ -41,18 +42,20 @@ class _OverlayStatusViewState extends State<OverlayStatusView> {
   }
 
   Future<void> _refresh() async {
-    if (_loading || globalState.backgroundMode.value) return;
+    if (_loading || _activating || globalState.backgroundMode.value) return;
     _loading = true;
+    final seq = _seq;
     final status = await clashCore
         .getOverlayStatus(widget.id)
         .then<OverlayStatus?>((value) => value, onError: (_) => null);
     _loading = false;
-    if (status == null || !mounted) return;
+    if (status == null || !mounted || seq != _seq) return;
     setState(() => _status = status);
   }
 
   Future<void> _handleConnect() async {
     if (_activating) return;
+    _seq++;
     setState(() => _activating = true);
     final status = await globalState.appController.safeRun(
       () => clashCore.getOverlayStatus(widget.id, activate: true),
@@ -107,7 +110,8 @@ class _OverlayStatusViewState extends State<OverlayStatusView> {
     final connectable =
         status.state == OverlayPhase.idle || status.state == OverlayPhase.error;
     final scheme = context.colorScheme;
-    final Widget? trailing = _activating
+    final Widget? trailing =
+        _activating || status.state == OverlayPhase.starting
         ? const SizedBox(
             width: 18,
             height: 18,
@@ -130,7 +134,7 @@ class _OverlayStatusViewState extends State<OverlayStatusView> {
           ? null
           : Text(status.error, style: TextStyle(color: scheme.error)),
       trailing: trailing,
-      onTap: connectable ? _handleConnect : null,
+      onTap: connectable && !_activating ? _handleConnect : null,
     );
   }
 
@@ -146,11 +150,13 @@ class _OverlayStatusViewState extends State<OverlayStatusView> {
     final scheme = context.colorScheme;
     final label = !peer.online
         ? appLocalizations.overlayOffline
-        : !peer.direct
-        ? appLocalizations.overlayRelay
-        : peer.latency > 0
+        : peer.direct && peer.latency > 0
         ? '${appLocalizations.direct} · ${peer.latency} ms'
-        : appLocalizations.direct;
+        : peer.direct
+        ? appLocalizations.direct
+        : peer.relay
+        ? appLocalizations.overlayRelay
+        : appLocalizations.overlayOnline;
     return ListItem(
       title: EmojiText(peer.name),
       subtitle: peer.ip.isEmpty ? null : Text(peer.ip),
@@ -171,9 +177,11 @@ class _OverlayStatusViewState extends State<OverlayStatusView> {
     final status = _status;
     final divider = _buildDivider();
     final scheme = context.colorScheme;
+    final authUri = Uri.tryParse(status.authUrl);
     final rows = [
       _buildState(),
-      if (status.authUrl.isNotEmpty)
+      if (authUri != null &&
+          (authUri.isScheme('https') || authUri.isScheme('http')))
         ListItem(
           title: Text(appLocalizations.overlayLogin),
           subtitle: Text(

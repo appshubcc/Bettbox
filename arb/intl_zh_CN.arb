@@ -1347,6 +1347,8 @@
   "overlayPeers": "对端设备",
   "overlayRelay": "中继",
   "overlayOffline": "离线",
+  "overlayOnline": "在线",
+  "overlayUnsupported": "仅标准版支持",
   "overlayRoutingTip": "访问组网内的设备时，需添加规则将其地址指向此节点",
   "overlayUnloaded": "未加载，保存并注入后生效",
   "overlayIdle": "未启动，首次使用时自动连接",

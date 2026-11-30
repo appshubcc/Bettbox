@@ -513,6 +513,7 @@ func setupConfig(params *SetupParams) (global string, err error) {
 	preloadBundledRuleSets(prepared.rawCfg)
 	applyStart := time.Now()
 	oldProxies, oldProviders := tunnel.Proxies(), tunnel.Providers()
+	closeOverlays(oldProxies, oldProviders)
 	currentConfig = prepared.cfg
 	geoDataLock.Lock()
 	currentRawConfig = residentRawConfig(prepared.rawCfg)

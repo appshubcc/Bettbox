@@ -9,19 +9,54 @@ import (
 	"github.com/metacubex/tailscale/ipn/ipnstate"
 )
 
+func init() {
+	overlayKinds["tailscale"] = true
+}
+
 func (t *Tailscale) overlayStateDir() string {
 	return t.option.StateDir
 }
 
-func (t *Tailscale) overlayStatus(ctx context.Context, activate bool) OverlayStatus {
-	if activate {
-		if err := t.ensureStarted(ctx); err != nil {
-			return overlayFailure(err)
-		}
+func (t *Tailscale) overlayStarted() bool {
+	select {
+	case <-t.backendInitCh:
+		return true
+	default:
+		return false
+	}
+}
+
+func (t *Tailscale) overlayRebuild() (overlayProxy, error) {
+	next, err := NewTailscale(t.option)
+	if err != nil {
+		return nil, err
+	}
+	return next, nil
+}
+
+func (t *Tailscale) overlayActivate(ctx context.Context) error {
+	done := make(chan error, 1)
+	go func() {
+		done <- t.ensureStarted(ctx)
+	}()
+	select {
+	case err := <-done:
+		return err
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+
+func (t *Tailscale) overlayStatus(ctx context.Context, activated bool) OverlayStatus {
+	if t.ctx.Err() != nil {
+		return OverlayStatus{State: OverlayIdle}
 	}
 	select {
 	case <-t.backendInitCh:
 	default:
+		if activated {
+			return OverlayStatus{State: OverlayStarting}
+		}
 		return OverlayStatus{State: OverlayIdle}
 	}
 	if t.backendInitErr != nil {
@@ -52,13 +87,18 @@ func (t *Tailscale) overlayStatus(ctx context.Context, activate bool) OverlaySta
 		result.IPs = append(result.IPs, ip.String())
 	}
 	for _, peer := range status.Peer {
-		if peer == nil {
+		if peer == nil || peer.ShareeNode {
 			continue
 		}
 		item := OverlayPeer{
 			Name:   tailscalePeerName(peer, false),
 			Online: peer.Online,
-			Direct: peer.CurAddr != "",
+		}
+		switch {
+		case peer.CurAddr != "":
+			item.Direct = true
+		case peer.PeerRelay != "" || peer.Active && peer.Relay != "":
+			item.Relay = true
 		}
 		if len(peer.TailscaleIPs) > 0 {
 			item.IP = peer.TailscaleIPs[0].String()

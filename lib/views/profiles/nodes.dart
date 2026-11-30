@@ -153,13 +153,14 @@ class AddNodeView extends StatelessWidget {
     BuildContext context, {
     String? title,
     String content = '',
+    List<Language> languages = const [],
   }) {
     BaseNavigator.push(
       context,
       EditorPage(
         title: title ?? appLocalizations.addNode,
         content: content,
-        languages: const [],
+        languages: languages,
         onSave: (editorContext, _, content) async {
           final nodes = await _parse(content);
           if (nodes == null) return;
@@ -313,8 +314,12 @@ class AddNodeView extends StatelessWidget {
                     leading: AppIcon(icon),
                     title: Text(title),
                     subtitle: Text(desc),
-                    onTap: () =>
-                        _handleManual(context, title: title, content: content),
+                    onTap: () => _handleManual(
+                      context,
+                      title: title,
+                      content: content,
+                      languages: const [Language.yaml],
+                    ),
                   ),
                 ],
             ],
@@ -384,6 +389,7 @@ class NodeItem extends ConsumerWidget {
       color: scheme.onSurfaceVariant,
     );
     final detail = switch (front) {
+      _ when !node.isSupported => appLocalizations.overlayUnsupported,
       final front? when missing => appLocalizations.frontMissing(front),
       final front? => '${appLocalizations.frontProxy}: $front',
       _ => null,
@@ -428,7 +434,7 @@ class NodeItem extends ConsumerWidget {
                             detail,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: missing
+                            style: missing || !node.isSupported
                                 ? muted?.copyWith(color: scheme.error)
                                 : muted,
                           ),
@@ -440,12 +446,14 @@ class NodeItem extends ConsumerWidget {
               ),
             ),
             Switch(
-              value: node.enable,
-              onChanged: (value) {
-                ref
-                    .read(nodesProvider.notifier)
-                    .setNode(node.copyWith(enable: value));
-              },
+              value: node.enable && node.isSupported,
+              onChanged: node.isSupported
+                  ? (value) {
+                      ref
+                          .read(nodesProvider.notifier)
+                          .setNode(node.copyWith(enable: value));
+                    }
+                  : null,
             ),
           ],
         ),

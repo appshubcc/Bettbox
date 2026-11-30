@@ -1346,6 +1346,8 @@
   "overlayPeers": "Peers",
   "overlayRelay": "Relayed",
   "overlayOffline": "Offline",
+  "overlayOnline": "Online",
+  "overlayUnsupported": "Only supported in the Standard build",
   "overlayRoutingTip": "To reach devices in this network, add a rule that routes their addresses to this node",
   "overlayUnloaded": "Not loaded, takes effect once saved and injected",
   "overlayIdle": "Not started, connects on first use",

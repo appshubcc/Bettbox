@@ -11515,6 +11515,21 @@ class AppLocalizations {
     return Intl.message('Offline', name: 'overlayOffline', desc: '', args: []);
   }
 
+  /// `Online`
+  String get overlayOnline {
+    return Intl.message('Online', name: 'overlayOnline', desc: '', args: []);
+  }
+
+  /// `Only supported in the Standard build`
+  String get overlayUnsupported {
+    return Intl.message(
+      'Only supported in the Standard build',
+      name: 'overlayUnsupported',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `To reach devices in this network, add a rule that routes their addresses to this node`
   String get overlayRoutingTip {
     return Intl.message(

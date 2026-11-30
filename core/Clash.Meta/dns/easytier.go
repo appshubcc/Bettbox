@@ -7,6 +7,7 @@ import (
 	"sync/atomic"
 
 	D "github.com/miekg/dns"
+	"golang.org/x/exp/slices"
 )
 
 type easyTierDNSClient struct {
@@ -21,7 +22,7 @@ type easyTierResolverEntry struct {
 var (
 	easyTierResolverID atomic.Uint64
 	easyTierResolverMu sync.RWMutex
-	easyTierResolvers  = map[string]easyTierResolverEntry{}
+	easyTierResolvers  = map[string][]easyTierResolverEntry{}
 )
 
 var _ dnsClient = (*easyTierDNSClient)(nil)
@@ -29,16 +30,21 @@ var _ dnsClient = (*easyTierDNSClient)(nil)
 func RegisterEasyTierDnsClient(name string, client dnsClient) func() {
 	id := easyTierResolverID.Add(1)
 	easyTierResolverMu.Lock()
-	easyTierResolvers[name] = easyTierResolverEntry{
+	easyTierResolvers[name] = append(easyTierResolvers[name], easyTierResolverEntry{
 		id:     id,
 		client: client,
-	}
+	})
 	easyTierResolverMu.Unlock()
 
 	return func() {
 		easyTierResolverMu.Lock()
-		if entry, ok := easyTierResolvers[name]; ok && entry.id == id {
+		entries := slices.DeleteFunc(easyTierResolvers[name], func(entry easyTierResolverEntry) bool {
+			return entry.id == id
+		})
+		if len(entries) == 0 {
 			delete(easyTierResolvers, name)
+		} else {
+			easyTierResolvers[name] = entries
 		}
 		easyTierResolverMu.Unlock()
 	}
@@ -54,9 +60,13 @@ func (c *easyTierDNSClient) Address() string {
 
 func (c *easyTierDNSClient) ExchangeContext(ctx context.Context, m *D.Msg) (*D.Msg, error) {
 	easyTierResolverMu.RLock()
-	entry, ok := easyTierResolvers[c.name]
+	entries := easyTierResolvers[c.name]
+	var entry easyTierResolverEntry
+	if len(entries) > 0 {
+		entry = entries[len(entries)-1]
+	}
 	easyTierResolverMu.RUnlock()
-	if !ok || entry.client == nil {
+	if entry.client == nil {
 		return nil, fmt.Errorf("proxy %q does not provide EasyTier DNS", c.name)
 	}
 	return entry.client.ExchangeContext(ctx, m)

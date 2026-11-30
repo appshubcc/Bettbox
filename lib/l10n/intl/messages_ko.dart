@@ -1494,6 +1494,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "overlayNeedsApproval": MessageLookupByLibrary.simpleMessage("관리자 승인 대기 중"),
     "overlayNeedsLogin": MessageLookupByLibrary.simpleMessage("로그인 필요"),
     "overlayOffline": MessageLookupByLibrary.simpleMessage("오프라인"),
+    "overlayOnline": MessageLookupByLibrary.simpleMessage("온라인"),
     "overlayPeers": MessageLookupByLibrary.simpleMessage("피어"),
     "overlayRelay": MessageLookupByLibrary.simpleMessage("릴레이"),
     "overlayRoutingTip": MessageLookupByLibrary.simpleMessage(
@@ -1503,6 +1504,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "overlayStatus": MessageLookupByLibrary.simpleMessage("네트워크 상태"),
     "overlayUnloaded": MessageLookupByLibrary.simpleMessage(
       "로드되지 않음, 저장 및 주입 후 적용",
+    ),
+    "overlayUnsupported": MessageLookupByLibrary.simpleMessage(
+      "Standard 버전에서만 지원됩니다",
     ),
     "override": MessageLookupByLibrary.simpleMessage("오버라이드"),
     "overrideDesc": MessageLookupByLibrary.simpleMessage("프록시 관련 설정 오버라이드"),

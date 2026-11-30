@@ -1844,6 +1844,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "overlayNeedsLogin": MessageLookupByLibrary.simpleMessage("Требуется вход"),
     "overlayOffline": MessageLookupByLibrary.simpleMessage("Не в сети"),
+    "overlayOnline": MessageLookupByLibrary.simpleMessage("В сети"),
     "overlayPeers": MessageLookupByLibrary.simpleMessage("Узлы сети"),
     "overlayRelay": MessageLookupByLibrary.simpleMessage("Через ретранслятор"),
     "overlayRoutingTip": MessageLookupByLibrary.simpleMessage(
@@ -1853,6 +1854,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "overlayStatus": MessageLookupByLibrary.simpleMessage("Состояние сети"),
     "overlayUnloaded": MessageLookupByLibrary.simpleMessage(
       "Не загружено, вступит в силу после сохранения и внедрения",
+    ),
+    "overlayUnsupported": MessageLookupByLibrary.simpleMessage(
+      "Поддерживается только в версии Standard",
     ),
     "override": MessageLookupByLibrary.simpleMessage("Переопределение"),
     "overrideDesc": MessageLookupByLibrary.simpleMessage(

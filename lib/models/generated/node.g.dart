@@ -68,6 +68,7 @@ _OverlayPeer _$OverlayPeerFromJson(Map<String, dynamic> json) => _OverlayPeer(
   ip: json['ip'] as String? ?? '',
   online: json['online'] as bool? ?? false,
   direct: json['direct'] as bool? ?? false,
+  relay: json['relay'] as bool? ?? false,
   latency: (json['latency'] as num?)?.toInt() ?? 0,
 );
 
@@ -77,6 +78,7 @@ Map<String, dynamic> _$OverlayPeerToJson(_OverlayPeer instance) =>
       'ip': instance.ip,
       'online': instance.online,
       'direct': instance.direct,
+      'relay': instance.relay,
       'latency': instance.latency,
     };
 

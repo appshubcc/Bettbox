@@ -1774,6 +1774,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Sign-in required",
     ),
     "overlayOffline": MessageLookupByLibrary.simpleMessage("Offline"),
+    "overlayOnline": MessageLookupByLibrary.simpleMessage("Online"),
     "overlayPeers": MessageLookupByLibrary.simpleMessage("Peers"),
     "overlayRelay": MessageLookupByLibrary.simpleMessage("Relayed"),
     "overlayRoutingTip": MessageLookupByLibrary.simpleMessage(
@@ -1783,6 +1784,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "overlayStatus": MessageLookupByLibrary.simpleMessage("Network status"),
     "overlayUnloaded": MessageLookupByLibrary.simpleMessage(
       "Not loaded, takes effect once saved and injected",
+    ),
+    "overlayUnsupported": MessageLookupByLibrary.simpleMessage(
+      "Only supported in the Standard build",
     ),
     "override": MessageLookupByLibrary.simpleMessage("Override"),
     "overrideDesc": MessageLookupByLibrary.simpleMessage(

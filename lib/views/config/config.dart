@@ -3,6 +3,7 @@ import 'package:bett_box/models/clash_config.dart';
 import 'package:bett_box/models/config.dart';
 import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/state.dart';
+import 'package:bett_box/views/config/dns.dart';
 import 'package:bett_box/views/config/general.dart';
 import 'package:bett_box/views/config/network.dart';
 import 'package:bett_box/views/config/ntp.dart';
@@ -76,6 +77,12 @@ class _ConfigViewState extends State<ConfigView> {
           ],
           builder: (_) => const NetworkListView(),
         ),
+      ),
+      ListItem(
+        title: const Text('DNS'),
+        subtitle: Text(appLocalizations.dnsDesc),
+        leading: const AppIcon(Icons.dns_outlined),
+        onTap: () => showDnsConfig(context),
       ),
       ListItem.next(
         title: const Text('NTP'),

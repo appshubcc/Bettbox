@@ -725,11 +725,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "dnsCacheCleared": MessageLookupByLibrary.simpleMessage(
       "کش FakeIP و DNS پاک شد",
     ),
+    "dnsDesc": MessageLookupByLibrary.simpleMessage("مشاهده پیکربندی فعلی DNS"),
     "dnsHijack": MessageLookupByLibrary.simpleMessage("ربودن DNS"),
     "dnsHijackDesc": MessageLookupByLibrary.simpleMessage(
       "در دست گرفتن DNS سیستم و ارسال آن به هسته",
     ),
     "dnsMode": MessageLookupByLibrary.simpleMessage("حالت DNS"),
+    "dnsNotEnabled": MessageLookupByLibrary.simpleMessage(
+      "DNS در پروفایل فعلی فعال نیست",
+    ),
     "dnsQuery": MessageLookupByLibrary.simpleMessage("جستجوی DNS"),
     "dnsQueryCompare": MessageLookupByLibrary.simpleMessage("مقایسه"),
     "dnsQueryCompareDesc": MessageLookupByLibrary.simpleMessage(

@@ -436,6 +436,8 @@
   "notRecommended": "Not Recommended",
   "ntp": "NTP",
   "ntpDesc": "Use NTP time service",
+  "dnsDesc": "View current DNS configuration",
+  "dnsNotEnabled": "DNS is not enabled in the current profile",
   "overrideNtp": "Override NTP",
   "overrideNtpDesc": "Override profile's NTP settings",
   "ntpStatus": "Status",

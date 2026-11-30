@@ -436,6 +436,8 @@
   "notRecommended": "Не рекомендуется",
   "ntp": "NTP",
   "ntpDesc": "Использовать службу времени NTP",
+  "dnsDesc": "Просмотр текущей конфигурации DNS",
+  "dnsNotEnabled": "DNS не включён в текущем профиле",
   "overrideNtp": "Переопределить NTP",
   "overrideNtpDesc": "Включить переопределение настроек NTP в конфигурации",
   "ntpStatus": "Статус NTP",

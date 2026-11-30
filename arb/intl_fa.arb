@@ -436,6 +436,8 @@
   "notRecommended": "توصیه نمی‌شود",
   "ntp": "همگام‌سازی زمان NTP",
   "ntpDesc": "استفاده از سرویس زمان NTP",
+  "dnsDesc": "مشاهده پیکربندی فعلی DNS",
+  "dnsNotEnabled": "DNS در پروفایل فعلی فعال نیست",
   "overrideNtp": "اورراید NTP",
   "overrideNtpDesc": "جایگزینی تنظیمات NTP پروفایل",
   "ntpStatus": "وضعیت",

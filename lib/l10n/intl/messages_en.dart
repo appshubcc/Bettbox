@@ -728,11 +728,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "dnsCacheCleared": MessageLookupByLibrary.simpleMessage(
       "FakeIP and DNS cache cleared",
     ),
+    "dnsDesc": MessageLookupByLibrary.simpleMessage(
+      "View current DNS configuration",
+    ),
     "dnsHijack": MessageLookupByLibrary.simpleMessage("DNS Hijack"),
     "dnsHijackDesc": MessageLookupByLibrary.simpleMessage(
       "Take over system DNS and route it to the core",
     ),
     "dnsMode": MessageLookupByLibrary.simpleMessage("DNS Mode"),
+    "dnsNotEnabled": MessageLookupByLibrary.simpleMessage(
+      "DNS is not enabled in the current profile",
+    ),
     "dnsQuery": MessageLookupByLibrary.simpleMessage("DNS Lookup"),
     "dnsQueryCompare": MessageLookupByLibrary.simpleMessage("Compare"),
     "dnsQueryCompareDesc": MessageLookupByLibrary.simpleMessage(

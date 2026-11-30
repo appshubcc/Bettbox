@@ -750,11 +750,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "dnsCacheCleared": MessageLookupByLibrary.simpleMessage(
       "Кэш FakeIP и DNS очищен",
     ),
+    "dnsDesc": MessageLookupByLibrary.simpleMessage(
+      "Просмотр текущей конфигурации DNS",
+    ),
     "dnsHijack": MessageLookupByLibrary.simpleMessage("Перехват DNS"),
     "dnsHijackDesc": MessageLookupByLibrary.simpleMessage(
       "Перехватывать системный DNS и передавать его ядру",
     ),
     "dnsMode": MessageLookupByLibrary.simpleMessage("Режим DNS"),
+    "dnsNotEnabled": MessageLookupByLibrary.simpleMessage(
+      "DNS не включён в текущем профиле",
+    ),
     "dnsQuery": MessageLookupByLibrary.simpleMessage("DNS-запрос"),
     "dnsQueryCompare": MessageLookupByLibrary.simpleMessage("Сравнение"),
     "dnsQueryCompareDesc": MessageLookupByLibrary.simpleMessage(

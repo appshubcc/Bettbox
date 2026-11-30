@@ -550,9 +550,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "dnsCacheCleared": MessageLookupByLibrary.simpleMessage(
       "已清理 FakeIP 与 DNS 缓存",
     ),
+    "dnsDesc": MessageLookupByLibrary.simpleMessage("查看当前 DNS 配置"),
     "dnsHijack": MessageLookupByLibrary.simpleMessage("DNS 劫持"),
     "dnsHijackDesc": MessageLookupByLibrary.simpleMessage("接管系统 DNS 并导入到内核处理"),
     "dnsMode": MessageLookupByLibrary.simpleMessage("DNS模式"),
+    "dnsNotEnabled": MessageLookupByLibrary.simpleMessage("当前配置文件未启用 DNS"),
     "dnsQuery": MessageLookupByLibrary.simpleMessage("DNS 查询"),
     "dnsQueryCompare": MessageLookupByLibrary.simpleMessage("对比解析"),
     "dnsQueryCompareDesc": MessageLookupByLibrary.simpleMessage(

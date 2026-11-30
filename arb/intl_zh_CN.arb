@@ -436,6 +436,8 @@
   "notRecommended": "不推荐",
   "ntp": "NTP",
   "ntpDesc": "使用 NTP 时间服务",
+  "dnsDesc": "查看当前 DNS 配置",
+  "dnsNotEnabled": "当前配置文件未启用 DNS",
   "overrideNtp": "覆写 NTP",
   "overrideNtpDesc": "开启后将覆盖配置中的 NTP 选项",
   "ntpStatus": "状态",

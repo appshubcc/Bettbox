@@ -614,11 +614,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "dnsCacheCleared": MessageLookupByLibrary.simpleMessage(
       "FakeIP 및 DNS 캐시를 지웠습니다",
     ),
+    "dnsDesc": MessageLookupByLibrary.simpleMessage("현재 DNS 설정 보기"),
     "dnsHijack": MessageLookupByLibrary.simpleMessage("DNS 하이재킹"),
     "dnsHijackDesc": MessageLookupByLibrary.simpleMessage(
       "시스템 DNS를 인계받아 코어에서 처리",
     ),
     "dnsMode": MessageLookupByLibrary.simpleMessage("DNS 모드"),
+    "dnsNotEnabled": MessageLookupByLibrary.simpleMessage(
+      "현재 프로필에서 DNS가 활성화되어 있지 않습니다",
+    ),
     "dnsQuery": MessageLookupByLibrary.simpleMessage("DNS 조회"),
     "dnsQueryCompare": MessageLookupByLibrary.simpleMessage("비교"),
     "dnsQueryCompareDesc": MessageLookupByLibrary.simpleMessage(

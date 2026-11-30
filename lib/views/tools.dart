@@ -14,6 +14,7 @@ import 'package:bett_box/views/config/config.dart';
 import 'package:bett_box/views/config/experimental.dart';
 import 'package:bett_box/views/config/general.dart';
 import 'package:bett_box/views/config/network.dart';
+import 'package:bett_box/views/config/dns.dart';
 import 'package:bett_box/views/config/ntp.dart';
 import 'package:bett_box/views/config/sniffer.dart';
 import 'package:bett_box/views/config/tunnel.dart';
@@ -1064,6 +1065,15 @@ class _ToolViewState extends ConsumerState<ToolsView> {
         ),
       ),
     ]);
+
+    items.add(
+      _SearchItem(
+        title: 'DNS',
+        subtitle: appLocalizations.dnsDesc,
+        category: configCategory,
+        onTap: (context, _) => showDnsConfig(context),
+      ),
+    );
 
     final ntpCategory = '$configCategory/NTP';
     items.addAll([

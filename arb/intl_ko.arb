@@ -436,6 +436,8 @@
   "notRecommended": "권장하지 않음",
   "ntp": "NTP 시간 동기화",
   "ntpDesc": "NTP 시간 동기화 서비스 사용",
+  "dnsDesc": "현재 DNS 설정 보기",
+  "dnsNotEnabled": "현재 프로필에서 DNS가 활성화되어 있지 않습니다",
   "overrideNtp": "NTP 오버라이드",
   "overrideNtpDesc": "프로필의 NTP 설정을 덮어씁니다",
   "ntpStatus": "상태",

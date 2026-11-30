@@ -615,9 +615,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "dnsCacheCleared": MessageLookupByLibrary.simpleMessage(
       "FakeIP と DNS キャッシュを消去しました",
     ),
+    "dnsDesc": MessageLookupByLibrary.simpleMessage("現在の DNS 設定を表示"),
     "dnsHijack": MessageLookupByLibrary.simpleMessage("DNSハイジャック"),
     "dnsHijackDesc": MessageLookupByLibrary.simpleMessage("システムDNSを引き継ぎ、コアで処理"),
     "dnsMode": MessageLookupByLibrary.simpleMessage("DNSモード"),
+    "dnsNotEnabled": MessageLookupByLibrary.simpleMessage(
+      "現在のプロファイルでは DNS が有効になっていません",
+    ),
     "dnsQuery": MessageLookupByLibrary.simpleMessage("DNS 検索"),
     "dnsQueryCompare": MessageLookupByLibrary.simpleMessage("比較"),
     "dnsQueryCompareDesc": MessageLookupByLibrary.simpleMessage(

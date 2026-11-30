@@ -32,10 +32,35 @@ const double _kToolbarClearance = 72;
 
 final List<String> _emojiFontFallback = [FontFamily.twEmoji.value];
 
+Map<int, FoldRange?> foldTopLevelExcept(String content, String key) {
+  final lines = content.split('\n');
+  final folds = <int, FoldRange?>{};
+  for (var i = 0; i < lines.length; i++) {
+    final line = lines[i].trimRight();
+    if (line.isEmpty ||
+        line.startsWith(RegExp(r'[\s#]')) ||
+        !line.endsWith(':') ||
+        line == '$key:') {
+      continue;
+    }
+    var end = i;
+    for (var j = i + 1; j < lines.length; j++) {
+      final next = lines[j];
+      if (next.trim().isEmpty) continue;
+      if (!next.startsWith(RegExp(r'[ \t]'))) break;
+      end = j;
+    }
+    if (end > i) folds[i] = FoldRange(i, end)..isFolded = true;
+  }
+  return folds;
+}
+
 class EditorPage extends ConsumerStatefulWidget {
   final String title;
   final String content;
   final String? contentPath;
+  final Future<String> Function()? contentLoader;
+  final String? expandedKey;
   final String? defaultContent;
   final List<Language> languages;
   final bool supportRemoteDownload;
@@ -60,6 +85,8 @@ class EditorPage extends ConsumerStatefulWidget {
     required this.title,
     this.content = '',
     this.contentPath,
+    this.contentLoader,
+    this.expandedKey,
     this.defaultContent,
     this.titleEditable = false,
     this.readOnly = false,
@@ -212,8 +239,20 @@ class _EditorPageState extends ConsumerState<EditorPage> {
     }
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final (_, ready) = await (_routeSettled(), ensureRustLib()).wait;
+      final loader = widget.contentLoader;
+      final loading = loader == null
+          ? Future.value(widget.content)
+          : globalState.appController.safeRun(loader, silence: false);
+      final (_, ready, loaded) = await (
+        _routeSettled(),
+        ensureRustLib(),
+        loading,
+      ).wait;
       if (!mounted || !ready) return;
+      if (loaded == null) {
+        Navigator.of(context).pop();
+        return;
+      }
       final controller = _controller ?? _initEditorControllers();
       final path = widget.contentPath;
       if (path != null && path.isNotEmpty) {
@@ -227,7 +266,10 @@ class _EditorPageState extends ConsumerState<EditorPage> {
           return;
         }
       } else {
-        controller.text = widget.content;
+        controller.text = loaded;
+        if (widget.expandedKey case final key?) {
+          controller.foldings = foldTopLevelExcept(loaded, key);
+        }
       }
       controller.selection = const TextSelection.collapsed(offset: 0);
       final saved = controller.saveSnapshot();

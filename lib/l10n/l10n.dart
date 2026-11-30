@@ -3605,6 +3605,26 @@ class AppLocalizations {
     );
   }
 
+  /// `View current DNS configuration`
+  String get dnsDesc {
+    return Intl.message(
+      'View current DNS configuration',
+      name: 'dnsDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `DNS is not enabled in the current profile`
+  String get dnsNotEnabled {
+    return Intl.message(
+      'DNS is not enabled in the current profile',
+      name: 'dnsNotEnabled',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Override NTP`
   String get overrideNtp {
     return Intl.message(

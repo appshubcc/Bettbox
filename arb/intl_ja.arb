@@ -436,6 +436,8 @@
   "notRecommended": "非推奨",
   "ntp": "NTP時刻同期",
   "ntpDesc": "NTP時刻同期サービスを使用",
+  "dnsDesc": "現在の DNS 設定を表示",
+  "dnsNotEnabled": "現在のプロファイルでは DNS が有効になっていません",
   "overrideNtp": "NTPオーバーライド",
   "overrideNtpDesc": "プロファイル内のNTP設定を上書き",
   "ntpStatus": "ステータス",

@@ -102,6 +102,109 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('group badges follow the active node in a nested group', (
+    tester,
+  ) async {
+    const group = Proxy(name: 'Singapore', type: 'Selector');
+    const auto = Proxy(name: 'Auto', type: 'URLTest');
+    const first = Proxy(name: 'Singapore 01', type: 'AnyTLS');
+    const second = Proxy(name: 'Singapore 02', type: 'AnyTLS');
+    final groups = [
+      Group(
+        name: group.name,
+        type: GroupType.Selector,
+        now: auto.name,
+        all: [auto],
+      ),
+      Group(
+        name: auto.name,
+        type: GroupType.URLTest,
+        now: first.name,
+        all: [first, second],
+      ),
+    ];
+    globalState.appState = globalState.appState.copyWith(groups: groups);
+    globalState.config = globalState.config.copyWith(
+      appSetting: globalState.config.appSetting.copyWith(
+        showProxyUnlockTags: true,
+        proxyUnlockPlatforms: const [MediaPlatform.youtube],
+      ),
+    );
+    final previousStatuses = mediaUnlockStore.results.value;
+    addTearDown(() => mediaUnlockStore.results.value = previousStatuses);
+    mediaUnlockStore.results.value = const {
+      'Singapore 01': {
+        MediaPlatform.youtube: MediaUnlockResult(
+          platform: MediaPlatform.youtube,
+          status: MediaUnlockStatus.unlocked,
+          region: 'SG',
+        ),
+      },
+    };
+
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          navigatorKey: globalState.navigatorKey,
+          localizationsDelegates: const [AppLocalizations.delegate],
+          home: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 224,
+                child: Builder(
+                  builder: (context) {
+                    globalState.measure = Measure.of(context, 1);
+                    return const ProxyCard(
+                      groupName: 'Manual',
+                      testUrl: null,
+                      proxy: group,
+                      groupType: GroupType.Selector,
+                      type: ProxyCardType.expand,
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final youtube = find.byTooltip('YouTube');
+    final grayscale = find.descendant(
+      of: youtube,
+      matching: find.byType(ColorFiltered),
+    );
+    expect(youtube, findsOneWidget);
+    expect(grayscale, findsNothing);
+    expect(
+      tester.getRect(youtube).bottom,
+      lessThanOrEqualTo(tester.getRect(find.text(first.name)).top),
+    );
+    await tester.tap(youtube);
+    await tester.pumpAndSettle();
+    expect(find.text('SG'), findsOneWidget);
+    await tester.tap(find.text(appLocalizations.confirm));
+    await tester.pumpAndSettle();
+
+    final groupsNotifier = ProviderScope.containerOf(
+      tester.element(find.byType(ProxyCard)),
+    ).read(groupsProvider.notifier);
+    groupsNotifier.value = [
+      groups.first,
+      groups.last.copyWith(now: second.name),
+    ];
+    await tester.pumpAndSettle();
+    expect(find.text(second.name), findsOneWidget);
+    expect(grayscale, findsOneWidget);
+
+    groupsNotifier.value = [groups.first, groups.last.copyWith(now: null)];
+    await tester.pumpAndSettle();
+    expect(youtube, findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   for (final type in ProxyCardType.values) {
     testWidgets(
       'shows selected unlock icons without moving the delay ($type)',

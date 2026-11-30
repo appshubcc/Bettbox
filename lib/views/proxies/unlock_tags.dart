@@ -178,16 +178,36 @@ class ProxyUnlockTags extends ConsumerWidget {
             : const <MediaPlatform>[],
       ),
     );
-    if (platforms.isEmpty ||
-        ref.watch(
-          groupsProvider.select((groups) => groups.getGroup(proxyName) != null),
-        )) {
+    if (platforms.isEmpty) return const SizedBox.shrink();
+    final isGroup = ref.watch(
+      groupsProvider.select((groups) => groups.getGroup(proxyName) != null),
+    );
+    final nodeName = isGroup
+        ? ref.watch(
+            getProxyCardStateProvider(proxyName)
+                .select((state) => state.proxyName),
+          )
+        : proxyName;
+    if (isGroup &&
+        (nodeName.isEmpty ||
+            ref.watch(
+              groupsProvider.select(
+                (groups) =>
+                    groups.getGroup(nodeName) != null ||
+                    groups.getRematchProxy(nodeName) != null,
+              ),
+            ) ||
+            const {
+              'REJECT',
+              'REJECT-DROP',
+              'PASS',
+            }.contains(nodeName.toUpperCase()))) {
       return const SizedBox.shrink();
     }
     return ValueListenableBuilder<MediaUnlockResults>(
       valueListenable: mediaUnlockStore.results,
       builder: (context, results, _) {
-        final nodeResults = results[proxyName];
+        final nodeResults = results[nodeName];
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
@@ -201,7 +221,7 @@ class ProxyUnlockTags extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(4),
                     onTap: () => globalState.showAdaptiveSheet<void>(
                       child: _UnlockDetails(
-                        proxyName: proxyName,
+                        proxyName: nodeName,
                         platform: platform,
                       ),
                     ),

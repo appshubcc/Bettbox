@@ -249,11 +249,12 @@ class ProxyCard extends StatelessWidget {
         alignment: AlignmentDirectional.bottomStart,
         child: type != ProxyCardType.expand
             ? tags
-            : Stack(
-                alignment: AlignmentDirectional.centerStart,
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _ProxyDesc(proxy: proxy),
                   ?tags,
+                  _ProxyDesc(proxy: proxy),
                 ],
               ),
       ),

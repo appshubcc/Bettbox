@@ -43,6 +43,8 @@ type DnsTraceResult struct {
 	FallbackDomain []string          `json:"fallback-domain"`
 	Domain         string            `json:"domain"`
 	Hosts          []string          `json:"hosts"`
+	HostsMapped    string            `json:"hosts-mapped"`
+	DialHosts      []string          `json:"dial-hosts"`
 	Route          string            `json:"route"`
 	FakeIP         string            `json:"fake-ip"`
 	Remote         bool              `json:"remote"`
@@ -219,13 +221,17 @@ func runDnsTrace(ctx context.Context, domain string, cfg *config.Config, raw *co
 		return result
 	}
 
-	result.Route, result.Hosts = dnsQueryRoute(cfg.DNS, host)
+	target := dnsHostsTarget(cfg.DNS, host)
+	if target != host {
+		result.HostsMapped = target
+	}
+	result.Route, result.Hosts = dnsQueryRoute(cfg.DNS, target)
 	switch result.Route {
 	case dnsRouteHosts:
 		return result
 	case dnsRouteFakeIP:
 		if pool := cfg.DNS.FakeIPPool; pool != nil {
-			result.FakeIP = pool.Lookup(host).String()
+			result.FakeIP = pool.Lookup(target).String()
 		}
 		direct := false
 		if n := len(trace.Chains); n > 0 {
@@ -236,12 +242,16 @@ func runDnsTrace(ctx context.Context, domain string, cfg *config.Config, raw *co
 				return result
 			}
 		}
+		if len(trace.HostsIPs) > 0 {
+			result.DialHosts = trace.HostsIPs
+			return result
+		}
 		if trace.ResolvedBy < 0 && !direct {
 			result.Remote = true
 			return result
 		}
 	}
-	dnsTraceResolve(ctx, &result, cfg.DNS, host)
+	dnsTraceResolve(ctx, &result, cfg.DNS, target)
 	return result
 }
 

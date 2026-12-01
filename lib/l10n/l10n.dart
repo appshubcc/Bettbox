@@ -3895,6 +3895,26 @@ class AppLocalizations {
     );
   }
 
+  /// `Mapped to {domain}`
+  String dnsHostsMapped(Object domain) {
+    return Intl.message(
+      'Mapped to $domain',
+      name: 'dnsHostsMapped',
+      desc: '',
+      args: [domain],
+    );
+  }
+
+  /// `Connection uses the Hosts address {ips}`
+  String dnsHostsDial(Object ips) {
+    return Intl.message(
+      'Connection uses the Hosts address $ips',
+      name: 'dnsHostsDial',
+      desc: '',
+      args: [ips],
+    );
+  }
+
   /// `Override NTP`
   String get overrideNtp {
     return Intl.message(
@@ -8650,10 +8670,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Final outbound "{outbound}", the node resolves the domain; Hosts not applied`
+  /// `Final outbound "{outbound}", the node connects to the Hosts address`
   String dnsQueryViaProxyHosts(Object outbound) {
     return Intl.message(
-      'Final outbound "$outbound", the node resolves the domain; Hosts not applied',
+      'Final outbound "$outbound", the node connects to the Hosts address',
       name: 'dnsQueryViaProxyHosts',
       desc: '',
       args: [outbound],

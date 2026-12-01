@@ -146,6 +146,7 @@ _DnsQueryResult _$DnsQueryResultFromJson(Map<String, dynamic> json) =>
       filterMode: json['filter-mode'] as String? ?? '',
       outbound: json['outbound'] as String? ?? '',
       outboundType: json['outbound-type'] as String? ?? '',
+      outboundHosts: json['outbound-hosts'] as bool? ?? false,
       error: json['error'] as String? ?? '',
     );
 
@@ -164,6 +165,7 @@ Map<String, dynamic> _$DnsQueryResultToJson(_DnsQueryResult instance) =>
       'filter-mode': instance.filterMode,
       'outbound': instance.outbound,
       'outbound-type': instance.outboundType,
+      'outbound-hosts': instance.outboundHosts,
       'error': instance.error,
     };
 
@@ -220,6 +222,12 @@ _DnsTraceResult _$DnsTraceResultFromJson(
   hosts:
       (json['hosts'] as List<dynamic>?)?.map((e) => e as String).toList() ??
       const [],
+  hostsMapped: json['hosts-mapped'] as String? ?? '',
+  dialHosts:
+      (json['dial-hosts'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      const [],
   route: json['route'] as String? ?? '',
   fakeIp: json['fake-ip'] as String? ?? '',
   remote: json['remote'] as bool? ?? false,
@@ -264,6 +272,8 @@ Map<String, dynamic> _$DnsTraceResultToJson(_DnsTraceResult instance) =>
       'fallback-domain': instance.fallbackDomain,
       'domain': instance.domain,
       'hosts': instance.hosts,
+      'hosts-mapped': instance.hostsMapped,
+      'dial-hosts': instance.dialHosts,
       'route': instance.route,
       'fake-ip': instance.fakeIp,
       'remote': instance.remote,

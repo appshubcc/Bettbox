@@ -93,6 +93,7 @@ abstract class DnsQueryResult with _$DnsQueryResult {
     @JsonKey(name: 'filter-mode') @Default('') String filterMode,
     @Default('') String outbound,
     @JsonKey(name: 'outbound-type') @Default('') String outboundType,
+    @JsonKey(name: 'outbound-hosts') @Default(false) bool outboundHosts,
     @Default('') String error,
   }) = _DnsQueryResult;
 
@@ -129,6 +130,8 @@ abstract class DnsTraceResult with _$DnsTraceResult {
     @JsonKey(name: 'fallback-domain') @Default([]) List<String> fallbackDomain,
     @Default('') String domain,
     @Default([]) List<String> hosts,
+    @JsonKey(name: 'hosts-mapped') @Default('') String hostsMapped,
+    @JsonKey(name: 'dial-hosts') @Default([]) List<String> dialHosts,
     @Default('') String route,
     @JsonKey(name: 'fake-ip') @Default('') String fakeIp,
     @Default(false) bool remote,

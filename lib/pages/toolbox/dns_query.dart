@@ -405,7 +405,7 @@ String? _routeTip(DnsQueryResult result) {
     _ => null,
   };
   if (mode == null) return null;
-  final hosts = result.route == 'hosts';
+  final hosts = result.outboundHosts;
   final outbound = switch (result.outboundType) {
     '' => null,
     'Direct' =>

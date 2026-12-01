@@ -208,11 +208,19 @@ class _DnsViewState extends ConsumerState<DnsView> {
         _Step(fallbackTitle, unused, _StepState.skip),
       ];
     }
-    final hosts = _Step(
-      'Hosts',
-      result.useHosts ? appLocalizations.dnsMiss : appLocalizations.disabled,
-      _StepState.miss,
-    );
+    final hosts = result.hostsMapped.isNotEmpty
+        ? _Step(
+            'Hosts',
+            appLocalizations.dnsHostsMapped(result.hostsMapped),
+            _StepState.hit,
+          )
+        : _Step(
+            'Hosts',
+            result.useHosts
+                ? appLocalizations.dnsMiss
+                : appLocalizations.disabled,
+            _StepState.miss,
+          );
     final fake = switch (result.route) {
       'fake-ip' => _Step(
         fakeTitle,
@@ -227,7 +235,7 @@ class _DnsViewState extends ConsumerState<DnsView> {
       ),
       _ => null,
     };
-    if (result.remote) {
+    if (result.remote || result.dialHosts.isNotEmpty) {
       final rejected = switch (result.chains.lastOrNull?.type) {
         'Reject' || 'RejectDrop' => true,
         _ => false,
@@ -239,6 +247,8 @@ class _DnsViewState extends ConsumerState<DnsView> {
           policyTitle,
           rejected
               ? appLocalizations.dnsQueryViaReject
+              : result.dialHosts.isNotEmpty
+              ? appLocalizations.dnsHostsDial(result.dialHosts.join(', '))
               : appLocalizations.dnsRemoteResolve,
           _StepState.skip,
         ),

@@ -154,10 +154,10 @@ func TestDnsQueryOutbound(t *testing.T) {
 		"DIRECT": adapter.NewProxy(outbound.NewDirect()),
 		"Block":  adapter.NewProxy(outbound.NewReject()),
 	}, nil)
-	if name, kind := dnsQueryOutbound(context.Background(), "mail.google.com"); name != "REJECT" || kind != "Reject" {
+	if name, kind, _ := dnsQueryOutbound(context.Background(), "mail.google.com"); name != "REJECT" || kind != "Reject" {
 		t.Fatalf("proxy outbound wrong %s %s", name, kind)
 	}
-	if name, kind := dnsQueryOutbound(context.Background(), "weixin.qq.com"); name != "DIRECT" || kind != "Direct" {
+	if name, kind, _ := dnsQueryOutbound(context.Background(), "weixin.qq.com"); name != "DIRECT" || kind != "Direct" {
 		t.Fatalf("direct outbound wrong %s %s", name, kind)
 	}
 }

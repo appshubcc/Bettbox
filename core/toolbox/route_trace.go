@@ -128,6 +128,11 @@ func runRouteTrace(ctx context.Context, params RouteTraceParams) RouteTraceResul
 		result.Error = routeTraceErrorInvalid
 		return result
 	}
+	if host != "" {
+		if node, ok := resolver.DefaultHosts.Search(host, true); ok {
+			host = node.Domain
+		}
+	}
 	result.Host = host
 	if _, _, raw := coreState(); raw != nil && raw.DNS.Enable {
 		result.DnsMode = raw.DNS.EnhancedMode.String()

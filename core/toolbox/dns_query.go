@@ -3,6 +3,7 @@ package toolbox
 import (
 	"context"
 	"encoding/json"
+	"net/netip"
 	"strconv"
 	"strings"
 	"time"
@@ -45,26 +46,37 @@ type DnsQueryRecord struct {
 }
 
 type DnsQueryResult struct {
-	Domain       string           `json:"domain"`
-	Type         string           `json:"type"`
-	Mode         string           `json:"mode"`
-	Server       string           `json:"server"`
-	Rcode        string           `json:"rcode"`
-	Answers      []DnsQueryRecord `json:"answers"`
-	Elapsed      float64          `json:"elapsed"`
-	Route        string           `json:"route"`
-	Hosts        []string         `json:"hosts"`
-	FakeIPRange  string           `json:"fake-ip-range"`
-	FilterMode   string           `json:"filter-mode"`
-	Outbound     string           `json:"outbound"`
-	OutboundType string           `json:"outbound-type"`
-	Error        string           `json:"error"`
+	Domain        string           `json:"domain"`
+	Type          string           `json:"type"`
+	Mode          string           `json:"mode"`
+	Server        string           `json:"server"`
+	Rcode         string           `json:"rcode"`
+	Answers       []DnsQueryRecord `json:"answers"`
+	Elapsed       float64          `json:"elapsed"`
+	Route         string           `json:"route"`
+	Hosts         []string         `json:"hosts"`
+	FakeIPRange   string           `json:"fake-ip-range"`
+	FilterMode    string           `json:"filter-mode"`
+	Outbound      string           `json:"outbound"`
+	OutboundType  string           `json:"outbound-type"`
+	OutboundHosts bool             `json:"outbound-hosts"`
+	Error         string           `json:"error"`
 }
 
-func dnsQueryOutbound(ctx context.Context, domain string) (string, string) {
+func dnsHostsTarget(cfg *config.DNS, domain string) string {
+	if cfg == nil || !cfg.Enable || !cfg.UseHosts {
+		return domain
+	}
+	if record, ok := resolver.DefaultHosts.Search(domain, false); !ok && record != nil && record.IsDomain {
+		return record.Domain
+	}
+	return domain
+}
+
+func dnsQueryOutbound(ctx context.Context, domain string) (string, string, bool) {
 	trace := runRouteTrace(ctx, RouteTraceParams{Target: domain, Network: "tcp", Port: 443})
 	if len(trace.Chains) == 0 {
-		return "", ""
+		return "", "", false
 	}
 	first := trace.Chains[0]
 	last := trace.Chains[len(trace.Chains)-1]
@@ -72,7 +84,7 @@ func dnsQueryOutbound(ctx context.Context, domain string) (string, string) {
 	if last.Name != first.Name {
 		name += " → " + last.Name
 	}
-	return name, last.Type
+	return name, last.Type, len(trace.HostsIPs) > 0
 }
 
 func dnsQueryRoute(cfg *config.DNS, domain string) (string, []string) {
@@ -145,6 +157,7 @@ func runDnsQuery(ctx context.Context, params DnsQueryParams, running bool, cfg *
 		return result
 	}
 
+	target := domain
 	var query interface {
 		ExchangeContext(ctx context.Context, m *D.Msg) (*D.Msg, error)
 	}
@@ -177,7 +190,11 @@ func runDnsQuery(ctx context.Context, params DnsQueryParams, running bool, cfg *
 			return result
 		}
 		query = resolver.DefaultResolver
-		result.Route, result.Hosts = dnsQueryRoute(cfg, domain)
+		ipRequest := kind == D.TypeA || kind == D.TypeAAAA
+		if ipRequest {
+			target = dnsHostsTarget(cfg, domain)
+		}
+		result.Route, result.Hosts = dnsQueryRoute(cfg, target)
 		if result.Route == dnsRouteFakeIP && cfg.FakeIPRange.IsValid() {
 			result.FakeIPRange = cfg.FakeIPRange.String()
 		}
@@ -185,12 +202,23 @@ func runDnsQuery(ctx context.Context, params DnsQueryParams, running bool, cfg *
 			result.FilterMode = cfg.FakeIPSkipper.Mode.String()
 		}
 		if result.Route != "" && result.Route != dnsRouteNormal {
-			result.Outbound, result.OutboundType = dnsQueryOutbound(ctx, domain)
+			result.Outbound, result.OutboundType, result.OutboundHosts = dnsQueryOutbound(ctx, domain)
+		}
+		if result.Route == dnsRouteHosts && ipRequest {
+			result.Rcode = D.RcodeToString[D.RcodeSuccess]
+			for _, value := range result.Hosts {
+				ip, err := netip.ParseAddr(value)
+				if err != nil || ip.Is4() != (kind == D.TypeA) {
+					continue
+				}
+				result.Answers = append(result.Answers, DnsQueryRecord{Name: domain, Type: result.Type, TTL: 10, Data: value})
+			}
+			return result
 		}
 	}
 
 	msg := &D.Msg{}
-	msg.SetQuestion(D.Fqdn(domain), kind)
+	msg.SetQuestion(D.Fqdn(target), kind)
 	msg.RecursionDesired = true
 	queryCtx, cancel := context.WithTimeout(ctx, 8*time.Second)
 	defer cancel()
@@ -202,6 +230,9 @@ func runDnsQuery(ctx context.Context, params DnsQueryParams, running bool, cfg *
 		return result
 	}
 	result.Rcode = D.RcodeToString[reply.Rcode]
+	if target != domain {
+		result.Answers = append(result.Answers, DnsQueryRecord{Name: domain, Type: "CNAME", TTL: 10, Data: target})
+	}
 	for _, rr := range reply.Answer {
 		header := rr.Header()
 		result.Answers = append(result.Answers, DnsQueryRecord{

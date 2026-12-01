@@ -179,7 +179,7 @@ class _IperfPageState extends ConsumerState<IperfPage>
   static _IperfMode? _lastMode;
 
   @override
-  String get historyKey => 'iperf';
+  ToolHistoryKey get historyKey => ToolHistoryKey.iperf;
 
   late _IperfMode _mode =
       _lastMode ??

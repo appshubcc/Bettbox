@@ -10,6 +10,7 @@ class ToolHistoryStore {
   static const maxItems = 10;
 
   final _lock = Lock();
+  final _cache = <ToolHistoryKey, List<String>>{};
   bool _migrated = false;
 
   ToolHistoryStore._();
@@ -62,24 +63,39 @@ class ToolHistoryStore {
     }
   }
 
-  Future<List<String>> load(String key) =>
-      _lock.synchronized(() async => List.unmodifiable(await _read(key)));
+  List<String>? cached(ToolHistoryKey key) => _cache[key];
 
-  Future<List<String>> add(String key, String value) =>
+  Future<void> preload() => _lock.synchronized(() async {
+    for (final key in ToolHistoryKey.values) {
+      if (_cache.containsKey(key)) continue;
+      _cache[key] = List.unmodifiable(await _read(key.name));
+    }
+  });
+
+  Future<List<String>> load(ToolHistoryKey key) => _lock.synchronized(
+    () async => _cache[key] = List.unmodifiable(await _read(key.name)),
+  );
+
+  Future<List<String>> add(ToolHistoryKey key, String value) =>
       _lock.synchronized(() async {
         final items = [
           value,
-          ...(await _read(key)).where((item) => item != value),
+          ...(await _read(key.name)).where((item) => item != value),
         ].take(maxItems).toList();
-        await clashCore.storeSet(StoreSpace.toolbox, _storeKey(key), items);
-        return List.unmodifiable(items);
+        await clashCore.storeSet(
+          StoreSpace.toolbox,
+          _storeKey(key.name),
+          items,
+        );
+        return _cache[key] = List.unmodifiable(items);
       });
 
-  Future<void> clear(String key) => _lock.synchronized(() async {
+  Future<void> clear(ToolHistoryKey key) => _lock.synchronized(() async {
+    _cache[key] = const [];
     await _migrate();
     await clashCore.storeSet(
       StoreSpace.toolbox,
-      _storeKey(key),
+      _storeKey(key.name),
       const <String>[],
     );
   });

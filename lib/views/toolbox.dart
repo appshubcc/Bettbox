@@ -206,6 +206,12 @@ class ToolboxView extends ConsumerStatefulWidget {
 class _ToolboxViewState extends ConsumerState<ToolboxView> {
   bool _editing = false;
 
+  @override
+  void initState() {
+    super.initState();
+    ToolHistoryStore.instance.preload();
+  }
+
   List<_Tile> _tiles() => _resolveTiles(
     _buildTools(),
     ref.read(appSettingProvider.select((state) => state.toolboxTiles)),

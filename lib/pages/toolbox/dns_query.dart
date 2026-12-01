@@ -1,5 +1,6 @@
 import 'package:bett_box/clash/clash.dart';
 import 'package:bett_box/common/common.dart';
+import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/models/models.dart';
 import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/state.dart';
@@ -58,7 +59,7 @@ class _DnsQueryPageState extends ConsumerState<DnsQueryPage>
   int _serial = 0;
 
   @override
-  String get historyKey => 'dns';
+  ToolHistoryKey get historyKey => ToolHistoryKey.dns;
 
   @override
   void initState() {

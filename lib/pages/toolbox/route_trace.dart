@@ -1,5 +1,6 @@
 import 'package:bett_box/clash/clash.dart';
 import 'package:bett_box/common/common.dart';
+import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/models/models.dart';
 import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/widgets/widgets.dart';
@@ -30,7 +31,7 @@ class _RouteTracePageState extends ConsumerState<RouteTracePage>
   static int _lastPort = 443;
 
   @override
-  String get historyKey => 'route';
+  ToolHistoryKey get historyKey => ToolHistoryKey.route;
 
   final _controller = TextEditingController();
   late String _network = switch (widget.initialNetwork?.toLowerCase()) {

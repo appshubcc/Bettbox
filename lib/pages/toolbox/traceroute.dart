@@ -83,7 +83,7 @@ class TraceroutePage extends ConsumerStatefulWidget {
 class _TraceroutePageState extends ConsumerState<TraceroutePage>
     with AppMessageListener, ToolHistoryMixin<TraceroutePage> {
   @override
-  String get historyKey => 'traceroute';
+  ToolHistoryKey get historyKey => ToolHistoryKey.traceroute;
 
   final _target = TextEditingController();
   final _geo = <String, String>{};

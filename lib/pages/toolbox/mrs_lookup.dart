@@ -26,7 +26,7 @@ class MrsLookupPage extends ConsumerStatefulWidget {
 class _MrsLookupPageState extends ConsumerState<MrsLookupPage>
     with ToolHistoryMixin<MrsLookupPage> {
   @override
-  String get historyKey => 'mrs';
+  ToolHistoryKey get historyKey => ToolHistoryKey.mrs;
 
   final _controller = TextEditingController();
   MrsPrepareResult? _prepare;

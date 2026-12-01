@@ -109,7 +109,7 @@ class LocalPingPage extends ConsumerStatefulWidget {
 class _LocalPingPageState extends ConsumerState<LocalPingPage>
     with AppMessageListener, ToolHistoryMixin<LocalPingPage> {
   @override
-  String get historyKey => 'localPing';
+  ToolHistoryKey get historyKey => ToolHistoryKey.localPing;
 
   final _target = TextEditingController();
   LocalPingState? _state;

@@ -3680,20 +3680,20 @@ class AppLocalizations {
     );
   }
 
-  /// `Main servers`
+  /// `Default DNS`
   String get dnsStageMain {
     return Intl.message(
-      'Main servers',
+      'Default DNS',
       name: 'dnsStageMain',
       desc: '',
       args: [],
     );
   }
 
-  /// `Fallback servers`
+  /// `Fallback DNS`
   String get dnsStageFallback {
     return Intl.message(
-      'Fallback servers',
+      'Fallback DNS',
       name: 'dnsStageFallback',
       desc: '',
       args: [],

@@ -152,7 +152,6 @@ class _DnsViewState extends ConsumerState<DnsView> {
   }
 
   String _fallbackSummary(DnsTraceResult result) {
-    if (result.fallback.isEmpty) return appLocalizations.dnsNotConfigured;
     return [
       _servers(result.fallback),
       if (result.fallbackGeoip.isNotEmpty)
@@ -178,6 +177,16 @@ class _DnsViewState extends ConsumerState<DnsView> {
   }
 
   List<_Step> _dnsSteps(DnsTraceResult result) {
+    final steps = _dnsFlow(result);
+    if (result.fallback.isNotEmpty) return steps;
+    final fallbackTitle = appLocalizations.dnsStageFallback;
+    return [
+      for (final step in steps)
+        if (step.title != fallbackTitle) step,
+    ];
+  }
+
+  List<_Step> _dnsFlow(DnsTraceResult result) {
     final fakeIp = result.enhancedMode == 'fake-ip';
     final hostsIdle = result.useHosts
         ? result.useSystemHosts
@@ -266,11 +275,7 @@ class _DnsViewState extends ConsumerState<DnsView> {
           : appLocalizations.dnsMiss,
       _StepState.miss,
     );
-    final fallbackUnused = _Step(
-      fallbackTitle,
-      result.fallback.isEmpty ? appLocalizations.dnsNotConfigured : unused,
-      _StepState.skip,
-    );
+    final fallbackUnused = _Step(fallbackTitle, unused, _StepState.skip);
     return [
       hosts,
       ?fake,

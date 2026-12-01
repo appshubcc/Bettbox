@@ -887,10 +887,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Просмотр текущей конфигурации DNS",
     ),
     "dnsStageFakeIp": MessageLookupByLibrary.simpleMessage("Фильтр Fake-IP"),
-    "dnsStageFallback": MessageLookupByLibrary.simpleMessage(
-      "Резервные серверы",
-    ),
-    "dnsStageMain": MessageLookupByLibrary.simpleMessage("Основные серверы"),
+    "dnsStageFallback": MessageLookupByLibrary.simpleMessage("Резервный DNS"),
+    "dnsStageMain": MessageLookupByLibrary.simpleMessage("DNS по умолчанию"),
     "dnsStagePolicy": MessageLookupByLibrary.simpleMessage(
       "Серверы по доменам",
     ),

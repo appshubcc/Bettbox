@@ -865,10 +865,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "View current DNS runtime configuration",
     ),
     "dnsStageFakeIp": MessageLookupByLibrary.simpleMessage("Fake-IP filter"),
-    "dnsStageFallback": MessageLookupByLibrary.simpleMessage(
-      "Fallback servers",
-    ),
-    "dnsStageMain": MessageLookupByLibrary.simpleMessage("Main servers"),
+    "dnsStageFallback": MessageLookupByLibrary.simpleMessage("Fallback DNS"),
+    "dnsStageMain": MessageLookupByLibrary.simpleMessage("Default DNS"),
     "dnsStagePolicy": MessageLookupByLibrary.simpleMessage(
       "Per-domain servers",
     ),

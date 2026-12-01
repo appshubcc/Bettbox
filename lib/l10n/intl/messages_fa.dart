@@ -861,8 +861,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "مشاهده پیکربندی زمان اجرای فعلی DNS",
     ),
     "dnsStageFakeIp": MessageLookupByLibrary.simpleMessage("فیلتر Fake-IP"),
-    "dnsStageFallback": MessageLookupByLibrary.simpleMessage("سرورهای پشتیبان"),
-    "dnsStageMain": MessageLookupByLibrary.simpleMessage("سرورهای اصلی"),
+    "dnsStageFallback": MessageLookupByLibrary.simpleMessage("DNS پشتیبان"),
+    "dnsStageMain": MessageLookupByLibrary.simpleMessage("DNS پیش‌فرض"),
     "dnsStagePolicy": MessageLookupByLibrary.simpleMessage(
       "سرورهای مختص دامنه",
     ),

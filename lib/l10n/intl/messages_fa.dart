@@ -223,12 +223,16 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m89(provider) => "تغییر به ${provider}";
 
-  static String m90(appName) =>
+  static String m90(hops) => "رسیدن در ${hops} گام";
+
+  static String m91(round, count) => "دور ${round} از ${count}";
+
+  static String m92(appName) =>
       "بسته نسخه جدید آماده است. برای حفظ عملکرد سرویس، پیش از ارتقا ${appName} در حال اجرا بسته می‌شود. برای شروع نصب تأیید کنید.";
 
-  static String m91(label) => "${label} باید یک URL معتبر باشد";
+  static String m93(label) => "${label} باید یک URL معتبر باشد";
 
-  static String m92(count) => "${Intl.plural(count, other: '# سال')}";
+  static String m94(count) => "${Intl.plural(count, other: '# سال')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -2239,7 +2243,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "routeRemoveCount": m75,
     "routeTarget": MessageLookupByLibrary.simpleMessage("خروجی پیش‌فرض"),
-    "routeTrace": MessageLookupByLibrary.simpleMessage("ردیابی مسیر"),
+    "routeTrace": MessageLookupByLibrary.simpleMessage("تطبیق قوانین"),
     "routeTraceChain": MessageLookupByLibrary.simpleMessage("زنجیره پروکسی"),
     "routeTraceCheckedRules": MessageLookupByLibrary.simpleMessage(
       "قوانین بررسی‌شده",
@@ -2621,6 +2625,32 @@ class MessageLookup extends MessageLookupByLibrary {
     "tools": MessageLookupByLibrary.simpleMessage("ابزارها"),
     "totalTraffic": MessageLookupByLibrary.simpleMessage("مجموع ترافیک"),
     "tproxyPort": MessageLookupByLibrary.simpleMessage("پورت Tproxy"),
+    "traceroute": MessageLookupByLibrary.simpleMessage("ردیابی مسیر"),
+    "tracerouteContinuous": MessageLookupByLibrary.simpleMessage("پیوسته"),
+    "tracerouteDesc": MessageLookupByLibrary.simpleMessage(
+      "بررسی گام‌به‌گام مسیر، تأخیر و افت بسته تا مقصد",
+    ),
+    "tracerouteDone": MessageLookupByLibrary.simpleMessage("ردیابی کامل شد"),
+    "tracerouteHops": MessageLookupByLibrary.simpleMessage("گام‌ها"),
+    "tracerouteNoReply": MessageLookupByLibrary.simpleMessage("بدون پاسخ"),
+    "tracerouteNotReached": MessageLookupByLibrary.simpleMessage(
+      "به مقصد نرسید",
+    ),
+    "traceroutePrivate": MessageLookupByLibrary.simpleMessage("آدرس خصوصی"),
+    "tracerouteQuick": MessageLookupByLibrary.simpleMessage("سریع"),
+    "tracerouteReached": m90,
+    "tracerouteReady": MessageLookupByLibrary.simpleMessage(
+      "برای شروع ردیابی، مقصد را وارد کنید",
+    ),
+    "tracerouteResult": MessageLookupByLibrary.simpleMessage("نتیجه ردیابی"),
+    "tracerouteRound": m91,
+    "tracerouteRounds": MessageLookupByLibrary.simpleMessage("تعداد دور"),
+    "tracerouteRunning": MessageLookupByLibrary.simpleMessage("در حال ردیابی"),
+    "tracerouteStandard": MessageLookupByLibrary.simpleMessage("استاندارد"),
+    "tracerouteStart": MessageLookupByLibrary.simpleMessage("شروع ردیابی"),
+    "tracerouteTip": MessageLookupByLibrary.simpleMessage(
+      "ردیابی مسیر از پروکسی عبور نمی‌کند و ICMP را مستقیماً از رابط شبکه دستگاه می‌فرستد تا مسیر واقعی شبکه محلی را نشان دهد. گامِ بدون پاسخ معمولاً یعنی روتر به کاوش پاسخ نمی‌دهد، نه افت بسته",
+    ),
     "trafficRanking": MessageLookupByLibrary.simpleMessage("رتبه‌بندی"),
     "trafficStatsClearTip": MessageLookupByLibrary.simpleMessage(
       "همهٔ آمار ترافیک پاک شود؟",
@@ -2752,7 +2782,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "updateInstallFailed": MessageLookupByLibrary.simpleMessage(
       "نصب به‌روزرسانی ناموفق بود",
     ),
-    "updateReadyAppTip": m90,
+    "updateReadyAppTip": m92,
     "updateTime": MessageLookupByLibrary.simpleMessage("زمان به‌روزرسانی"),
     "updateTip": MessageLookupByLibrary.simpleMessage("اعلان ارتقا"),
     "upload": MessageLookupByLibrary.simpleMessage("آپلود"),
@@ -2763,7 +2793,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "urlDesc": MessageLookupByLibrary.simpleMessage(
       "دریافت پروفایل از طریق آدرس URL",
     ),
-    "urlTip": m91,
+    "urlTip": m93,
     "usageStyle": MessageLookupByLibrary.simpleMessage("سبک نمایش مصرف"),
     "usageStyleBar": MessageLookupByLibrary.simpleMessage("نواری"),
     "usageStyleConcentric": MessageLookupByLibrary.simpleMessage(
@@ -2819,7 +2849,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "xattrUnsupportedFallback": MessageLookupByLibrary.simpleMessage(
       "سیستم فایل از قابلیت‌های فایل (xattr) پشتیبانی نمی‌کند؛ به setuid بازگشت داده شد",
     ),
-    "years": m92,
+    "years": m94,
     "zerotierDesc": MessageLookupByLibrary.simpleMessage(
       "با شناسه شبکه به شبکه ZeroTier بپیوندید",
     ),

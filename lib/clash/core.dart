@@ -733,6 +733,23 @@ class ClashCore {
     await clashInterface.cancelLocalPing();
   }
 
+  Future<TracerouteState?> startTraceroute({
+    required String target,
+    required TracerouteOptions options,
+  }) async {
+    final value = await clashInterface.startTraceroute(
+      json.encode({'target': target, 'count': options.count}),
+      Duration(seconds: options.count + 30),
+    );
+    final decoded = value.isEmpty ? null : json.decode(value);
+    if (decoded is! Map) return null;
+    return TracerouteState.fromJson(Map<String, dynamic>.from(decoded));
+  }
+
+  Future<void> cancelTraceroute() async {
+    await clashInterface.cancelTraceroute();
+  }
+
   Future<Map<String, Object?>> _toolboxJson(
     ActionMethod method, {
     String data = '',

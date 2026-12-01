@@ -226,12 +226,16 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m89(provider) => "Switch to ${provider}";
 
-  static String m90(appName) =>
+  static String m90(hops) => "Reached in ${hops} hops";
+
+  static String m91(round, count) => "Round ${round} / ${count}";
+
+  static String m92(appName) =>
       "The new version package is ready. To keep the service safe, the running ${appName} will be closed before upgrading. Confirm to start the installation.";
 
-  static String m91(label) => "${label} must be a URL";
+  static String m93(label) => "${label} must be a URL";
 
-  static String m92(count) =>
+  static String m94(count) =>
       "${Intl.plural(count, one: 'year', other: 'years')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -2203,7 +2207,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "routeRemoveCount": m75,
     "routeTarget": MessageLookupByLibrary.simpleMessage("Default target"),
-    "routeTrace": MessageLookupByLibrary.simpleMessage("Route Trace"),
+    "routeTrace": MessageLookupByLibrary.simpleMessage("Rule Match"),
     "routeTraceChain": MessageLookupByLibrary.simpleMessage("Proxy Chain"),
     "routeTraceCheckedRules": MessageLookupByLibrary.simpleMessage(
       "Checked Rules",
@@ -2585,6 +2589,34 @@ class MessageLookup extends MessageLookupByLibrary {
     "tools": MessageLookupByLibrary.simpleMessage("Tools"),
     "totalTraffic": MessageLookupByLibrary.simpleMessage("Total Traffic"),
     "tproxyPort": MessageLookupByLibrary.simpleMessage("Tproxy Port"),
+    "traceroute": MessageLookupByLibrary.simpleMessage("Traceroute"),
+    "tracerouteContinuous": MessageLookupByLibrary.simpleMessage("Continuous"),
+    "tracerouteDesc": MessageLookupByLibrary.simpleMessage(
+      "Probe the path, latency and loss to a target hop by hop",
+    ),
+    "tracerouteDone": MessageLookupByLibrary.simpleMessage("Trace Complete"),
+    "tracerouteHops": MessageLookupByLibrary.simpleMessage("Hops"),
+    "tracerouteNoReply": MessageLookupByLibrary.simpleMessage("No reply"),
+    "tracerouteNotReached": MessageLookupByLibrary.simpleMessage(
+      "Target not reached",
+    ),
+    "traceroutePrivate": MessageLookupByLibrary.simpleMessage(
+      "Private address",
+    ),
+    "tracerouteQuick": MessageLookupByLibrary.simpleMessage("Quick"),
+    "tracerouteReached": m90,
+    "tracerouteReady": MessageLookupByLibrary.simpleMessage(
+      "Enter a target to start tracing",
+    ),
+    "tracerouteResult": MessageLookupByLibrary.simpleMessage("Trace Result"),
+    "tracerouteRound": m91,
+    "tracerouteRounds": MessageLookupByLibrary.simpleMessage("Rounds"),
+    "tracerouteRunning": MessageLookupByLibrary.simpleMessage("Tracing"),
+    "tracerouteStandard": MessageLookupByLibrary.simpleMessage("Standard"),
+    "tracerouteStart": MessageLookupByLibrary.simpleMessage("Start Trace"),
+    "tracerouteTip": MessageLookupByLibrary.simpleMessage(
+      "Traceroute bypasses the proxy and sends ICMP straight from this device\'s network interface, showing the real path of the local network. A hop with no reply usually means the router ignores probes, not packet loss",
+    ),
     "trafficRanking": MessageLookupByLibrary.simpleMessage("Ranking"),
     "trafficStatsClearTip": MessageLookupByLibrary.simpleMessage(
       "Clear all traffic statistics?",
@@ -2714,7 +2746,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "updateInstallFailed": MessageLookupByLibrary.simpleMessage(
       "Update install failed",
     ),
-    "updateReadyAppTip": m90,
+    "updateReadyAppTip": m92,
     "updateTime": MessageLookupByLibrary.simpleMessage("Update Time"),
     "updateTip": MessageLookupByLibrary.simpleMessage("Upgrade Notice"),
     "upload": MessageLookupByLibrary.simpleMessage("Upload"),
@@ -2723,7 +2755,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlDesc": MessageLookupByLibrary.simpleMessage("Get profile via URL"),
-    "urlTip": m91,
+    "urlTip": m93,
     "usageStyle": MessageLookupByLibrary.simpleMessage("Usage Style"),
     "usageStyleBar": MessageLookupByLibrary.simpleMessage("Bars"),
     "usageStyleConcentric": MessageLookupByLibrary.simpleMessage(
@@ -2777,7 +2809,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "xattrUnsupportedFallback": MessageLookupByLibrary.simpleMessage(
       "The filesystem does not support file capabilities, falling back to setuid",
     ),
-    "years": m92,
+    "years": m94,
     "zerotierDesc": MessageLookupByLibrary.simpleMessage(
       "Join a ZeroTier network by its network ID",
     ),

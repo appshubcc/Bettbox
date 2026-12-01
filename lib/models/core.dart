@@ -23,6 +23,8 @@ abstract mixin class AppMessageListener {
   void onIperf(IperfState state) {}
 
   void onLocalPing(LocalPingState state) {}
+
+  void onTraceroute(TracerouteState state) {}
 }
 
 // abstract mixin class ServiceMessageListener {

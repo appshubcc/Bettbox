@@ -8010,9 +8010,9 @@ class AppLocalizations {
     );
   }
 
-  /// `Route Trace`
+  /// `Rule Match`
   String get routeTrace {
-    return Intl.message('Route Trace', name: 'routeTrace', desc: '', args: []);
+    return Intl.message('Rule Match', name: 'routeTrace', desc: '', args: []);
   }
 
   /// `See how the core resolves and matches a domain or IP`
@@ -9662,6 +9662,166 @@ class AppLocalizations {
       name: 'localPingStats',
       desc: '',
       args: [target],
+    );
+  }
+
+  /// `Traceroute`
+  String get traceroute {
+    return Intl.message('Traceroute', name: 'traceroute', desc: '', args: []);
+  }
+
+  /// `Probe the path, latency and loss to a target hop by hop`
+  String get tracerouteDesc {
+    return Intl.message(
+      'Probe the path, latency and loss to a target hop by hop',
+      name: 'tracerouteDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter a target to start tracing`
+  String get tracerouteReady {
+    return Intl.message(
+      'Enter a target to start tracing',
+      name: 'tracerouteReady',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Start Trace`
+  String get tracerouteStart {
+    return Intl.message(
+      'Start Trace',
+      name: 'tracerouteStart',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tracing`
+  String get tracerouteRunning {
+    return Intl.message(
+      'Tracing',
+      name: 'tracerouteRunning',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Trace Complete`
+  String get tracerouteDone {
+    return Intl.message(
+      'Trace Complete',
+      name: 'tracerouteDone',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Trace Result`
+  String get tracerouteResult {
+    return Intl.message(
+      'Trace Result',
+      name: 'tracerouteResult',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Rounds`
+  String get tracerouteRounds {
+    return Intl.message('Rounds', name: 'tracerouteRounds', desc: '', args: []);
+  }
+
+  /// `Quick`
+  String get tracerouteQuick {
+    return Intl.message('Quick', name: 'tracerouteQuick', desc: '', args: []);
+  }
+
+  /// `Standard`
+  String get tracerouteStandard {
+    return Intl.message(
+      'Standard',
+      name: 'tracerouteStandard',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Continuous`
+  String get tracerouteContinuous {
+    return Intl.message(
+      'Continuous',
+      name: 'tracerouteContinuous',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Round {round} / {count}`
+  String tracerouteRound(Object round, Object count) {
+    return Intl.message(
+      'Round $round / $count',
+      name: 'tracerouteRound',
+      desc: '',
+      args: [round, count],
+    );
+  }
+
+  /// `Hops`
+  String get tracerouteHops {
+    return Intl.message('Hops', name: 'tracerouteHops', desc: '', args: []);
+  }
+
+  /// `Reached in {hops} hops`
+  String tracerouteReached(Object hops) {
+    return Intl.message(
+      'Reached in $hops hops',
+      name: 'tracerouteReached',
+      desc: '',
+      args: [hops],
+    );
+  }
+
+  /// `Target not reached`
+  String get tracerouteNotReached {
+    return Intl.message(
+      'Target not reached',
+      name: 'tracerouteNotReached',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No reply`
+  String get tracerouteNoReply {
+    return Intl.message(
+      'No reply',
+      name: 'tracerouteNoReply',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Private address`
+  String get traceroutePrivate {
+    return Intl.message(
+      'Private address',
+      name: 'traceroutePrivate',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Traceroute bypasses the proxy and sends ICMP straight from this device's network interface, showing the real path of the local network. A hop with no reply usually means the router ignores probes, not packet loss`
+  String get tracerouteTip {
+    return Intl.message(
+      'Traceroute bypasses the proxy and sends ICMP straight from this device\'s network interface, showing the real path of the local network. A hop with no reply usually means the router ignores probes, not packet loss',
+      name: 'tracerouteTip',
+      desc: '',
+      args: [],
     );
   }
 

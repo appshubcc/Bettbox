@@ -15,6 +15,15 @@ import (
 const localPingStripHeader = 0x17
 
 func newLocalICMPProber(dst netip.Addr, payload []byte) (localPingProber, error) {
+	conn, target, dgram, err := openLocalICMP(dst)
+	if err != nil {
+		return nil, err
+	}
+	linuxDgram := dgram && (runtime.GOOS == "linux" || runtime.GOOS == "android")
+	return newLocalSocketPinger(conn, dst, target, !linuxDgram, payload), nil
+}
+
+func openLocalICMP(dst netip.Addr) (net.PacketConn, net.Addr, bool, error) {
 	family, proto, network := unix.AF_INET, unix.IPPROTO_ICMP, "ip4"
 	if dst.Is6() {
 		family, proto, network = unix.AF_INET6, unix.IPPROTO_ICMPV6, "ip6"
@@ -24,7 +33,7 @@ func newLocalICMPProber(dst netip.Addr, payload []byte) (localPingProber, error)
 	if err != nil {
 		raw, rawErr := unix.Socket(family, unix.SOCK_RAW, proto)
 		if rawErr != nil {
-			return nil, err
+			return nil, nil, false, err
 		}
 		fd, dgram = raw, false
 	}
@@ -33,10 +42,10 @@ func newLocalICMPProber(dst netip.Addr, payload []byte) (localPingProber, error)
 	defer file.Close()
 	raw, err := file.SyscallConn()
 	if err != nil {
-		return nil, err
+		return nil, nil, false, err
 	}
 	if err := dialer.ICMPControl(dst)(network, dst.String(), raw); err != nil {
-		return nil, err
+		return nil, nil, false, err
 	}
 	if dgram {
 		var bindErr error
@@ -51,17 +60,16 @@ func newLocalICMPProber(dst netip.Addr, payload []byte) (localPingProber, error)
 			}
 		})
 		if bindErr != nil {
-			return nil, bindErr
+			return nil, nil, false, bindErr
 		}
 	}
 	conn, err := net.FilePacketConn(file)
 	if err != nil {
-		return nil, err
+		return nil, nil, false, err
 	}
 	var target net.Addr = &net.IPAddr{IP: dst.AsSlice(), Zone: dst.Zone()}
 	if dgram {
 		target = &net.UDPAddr{IP: dst.AsSlice(), Zone: dst.Zone()}
 	}
-	linuxDgram := dgram && (runtime.GOOS == "linux" || runtime.GOOS == "android")
-	return newLocalSocketPinger(conn, dst, target, !linuxDgram, payload), nil
+	return conn, target, dgram, nil
 }

@@ -183,6 +183,8 @@ const (
 	cancelIperfClientMethod              Method = "cancelIperfClient"
 	startLocalPingMethod                 Method = "startLocalPing"
 	cancelLocalPingMethod                Method = "cancelLocalPing"
+	startTracerouteMethod                Method = "startTraceroute"
+	cancelTracerouteMethod               Method = "cancelTraceroute"
 	routeTraceMethod                     Method = "routeTrace"
 	dnsQueryMethod                       Method = "dnsQuery"
 	dnsTraceMethod                       Method = "dnsTrace"

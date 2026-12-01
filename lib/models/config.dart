@@ -246,6 +246,7 @@ abstract class AppSettingProps with _$AppSettingProps {
     @Default(true) bool ipRiskAlert,
     @Default(IperfOptions()) IperfOptions iperfOptions,
     @Default(LocalPingOptions()) LocalPingOptions localPingOptions,
+    @Default(TracerouteOptions()) TracerouteOptions tracerouteOptions,
     @Default(defaultAndroidDashboardSizes)
     Map<String, String> mobileDashboardSizes,
     @Default(<String, String>{}) Map<String, String> desktopDashboardSizes,

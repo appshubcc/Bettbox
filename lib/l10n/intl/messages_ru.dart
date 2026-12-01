@@ -228,12 +228,16 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m89(provider) => "Переключить на ${provider}";
 
-  static String m90(appName) =>
+  static String m90(hops) => "Достигнуто за хопов: ${hops}";
+
+  static String m91(round, count) => "Раунд ${round} / ${count}";
+
+  static String m92(appName) =>
       "Пакет новой версии готов. Для корректной работы перед обновлением запущенный ${appName} будет закрыт. Подтвердите, чтобы начать установку.";
 
-  static String m91(label) => "${label} должен быть URL";
+  static String m93(label) => "${label} должен быть URL";
 
-  static String m92(count) =>
+  static String m94(count) =>
       "${Intl.plural(count, one: 'год', few: 'года', many: 'лет', other: 'лет')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -2283,7 +2287,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "routeRemoveCount": m75,
     "routeTarget": MessageLookupByLibrary.simpleMessage("Выход по умолчанию"),
-    "routeTrace": MessageLookupByLibrary.simpleMessage("Трассировка маршрута"),
+    "routeTrace": MessageLookupByLibrary.simpleMessage("Сопоставление правил"),
     "routeTraceChain": MessageLookupByLibrary.simpleMessage("Цепочка прокси"),
     "routeTraceCheckedRules": MessageLookupByLibrary.simpleMessage(
       "Проверенные правила",
@@ -2689,6 +2693,40 @@ class MessageLookup extends MessageLookupByLibrary {
     "tools": MessageLookupByLibrary.simpleMessage("Инструменты"),
     "totalTraffic": MessageLookupByLibrary.simpleMessage("Общий трафик"),
     "tproxyPort": MessageLookupByLibrary.simpleMessage("Порт Tproxy"),
+    "traceroute": MessageLookupByLibrary.simpleMessage("Трассировка"),
+    "tracerouteContinuous": MessageLookupByLibrary.simpleMessage("Непрерывно"),
+    "tracerouteDesc": MessageLookupByLibrary.simpleMessage(
+      "Пошаговая проверка пути, задержки и потерь до цели",
+    ),
+    "tracerouteDone": MessageLookupByLibrary.simpleMessage(
+      "Трассировка завершена",
+    ),
+    "tracerouteHops": MessageLookupByLibrary.simpleMessage("Хопы"),
+    "tracerouteNoReply": MessageLookupByLibrary.simpleMessage("Нет ответа"),
+    "tracerouteNotReached": MessageLookupByLibrary.simpleMessage(
+      "Цель не достигнута",
+    ),
+    "traceroutePrivate": MessageLookupByLibrary.simpleMessage("Частный адрес"),
+    "tracerouteQuick": MessageLookupByLibrary.simpleMessage("Быстро"),
+    "tracerouteReached": m90,
+    "tracerouteReady": MessageLookupByLibrary.simpleMessage(
+      "Введите цель, чтобы начать трассировку",
+    ),
+    "tracerouteResult": MessageLookupByLibrary.simpleMessage(
+      "Результат трассировки",
+    ),
+    "tracerouteRound": m91,
+    "tracerouteRounds": MessageLookupByLibrary.simpleMessage("Раундов"),
+    "tracerouteRunning": MessageLookupByLibrary.simpleMessage(
+      "Идёт трассировка",
+    ),
+    "tracerouteStandard": MessageLookupByLibrary.simpleMessage("Стандарт"),
+    "tracerouteStart": MessageLookupByLibrary.simpleMessage(
+      "Начать трассировку",
+    ),
+    "tracerouteTip": MessageLookupByLibrary.simpleMessage(
+      "Трассировка идёт мимо прокси: ICMP отправляется напрямую с сетевого интерфейса устройства и показывает реальный путь локальной сети. Хоп без ответа обычно означает, что маршрутизатор не отвечает на запросы, а не потерю пакетов",
+    ),
     "trafficRanking": MessageLookupByLibrary.simpleMessage("Рейтинг"),
     "trafficStatsClearTip": MessageLookupByLibrary.simpleMessage(
       "Очистить всю статистику трафика?",
@@ -2830,7 +2868,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "updateInstallFailed": MessageLookupByLibrary.simpleMessage(
       "Не удалось установить обновление",
     ),
-    "updateReadyAppTip": m90,
+    "updateReadyAppTip": m92,
     "updateTime": MessageLookupByLibrary.simpleMessage("Время обновления"),
     "updateTip": MessageLookupByLibrary.simpleMessage("Обновление"),
     "upload": MessageLookupByLibrary.simpleMessage("Отправка"),
@@ -2839,7 +2877,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlDesc": MessageLookupByLibrary.simpleMessage("Получить профиль по URL"),
-    "urlTip": m91,
+    "urlTip": m93,
     "usageStyle": MessageLookupByLibrary.simpleMessage("Стиль трафика"),
     "usageStyleBar": MessageLookupByLibrary.simpleMessage("Полосы"),
     "usageStyleConcentric": MessageLookupByLibrary.simpleMessage(
@@ -2899,7 +2937,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "xattrUnsupportedFallback": MessageLookupByLibrary.simpleMessage(
       "Файловая система не поддерживает file capabilities (xattr), выполнен откат на setuid",
     ),
-    "years": m92,
+    "years": m94,
     "zerotierDesc": MessageLookupByLibrary.simpleMessage(
       "Подключиться к сети ZeroTier по ID сети",
     ),

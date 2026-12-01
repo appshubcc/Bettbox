@@ -209,12 +209,16 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m89(provider) => "切换到 ${provider}";
 
-  static String m90(appName) =>
+  static String m90(hops) => "${hops} 跳到达目标";
+
+  static String m91(round, count) => "第 ${round} / ${count} 轮";
+
+  static String m92(appName) =>
       "新版本安装包已下载就绪，为保障服务正常，升级前将会主动关闭正在运行中的 ${appName}，点击确认后开始安装";
 
-  static String m91(label) => "${label}必须为URL";
+  static String m93(label) => "${label}必须为URL";
 
-  static String m92(count) => "${Intl.plural(count, other: '年')}";
+  static String m94(count) => "${Intl.plural(count, other: '年')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -1657,7 +1661,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "routeNameInvalid": MessageLookupByLibrary.simpleMessage("名称不能包含逗号或换行"),
     "routeRemoveCount": m75,
     "routeTarget": MessageLookupByLibrary.simpleMessage("默认出口"),
-    "routeTrace": MessageLookupByLibrary.simpleMessage("路由追踪"),
+    "routeTrace": MessageLookupByLibrary.simpleMessage("规则匹配"),
     "routeTraceChain": MessageLookupByLibrary.simpleMessage("代理链"),
     "routeTraceCheckedRules": MessageLookupByLibrary.simpleMessage("已检查的规则"),
     "routeTraceDesc": MessageLookupByLibrary.simpleMessage(
@@ -1935,6 +1939,28 @@ class MessageLookup extends MessageLookupByLibrary {
     "tools": MessageLookupByLibrary.simpleMessage("更多"),
     "totalTraffic": MessageLookupByLibrary.simpleMessage("传输总量"),
     "tproxyPort": MessageLookupByLibrary.simpleMessage("Tproxy端口"),
+    "traceroute": MessageLookupByLibrary.simpleMessage("路由追踪"),
+    "tracerouteContinuous": MessageLookupByLibrary.simpleMessage("持续"),
+    "tracerouteDesc": MessageLookupByLibrary.simpleMessage(
+      "逐跳探测本机到目标的网络路径、延迟与丢包",
+    ),
+    "tracerouteDone": MessageLookupByLibrary.simpleMessage("追踪完成"),
+    "tracerouteHops": MessageLookupByLibrary.simpleMessage("跳数"),
+    "tracerouteNoReply": MessageLookupByLibrary.simpleMessage("无响应"),
+    "tracerouteNotReached": MessageLookupByLibrary.simpleMessage("未到达目标"),
+    "traceroutePrivate": MessageLookupByLibrary.simpleMessage("私有地址"),
+    "tracerouteQuick": MessageLookupByLibrary.simpleMessage("快速"),
+    "tracerouteReached": m90,
+    "tracerouteReady": MessageLookupByLibrary.simpleMessage("输入目标后开始追踪"),
+    "tracerouteResult": MessageLookupByLibrary.simpleMessage("追踪结果"),
+    "tracerouteRound": m91,
+    "tracerouteRounds": MessageLookupByLibrary.simpleMessage("轮数"),
+    "tracerouteRunning": MessageLookupByLibrary.simpleMessage("正在追踪"),
+    "tracerouteStandard": MessageLookupByLibrary.simpleMessage("标准"),
+    "tracerouteStart": MessageLookupByLibrary.simpleMessage("开始追踪"),
+    "tracerouteTip": MessageLookupByLibrary.simpleMessage(
+      "路由追踪不经过代理，直接从本机网卡发出 ICMP 报文，显示本地网络到目标的真实路径。无响应的跳通常是路由器不回复探测，不代表丢包",
+    ),
     "trafficRanking": MessageLookupByLibrary.simpleMessage("排行"),
     "trafficStatsClearTip": MessageLookupByLibrary.simpleMessage(
       "确定清除全部流量统计数据吗？",
@@ -2018,7 +2044,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "updateDownloaded": MessageLookupByLibrary.simpleMessage("新版本已下载完成"),
     "updateDownloading": MessageLookupByLibrary.simpleMessage("新版本正在下载中"),
     "updateInstallFailed": MessageLookupByLibrary.simpleMessage("更新安装失败"),
-    "updateReadyAppTip": m90,
+    "updateReadyAppTip": m92,
     "updateTime": MessageLookupByLibrary.simpleMessage("更新时间"),
     "updateTip": MessageLookupByLibrary.simpleMessage("升级提示"),
     "upload": MessageLookupByLibrary.simpleMessage("上传"),
@@ -2027,7 +2053,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlDesc": MessageLookupByLibrary.simpleMessage("通过 URL 获取配置文件"),
-    "urlTip": m91,
+    "urlTip": m93,
     "usageStyle": MessageLookupByLibrary.simpleMessage("用量样式"),
     "usageStyleBar": MessageLookupByLibrary.simpleMessage("条形"),
     "usageStyleConcentric": MessageLookupByLibrary.simpleMessage("同心环"),
@@ -2067,7 +2093,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "xattrUnsupportedFallback": MessageLookupByLibrary.simpleMessage(
       "文件系统不支持文件能力（xattr），已回退到 setuid",
     ),
-    "years": m92,
+    "years": m94,
     "zerotierDesc": MessageLookupByLibrary.simpleMessage(
       "填写网络 ID 加入 ZeroTier 网络",
     ),

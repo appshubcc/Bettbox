@@ -13,6 +13,7 @@ export 'speed_test.dart';
 export 'stun_test.dart';
 export 'iperf.dart';
 export 'local_ping.dart';
+export 'traceroute.dart';
 export 'toolbox.dart';
 export 'traffic_stats.dart';
 export 'home_widget.dart';

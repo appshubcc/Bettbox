@@ -214,12 +214,16 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m89(provider) => "${provider}(으)로 전환";
 
-  static String m90(appName) =>
+  static String m90(hops) => "${hops}홉 만에 도달";
+
+  static String m91(round, count) => "${round} / ${count} 라운드";
+
+  static String m92(appName) =>
       "새 버전 설치 패키지가 준비되었습니다. 서비스 보호를 위해 업그레이드 전에 실행 중인 ${appName}을(를) 종료합니다. 확인을 누르면 설치를 시작합니다.";
 
-  static String m91(label) => "${label} 항목은 올바른 URL이어야 합니다";
+  static String m93(label) => "${label} 항목은 올바른 URL이어야 합니다";
 
-  static String m92(count) => "${Intl.plural(count, other: '#년')}";
+  static String m94(count) => "${Intl.plural(count, other: '#년')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -1848,7 +1852,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "routeRemoveCount": m75,
     "routeTarget": MessageLookupByLibrary.simpleMessage("기본 출구"),
-    "routeTrace": MessageLookupByLibrary.simpleMessage("라우트 추적"),
+    "routeTrace": MessageLookupByLibrary.simpleMessage("규칙 매칭"),
     "routeTraceChain": MessageLookupByLibrary.simpleMessage("프록시 체인"),
     "routeTraceCheckedRules": MessageLookupByLibrary.simpleMessage("확인한 규칙"),
     "routeTraceDesc": MessageLookupByLibrary.simpleMessage(
@@ -2164,6 +2168,28 @@ class MessageLookup extends MessageLookupByLibrary {
     "tools": MessageLookupByLibrary.simpleMessage("도구"),
     "totalTraffic": MessageLookupByLibrary.simpleMessage("전체 전송량"),
     "tproxyPort": MessageLookupByLibrary.simpleMessage("Tproxy 포트"),
+    "traceroute": MessageLookupByLibrary.simpleMessage("경로 추적"),
+    "tracerouteContinuous": MessageLookupByLibrary.simpleMessage("지속"),
+    "tracerouteDesc": MessageLookupByLibrary.simpleMessage(
+      "대상까지의 경로, 지연, 손실을 홉별로 측정",
+    ),
+    "tracerouteDone": MessageLookupByLibrary.simpleMessage("추적 완료"),
+    "tracerouteHops": MessageLookupByLibrary.simpleMessage("홉 수"),
+    "tracerouteNoReply": MessageLookupByLibrary.simpleMessage("응답 없음"),
+    "tracerouteNotReached": MessageLookupByLibrary.simpleMessage("대상에 도달하지 못함"),
+    "traceroutePrivate": MessageLookupByLibrary.simpleMessage("사설 주소"),
+    "tracerouteQuick": MessageLookupByLibrary.simpleMessage("빠르게"),
+    "tracerouteReached": m90,
+    "tracerouteReady": MessageLookupByLibrary.simpleMessage("대상을 입력해 추적 시작"),
+    "tracerouteResult": MessageLookupByLibrary.simpleMessage("추적 결과"),
+    "tracerouteRound": m91,
+    "tracerouteRounds": MessageLookupByLibrary.simpleMessage("라운드 수"),
+    "tracerouteRunning": MessageLookupByLibrary.simpleMessage("추적 중"),
+    "tracerouteStandard": MessageLookupByLibrary.simpleMessage("표준"),
+    "tracerouteStart": MessageLookupByLibrary.simpleMessage("추적 시작"),
+    "tracerouteTip": MessageLookupByLibrary.simpleMessage(
+      "경로 추적은 프록시를 거치지 않고 기기의 네트워크 인터페이스에서 ICMP를 직접 보내 로컬 네트워크의 실제 경로를 보여줍니다. 응답 없는 홉은 대개 라우터가 프로브에 응답하지 않는 것이며 패킷 손실을 뜻하지 않습니다",
+    ),
     "trafficRanking": MessageLookupByLibrary.simpleMessage("순위"),
     "trafficStatsClearTip": MessageLookupByLibrary.simpleMessage(
       "모든 트래픽 통계를 삭제할까요?",
@@ -2275,7 +2301,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "새 버전을 다운로드하는 중입니다",
     ),
     "updateInstallFailed": MessageLookupByLibrary.simpleMessage("업데이트 설치 실패"),
-    "updateReadyAppTip": m90,
+    "updateReadyAppTip": m92,
     "updateTime": MessageLookupByLibrary.simpleMessage("업데이트 시간"),
     "updateTip": MessageLookupByLibrary.simpleMessage("업그레이드 안내"),
     "upload": MessageLookupByLibrary.simpleMessage("업로드"),
@@ -2284,7 +2310,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlDesc": MessageLookupByLibrary.simpleMessage("URL 주소로 프로필 가져오기"),
-    "urlTip": m91,
+    "urlTip": m93,
     "usageStyle": MessageLookupByLibrary.simpleMessage("사용량 스타일"),
     "usageStyleBar": MessageLookupByLibrary.simpleMessage("막대"),
     "usageStyleConcentric": MessageLookupByLibrary.simpleMessage("동심원"),
@@ -2328,7 +2354,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "xattrUnsupportedFallback": MessageLookupByLibrary.simpleMessage(
       "파일 시스템이 파일 capability(xattr)를 지원하지 않아 setuid로 대체했습니다",
     ),
-    "years": m92,
+    "years": m94,
     "zerotierDesc": MessageLookupByLibrary.simpleMessage(
       "네트워크 ID로 ZeroTier 네트워크에 참여",
     ),

@@ -41,6 +41,10 @@ class ClashMessage {
             listener.onLocalPing(
               LocalPingState.fromJson(m.data as Map<String, Object?>),
             );
+          case AppMessageType.traceroute:
+            listener.onTraceroute(
+              TracerouteState.fromJson(m.data as Map<String, Object?>),
+            );
         }
       }
     });

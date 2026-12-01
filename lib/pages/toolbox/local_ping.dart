@@ -320,7 +320,7 @@ class _LocalPingPageState extends ConsumerState<LocalPingPage>
                 _updateOptions((options) => options.copyWith(protocol: value)),
           ),
           const SizedBox(height: 12),
-          _TargetField(
+          LocalPingTargetField(
             controller: _target,
             enabled: !_running,
             port: options.protocol == LocalPingProtocol.icmp
@@ -372,18 +372,19 @@ class _LocalPingPageState extends ConsumerState<LocalPingPage>
   }
 }
 
-class _TargetField extends StatelessWidget {
+class LocalPingTargetField extends StatelessWidget {
   final TextEditingController controller;
   final bool enabled;
   final int? port;
-  final VoidCallback onEditPort;
+  final VoidCallback? onEditPort;
   final VoidCallback onSubmitted;
 
-  const _TargetField({
+  const LocalPingTargetField({
+    super.key,
     required this.controller,
     required this.enabled,
     required this.port,
-    required this.onEditPort,
+    this.onEditPort,
     required this.onSubmitted,
   });
 
@@ -1033,7 +1034,7 @@ Widget buildLocalPingPreviewForTesting({
         onSelected: (_) {},
       ),
       const SizedBox(height: 12),
-      _TargetField(
+      LocalPingTargetField(
         controller: controller,
         enabled: true,
         port: options.protocol == LocalPingProtocol.icmp ? null : options.port,

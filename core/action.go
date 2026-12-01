@@ -216,6 +216,12 @@ func handleAction(action *Action, result ActionResult) {
 	case cancelLocalPingMethod:
 		result.success(toolbox.HandleCancelLocalPing())
 		return
+	case startTracerouteMethod:
+		result.success(toolbox.HandleStartTraceroute(action.Data.(string)))
+		return
+	case cancelTracerouteMethod:
+		result.success(toolbox.HandleCancelTraceroute())
+		return
 	case parseNodesMethod:
 		result.success(handleParseNodes(action.Data.(string)))
 		return

@@ -207,6 +207,7 @@ const _$AppMessageTypeEnumMap = {
   AppMessageType.stunTest: 'stunTest',
   AppMessageType.iperf: 'iperf',
   AppMessageType.localPing: 'localPing',
+  AppMessageType.traceroute: 'traceroute',
 };
 
 _InvokeMessage _$InvokeMessageFromJson(Map<String, dynamic> json) =>
@@ -393,6 +394,8 @@ const _$ActionMethodEnumMap = {
   ActionMethod.cancelIperfClient: 'cancelIperfClient',
   ActionMethod.startLocalPing: 'startLocalPing',
   ActionMethod.cancelLocalPing: 'cancelLocalPing',
+  ActionMethod.startTraceroute: 'startTraceroute',
+  ActionMethod.cancelTraceroute: 'cancelTraceroute',
   ActionMethod.parseNodes: 'parseNodes',
   ActionMethod.registerWarp: 'registerWarp',
   ActionMethod.testNode: 'testNode',

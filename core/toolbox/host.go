@@ -9,10 +9,11 @@ import (
 )
 
 const (
-	MessageSpeedTest = "speedTest"
-	MessageStun      = "stunTest"
-	MessageIperf     = "iperf"
-	MessageLocalPing = "localPing"
+	MessageSpeedTest  = "speedTest"
+	MessageStun       = "stunTest"
+	MessageIperf      = "iperf"
+	MessageLocalPing  = "localPing"
+	MessageTraceroute = "traceroute"
 )
 
 type Host struct {

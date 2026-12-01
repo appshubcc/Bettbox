@@ -142,6 +142,7 @@ enum AppMessageType {
   stunTest,
   iperf,
   localPing,
+  traceroute,
 }
 
 enum InvokeMessageType { protect, process }
@@ -313,6 +314,8 @@ enum ActionMethod {
   cancelIperfClient,
   startLocalPing,
   cancelLocalPing,
+  startTraceroute,
+  cancelTraceroute,
   parseNodes,
   registerWarp,
   testNode,

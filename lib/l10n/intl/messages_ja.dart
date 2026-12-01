@@ -214,12 +214,16 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m89(provider) => "${provider} に切り替え";
 
-  static String m90(appName) =>
+  static String m90(hops) => "${hops} ホップで到達";
+
+  static String m91(round, count) => "ラウンド ${round} / ${count}";
+
+  static String m92(appName) =>
       "新しいバージョンのパッケージの準備ができました。サービスを保護するため、アップグレード前に実行中の ${appName} を終了します。確認するとインストールを開始します。";
 
-  static String m91(label) => "${label} は有効なURLである必要があります";
+  static String m93(label) => "${label} は有効なURLである必要があります";
 
-  static String m92(count) => "${Intl.plural(count, other: '年')}";
+  static String m94(count) => "${Intl.plural(count, other: '年')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -1850,7 +1854,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "routeRemoveCount": m75,
     "routeTarget": MessageLookupByLibrary.simpleMessage("デフォルトの出口"),
-    "routeTrace": MessageLookupByLibrary.simpleMessage("ルートトレース"),
+    "routeTrace": MessageLookupByLibrary.simpleMessage("ルール照合"),
     "routeTraceChain": MessageLookupByLibrary.simpleMessage("プロキシチェーン"),
     "routeTraceCheckedRules": MessageLookupByLibrary.simpleMessage("確認したルール"),
     "routeTraceDesc": MessageLookupByLibrary.simpleMessage(
@@ -2178,6 +2182,30 @@ class MessageLookup extends MessageLookupByLibrary {
     "tools": MessageLookupByLibrary.simpleMessage("ツール"),
     "totalTraffic": MessageLookupByLibrary.simpleMessage("総通信量"),
     "tproxyPort": MessageLookupByLibrary.simpleMessage("Tproxyポート"),
+    "traceroute": MessageLookupByLibrary.simpleMessage("トレースルート"),
+    "tracerouteContinuous": MessageLookupByLibrary.simpleMessage("継続"),
+    "tracerouteDesc": MessageLookupByLibrary.simpleMessage(
+      "対象までの経路・遅延・パケットロスをホップごとに調査",
+    ),
+    "tracerouteDone": MessageLookupByLibrary.simpleMessage("トレース完了"),
+    "tracerouteHops": MessageLookupByLibrary.simpleMessage("ホップ数"),
+    "tracerouteNoReply": MessageLookupByLibrary.simpleMessage("応答なし"),
+    "tracerouteNotReached": MessageLookupByLibrary.simpleMessage(
+      "対象に到達しませんでした",
+    ),
+    "traceroutePrivate": MessageLookupByLibrary.simpleMessage("プライベートアドレス"),
+    "tracerouteQuick": MessageLookupByLibrary.simpleMessage("クイック"),
+    "tracerouteReached": m90,
+    "tracerouteReady": MessageLookupByLibrary.simpleMessage("対象を入力してトレースを開始"),
+    "tracerouteResult": MessageLookupByLibrary.simpleMessage("トレース結果"),
+    "tracerouteRound": m91,
+    "tracerouteRounds": MessageLookupByLibrary.simpleMessage("ラウンド数"),
+    "tracerouteRunning": MessageLookupByLibrary.simpleMessage("トレース中"),
+    "tracerouteStandard": MessageLookupByLibrary.simpleMessage("標準"),
+    "tracerouteStart": MessageLookupByLibrary.simpleMessage("トレース開始"),
+    "tracerouteTip": MessageLookupByLibrary.simpleMessage(
+      "トレースルートはプロキシを経由せず、端末のネットワークインターフェースから直接 ICMP を送信し、ローカルネットワークの実際の経路を表示します。応答のないホップは通常ルーターが応答しないだけで、パケットロスではありません",
+    ),
     "trafficRanking": MessageLookupByLibrary.simpleMessage("ランキング"),
     "trafficStatsClearTip": MessageLookupByLibrary.simpleMessage(
       "すべての通信量統計を削除しますか？",
@@ -2289,7 +2317,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "updateInstallFailed": MessageLookupByLibrary.simpleMessage(
       "アップデートのインストールに失敗しました",
     ),
-    "updateReadyAppTip": m90,
+    "updateReadyAppTip": m92,
     "updateTime": MessageLookupByLibrary.simpleMessage("更新日時"),
     "updateTip": MessageLookupByLibrary.simpleMessage("アップグレードのお知らせ"),
     "upload": MessageLookupByLibrary.simpleMessage("送信"),
@@ -2298,7 +2326,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlDesc": MessageLookupByLibrary.simpleMessage("URLから設定を取得"),
-    "urlTip": m91,
+    "urlTip": m93,
     "usageStyle": MessageLookupByLibrary.simpleMessage("使用量の表示"),
     "usageStyleBar": MessageLookupByLibrary.simpleMessage("バー"),
     "usageStyleConcentric": MessageLookupByLibrary.simpleMessage("同心リング"),
@@ -2342,7 +2370,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "xattrUnsupportedFallback": MessageLookupByLibrary.simpleMessage(
       "ファイルシステムがファイルケーパビリティ（xattr）に対応していないため、setuid にフォールバックしました",
     ),
-    "years": m92,
+    "years": m94,
     "zerotierDesc": MessageLookupByLibrary.simpleMessage(
       "ネットワーク ID で ZeroTier ネットワークに参加",
     ),

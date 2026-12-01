@@ -167,6 +167,120 @@ Map<String, dynamic> _$DnsQueryResultToJson(_DnsQueryResult instance) =>
       'error': instance.error,
     };
 
+_DnsTracePolicy _$DnsTracePolicyFromJson(Map<String, dynamic> json) =>
+    _DnsTracePolicy(
+      match: json['match'] as String? ?? '',
+      servers:
+          (json['servers'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          const [],
+    );
+
+Map<String, dynamic> _$DnsTracePolicyToJson(_DnsTracePolicy instance) =>
+    <String, dynamic>{'match': instance.match, 'servers': instance.servers};
+
+_DnsTraceResult _$DnsTraceResultFromJson(
+  Map<String, dynamic> json,
+) => _DnsTraceResult(
+  enable: json['enable'] as bool? ?? false,
+  enhancedMode: json['enhanced-mode'] as String? ?? '',
+  useHosts: json['use-hosts'] as bool? ?? false,
+  useSystemHosts: json['use-system-hosts'] as bool? ?? false,
+  fakeIpRange: json['fake-ip-range'] as String? ?? '',
+  filterMode: json['filter-mode'] as String? ?? '',
+  filter:
+      (json['filter'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+      const [],
+  policies:
+      (json['policies'] as List<dynamic>?)
+          ?.map((e) => DnsTracePolicy.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
+  nameservers:
+      (json['nameservers'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      const [],
+  fallback:
+      (json['fallback'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+      const [],
+  fallbackGeoip: json['fallback-geoip'] as String? ?? '',
+  fallbackIpcidr:
+      (json['fallback-ipcidr'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      const [],
+  fallbackDomain:
+      (json['fallback-domain'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      const [],
+  domain: json['domain'] as String? ?? '',
+  hosts:
+      (json['hosts'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+      const [],
+  route: json['route'] as String? ?? '',
+  fakeIp: json['fake-ip'] as String? ?? '',
+  remote: json['remote'] as bool? ?? false,
+  stage: json['stage'] as String? ?? '',
+  policyMatch: json['policy-match'] as String? ?? '',
+  policyServers:
+      (json['policy-servers'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      const [],
+  ips:
+      (json['ips'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+      const [],
+  elapsed: (json['elapsed'] as num?)?.toDouble() ?? 0,
+  resolveError: json['resolve-error'] as String? ?? '',
+  mode: json['mode'] as String? ?? '',
+  ruleIndex: (json['rule-index'] as num?)?.toInt() ?? -1,
+  rule: json['rule'] as String? ?? '',
+  fallbackDirect: json['fallback-direct'] as bool? ?? false,
+  chains:
+      (json['chains'] as List<dynamic>?)
+          ?.map((e) => RouteTraceChain.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
+  error: json['error'] as String? ?? '',
+);
+
+Map<String, dynamic> _$DnsTraceResultToJson(_DnsTraceResult instance) =>
+    <String, dynamic>{
+      'enable': instance.enable,
+      'enhanced-mode': instance.enhancedMode,
+      'use-hosts': instance.useHosts,
+      'use-system-hosts': instance.useSystemHosts,
+      'fake-ip-range': instance.fakeIpRange,
+      'filter-mode': instance.filterMode,
+      'filter': instance.filter,
+      'policies': instance.policies,
+      'nameservers': instance.nameservers,
+      'fallback': instance.fallback,
+      'fallback-geoip': instance.fallbackGeoip,
+      'fallback-ipcidr': instance.fallbackIpcidr,
+      'fallback-domain': instance.fallbackDomain,
+      'domain': instance.domain,
+      'hosts': instance.hosts,
+      'route': instance.route,
+      'fake-ip': instance.fakeIp,
+      'remote': instance.remote,
+      'stage': instance.stage,
+      'policy-match': instance.policyMatch,
+      'policy-servers': instance.policyServers,
+      'ips': instance.ips,
+      'elapsed': instance.elapsed,
+      'resolve-error': instance.resolveError,
+      'mode': instance.mode,
+      'rule-index': instance.ruleIndex,
+      'rule': instance.rule,
+      'fallback-direct': instance.fallbackDirect,
+      'chains': instance.chains,
+      'error': instance.error,
+    };
+
 _MrsPrepareResult _$MrsPrepareResultFromJson(Map<String, dynamic> json) =>
     _MrsPrepareResult(
       version: json['version'] as String? ?? '',

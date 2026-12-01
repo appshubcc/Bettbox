@@ -800,6 +800,11 @@ class ClashCore {
     ),
   );
 
+  Future<DnsTraceResult> dnsTrace(String domain) async =>
+      DnsTraceResult.fromJson(
+        await _toolboxJson(ActionMethod.dnsTrace, data: domain),
+      );
+
   Future<MrsPrepareResult> mrsPrepare() async =>
       MrsPrepareResult.fromJson(await _toolboxJson(ActionMethod.mrsPrepare));
 

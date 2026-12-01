@@ -293,6 +293,7 @@ enum ActionMethod {
   cancelStunTest,
   routeTrace,
   dnsQuery,
+  dnsTrace,
   mrsPrepare,
   mrsLookup,
   mrsDump,

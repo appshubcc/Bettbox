@@ -82,6 +82,11 @@ class _ConfigViewState extends State<ConfigView> {
         title: const Text('DNS'),
         subtitle: Text(appLocalizations.dnsDesc),
         leading: const AppIcon(Icons.dns_outlined),
+        trailing: AppIcon(
+          Icons.chevron_right_rounded,
+          size: 20,
+          color: context.colorScheme.onSurfaceVariant.opacity60,
+        ),
         onTap: () => showDnsConfig(context),
       ),
       ListItem.next(

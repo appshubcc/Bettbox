@@ -237,6 +237,9 @@ func handleAction(action *Action, result ActionResult) {
 	case dnsQueryMethod:
 		result.success(toolbox.HandleDnsQuery(action.Data.(string)))
 		return
+	case dnsTraceMethod:
+		result.success(toolbox.HandleDnsTrace(action.Data.(string)))
+		return
 	case mrsPrepareMethod:
 		result.success(toolbox.HandleMrsPrepare())
 		return

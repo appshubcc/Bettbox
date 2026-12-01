@@ -373,6 +373,7 @@ const _$ActionMethodEnumMap = {
   ActionMethod.cancelStunTest: 'cancelStunTest',
   ActionMethod.routeTrace: 'routeTrace',
   ActionMethod.dnsQuery: 'dnsQuery',
+  ActionMethod.dnsTrace: 'dnsTrace',
   ActionMethod.mrsPrepare: 'mrsPrepare',
   ActionMethod.mrsLookup: 'mrsLookup',
   ActionMethod.mrsDump: 'mrsDump',

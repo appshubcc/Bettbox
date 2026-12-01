@@ -185,6 +185,7 @@ const (
 	cancelLocalPingMethod                Method = "cancelLocalPing"
 	routeTraceMethod                     Method = "routeTrace"
 	dnsQueryMethod                       Method = "dnsQuery"
+	dnsTraceMethod                       Method = "dnsTrace"
 	mrsPrepareMethod                     Method = "mrsPrepare"
 	mrsLookupMethod                      Method = "mrsLookup"
 	mrsDumpMethod                        Method = "mrsDump"

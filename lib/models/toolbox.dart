@@ -101,6 +101,56 @@ abstract class DnsQueryResult with _$DnsQueryResult {
 }
 
 @freezed
+abstract class DnsTracePolicy with _$DnsTracePolicy {
+  const factory DnsTracePolicy({
+    @Default('') String match,
+    @Default([]) List<String> servers,
+  }) = _DnsTracePolicy;
+
+  factory DnsTracePolicy.fromJson(Map<String, Object?> json) =>
+      _$DnsTracePolicyFromJson(json);
+}
+
+@freezed
+abstract class DnsTraceResult with _$DnsTraceResult {
+  const factory DnsTraceResult({
+    @Default(false) bool enable,
+    @JsonKey(name: 'enhanced-mode') @Default('') String enhancedMode,
+    @JsonKey(name: 'use-hosts') @Default(false) bool useHosts,
+    @JsonKey(name: 'use-system-hosts') @Default(false) bool useSystemHosts,
+    @JsonKey(name: 'fake-ip-range') @Default('') String fakeIpRange,
+    @JsonKey(name: 'filter-mode') @Default('') String filterMode,
+    @Default([]) List<String> filter,
+    @Default([]) List<DnsTracePolicy> policies,
+    @Default([]) List<String> nameservers,
+    @Default([]) List<String> fallback,
+    @JsonKey(name: 'fallback-geoip') @Default('') String fallbackGeoip,
+    @JsonKey(name: 'fallback-ipcidr') @Default([]) List<String> fallbackIpcidr,
+    @JsonKey(name: 'fallback-domain') @Default([]) List<String> fallbackDomain,
+    @Default('') String domain,
+    @Default([]) List<String> hosts,
+    @Default('') String route,
+    @JsonKey(name: 'fake-ip') @Default('') String fakeIp,
+    @Default(false) bool remote,
+    @Default('') String stage,
+    @JsonKey(name: 'policy-match') @Default('') String policyMatch,
+    @JsonKey(name: 'policy-servers') @Default([]) List<String> policyServers,
+    @Default([]) List<String> ips,
+    @Default(0) double elapsed,
+    @JsonKey(name: 'resolve-error') @Default('') String resolveError,
+    @Default('') String mode,
+    @JsonKey(name: 'rule-index') @Default(-1) int ruleIndex,
+    @Default('') String rule,
+    @JsonKey(name: 'fallback-direct') @Default(false) bool fallbackDirect,
+    @Default([]) List<RouteTraceChain> chains,
+    @Default('') String error,
+  }) = _DnsTraceResult;
+
+  factory DnsTraceResult.fromJson(Map<String, Object?> json) =>
+      _$DnsTraceResultFromJson(json);
+}
+
+@freezed
 abstract class MrsPrepareResult with _$MrsPrepareResult {
   const factory MrsPrepareResult({
     @Default('') String version,

@@ -1559,6 +1559,702 @@ as String,
 
 
 /// @nodoc
+mixin _$DnsTracePolicy {
+
+ String get match; List<String> get servers;
+/// Create a copy of DnsTracePolicy
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$DnsTracePolicyCopyWith<DnsTracePolicy> get copyWith => _$DnsTracePolicyCopyWithImpl<DnsTracePolicy>(this as DnsTracePolicy, _$identity);
+
+  /// Serializes this DnsTracePolicy to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as DnsTracePolicy;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DnsTracePolicy&&(identical(other.match, _this.match) || other.match == _this.match)&&const DeepCollectionEquality().equals(other.servers, _this.servers));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as DnsTracePolicy;
+  return Object.hash(runtimeType,_this.match,const DeepCollectionEquality().hash(_this.servers));
+}
+
+@override
+String toString() {
+  final _this = this as DnsTracePolicy;
+  return 'DnsTracePolicy(match: ${_this.match}, servers: ${_this.servers})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $DnsTracePolicyCopyWith<$Res>  {
+  factory $DnsTracePolicyCopyWith(DnsTracePolicy value, $Res Function(DnsTracePolicy) _then) = _$DnsTracePolicyCopyWithImpl;
+@useResult
+$Res call({
+ String match, List<String> servers
+});
+
+
+
+
+}
+/// @nodoc
+class _$DnsTracePolicyCopyWithImpl<$Res>
+    implements $DnsTracePolicyCopyWith<$Res> {
+  _$DnsTracePolicyCopyWithImpl(this._self, this._then);
+
+  final DnsTracePolicy _self;
+  final $Res Function(DnsTracePolicy) _then;
+
+/// Create a copy of DnsTracePolicy
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? match = null,Object? servers = null,}) {
+  return _then(DnsTracePolicy(
+match: null == match ? _self.match : match // ignore: cast_nullable_to_non_nullable
+as String,servers: null == servers ? _self.servers : servers // ignore: cast_nullable_to_non_nullable
+as List<String>,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [DnsTracePolicy].
+extension DnsTracePolicyPatterns on DnsTracePolicy {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _DnsTracePolicy value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _DnsTracePolicy() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _DnsTracePolicy value)  $default,){
+final _that = this;
+switch (_that) {
+case _DnsTracePolicy():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _DnsTracePolicy value)?  $default,){
+final _that = this;
+switch (_that) {
+case _DnsTracePolicy() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String match,  List<String> servers)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _DnsTracePolicy() when $default != null:
+return $default(_that.match,_that.servers);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String match,  List<String> servers)  $default,) {final _that = this;
+switch (_that) {
+case _DnsTracePolicy():
+return $default(_that.match,_that.servers);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String match,  List<String> servers)?  $default,) {final _that = this;
+switch (_that) {
+case _DnsTracePolicy() when $default != null:
+return $default(_that.match,_that.servers);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _DnsTracePolicy implements DnsTracePolicy {
+  const _DnsTracePolicy({this.match = '',  List<String> servers = const []}): _servers = servers;
+  factory _DnsTracePolicy.fromJson(Map<String, dynamic> json) => _$DnsTracePolicyFromJson(json);
+
+@override@JsonKey() final  String match;
+ final  List<String> _servers;
+@override@JsonKey() List<String> get servers {
+  if (_servers is EqualUnmodifiableListView) return _servers;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_servers);
+}
+
+
+/// Create a copy of DnsTracePolicy
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$DnsTracePolicyCopyWith<_DnsTracePolicy> get copyWith => __$DnsTracePolicyCopyWithImpl<_DnsTracePolicy>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$DnsTracePolicyToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DnsTracePolicy&&(identical(other.match, match) || other.match == match)&&const DeepCollectionEquality().equals(other.servers, _servers));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,match,const DeepCollectionEquality().hash(_servers));
+}
+
+@override
+String toString() {
+    return 'DnsTracePolicy(match: $match, servers: $servers)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$DnsTracePolicyCopyWith<$Res> implements $DnsTracePolicyCopyWith<$Res> {
+  factory _$DnsTracePolicyCopyWith(_DnsTracePolicy value, $Res Function(_DnsTracePolicy) _then) = __$DnsTracePolicyCopyWithImpl;
+@override @useResult
+$Res call({
+ String match, List<String> servers
+});
+
+
+
+
+}
+/// @nodoc
+class __$DnsTracePolicyCopyWithImpl<$Res>
+    implements _$DnsTracePolicyCopyWith<$Res> {
+  __$DnsTracePolicyCopyWithImpl(this._self, this._then);
+
+  final _DnsTracePolicy _self;
+  final $Res Function(_DnsTracePolicy) _then;
+
+/// Create a copy of DnsTracePolicy
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? match = null,Object? servers = null,}) {
+  return _then(_DnsTracePolicy(
+match: null == match ? _self.match : match // ignore: cast_nullable_to_non_nullable
+as String,servers: null == servers ? _self._servers : servers // ignore: cast_nullable_to_non_nullable
+as List<String>,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$DnsTraceResult {
+
+ bool get enable;@JsonKey(name: 'enhanced-mode') String get enhancedMode;@JsonKey(name: 'use-hosts') bool get useHosts;@JsonKey(name: 'use-system-hosts') bool get useSystemHosts;@JsonKey(name: 'fake-ip-range') String get fakeIpRange;@JsonKey(name: 'filter-mode') String get filterMode; List<String> get filter; List<DnsTracePolicy> get policies; List<String> get nameservers; List<String> get fallback;@JsonKey(name: 'fallback-geoip') String get fallbackGeoip;@JsonKey(name: 'fallback-ipcidr') List<String> get fallbackIpcidr;@JsonKey(name: 'fallback-domain') List<String> get fallbackDomain; String get domain; List<String> get hosts; String get route;@JsonKey(name: 'fake-ip') String get fakeIp; bool get remote; String get stage;@JsonKey(name: 'policy-match') String get policyMatch;@JsonKey(name: 'policy-servers') List<String> get policyServers; List<String> get ips; double get elapsed;@JsonKey(name: 'resolve-error') String get resolveError; String get mode;@JsonKey(name: 'rule-index') int get ruleIndex; String get rule;@JsonKey(name: 'fallback-direct') bool get fallbackDirect; List<RouteTraceChain> get chains; String get error;
+/// Create a copy of DnsTraceResult
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$DnsTraceResultCopyWith<DnsTraceResult> get copyWith => _$DnsTraceResultCopyWithImpl<DnsTraceResult>(this as DnsTraceResult, _$identity);
+
+  /// Serializes this DnsTraceResult to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as DnsTraceResult;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DnsTraceResult&&(identical(other.enable, _this.enable) || other.enable == _this.enable)&&(identical(other.enhancedMode, _this.enhancedMode) || other.enhancedMode == _this.enhancedMode)&&(identical(other.useHosts, _this.useHosts) || other.useHosts == _this.useHosts)&&(identical(other.useSystemHosts, _this.useSystemHosts) || other.useSystemHosts == _this.useSystemHosts)&&(identical(other.fakeIpRange, _this.fakeIpRange) || other.fakeIpRange == _this.fakeIpRange)&&(identical(other.filterMode, _this.filterMode) || other.filterMode == _this.filterMode)&&const DeepCollectionEquality().equals(other.filter, _this.filter)&&const DeepCollectionEquality().equals(other.policies, _this.policies)&&const DeepCollectionEquality().equals(other.nameservers, _this.nameservers)&&const DeepCollectionEquality().equals(other.fallback, _this.fallback)&&(identical(other.fallbackGeoip, _this.fallbackGeoip) || other.fallbackGeoip == _this.fallbackGeoip)&&const DeepCollectionEquality().equals(other.fallbackIpcidr, _this.fallbackIpcidr)&&const DeepCollectionEquality().equals(other.fallbackDomain, _this.fallbackDomain)&&(identical(other.domain, _this.domain) || other.domain == _this.domain)&&const DeepCollectionEquality().equals(other.hosts, _this.hosts)&&(identical(other.route, _this.route) || other.route == _this.route)&&(identical(other.fakeIp, _this.fakeIp) || other.fakeIp == _this.fakeIp)&&(identical(other.remote, _this.remote) || other.remote == _this.remote)&&(identical(other.stage, _this.stage) || other.stage == _this.stage)&&(identical(other.policyMatch, _this.policyMatch) || other.policyMatch == _this.policyMatch)&&const DeepCollectionEquality().equals(other.policyServers, _this.policyServers)&&const DeepCollectionEquality().equals(other.ips, _this.ips)&&(identical(other.elapsed, _this.elapsed) || other.elapsed == _this.elapsed)&&(identical(other.resolveError, _this.resolveError) || other.resolveError == _this.resolveError)&&(identical(other.mode, _this.mode) || other.mode == _this.mode)&&(identical(other.ruleIndex, _this.ruleIndex) || other.ruleIndex == _this.ruleIndex)&&(identical(other.rule, _this.rule) || other.rule == _this.rule)&&(identical(other.fallbackDirect, _this.fallbackDirect) || other.fallbackDirect == _this.fallbackDirect)&&const DeepCollectionEquality().equals(other.chains, _this.chains)&&(identical(other.error, _this.error) || other.error == _this.error));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as DnsTraceResult;
+  return Object.hashAll([runtimeType,_this.enable,_this.enhancedMode,_this.useHosts,_this.useSystemHosts,_this.fakeIpRange,_this.filterMode,const DeepCollectionEquality().hash(_this.filter),const DeepCollectionEquality().hash(_this.policies),const DeepCollectionEquality().hash(_this.nameservers),const DeepCollectionEquality().hash(_this.fallback),_this.fallbackGeoip,const DeepCollectionEquality().hash(_this.fallbackIpcidr),const DeepCollectionEquality().hash(_this.fallbackDomain),_this.domain,const DeepCollectionEquality().hash(_this.hosts),_this.route,_this.fakeIp,_this.remote,_this.stage,_this.policyMatch,const DeepCollectionEquality().hash(_this.policyServers),const DeepCollectionEquality().hash(_this.ips),_this.elapsed,_this.resolveError,_this.mode,_this.ruleIndex,_this.rule,_this.fallbackDirect,const DeepCollectionEquality().hash(_this.chains),_this.error]);
+}
+
+@override
+String toString() {
+  final _this = this as DnsTraceResult;
+  return 'DnsTraceResult(enable: ${_this.enable}, enhancedMode: ${_this.enhancedMode}, useHosts: ${_this.useHosts}, useSystemHosts: ${_this.useSystemHosts}, fakeIpRange: ${_this.fakeIpRange}, filterMode: ${_this.filterMode}, filter: ${_this.filter}, policies: ${_this.policies}, nameservers: ${_this.nameservers}, fallback: ${_this.fallback}, fallbackGeoip: ${_this.fallbackGeoip}, fallbackIpcidr: ${_this.fallbackIpcidr}, fallbackDomain: ${_this.fallbackDomain}, domain: ${_this.domain}, hosts: ${_this.hosts}, route: ${_this.route}, fakeIp: ${_this.fakeIp}, remote: ${_this.remote}, stage: ${_this.stage}, policyMatch: ${_this.policyMatch}, policyServers: ${_this.policyServers}, ips: ${_this.ips}, elapsed: ${_this.elapsed}, resolveError: ${_this.resolveError}, mode: ${_this.mode}, ruleIndex: ${_this.ruleIndex}, rule: ${_this.rule}, fallbackDirect: ${_this.fallbackDirect}, chains: ${_this.chains}, error: ${_this.error})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $DnsTraceResultCopyWith<$Res>  {
+  factory $DnsTraceResultCopyWith(DnsTraceResult value, $Res Function(DnsTraceResult) _then) = _$DnsTraceResultCopyWithImpl;
+@useResult
+$Res call({
+ bool enable,@JsonKey(name: 'enhanced-mode') String enhancedMode,@JsonKey(name: 'use-hosts') bool useHosts,@JsonKey(name: 'use-system-hosts') bool useSystemHosts,@JsonKey(name: 'fake-ip-range') String fakeIpRange,@JsonKey(name: 'filter-mode') String filterMode, List<String> filter, List<DnsTracePolicy> policies, List<String> nameservers, List<String> fallback,@JsonKey(name: 'fallback-geoip') String fallbackGeoip,@JsonKey(name: 'fallback-ipcidr') List<String> fallbackIpcidr,@JsonKey(name: 'fallback-domain') List<String> fallbackDomain, String domain, List<String> hosts, String route,@JsonKey(name: 'fake-ip') String fakeIp, bool remote, String stage,@JsonKey(name: 'policy-match') String policyMatch,@JsonKey(name: 'policy-servers') List<String> policyServers, List<String> ips, double elapsed,@JsonKey(name: 'resolve-error') String resolveError, String mode,@JsonKey(name: 'rule-index') int ruleIndex, String rule,@JsonKey(name: 'fallback-direct') bool fallbackDirect, List<RouteTraceChain> chains, String error
+});
+
+
+
+
+}
+/// @nodoc
+class _$DnsTraceResultCopyWithImpl<$Res>
+    implements $DnsTraceResultCopyWith<$Res> {
+  _$DnsTraceResultCopyWithImpl(this._self, this._then);
+
+  final DnsTraceResult _self;
+  final $Res Function(DnsTraceResult) _then;
+
+/// Create a copy of DnsTraceResult
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? enable = null,Object? enhancedMode = null,Object? useHosts = null,Object? useSystemHosts = null,Object? fakeIpRange = null,Object? filterMode = null,Object? filter = null,Object? policies = null,Object? nameservers = null,Object? fallback = null,Object? fallbackGeoip = null,Object? fallbackIpcidr = null,Object? fallbackDomain = null,Object? domain = null,Object? hosts = null,Object? route = null,Object? fakeIp = null,Object? remote = null,Object? stage = null,Object? policyMatch = null,Object? policyServers = null,Object? ips = null,Object? elapsed = null,Object? resolveError = null,Object? mode = null,Object? ruleIndex = null,Object? rule = null,Object? fallbackDirect = null,Object? chains = null,Object? error = null,}) {
+  return _then(DnsTraceResult(
+enable: null == enable ? _self.enable : enable // ignore: cast_nullable_to_non_nullable
+as bool,enhancedMode: null == enhancedMode ? _self.enhancedMode : enhancedMode // ignore: cast_nullable_to_non_nullable
+as String,useHosts: null == useHosts ? _self.useHosts : useHosts // ignore: cast_nullable_to_non_nullable
+as bool,useSystemHosts: null == useSystemHosts ? _self.useSystemHosts : useSystemHosts // ignore: cast_nullable_to_non_nullable
+as bool,fakeIpRange: null == fakeIpRange ? _self.fakeIpRange : fakeIpRange // ignore: cast_nullable_to_non_nullable
+as String,filterMode: null == filterMode ? _self.filterMode : filterMode // ignore: cast_nullable_to_non_nullable
+as String,filter: null == filter ? _self.filter : filter // ignore: cast_nullable_to_non_nullable
+as List<String>,policies: null == policies ? _self.policies : policies // ignore: cast_nullable_to_non_nullable
+as List<DnsTracePolicy>,nameservers: null == nameservers ? _self.nameservers : nameservers // ignore: cast_nullable_to_non_nullable
+as List<String>,fallback: null == fallback ? _self.fallback : fallback // ignore: cast_nullable_to_non_nullable
+as List<String>,fallbackGeoip: null == fallbackGeoip ? _self.fallbackGeoip : fallbackGeoip // ignore: cast_nullable_to_non_nullable
+as String,fallbackIpcidr: null == fallbackIpcidr ? _self.fallbackIpcidr : fallbackIpcidr // ignore: cast_nullable_to_non_nullable
+as List<String>,fallbackDomain: null == fallbackDomain ? _self.fallbackDomain : fallbackDomain // ignore: cast_nullable_to_non_nullable
+as List<String>,domain: null == domain ? _self.domain : domain // ignore: cast_nullable_to_non_nullable
+as String,hosts: null == hosts ? _self.hosts : hosts // ignore: cast_nullable_to_non_nullable
+as List<String>,route: null == route ? _self.route : route // ignore: cast_nullable_to_non_nullable
+as String,fakeIp: null == fakeIp ? _self.fakeIp : fakeIp // ignore: cast_nullable_to_non_nullable
+as String,remote: null == remote ? _self.remote : remote // ignore: cast_nullable_to_non_nullable
+as bool,stage: null == stage ? _self.stage : stage // ignore: cast_nullable_to_non_nullable
+as String,policyMatch: null == policyMatch ? _self.policyMatch : policyMatch // ignore: cast_nullable_to_non_nullable
+as String,policyServers: null == policyServers ? _self.policyServers : policyServers // ignore: cast_nullable_to_non_nullable
+as List<String>,ips: null == ips ? _self.ips : ips // ignore: cast_nullable_to_non_nullable
+as List<String>,elapsed: null == elapsed ? _self.elapsed : elapsed // ignore: cast_nullable_to_non_nullable
+as double,resolveError: null == resolveError ? _self.resolveError : resolveError // ignore: cast_nullable_to_non_nullable
+as String,mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
+as String,ruleIndex: null == ruleIndex ? _self.ruleIndex : ruleIndex // ignore: cast_nullable_to_non_nullable
+as int,rule: null == rule ? _self.rule : rule // ignore: cast_nullable_to_non_nullable
+as String,fallbackDirect: null == fallbackDirect ? _self.fallbackDirect : fallbackDirect // ignore: cast_nullable_to_non_nullable
+as bool,chains: null == chains ? _self.chains : chains // ignore: cast_nullable_to_non_nullable
+as List<RouteTraceChain>,error: null == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [DnsTraceResult].
+extension DnsTraceResultPatterns on DnsTraceResult {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _DnsTraceResult value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _DnsTraceResult() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _DnsTraceResult value)  $default,){
+final _that = this;
+switch (_that) {
+case _DnsTraceResult():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _DnsTraceResult value)?  $default,){
+final _that = this;
+switch (_that) {
+case _DnsTraceResult() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool enable, @JsonKey(name: 'enhanced-mode')  String enhancedMode, @JsonKey(name: 'use-hosts')  bool useHosts, @JsonKey(name: 'use-system-hosts')  bool useSystemHosts, @JsonKey(name: 'fake-ip-range')  String fakeIpRange, @JsonKey(name: 'filter-mode')  String filterMode,  List<String> filter,  List<DnsTracePolicy> policies,  List<String> nameservers,  List<String> fallback, @JsonKey(name: 'fallback-geoip')  String fallbackGeoip, @JsonKey(name: 'fallback-ipcidr')  List<String> fallbackIpcidr, @JsonKey(name: 'fallback-domain')  List<String> fallbackDomain,  String domain,  List<String> hosts,  String route, @JsonKey(name: 'fake-ip')  String fakeIp,  bool remote,  String stage, @JsonKey(name: 'policy-match')  String policyMatch, @JsonKey(name: 'policy-servers')  List<String> policyServers,  List<String> ips,  double elapsed, @JsonKey(name: 'resolve-error')  String resolveError,  String mode, @JsonKey(name: 'rule-index')  int ruleIndex,  String rule, @JsonKey(name: 'fallback-direct')  bool fallbackDirect,  List<RouteTraceChain> chains,  String error)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _DnsTraceResult() when $default != null:
+return $default(_that.enable,_that.enhancedMode,_that.useHosts,_that.useSystemHosts,_that.fakeIpRange,_that.filterMode,_that.filter,_that.policies,_that.nameservers,_that.fallback,_that.fallbackGeoip,_that.fallbackIpcidr,_that.fallbackDomain,_that.domain,_that.hosts,_that.route,_that.fakeIp,_that.remote,_that.stage,_that.policyMatch,_that.policyServers,_that.ips,_that.elapsed,_that.resolveError,_that.mode,_that.ruleIndex,_that.rule,_that.fallbackDirect,_that.chains,_that.error);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool enable, @JsonKey(name: 'enhanced-mode')  String enhancedMode, @JsonKey(name: 'use-hosts')  bool useHosts, @JsonKey(name: 'use-system-hosts')  bool useSystemHosts, @JsonKey(name: 'fake-ip-range')  String fakeIpRange, @JsonKey(name: 'filter-mode')  String filterMode,  List<String> filter,  List<DnsTracePolicy> policies,  List<String> nameservers,  List<String> fallback, @JsonKey(name: 'fallback-geoip')  String fallbackGeoip, @JsonKey(name: 'fallback-ipcidr')  List<String> fallbackIpcidr, @JsonKey(name: 'fallback-domain')  List<String> fallbackDomain,  String domain,  List<String> hosts,  String route, @JsonKey(name: 'fake-ip')  String fakeIp,  bool remote,  String stage, @JsonKey(name: 'policy-match')  String policyMatch, @JsonKey(name: 'policy-servers')  List<String> policyServers,  List<String> ips,  double elapsed, @JsonKey(name: 'resolve-error')  String resolveError,  String mode, @JsonKey(name: 'rule-index')  int ruleIndex,  String rule, @JsonKey(name: 'fallback-direct')  bool fallbackDirect,  List<RouteTraceChain> chains,  String error)  $default,) {final _that = this;
+switch (_that) {
+case _DnsTraceResult():
+return $default(_that.enable,_that.enhancedMode,_that.useHosts,_that.useSystemHosts,_that.fakeIpRange,_that.filterMode,_that.filter,_that.policies,_that.nameservers,_that.fallback,_that.fallbackGeoip,_that.fallbackIpcidr,_that.fallbackDomain,_that.domain,_that.hosts,_that.route,_that.fakeIp,_that.remote,_that.stage,_that.policyMatch,_that.policyServers,_that.ips,_that.elapsed,_that.resolveError,_that.mode,_that.ruleIndex,_that.rule,_that.fallbackDirect,_that.chains,_that.error);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool enable, @JsonKey(name: 'enhanced-mode')  String enhancedMode, @JsonKey(name: 'use-hosts')  bool useHosts, @JsonKey(name: 'use-system-hosts')  bool useSystemHosts, @JsonKey(name: 'fake-ip-range')  String fakeIpRange, @JsonKey(name: 'filter-mode')  String filterMode,  List<String> filter,  List<DnsTracePolicy> policies,  List<String> nameservers,  List<String> fallback, @JsonKey(name: 'fallback-geoip')  String fallbackGeoip, @JsonKey(name: 'fallback-ipcidr')  List<String> fallbackIpcidr, @JsonKey(name: 'fallback-domain')  List<String> fallbackDomain,  String domain,  List<String> hosts,  String route, @JsonKey(name: 'fake-ip')  String fakeIp,  bool remote,  String stage, @JsonKey(name: 'policy-match')  String policyMatch, @JsonKey(name: 'policy-servers')  List<String> policyServers,  List<String> ips,  double elapsed, @JsonKey(name: 'resolve-error')  String resolveError,  String mode, @JsonKey(name: 'rule-index')  int ruleIndex,  String rule, @JsonKey(name: 'fallback-direct')  bool fallbackDirect,  List<RouteTraceChain> chains,  String error)?  $default,) {final _that = this;
+switch (_that) {
+case _DnsTraceResult() when $default != null:
+return $default(_that.enable,_that.enhancedMode,_that.useHosts,_that.useSystemHosts,_that.fakeIpRange,_that.filterMode,_that.filter,_that.policies,_that.nameservers,_that.fallback,_that.fallbackGeoip,_that.fallbackIpcidr,_that.fallbackDomain,_that.domain,_that.hosts,_that.route,_that.fakeIp,_that.remote,_that.stage,_that.policyMatch,_that.policyServers,_that.ips,_that.elapsed,_that.resolveError,_that.mode,_that.ruleIndex,_that.rule,_that.fallbackDirect,_that.chains,_that.error);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _DnsTraceResult implements DnsTraceResult {
+  const _DnsTraceResult({this.enable = false, @JsonKey(name: 'enhanced-mode') this.enhancedMode = '', @JsonKey(name: 'use-hosts') this.useHosts = false, @JsonKey(name: 'use-system-hosts') this.useSystemHosts = false, @JsonKey(name: 'fake-ip-range') this.fakeIpRange = '', @JsonKey(name: 'filter-mode') this.filterMode = '',  List<String> filter = const [],  List<DnsTracePolicy> policies = const [],  List<String> nameservers = const [],  List<String> fallback = const [], @JsonKey(name: 'fallback-geoip') this.fallbackGeoip = '', @JsonKey(name: 'fallback-ipcidr')  List<String> fallbackIpcidr = const [], @JsonKey(name: 'fallback-domain')  List<String> fallbackDomain = const [], this.domain = '',  List<String> hosts = const [], this.route = '', @JsonKey(name: 'fake-ip') this.fakeIp = '', this.remote = false, this.stage = '', @JsonKey(name: 'policy-match') this.policyMatch = '', @JsonKey(name: 'policy-servers')  List<String> policyServers = const [],  List<String> ips = const [], this.elapsed = 0, @JsonKey(name: 'resolve-error') this.resolveError = '', this.mode = '', @JsonKey(name: 'rule-index') this.ruleIndex = -1, this.rule = '', @JsonKey(name: 'fallback-direct') this.fallbackDirect = false,  List<RouteTraceChain> chains = const [], this.error = ''}): _filter = filter,_policies = policies,_nameservers = nameservers,_fallback = fallback,_fallbackIpcidr = fallbackIpcidr,_fallbackDomain = fallbackDomain,_hosts = hosts,_policyServers = policyServers,_ips = ips,_chains = chains;
+  factory _DnsTraceResult.fromJson(Map<String, dynamic> json) => _$DnsTraceResultFromJson(json);
+
+@override@JsonKey() final  bool enable;
+@override@JsonKey(name: 'enhanced-mode') final  String enhancedMode;
+@override@JsonKey(name: 'use-hosts') final  bool useHosts;
+@override@JsonKey(name: 'use-system-hosts') final  bool useSystemHosts;
+@override@JsonKey(name: 'fake-ip-range') final  String fakeIpRange;
+@override@JsonKey(name: 'filter-mode') final  String filterMode;
+ final  List<String> _filter;
+@override@JsonKey() List<String> get filter {
+  if (_filter is EqualUnmodifiableListView) return _filter;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_filter);
+}
+
+ final  List<DnsTracePolicy> _policies;
+@override@JsonKey() List<DnsTracePolicy> get policies {
+  if (_policies is EqualUnmodifiableListView) return _policies;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_policies);
+}
+
+ final  List<String> _nameservers;
+@override@JsonKey() List<String> get nameservers {
+  if (_nameservers is EqualUnmodifiableListView) return _nameservers;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_nameservers);
+}
+
+ final  List<String> _fallback;
+@override@JsonKey() List<String> get fallback {
+  if (_fallback is EqualUnmodifiableListView) return _fallback;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_fallback);
+}
+
+@override@JsonKey(name: 'fallback-geoip') final  String fallbackGeoip;
+ final  List<String> _fallbackIpcidr;
+@override@JsonKey(name: 'fallback-ipcidr') List<String> get fallbackIpcidr {
+  if (_fallbackIpcidr is EqualUnmodifiableListView) return _fallbackIpcidr;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_fallbackIpcidr);
+}
+
+ final  List<String> _fallbackDomain;
+@override@JsonKey(name: 'fallback-domain') List<String> get fallbackDomain {
+  if (_fallbackDomain is EqualUnmodifiableListView) return _fallbackDomain;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_fallbackDomain);
+}
+
+@override@JsonKey() final  String domain;
+ final  List<String> _hosts;
+@override@JsonKey() List<String> get hosts {
+  if (_hosts is EqualUnmodifiableListView) return _hosts;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_hosts);
+}
+
+@override@JsonKey() final  String route;
+@override@JsonKey(name: 'fake-ip') final  String fakeIp;
+@override@JsonKey() final  bool remote;
+@override@JsonKey() final  String stage;
+@override@JsonKey(name: 'policy-match') final  String policyMatch;
+ final  List<String> _policyServers;
+@override@JsonKey(name: 'policy-servers') List<String> get policyServers {
+  if (_policyServers is EqualUnmodifiableListView) return _policyServers;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_policyServers);
+}
+
+ final  List<String> _ips;
+@override@JsonKey() List<String> get ips {
+  if (_ips is EqualUnmodifiableListView) return _ips;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_ips);
+}
+
+@override@JsonKey() final  double elapsed;
+@override@JsonKey(name: 'resolve-error') final  String resolveError;
+@override@JsonKey() final  String mode;
+@override@JsonKey(name: 'rule-index') final  int ruleIndex;
+@override@JsonKey() final  String rule;
+@override@JsonKey(name: 'fallback-direct') final  bool fallbackDirect;
+ final  List<RouteTraceChain> _chains;
+@override@JsonKey() List<RouteTraceChain> get chains {
+  if (_chains is EqualUnmodifiableListView) return _chains;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_chains);
+}
+
+@override@JsonKey() final  String error;
+
+/// Create a copy of DnsTraceResult
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$DnsTraceResultCopyWith<_DnsTraceResult> get copyWith => __$DnsTraceResultCopyWithImpl<_DnsTraceResult>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$DnsTraceResultToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DnsTraceResult&&(identical(other.enable, enable) || other.enable == enable)&&(identical(other.enhancedMode, enhancedMode) || other.enhancedMode == enhancedMode)&&(identical(other.useHosts, useHosts) || other.useHosts == useHosts)&&(identical(other.useSystemHosts, useSystemHosts) || other.useSystemHosts == useSystemHosts)&&(identical(other.fakeIpRange, fakeIpRange) || other.fakeIpRange == fakeIpRange)&&(identical(other.filterMode, filterMode) || other.filterMode == filterMode)&&const DeepCollectionEquality().equals(other.filter, _filter)&&const DeepCollectionEquality().equals(other.policies, _policies)&&const DeepCollectionEquality().equals(other.nameservers, _nameservers)&&const DeepCollectionEquality().equals(other.fallback, _fallback)&&(identical(other.fallbackGeoip, fallbackGeoip) || other.fallbackGeoip == fallbackGeoip)&&const DeepCollectionEquality().equals(other.fallbackIpcidr, _fallbackIpcidr)&&const DeepCollectionEquality().equals(other.fallbackDomain, _fallbackDomain)&&(identical(other.domain, domain) || other.domain == domain)&&const DeepCollectionEquality().equals(other.hosts, _hosts)&&(identical(other.route, route) || other.route == route)&&(identical(other.fakeIp, fakeIp) || other.fakeIp == fakeIp)&&(identical(other.remote, remote) || other.remote == remote)&&(identical(other.stage, stage) || other.stage == stage)&&(identical(other.policyMatch, policyMatch) || other.policyMatch == policyMatch)&&const DeepCollectionEquality().equals(other.policyServers, _policyServers)&&const DeepCollectionEquality().equals(other.ips, _ips)&&(identical(other.elapsed, elapsed) || other.elapsed == elapsed)&&(identical(other.resolveError, resolveError) || other.resolveError == resolveError)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.ruleIndex, ruleIndex) || other.ruleIndex == ruleIndex)&&(identical(other.rule, rule) || other.rule == rule)&&(identical(other.fallbackDirect, fallbackDirect) || other.fallbackDirect == fallbackDirect)&&const DeepCollectionEquality().equals(other.chains, _chains)&&(identical(other.error, error) || other.error == error));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hashAll([runtimeType,enable,enhancedMode,useHosts,useSystemHosts,fakeIpRange,filterMode,const DeepCollectionEquality().hash(_filter),const DeepCollectionEquality().hash(_policies),const DeepCollectionEquality().hash(_nameservers),const DeepCollectionEquality().hash(_fallback),fallbackGeoip,const DeepCollectionEquality().hash(_fallbackIpcidr),const DeepCollectionEquality().hash(_fallbackDomain),domain,const DeepCollectionEquality().hash(_hosts),route,fakeIp,remote,stage,policyMatch,const DeepCollectionEquality().hash(_policyServers),const DeepCollectionEquality().hash(_ips),elapsed,resolveError,mode,ruleIndex,rule,fallbackDirect,const DeepCollectionEquality().hash(_chains),error]);
+}
+
+@override
+String toString() {
+    return 'DnsTraceResult(enable: $enable, enhancedMode: $enhancedMode, useHosts: $useHosts, useSystemHosts: $useSystemHosts, fakeIpRange: $fakeIpRange, filterMode: $filterMode, filter: $filter, policies: $policies, nameservers: $nameservers, fallback: $fallback, fallbackGeoip: $fallbackGeoip, fallbackIpcidr: $fallbackIpcidr, fallbackDomain: $fallbackDomain, domain: $domain, hosts: $hosts, route: $route, fakeIp: $fakeIp, remote: $remote, stage: $stage, policyMatch: $policyMatch, policyServers: $policyServers, ips: $ips, elapsed: $elapsed, resolveError: $resolveError, mode: $mode, ruleIndex: $ruleIndex, rule: $rule, fallbackDirect: $fallbackDirect, chains: $chains, error: $error)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$DnsTraceResultCopyWith<$Res> implements $DnsTraceResultCopyWith<$Res> {
+  factory _$DnsTraceResultCopyWith(_DnsTraceResult value, $Res Function(_DnsTraceResult) _then) = __$DnsTraceResultCopyWithImpl;
+@override @useResult
+$Res call({
+ bool enable,@JsonKey(name: 'enhanced-mode') String enhancedMode,@JsonKey(name: 'use-hosts') bool useHosts,@JsonKey(name: 'use-system-hosts') bool useSystemHosts,@JsonKey(name: 'fake-ip-range') String fakeIpRange,@JsonKey(name: 'filter-mode') String filterMode, List<String> filter, List<DnsTracePolicy> policies, List<String> nameservers, List<String> fallback,@JsonKey(name: 'fallback-geoip') String fallbackGeoip,@JsonKey(name: 'fallback-ipcidr') List<String> fallbackIpcidr,@JsonKey(name: 'fallback-domain') List<String> fallbackDomain, String domain, List<String> hosts, String route,@JsonKey(name: 'fake-ip') String fakeIp, bool remote, String stage,@JsonKey(name: 'policy-match') String policyMatch,@JsonKey(name: 'policy-servers') List<String> policyServers, List<String> ips, double elapsed,@JsonKey(name: 'resolve-error') String resolveError, String mode,@JsonKey(name: 'rule-index') int ruleIndex, String rule,@JsonKey(name: 'fallback-direct') bool fallbackDirect, List<RouteTraceChain> chains, String error
+});
+
+
+
+
+}
+/// @nodoc
+class __$DnsTraceResultCopyWithImpl<$Res>
+    implements _$DnsTraceResultCopyWith<$Res> {
+  __$DnsTraceResultCopyWithImpl(this._self, this._then);
+
+  final _DnsTraceResult _self;
+  final $Res Function(_DnsTraceResult) _then;
+
+/// Create a copy of DnsTraceResult
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? enable = null,Object? enhancedMode = null,Object? useHosts = null,Object? useSystemHosts = null,Object? fakeIpRange = null,Object? filterMode = null,Object? filter = null,Object? policies = null,Object? nameservers = null,Object? fallback = null,Object? fallbackGeoip = null,Object? fallbackIpcidr = null,Object? fallbackDomain = null,Object? domain = null,Object? hosts = null,Object? route = null,Object? fakeIp = null,Object? remote = null,Object? stage = null,Object? policyMatch = null,Object? policyServers = null,Object? ips = null,Object? elapsed = null,Object? resolveError = null,Object? mode = null,Object? ruleIndex = null,Object? rule = null,Object? fallbackDirect = null,Object? chains = null,Object? error = null,}) {
+  return _then(_DnsTraceResult(
+enable: null == enable ? _self.enable : enable // ignore: cast_nullable_to_non_nullable
+as bool,enhancedMode: null == enhancedMode ? _self.enhancedMode : enhancedMode // ignore: cast_nullable_to_non_nullable
+as String,useHosts: null == useHosts ? _self.useHosts : useHosts // ignore: cast_nullable_to_non_nullable
+as bool,useSystemHosts: null == useSystemHosts ? _self.useSystemHosts : useSystemHosts // ignore: cast_nullable_to_non_nullable
+as bool,fakeIpRange: null == fakeIpRange ? _self.fakeIpRange : fakeIpRange // ignore: cast_nullable_to_non_nullable
+as String,filterMode: null == filterMode ? _self.filterMode : filterMode // ignore: cast_nullable_to_non_nullable
+as String,filter: null == filter ? _self._filter : filter // ignore: cast_nullable_to_non_nullable
+as List<String>,policies: null == policies ? _self._policies : policies // ignore: cast_nullable_to_non_nullable
+as List<DnsTracePolicy>,nameservers: null == nameservers ? _self._nameservers : nameservers // ignore: cast_nullable_to_non_nullable
+as List<String>,fallback: null == fallback ? _self._fallback : fallback // ignore: cast_nullable_to_non_nullable
+as List<String>,fallbackGeoip: null == fallbackGeoip ? _self.fallbackGeoip : fallbackGeoip // ignore: cast_nullable_to_non_nullable
+as String,fallbackIpcidr: null == fallbackIpcidr ? _self._fallbackIpcidr : fallbackIpcidr // ignore: cast_nullable_to_non_nullable
+as List<String>,fallbackDomain: null == fallbackDomain ? _self._fallbackDomain : fallbackDomain // ignore: cast_nullable_to_non_nullable
+as List<String>,domain: null == domain ? _self.domain : domain // ignore: cast_nullable_to_non_nullable
+as String,hosts: null == hosts ? _self._hosts : hosts // ignore: cast_nullable_to_non_nullable
+as List<String>,route: null == route ? _self.route : route // ignore: cast_nullable_to_non_nullable
+as String,fakeIp: null == fakeIp ? _self.fakeIp : fakeIp // ignore: cast_nullable_to_non_nullable
+as String,remote: null == remote ? _self.remote : remote // ignore: cast_nullable_to_non_nullable
+as bool,stage: null == stage ? _self.stage : stage // ignore: cast_nullable_to_non_nullable
+as String,policyMatch: null == policyMatch ? _self.policyMatch : policyMatch // ignore: cast_nullable_to_non_nullable
+as String,policyServers: null == policyServers ? _self._policyServers : policyServers // ignore: cast_nullable_to_non_nullable
+as List<String>,ips: null == ips ? _self._ips : ips // ignore: cast_nullable_to_non_nullable
+as List<String>,elapsed: null == elapsed ? _self.elapsed : elapsed // ignore: cast_nullable_to_non_nullable
+as double,resolveError: null == resolveError ? _self.resolveError : resolveError // ignore: cast_nullable_to_non_nullable
+as String,mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
+as String,ruleIndex: null == ruleIndex ? _self.ruleIndex : ruleIndex // ignore: cast_nullable_to_non_nullable
+as int,rule: null == rule ? _self.rule : rule // ignore: cast_nullable_to_non_nullable
+as String,fallbackDirect: null == fallbackDirect ? _self.fallbackDirect : fallbackDirect // ignore: cast_nullable_to_non_nullable
+as bool,chains: null == chains ? _self._chains : chains // ignore: cast_nullable_to_non_nullable
+as List<RouteTraceChain>,error: null == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$MrsPrepareResult {
 
  String get version; int get geosite; int get geoip; bool get extracted; double get elapsed; String get error;

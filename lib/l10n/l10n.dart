@@ -3625,6 +3625,276 @@ class AppLocalizations {
     );
   }
 
+  /// `View current DNS runtime configuration`
+  String get dnsRuntimeConfig {
+    return Intl.message(
+      'View current DNS runtime configuration',
+      name: 'dnsRuntimeConfig',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Test domain`
+  String get dnsTestDomain {
+    return Intl.message(
+      'Test domain',
+      name: 'dnsTestDomain',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Resolution flow`
+  String get dnsResolveFlow {
+    return Intl.message(
+      'Resolution flow',
+      name: 'dnsResolveFlow',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Routing`
+  String get dnsRouting {
+    return Intl.message('Routing', name: 'dnsRouting', desc: '', args: []);
+  }
+
+  /// `Fake-IP filter`
+  String get dnsStageFakeIp {
+    return Intl.message(
+      'Fake-IP filter',
+      name: 'dnsStageFakeIp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Per-domain servers`
+  String get dnsStagePolicy {
+    return Intl.message(
+      'Per-domain servers',
+      name: 'dnsStagePolicy',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Main servers`
+  String get dnsStageMain {
+    return Intl.message(
+      'Main servers',
+      name: 'dnsStageMain',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Fallback servers`
+  String get dnsStageFallback {
+    return Intl.message(
+      'Fallback servers',
+      name: 'dnsStageFallback',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Matched rule`
+  String get dnsMatchedRule {
+    return Intl.message(
+      'Matched rule',
+      name: 'dnsMatchedRule',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Outbound`
+  String get dnsOutbound {
+    return Intl.message('Outbound', name: 'dnsOutbound', desc: '', args: []);
+  }
+
+  /// `Profile hosts and system hosts`
+  String get dnsHostsBoth {
+    return Intl.message(
+      'Profile hosts and system hosts',
+      name: 'dnsHostsBoth',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Profile hosts`
+  String get dnsHostsProfile {
+    return Intl.message(
+      'Profile hosts',
+      name: 'dnsHostsProfile',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Blacklist · {count} entries`
+  String dnsFilterBlack(Object count) {
+    return Intl.message(
+      'Blacklist · $count entries',
+      name: 'dnsFilterBlack',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Whitelist · {count} entries`
+  String dnsFilterWhite(Object count) {
+    return Intl.message(
+      'Whitelist · $count entries',
+      name: 'dnsFilterWhite',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Rules · {count} entries`
+  String dnsFilterRule(Object count) {
+    return Intl.message(
+      'Rules · $count entries',
+      name: 'dnsFilterRule',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Virtual addresses from {range}`
+  String dnsFakeIpPool(Object range) {
+    return Intl.message(
+      'Virtual addresses from $range',
+      name: 'dnsFakeIpPool',
+      desc: '',
+      args: [range],
+    );
+  }
+
+  /// `assigns a virtual address`
+  String get dnsFakeIpAssign {
+    return Intl.message(
+      'assigns a virtual address',
+      name: 'dnsFakeIpAssign',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `returns the real address`
+  String get dnsFakeIpReal {
+    return Intl.message(
+      'returns the real address',
+      name: 'dnsFakeIpReal',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `and {count} more`
+  String dnsMoreItems(Object count) {
+    return Intl.message(
+      'and $count more',
+      name: 'dnsMoreItems',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Not configured`
+  String get dnsNotConfigured {
+    return Intl.message(
+      'Not configured',
+      name: 'dnsNotConfigured',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Used when the result is not in {code}`
+  String dnsFallbackGeoip(Object code) {
+    return Intl.message(
+      'Used when the result is not in $code',
+      name: 'dnsFallbackGeoip',
+      desc: '',
+      args: [code],
+    );
+  }
+
+  /// `Used when the result is in {cidr}`
+  String dnsFallbackIpcidr(Object cidr) {
+    return Intl.message(
+      'Used when the result is in $cidr',
+      name: 'dnsFallbackIpcidr',
+      desc: '',
+      args: [cidr],
+    );
+  }
+
+  /// `Always used for {domains}`
+  String dnsFallbackDomain(Object domains) {
+    return Intl.message(
+      'Always used for $domains',
+      name: 'dnsFallbackDomain',
+      desc: '',
+      args: [domains],
+    );
+  }
+
+  /// `No match`
+  String get dnsMiss {
+    return Intl.message('No match', name: 'dnsMiss', desc: '', args: []);
+  }
+
+  /// `Not used`
+  String get dnsUnused {
+    return Intl.message('Not used', name: 'dnsUnused', desc: '', args: []);
+  }
+
+  /// `Resolved remotely by the proxy node`
+  String get dnsRemoteResolve {
+    return Intl.message(
+      'Resolved remotely by the proxy node',
+      name: 'dnsRemoteResolve',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Matched {match}`
+  String dnsPolicyHit(Object match) {
+    return Intl.message(
+      'Matched $match',
+      name: 'dnsPolicyHit',
+      desc: '',
+      args: [match],
+    );
+  }
+
+  /// `Rule #{index}`
+  String dnsRuleIndex(Object index) {
+    return Intl.message(
+      'Rule #$index',
+      name: 'dnsRuleIndex',
+      desc: '',
+      args: [index],
+    );
+  }
+
+  /// `Answered by Hosts`
+  String get dnsHostsAnswered {
+    return Intl.message(
+      'Answered by Hosts',
+      name: 'dnsHostsAnswered',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Override NTP`
   String get overrideNtp {
     return Intl.message(

@@ -7,6 +7,7 @@ import 'package:bett_box/enum/enum.dart' hide Mode;
 import 'package:bett_box/models/common.dart';
 import 'package:bett_box/plugins/clipboard_ext.dart';
 import 'package:bett_box/providers/app.dart';
+import 'package:bett_box/providers/config.dart';
 import 'package:bett_box/state.dart';
 import 'package:bett_box/widgets/widgets.dart';
 import 'package:code_forge/code_forge.dart';
@@ -170,11 +171,19 @@ class _EditorPageState extends ConsumerState<EditorPage> {
     return _canReset;
   }
 
+  void _foldHaptic() {
+    if (system.isAndroid &&
+        ref.read(appSettingProvider).enableNavBarHapticFeedback) {
+      HapticFeedback.selectionClick();
+    }
+  }
+
   CodeForgeController _initEditorControllers() {
     final controller = CodeForgeController()
       ..useSpaceAsTab = true
       ..tabSize = 2
-      ..enableLocalSuggestions = !widget.readOnly && !widget.simple;
+      ..enableLocalSuggestions = !widget.readOnly && !widget.simple
+      ..onFoldToggled = _foldHaptic;
     if (!widget.simple) {
       final language = widget.languages.firstOrNull;
       controller

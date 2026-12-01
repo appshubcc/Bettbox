@@ -179,6 +179,8 @@ class CodeForgeController implements DeltaTextInputClient {
 
   VoidCallback? onClipboardWriteFailed;
 
+  VoidCallback? onFoldToggled;
+
   List<CodeForgeSuggestion>? get suggestions => suggestionsNotifier.value;
 
   Rope _rope = Rope('');

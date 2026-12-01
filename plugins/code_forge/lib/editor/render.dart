@@ -1684,7 +1684,9 @@ extension _RendererPointer on _CodeFieldRenderer {
 
   bool _toggleFoldAt(Offset position, Offset content) {
     final fold = _foldControlAt(position, content);
-    return fold != null && _toggleFold(fold);
+    if (fold == null || !_toggleFold(fold)) return false;
+    controller.onFoldToggled?.call();
+    return true;
   }
 
   FoldRange? _foldControlAt(Offset position, Offset content) {

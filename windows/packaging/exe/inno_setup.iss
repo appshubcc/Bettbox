@@ -39,6 +39,24 @@ var
   ResultCode: Integer;
   WaitCount: Integer;
 begin
+  { Try to elegantly exit the main app using --exit parameter }
+  if FileExists(ExpandConstant('{app}\{{EXECUTABLE_NAME}}')) and IsProcessRunning('{{EXECUTABLE_NAME}}') then
+  begin
+    if IsUninstall then
+      UninstallProgressForm.StatusLabel.Caption := CustomMessage('ShuttingDownRunningApp')
+    else
+      WizardForm.StatusLabel.Caption := CustomMessage('ShuttingDownRunningApp');
+    Exec(ExpandConstant('{app}\{{EXECUTABLE_NAME}}'), '--exit', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+
+    { Wait up to 10 seconds for the main app and core to exit }
+    WaitCount := 0;
+    while (WaitCount < 20) and (IsProcessRunning('{{EXECUTABLE_NAME}}') or IsProcessRunning('{{CORE_EXECUTABLE_NAME}}')) do
+    begin
+      Sleep(500);
+      WaitCount := WaitCount + 1;
+    end;
+  end;
+
   if IsProcessRunning('{{HELPER_EXECUTABLE_NAME}}') then
   begin
     Exec('sc', 'stop {{HELPER_SERVICE_NAME}}', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
@@ -52,24 +70,6 @@ begin
 
     if IsProcessRunning('{{HELPER_EXECUTABLE_NAME}}') then
       Exec('taskkill', '/f /im {{HELPER_EXECUTABLE_NAME}}', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
-  end;
-
-  { Try to elegantly exit the main app using --exit parameter }
-  if FileExists(ExpandConstant('{app}\{{EXECUTABLE_NAME}}')) and IsProcessRunning('{{EXECUTABLE_NAME}}') then
-  begin
-    if IsUninstall then
-      UninstallProgressForm.StatusLabel.Caption := CustomMessage('ShuttingDownRunningApp')
-    else
-      WizardForm.StatusLabel.Caption := CustomMessage('ShuttingDownRunningApp');
-    Exec(ExpandConstant('{app}\{{EXECUTABLE_NAME}}'), '--exit', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
-
-    { Wait up to 4 seconds for the main app and core to exit }
-    WaitCount := 0;
-    while (WaitCount < 8) and (IsProcessRunning('{{EXECUTABLE_NAME}}') or IsProcessRunning('{{CORE_EXECUTABLE_NAME}}')) do
-    begin
-      Sleep(500);
-      WaitCount := WaitCount + 1;
-    end;
   end;
 
   { Fallback: force-kill if still running }
@@ -281,6 +281,12 @@ begin
   Result := True;
 end;
 
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  ForceKillProcesses(False);
+  Result := '';
+end;
+
 function InitializeUninstall(): Boolean;
 var
   Response: Integer;
@@ -300,12 +306,6 @@ end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
-  if CurStep = ssInstall then
-  begin
-    { Let Inno Setup try CloseApplications first; force-kill any leftovers before files are copied. }
-    ForceKillProcesses(False);
-  end;
-
   if CurStep = ssPostInstall then
   begin
     RegisterHelperService;

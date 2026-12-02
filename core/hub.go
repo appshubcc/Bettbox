@@ -1246,6 +1246,75 @@ func walkYamlScalars(node *yamlv3.Node, visit func(*yamlv3.Node)) {
 }
 
 func encodeYamlNode(root *yamlv3.Node) ([]byte, error) {
+	var restore []string
+	type replacedKey struct {
+		mapping *yamlv3.Node
+		index   int
+		key     *yamlv3.Node
+	}
+	var replaced []replacedKey
+	defer func() {
+		for _, item := range replaced {
+			item.mapping.Content[item.index] = item.key
+		}
+	}()
+	prefix := "__bettbox_key_"
+	walkYamlScalars(root, func(node *yamlv3.Node) {
+		for strings.Contains(node.Value, prefix) {
+			prefix += "_"
+		}
+	})
+	var replaceLongKeys func(node *yamlv3.Node) error
+	replaceLongKeys = func(node *yamlv3.Node) error {
+		if node.Kind == yamlv3.MappingNode {
+			for i := 0; i+1 < len(node.Content); i += 2 {
+				key := node.Content[i]
+				if key.Kind != yamlv3.ScalarNode || len(key.Value) <= 128 {
+					continue
+				}
+				rendered, err := encodeYamlScalar(key)
+				if err != nil {
+					return err
+				}
+				if strings.Contains(rendered, "\n") {
+					continue
+				}
+				placeholder := fmt.Sprintf("%s%d__", prefix, len(restore)/2)
+				restore = append(restore, placeholder, rendered)
+				replaced = append(replaced, replacedKey{node, i, key})
+				node.Content[i] = &yamlv3.Node{
+					Kind:  yamlv3.ScalarNode,
+					Tag:   "!!str",
+					Value: placeholder,
+				}
+			}
+		}
+		for _, child := range node.Content {
+			if err := replaceLongKeys(child); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	if err := replaceLongKeys(root); err != nil {
+		return nil, err
+	}
+	out, err := encodeYamlDocument(root)
+	if err != nil || len(restore) == 0 {
+		return out, err
+	}
+	return []byte(strings.NewReplacer(restore...).Replace(string(out))), nil
+}
+
+func encodeYamlScalar(node *yamlv3.Node) (string, error) {
+	out, err := encodeYamlDocument(node)
+	if err != nil {
+		return "", err
+	}
+	return strings.TrimSuffix(string(out), "\n"), nil
+}
+
+func encodeYamlDocument(root *yamlv3.Node) ([]byte, error) {
 	var out strings.Builder
 	encoder := yamlv3.NewEncoder(&out)
 	encoder.SetIndent(2)
@@ -1287,7 +1356,16 @@ func marshalYamlNode(root *yamlv3.Node) ([]byte, error) {
 		restore = append(restore, string(next), string(char))
 		next++
 	}
+	originals := map[*yamlv3.Node]string{}
+	defer func() {
+		for node, value := range originals {
+			node.Value = value
+		}
+	}()
 	walkYamlScalars(root, func(node *yamlv3.Node) {
+		if _, ok := originals[node]; !ok {
+			originals[node] = node.Value
+		}
 		node.Value = strings.Map(func(char rune) rune {
 			if placeholder, ok := placeholders[char]; ok {
 				return placeholder

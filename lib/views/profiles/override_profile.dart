@@ -548,9 +548,6 @@ class _RuleRowState extends State<RuleRow> {
   }
 
   void _handleIconPointerDown(PointerDownEvent event) {
-    if (event.kind != PointerDeviceKind.mouse) {
-      return;
-    }
     _iconDragPointer = event.pointer;
     _startDrag(event, ImmediateMultiDragGestureRecognizer());
   }

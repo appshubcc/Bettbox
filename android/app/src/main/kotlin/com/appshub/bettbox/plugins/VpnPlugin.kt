@@ -192,8 +192,8 @@ data object VpnPlugin {
     }
 
     private val physicalTransports = listOf(
-        NetworkCapabilities.TRANSPORT_ETHERNET to "Ethernet",
         NetworkCapabilities.TRANSPORT_WIFI to "Wi-Fi",
+        NetworkCapabilities.TRANSPORT_ETHERNET to "Ethernet",
         NetworkCapabilities.TRANSPORT_CELLULAR to "Cellular",
     )
 
@@ -207,9 +207,11 @@ data object VpnPlugin {
         return getActivePhysicalNetworks().maxByOrNull { network ->
             val caps = cm.getNetworkCapabilities(network) ?: return@maxByOrNull -1
             val index = physicalTransports.indexOfFirst { caps.hasTransport(it.first) }
-            var score = if (index < 0) 0 else physicalTransports.size - index
-            if (caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) score += 4
-            if (index >= 0 && activeCaps?.hasTransport(physicalTransports[index].first) == true) score += 8
+            // Weight the transport above VALIDATED: an unvalidated Wi-Fi still
+            // beats a validated cellular, which is what Android uses for the
+            // physical default and what FlClash's NetworkObserver does.
+            var score = if (index < 0) 0 else (physicalTransports.size - index) * 10
+            if (caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) score += 1
             score
         }
     }
@@ -283,23 +285,29 @@ data object VpnPlugin {
     }
 
     fun getCurrentDns(): String {
+        val cm = connectivity
+        val defaultNetwork = getDefaultPhysicalNetwork()
+        val defaultDns = cm?.resolveDns(defaultNetwork).orEmpty()
         val dnsSet = when {
+            // Prefer the network Android currently routes traffic through.  With a
+            // VPN active, activeNetwork is the VPN itself, so getDefaultPhysicalNetwork()
+            // scores the underlying physical networks instead.
+            defaultDns.isNotEmpty() -> defaultDns
             networkDnsMap.isNotEmpty() -> networkDnsMap.values.flatMap { it }
-            else -> {
-                val cm = connectivity
-                val activeNetwork = cm?.activeNetwork
-                activeNetwork?.let { cm.resolveDns(it) } ?: emptyList()
-            }
+            else -> emptyList()
         }.toSet()
         return when {
             dnsSet.isNotEmpty() -> dnsSet.joinToString(",")
+            // Empty means the core falls back to its own defaultNS (114/8.8.8.8).
             else -> getAllNetworksDns()
         }
     }
 
     private fun getAllNetworksDns(): String {
         return runCatching {
-            connectivity?.allNetworks?.flatMap { network ->
+            // Never fall back to allNetworks: that includes the VPN interface and
+            // would inject 198.51.100.2 back into the core's resolver list.
+            getActivePhysicalNetworks().flatMap { network ->
                 connectivity?.resolveDns(network) ?: emptyList()
             }?.filter { it.isNotBlank() }?.toSet()?.joinToString(",") ?: ""
         }.getOrElse { "" }

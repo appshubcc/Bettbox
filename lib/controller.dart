@@ -37,7 +37,7 @@ import 'common/profile_recovery.dart';
 import 'models/models.dart';
 import 'views/config/network.dart' show showVpnRestartTip;
 import 'views/profiles/override_profile.dart';
-import 'views/proxies/common.dart' show cancelDelayTests, delayTest;
+import 'views/proxies/common.dart' show cancelDelayTests;
 
 class _RecoveryApplyException implements Exception {
   const _RecoveryApplyException(this.error);
@@ -1726,23 +1726,6 @@ class AppController {
       await clashCore.closeGroupConnections(groupName);
     }
     addCheckIp();
-    unawaited(_retestDialerDependents(groupName));
-  }
-
-  Future<void> _retestDialerDependents(String groupName) async {
-    try {
-      final names = (await clashCore.getDialerDependents(groupName)).toSet();
-      if (names.isEmpty) return;
-      final proxies = <String, Proxy>{
-        for (final group in getCurrentGroups())
-          for (final proxy in group.all)
-            if (names.contains(proxy.name)) proxy.name: proxy,
-      };
-      if (proxies.isEmpty) return;
-      await delayTest(proxies.values.toList());
-    } catch (e) {
-      commonPrint.warn('Dialer dependents retest failed: $e');
-    }
   }
 
   Future<void> handleBackOrExit() async {

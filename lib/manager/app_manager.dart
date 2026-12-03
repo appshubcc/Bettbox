@@ -202,8 +202,7 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
     final isBackgroundState =
         isLeaving &&
         (state == AppLifecycleState.paused ||
-            state == AppLifecycleState.hidden ||
-            (state == AppLifecycleState.inactive && !system.isDesktop));
+            state == AppLifecycleState.hidden);
 
     final onProfiles = ref.read(currentPageLabelProvider) == PageLabel.profiles;
     if (isBackgroundState) {

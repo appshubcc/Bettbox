@@ -60,7 +60,7 @@ jobs:
           - platform: windows
             os: windows-11-arm
             arch: arm64
-            sign: true
+            sign: ${{ !contains(github.ref_name, 'pre') }}
           - platform: windows
             os: windows-2022
             arch: amd64

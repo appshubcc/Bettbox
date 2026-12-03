@@ -99,10 +99,11 @@ class MessageManagerState extends State<MessageManager> {
 
   @override
   Widget build(BuildContext context) {
-    final isMobile =
-        utils.getViewMode(MediaQuery.sizeOf(context).width) == ViewMode.mobile;
+    final size = MediaQuery.sizeOf(context);
+    final isMobile = utils.getViewMode(size.width) == ViewMode.mobile;
+    final paddingTop = MediaQuery.paddingOf(context).top;
     final top = isMobile
-        ? MediaQuery.paddingOf(context).top + 8
+        ? (paddingTop > size.height * 0.3 ? 20.0 : paddingTop) + 8
         : kToolbarHeight + 8;
     final colorScheme = context.colorScheme;
     final isLight = colorScheme.brightness == Brightness.light;

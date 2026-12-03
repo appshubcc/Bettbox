@@ -12,9 +12,7 @@ env:
   GRADLE_OPTS: -Dorg.gradle.vfs.watch=false
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   SENTRY_BACKEND: none
-  # Temporarily disabled SignPath due to account risk control:
-  # SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
-  SIGNPATH_API_TOKEN: ''
+  SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
   IPINFO_TOKEN: ${{ secrets.IPINFO_TOKEN || vars.IPINFO_TOKEN }}
   
 jobs:

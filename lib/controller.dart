@@ -16,6 +16,7 @@ import 'package:bett_box/state.dart';
 import 'package:bett_box/widgets/dialog.dart';
 import 'package:bett_box/widgets/input.dart';
 import 'package:collection/collection.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -75,6 +76,7 @@ class AppController {
   bool _isAutoBackupPending = false;
   bool _isAutoBackupRunning = false;
   bool _isAutoBackupSuppressed = false;
+  bool _autoStartPending = false;
 
   static const _autoBackupFingerprintKey = 'auto_backup_fingerprint';
 
@@ -224,6 +226,7 @@ class AppController {
   }
 
   Future<void> updateStatus(bool isStart) {
+    _autoStartPending = false;
     return _coreLifecycleLock.synchronized(() => _updateStatus(isStart));
   }
 
@@ -2366,16 +2369,60 @@ class AppController {
         hasProfile && !isSmartStopped && (globalState.isStart || autoStart);
 
     if (shouldStart) {
-      try {
-        await updateStatus(true);
-      } catch (e) {
-        commonPrint.error('Auto start failed: $e');
+      if (await _shouldDelayAutoStart()) {
+        _autoStartPending = true;
         await applyProfile();
-        addCheckIpNumDebounce();
+        unawaited(_autoStartWhenConnected());
+        return;
       }
+      await _autoStart();
     } else {
       await applyProfile();
       addCheckIpNumDebounce();
+    }
+  }
+
+  Future<void> _autoStart() async {
+    try {
+      await updateStatus(true);
+    } catch (e) {
+      commonPrint.error('Auto start failed: $e');
+      await applyProfile();
+      addCheckIpNumDebounce();
+    }
+  }
+
+  Future<bool> _shouldDelayAutoStart() async {
+    if (!system.isDesktop || globalState.isStart) return false;
+    final (autoLaunch, autoRun) = _ref.read(
+      appSettingProvider.select((state) => (state.autoLaunch, state.autoRun)),
+    );
+    if (!autoLaunch || !autoRun) return false;
+    return !await _hasNetwork();
+  }
+
+  Future<void> _autoStartWhenConnected() async {
+    commonPrint.log('Auto start delayed, waiting for network');
+    final stopwatch = Stopwatch()..start();
+    while (_autoStartPending &&
+        !globalState.isExiting &&
+        stopwatch.elapsed < const Duration(seconds: 10)) {
+      await Future.delayed(const Duration(seconds: 1));
+      if (await _hasNetwork()) break;
+    }
+    if (!_autoStartPending || globalState.isExiting) return;
+    await _autoStart();
+  }
+
+  Future<bool> _hasNetwork() async {
+    try {
+      final results = await Connectivity().checkConnectivity().timeout(
+        const Duration(seconds: 2),
+      );
+      return results.any((result) => result != ConnectivityResult.none);
+    } catch (e) {
+      commonPrint.warn('Check network failed: $e');
+      return true;
     }
   }
 

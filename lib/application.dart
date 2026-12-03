@@ -230,7 +230,8 @@ class ApplicationState extends ConsumerState<Application>
   bool get _isForeground {
     final lifecycleState = WidgetsBinding.instance.lifecycleState;
     return lifecycleState == null ||
-        lifecycleState == AppLifecycleState.resumed;
+        lifecycleState == AppLifecycleState.resumed ||
+        (system.isAndroid && lifecycleState == AppLifecycleState.inactive);
   }
 
   Future<void> _initApp() async {

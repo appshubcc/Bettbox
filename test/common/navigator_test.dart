@@ -7,10 +7,16 @@ import 'package:cupertino_ui/cupertino_ui.dart'
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+extension on WidgetTester {
+  Future<void> pumpApp(Widget app) => pumpWidget(ProviderScope(child: app));
+}
 
 void main() {
   setUp(() {
+    globalState.config = Config(themeProps: defaultThemeProps);
     globalState.appState = AppState(
       brightness: Brightness.light,
       version: 0,
@@ -24,7 +30,7 @@ void main() {
   });
 
   testWidgets('提示气泡显示时推入页面不触发布局期间的子树迁移', (tester) async {
-    await tester.pumpWidget(
+    await tester.pumpApp(
       MaterialApp(
         theme: ThemeData(
           pageTransitionsTheme: const PageTransitionsTheme(
@@ -74,7 +80,7 @@ void main() {
 
   testWidgets('CleanCupertinoPageRoute 推入与返回均为 450ms', (tester) async {
     Route<dynamic>? pushedRoute;
-    await tester.pumpWidget(
+    await tester.pumpApp(
       MaterialApp(
         home: Builder(
           builder: (context) => Scaffold(
@@ -142,7 +148,7 @@ void main() {
     'Android 转场在首帧之后的下一帧才开始计时并正常完成',
     variant: TargetPlatformVariant.only(TargetPlatform.android),
     (tester) async {
-      await tester.pumpWidget(
+      await tester.pumpApp(
         MaterialApp(
           home: Builder(
             builder: (context) => Scaffold(
@@ -179,7 +185,7 @@ void main() {
     'Android 推入首帧即完成布局，下一帧带一帧提前量开始移动',
     variant: TargetPlatformVariant.only(TargetPlatform.android),
     (tester) async {
-      await tester.pumpWidget(
+      await tester.pumpApp(
         MaterialApp(
           home: Builder(
             builder: (context) => Scaffold(
@@ -216,7 +222,7 @@ void main() {
     'Android 推入时新页面用快照滑入，返回时只快照离场页面',
     variant: TargetPlatformVariant.only(TargetPlatform.android),
     (tester) async {
-      await tester.pumpWidget(
+      await tester.pumpApp(
         MaterialApp(
           theme: ThemeData(
             pageTransitionsTheme: const PageTransitionsTheme(
@@ -274,7 +280,7 @@ void main() {
     variant: TargetPlatformVariant.only(TargetPlatform.android),
     (tester) async {
       final entered = <String>[];
-      await tester.pumpWidget(
+      await tester.pumpApp(
         MaterialApp(
           home: Builder(
             builder: (context) => Scaffold(
@@ -311,14 +317,16 @@ void main() {
     variant: TargetPlatformVariant.only(TargetPlatform.iOS),
     (tester) async {
       final entered = <String>[];
-      await tester.pumpWidget(
+      await tester.pumpApp(
         MaterialApp(
           home: Builder(
             builder: (context) => Scaffold(
               body: ElevatedButton(
                 onPressed: () => BaseNavigator.push(
                   context,
-                  Scaffold(body: _EntranceProbe(id: 'page', entered: entered)),
+                  Scaffold(
+                    body: _EntranceProbe(id: 'page', entered: entered),
+                  ),
                 ),
                 child: const Text('go'),
               ),
@@ -354,7 +362,7 @@ void main() {
 
   testWidgets('系统开启减少动态效果时移动端转场改用淡入路由', (tester) async {
     Route<dynamic>? pushed;
-    await tester.pumpWidget(
+    await tester.pumpApp(
       MaterialApp(
         navigatorObservers: [_PushRecorder((route) => pushed = route)],
         builder: (context, child) => MediaQuery(
@@ -398,7 +406,7 @@ Future<void> _pumpBackApp(WidgetTester tester) async {
       ),
     ),
   );
-  await tester.pumpWidget(
+  await tester.pumpApp(
     MaterialApp(
       theme: ThemeData(
         pageTransitionsTheme: const PageTransitionsTheme(
@@ -413,7 +421,7 @@ Future<void> _pumpBackApp(WidgetTester tester) async {
 }
 
 Future<void> _pumpNextItem(WidgetTester tester) {
-  return tester.pumpWidget(
+  return tester.pumpApp(
     const MaterialApp(
       home: Scaffold(
         body: ListItem.next(

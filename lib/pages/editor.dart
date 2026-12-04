@@ -733,6 +733,9 @@ class _EditorPageState extends ConsumerState<EditorPage> {
   @override
   Widget build(BuildContext context) {
     final isMobileView = ref.watch(isMobileViewProvider);
+    final actionStyle = ref.watch(
+      themeSettingProvider.select((state) => state.actionStyle),
+    );
     _updateStyles(context);
     final readOnly = widget.readOnly || widget.simple;
     final canReplace =
@@ -796,6 +799,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
           child: CommonScaffold(
             scrollEdgeFade: false,
             appBar: AppBar(
+              leading: genStyledLeading(context, null, actionStyle),
               title: switch (widget.onHelp) {
                 null => _buildTitleField(context, readOnly),
                 final onHelp => Row(
@@ -828,7 +832,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
                   ],
                 ),
               },
-              actions: genActions(context, [
+              actions: genStyledActions(context, [
                 if (widget.onSave != null && !readOnly)
                   _wrapTitleController(() {
                     final isNewScript =
@@ -908,7 +912,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
                     ),
                   ),
                 ),
-              ]),
+              ], actionStyle),
             ),
             body: Stack(
               children: [

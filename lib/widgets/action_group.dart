@@ -281,15 +281,6 @@ class _RenderActionGroup extends RenderBox
       defaultHitTestChildren(result, position: position);
 }
 
-class UngroupedAction extends StatelessWidget {
-  final Widget child;
-
-  const UngroupedAction({super.key, required this.child});
-
-  @override
-  Widget build(BuildContext context) => child;
-}
-
 List<Widget> groupActions(List<Widget> actions, ActionStyle style) {
   final items = <Widget>[];
   var run = <Widget>[];
@@ -300,8 +291,7 @@ List<Widget> groupActions(List<Widget> actions, ActionStyle style) {
   }
 
   for (final action in actions) {
-    if (action is UngroupedAction ||
-        (action is SizedBox && action.child == null)) {
+    if (action is SizedBox && action.child == null) {
       flush();
       items.add(action);
       continue;

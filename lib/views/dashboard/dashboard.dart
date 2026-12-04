@@ -244,12 +244,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
           ),
         );
       }),
-      if (showStartSwitch)
-        isPlain
-            ? UngroupedAction(
-                child: _DashboardStartSwitch(key: _startSwitchKey),
-              )
-            : _DashboardStartSwitch(key: _startSwitchKey),
+      if (showStartSwitch) _DashboardStartSwitch(key: _startSwitchKey),
     ];
   }
 
@@ -335,10 +330,9 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
     final watermark = ref.watch(
       appSettingProvider.select((state) => state.dashboardWatermark),
     );
-    ref.watch(themeSettingProvider.select((state) => state.textScale));
-    final isPlain = ref.watch(
+    final (_, isPlain) = ref.watch(
       themeSettingProvider.select(
-        (state) => state.actionStyle == ActionStyle.plain,
+        (state) => (state.textScale, state.actionStyle == ActionStyle.plain),
       ),
     );
 
@@ -405,7 +399,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
       ),
       actions: [
         ..._buildActions(showStartSwitch, isDark, watermark, isPlain),
-        if (inset > 4) SizedBox(width: inset - 4),
+        if (inset > 4) SizedBox(width: isPlain ? inset - 4 : inset),
       ],
       body: ScrollEdgeRise(
         builder: (_, rise) => Align(

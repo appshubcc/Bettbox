@@ -611,6 +611,100 @@ _TextScale _$TextScaleFromJson(Map<String, dynamic> json) => _TextScale(
 Map<String, dynamic> _$TextScaleToJson(_TextScale instance) =>
     <String, dynamic>{'enable': instance.enable, 'scale': instance.scale};
 
+_WallpaperProps _$WallpaperPropsFromJson(Map<String, dynamic> json) =>
+    _WallpaperProps(
+      file: json['file'] as String?,
+      effect:
+          $enumDecodeNullable(
+            _$WallpaperEffectEnumMap,
+            json['effect'],
+            unknownValue: WallpaperEffect.clear,
+          ) ??
+          WallpaperEffect.clear,
+      fade: (json['fade'] as num?)?.toDouble(),
+      blur: (json['blur'] as num?)?.toDouble(),
+      saturation: (json['saturation'] as num?)?.toDouble(),
+      title: (json['title'] as num?)?.toDouble(),
+      opacity: (json['opacity'] as num?)?.toDouble(),
+      sidebar: (json['sidebar'] as num?)?.toDouble(),
+      sidebarStyle:
+          $enumDecodeNullable(
+            _$WallpaperSidebarEnumMap,
+            json['sidebarStyle'],
+            unknownValue: WallpaperSidebar.card,
+          ) ??
+          WallpaperSidebar.card,
+      navBar: (json['navBar'] as num?)?.toDouble(),
+      veil: (json['veil'] as num?)?.toDouble(),
+      legible: json['legible'] as bool? ?? true,
+      pages:
+          (json['pages'] as List<dynamic>?)
+              ?.map(
+                (e) => $enumDecode(
+                  _$WallpaperPageEnumMap,
+                  e,
+                  unknownValue: WallpaperPage.toolbox,
+                ),
+              )
+              .toSet() ??
+          const {
+            WallpaperPage.connections,
+            WallpaperPage.logs,
+            WallpaperPage.toolbox,
+            WallpaperPage.tools,
+            WallpaperPage.proxies,
+            WallpaperPage.profiles,
+            WallpaperPage.settings,
+          },
+      focusX: (json['focusX'] as num?)?.toDouble() ?? 0.5,
+      focusY: (json['focusY'] as num?)?.toDouble() ?? 0.5,
+    );
+
+Map<String, dynamic> _$WallpaperPropsToJson(_WallpaperProps instance) =>
+    <String, dynamic>{
+      'file': instance.file,
+      'effect': _$WallpaperEffectEnumMap[instance.effect]!,
+      'fade': instance.fade,
+      'blur': instance.blur,
+      'saturation': instance.saturation,
+      'title': instance.title,
+      'opacity': instance.opacity,
+      'sidebar': instance.sidebar,
+      'sidebarStyle': _$WallpaperSidebarEnumMap[instance.sidebarStyle]!,
+      'navBar': instance.navBar,
+      'veil': instance.veil,
+      'legible': instance.legible,
+      'pages': instance.pages.map((e) => _$WallpaperPageEnumMap[e]!).toList(),
+      'focusX': instance.focusX,
+      'focusY': instance.focusY,
+    };
+
+const _$WallpaperEffectEnumMap = {
+  WallpaperEffect.clear: 'clear',
+  WallpaperEffect.muted: 'muted',
+  WallpaperEffect.blur: 'blur',
+  WallpaperEffect.fade: 'fade',
+  WallpaperEffect.top: 'top',
+  WallpaperEffect.original: 'original',
+};
+
+const _$WallpaperSidebarEnumMap = {
+  WallpaperSidebar.card: 'card',
+  WallpaperSidebar.fade: 'fade',
+  WallpaperSidebar.none: 'none',
+};
+
+const _$WallpaperPageEnumMap = {
+  WallpaperPage.connections: 'connections',
+  WallpaperPage.logs: 'logs',
+  WallpaperPage.toolbox: 'toolbox',
+  WallpaperPage.tools: 'tools',
+  WallpaperPage.proxies: 'proxies',
+  WallpaperPage.profiles: 'profiles',
+  WallpaperPage.settings: 'settings',
+  WallpaperPage.editor: 'editor',
+};
+
 _ThemeProps _$ThemePropsFromJson(Map<String, dynamic> json) => _ThemeProps(
   primaryColor: (json['primaryColor'] as num?)?.toInt(),
   primaryColors:
@@ -633,6 +727,9 @@ _ThemeProps _$ThemePropsFromJson(Map<String, dynamic> json) => _ThemeProps(
   useHarmonyFont: json['useHarmonyFont'] as bool? ?? false,
   usePhosphorIcons: json['usePhosphorIcons'] as bool? ?? true,
   invertTrayIcon: json['invertTrayIcon'] as bool? ?? false,
+  wallpaper: json['wallpaper'] == null
+      ? const WallpaperProps()
+      : WallpaperProps.fromJson(json['wallpaper'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$ThemePropsToJson(_ThemeProps instance) =>
@@ -645,6 +742,7 @@ Map<String, dynamic> _$ThemePropsToJson(_ThemeProps instance) =>
       'useHarmonyFont': instance.useHarmonyFont,
       'usePhosphorIcons': instance.usePhosphorIcons,
       'invertTrayIcon': instance.invertTrayIcon,
+      'wallpaper': instance.wallpaper,
     };
 
 const _$ThemeModeEnumMap = {

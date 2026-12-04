@@ -2793,6 +2793,79 @@ class MessageLookup extends MessageLookupByLibrary {
     "wakelockDescription": MessageLookupByLibrary.simpleMessage(
       "Keeps the screen on and app active in the background without requiring special CPU wakelock permissions.",
     ),
+    "wallpaper": MessageLookupByLibrary.simpleMessage("Wallpaper"),
+    "wallpaperAdjust": MessageLookupByLibrary.simpleMessage(
+      "Image adjustments",
+    ),
+    "wallpaperBlur": MessageLookupByLibrary.simpleMessage("Blur"),
+    "wallpaperCards": MessageLookupByLibrary.simpleMessage("Cards"),
+    "wallpaperChange": MessageLookupByLibrary.simpleMessage("Change image"),
+    "wallpaperClear": MessageLookupByLibrary.simpleMessage("Clear"),
+    "wallpaperDecodeFailed": MessageLookupByLibrary.simpleMessage(
+      "Unable to read this image",
+    ),
+    "wallpaperDesc": MessageLookupByLibrary.simpleMessage(
+      "Background image for the app",
+    ),
+    "wallpaperEditor": MessageLookupByLibrary.simpleMessage("Editor"),
+    "wallpaperEffect": MessageLookupByLibrary.simpleMessage("Effect"),
+    "wallpaperEmpty": MessageLookupByLibrary.simpleMessage("No wallpaper set"),
+    "wallpaperFade": MessageLookupByLibrary.simpleMessage("Wallpaper overlay"),
+    "wallpaperFadeOut": MessageLookupByLibrary.simpleMessage("Fade out"),
+    "wallpaperFocus": MessageLookupByLibrary.simpleMessage("Framing"),
+    "wallpaperFocusDesc": MessageLookupByLibrary.simpleMessage(
+      "Drag the frame to adjust framing",
+    ),
+    "wallpaperFollow": MessageLookupByLibrary.simpleMessage("Same as cards"),
+    "wallpaperLegible": MessageLookupByLibrary.simpleMessage(
+      "Adaptive backing",
+    ),
+    "wallpaperLegibleDesc": MessageLookupByLibrary.simpleMessage(
+      "Adjusts backing to match wallpaper colors",
+    ),
+    "wallpaperMuted": MessageLookupByLibrary.simpleMessage("Soft"),
+    "wallpaperNavBar": MessageLookupByLibrary.simpleMessage(
+      "Bottom navigation bar",
+    ),
+    "wallpaperOpacity": MessageLookupByLibrary.simpleMessage("Opacity"),
+    "wallpaperOriginal": MessageLookupByLibrary.simpleMessage("Original"),
+    "wallpaperOtherPages": MessageLookupByLibrary.simpleMessage("More pages"),
+    "wallpaperPages": MessageLookupByLibrary.simpleMessage("Applies to"),
+    "wallpaperPick": MessageLookupByLibrary.simpleMessage("Choose image"),
+    "wallpaperProfilePages": MessageLookupByLibrary.simpleMessage(
+      "Profiles subpages",
+    ),
+    "wallpaperProxyPages": MessageLookupByLibrary.simpleMessage(
+      "Proxies subpages",
+    ),
+    "wallpaperRemove": MessageLookupByLibrary.simpleMessage("Remove wallpaper"),
+    "wallpaperSaturation": MessageLookupByLibrary.simpleMessage("Saturation"),
+    "wallpaperSettingPages": MessageLookupByLibrary.simpleMessage(
+      "App settings",
+    ),
+    "wallpaperSidebar": MessageLookupByLibrary.simpleMessage("Sidebar"),
+    "wallpaperSidebarCard": MessageLookupByLibrary.simpleMessage(
+      "Floating card",
+    ),
+    "wallpaperSidebarFade": MessageLookupByLibrary.simpleMessage("Soft mist"),
+    "wallpaperSidebarStyle": MessageLookupByLibrary.simpleMessage(
+      "Sidebar style",
+    ),
+    "wallpaperSidebarTitleBar": MessageLookupByLibrary.simpleMessage(
+      "Sidebar and title bar",
+    ),
+    "wallpaperTitleFade": MessageLookupByLibrary.simpleMessage("Top overlay"),
+    "wallpaperTooLarge": MessageLookupByLibrary.simpleMessage(
+      "This image is too large; use one under 50 megapixels or a JPEG",
+    ),
+    "wallpaperToolPages": MessageLookupByLibrary.simpleMessage(
+      "Toolbox subpages",
+    ),
+    "wallpaperTop": MessageLookupByLibrary.simpleMessage("Top only"),
+    "wallpaperVeil": MessageLookupByLibrary.simpleMessage("Page overlay"),
+    "wallpaperVeilDesc": MessageLookupByLibrary.simpleMessage(
+      "Improves readability on content pages",
+    ),
     "wanderingCubes": MessageLookupByLibrary.simpleMessage("Wandering Cubes"),
     "wave": MessageLookupByLibrary.simpleMessage("Wave"),
     "waveSpinner": MessageLookupByLibrary.simpleMessage("Wave Spinner"),

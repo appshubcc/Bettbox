@@ -77,7 +77,7 @@ Future<void> updateExternalProviders(
   }
 }
 
-class ProvidersView extends ConsumerWidget {
+class ProvidersView extends ConsumerWidget with WallpaperProxiesTarget {
   final SheetType type;
 
   const ProvidersView({super.key, required this.type});

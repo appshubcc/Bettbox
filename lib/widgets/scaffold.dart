@@ -7,6 +7,7 @@ import 'package:bett_box/models/models.dart';
 import 'package:bett_box/providers/app.dart';
 import 'package:bett_box/widgets/fade_box.dart';
 import 'package:bett_box/widgets/pop_scope.dart';
+import 'package:bett_box/widgets/wallpaper.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
@@ -389,16 +390,16 @@ class CommonScaffoldState extends State<CommonScaffold> {
     return DesktopBackShortcutWrapper(
       child: Consumer(
         builder: (context, ref, _) {
-          final isMobileView = ref.watch(isMobileViewProvider);
+          final isSolid =
+              ref.watch(isMobileViewProvider) &&
+              WallpaperScope.opacityOf(context) == null;
           return Scaffold(
             appBar: _buildAppBar(),
             body: body,
             resizeToAvoidBottomInset: true,
             backgroundColor:
                 widget.backgroundColor ??
-                (isMobileView
-                    ? context.colorScheme.pageColor
-                    : Colors.transparent),
+                (isSolid ? context.colorScheme.pageColor : Colors.transparent),
             floatingActionButton:
                 widget.floatingActionButton ??
                 ValueListenableBuilder<Widget?>(
@@ -476,7 +477,8 @@ class _ScrollEdgeFadeState extends ConsumerState<_ScrollEdgeFade> {
   Widget build(BuildContext context) {
     final color =
         widget.backgroundColor ??
-        (ref.watch(isMobileViewProvider)
+        (ref.watch(isMobileViewProvider) &&
+                WallpaperScope.opacityOf(context) == null
             ? context.colorScheme.pageColor
             : null);
     final opaque = color != null && color.a == 1;

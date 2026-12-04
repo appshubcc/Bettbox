@@ -200,7 +200,7 @@ class _BindingEditor extends StatelessWidget {
   }
 }
 
-class EditNodeView extends ConsumerStatefulWidget {
+class EditNodeView extends ConsumerStatefulWidget with WallpaperProfilesTarget {
   final ProxyNode? node;
   final ValueNotifier<bool> ready;
 

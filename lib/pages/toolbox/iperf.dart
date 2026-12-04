@@ -167,7 +167,7 @@ String iperfReport(IperfState state) {
 
 enum _IperfMode { server, client }
 
-class IperfPage extends ConsumerStatefulWidget {
+class IperfPage extends ConsumerStatefulWidget with WallpaperToolsTarget {
   const IperfPage({super.key});
 
   @override

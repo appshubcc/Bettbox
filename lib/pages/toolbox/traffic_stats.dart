@@ -67,7 +67,8 @@ String _retentionLabel(int days) => '$days ${appLocalizations.days(days)}';
 
 bool _isAddress(String value) => InternetAddress.tryParse(value) != null;
 
-class TrafficStatsPage extends ConsumerStatefulWidget {
+class TrafficStatsPage extends ConsumerStatefulWidget
+    with WallpaperToolsTarget {
   const TrafficStatsPage({super.key});
 
   @override

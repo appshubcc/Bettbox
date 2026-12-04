@@ -7,7 +7,8 @@ import 'package:bett_box/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class ProxiesAdvancedSettings extends ConsumerWidget {
+class ProxiesAdvancedSettings extends ConsumerWidget
+    with WallpaperProxiesTarget {
   const ProxiesAdvancedSettings({super.key});
 
   @override
@@ -327,7 +328,7 @@ class _IconConfigItem extends StatelessWidget {
   }
 }
 
-class _IconConfigView extends ConsumerWidget {
+class _IconConfigView extends ConsumerWidget with WallpaperProxiesTarget {
   const _IconConfigView();
 
   @override

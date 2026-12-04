@@ -56,7 +56,7 @@ Map<int, FoldRange?> foldTopLevelExcept(String content, String key) {
   return folds;
 }
 
-class EditorPage extends ConsumerStatefulWidget {
+class EditorPage extends ConsumerStatefulWidget with WallpaperEditorTarget {
   final String title;
   final String content;
   final String? contentPath;

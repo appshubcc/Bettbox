@@ -834,3 +834,20 @@ enum RouteCategory {
   tech,
   other,
 }
+
+enum WallpaperEffect { clear, muted, blur, fade, top, original }
+
+enum WallpaperPage {
+  connections,
+  logs,
+  toolbox,
+  tools,
+  proxies,
+  profiles,
+  settings,
+  editor;
+
+  static const others = [toolbox, tools, proxies, profiles, settings, editor];
+}
+
+enum WallpaperSidebar { card, fade, none }

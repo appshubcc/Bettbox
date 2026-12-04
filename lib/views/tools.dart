@@ -32,6 +32,7 @@ import 'package:path/path.dart' show dirname, join;
 import 'backup_and_recovery.dart';
 import 'developer.dart';
 import 'theme.dart';
+import 'wallpaper.dart';
 
 class _SearchItem {
   final String title;
@@ -468,6 +469,17 @@ class _ToolViewState extends ConsumerState<ToolsView> {
         onTap: (context, _) =>
             _pushPage(context, appLocalizations.theme, const ThemeView()),
       ),
+      if (isWallpaperSupported)
+        _SearchItem(
+          title: appLocalizations.wallpaper,
+          subtitle: appLocalizations.wallpaperDesc,
+          category: themeCategory,
+          onTap: (context, _) => BaseNavigator.push(
+            context,
+            const WallpaperView(),
+            isSolid: false,
+          ),
+        ),
       if (system.isWindows)
         _SearchItem(
           title: appLocalizations.trayIconInvert,

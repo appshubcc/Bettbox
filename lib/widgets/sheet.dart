@@ -14,6 +14,7 @@ import 'pop_scope.dart';
 import 'scaffold.dart';
 import 'side_sheet.dart';
 import 'text.dart';
+import 'wallpaper.dart';
 
 @immutable
 class SheetProps {
@@ -210,7 +211,7 @@ Future<T?> showExtend<T>(
   };
 }
 
-class AdaptiveSheetScaffold extends StatelessWidget {
+class AdaptiveSheetScaffold extends StatelessWidget implements WallpaperTarget {
   final SheetType type;
   final Widget body;
   final String title;
@@ -231,6 +232,12 @@ class AdaptiveSheetScaffold extends StatelessWidget {
     this.initialFraction,
     this.maxFraction,
   });
+
+  @override
+  WallpaperPage get wallpaperPage => switch (body) {
+    WallpaperTarget(:final wallpaperPage) => wallpaperPage,
+    _ => WallpaperPage.settings,
+  };
 
   @override
   Widget build(BuildContext context) {

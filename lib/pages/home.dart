@@ -153,16 +153,18 @@ class _HomePageState extends State<HomePage> {
               context: context,
               child: bottomNavigationBar,
             );
-            bodyWidget = Stack(
-              children: [
-                Positioned.fill(child: RepaintBoundary(child: pageContent)),
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  child: RepaintBoundary(child: navBar),
-                ),
-              ],
+            bodyWidget = WallpaperBackdrop(
+              child: Stack(
+                children: [
+                  Positioned.fill(child: RepaintBoundary(child: pageContent)),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: RepaintBoundary(child: navBar),
+                  ),
+                ],
+              ),
             );
           }
           return Material(
@@ -378,6 +380,14 @@ class _NavigationPageState extends ConsumerState<_NavigationPage>
     super.dispose();
   }
 
+  Widget _buildView(BuildContext context) {
+    final view = widget.item.builder(context);
+    if (!isWallpaperSupported) return view;
+    return wallpaperPages.contains(widget.item.label)
+        ? WallpaperScope(child: view)
+        : WallpaperPanel(child: view);
+  }
+
   @override
   void didHaveMemoryPressure() {
     final isActive =
@@ -388,7 +398,7 @@ class _NavigationPageState extends ConsumerState<_NavigationPage>
 
   @override
   Widget build(BuildContext context) {
-    final view = _view ??= widget.item.builder(context);
+    final view = _view ??= _buildView(context);
     final isActive = ref.watch(
       navigationStateProvider.select(
         (state) => state.pageLabel == widget.item.label,

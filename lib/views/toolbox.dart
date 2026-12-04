@@ -1,4 +1,5 @@
 import 'package:bett_box/common/common.dart';
+import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/pages/pages.dart';
 import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/state.dart';
@@ -196,8 +197,11 @@ List<_ToolItem> _buildTools() {
   ];
 }
 
-class ToolboxView extends ConsumerStatefulWidget {
+class ToolboxView extends ConsumerStatefulWidget implements WallpaperTarget {
   const ToolboxView({super.key});
+
+  @override
+  WallpaperPage get wallpaperPage => WallpaperPage.toolbox;
 
   @override
   ConsumerState<ToolboxView> createState() => _ToolboxViewState();

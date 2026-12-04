@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class OverrideProfileView extends StatefulWidget {
+class OverrideProfileView extends StatefulWidget with WallpaperProfilesTarget {
   final String profileId;
 
   const OverrideProfileView({super.key, required this.profileId});

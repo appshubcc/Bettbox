@@ -29,6 +29,7 @@ export 'subscription_info_view.dart';
 export 'text.dart';
 export 'donut_chart.dart';
 export 'activate_box.dart';
+export 'wallpaper.dart';
 export 'wave.dart';
 export 'scroll.dart';
 export 'sliver_sticky_header.dart';

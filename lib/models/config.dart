@@ -445,6 +445,44 @@ abstract class TextScale with _$TextScale {
 }
 
 @freezed
+abstract class WallpaperProps with _$WallpaperProps {
+  const factory WallpaperProps({
+    String? file,
+    @Default(WallpaperEffect.clear)
+    @JsonKey(unknownEnumValue: WallpaperEffect.clear)
+    WallpaperEffect effect,
+    double? fade,
+    double? blur,
+    double? saturation,
+    double? title,
+    double? opacity,
+    double? sidebar,
+    @Default(WallpaperSidebar.card)
+    @JsonKey(unknownEnumValue: WallpaperSidebar.card)
+    WallpaperSidebar sidebarStyle,
+    double? navBar,
+    double? veil,
+    @Default(true) bool legible,
+    @Default({
+      WallpaperPage.connections,
+      WallpaperPage.logs,
+      WallpaperPage.toolbox,
+      WallpaperPage.tools,
+      WallpaperPage.proxies,
+      WallpaperPage.profiles,
+      WallpaperPage.settings,
+    })
+    @JsonKey(unknownEnumValue: WallpaperPage.toolbox)
+    Set<WallpaperPage> pages,
+    @Default(0.5) double focusX,
+    @Default(0.5) double focusY,
+  }) = _WallpaperProps;
+
+  factory WallpaperProps.fromJson(Map<String, Object?> json) =>
+      _$WallpaperPropsFromJson(json);
+}
+
+@freezed
 abstract class ThemeProps with _$ThemeProps {
   const factory ThemeProps({
     int? primaryColor,
@@ -455,6 +493,7 @@ abstract class ThemeProps with _$ThemeProps {
     @Default(false) bool useHarmonyFont,
     @Default(true) bool usePhosphorIcons,
     @Default(false) bool invertTrayIcon,
+    @Default(WallpaperProps()) WallpaperProps wallpaper,
   }) = _ThemeProps;
 
   factory ThemeProps.fromJson(Map<String, Object?> json) =>

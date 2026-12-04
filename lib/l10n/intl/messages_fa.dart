@@ -2835,6 +2835,77 @@ class MessageLookup extends MessageLookupByLibrary {
     "wakelockDescription": MessageLookupByLibrary.simpleMessage(
       "جلوگیری از خاموش شدن خودکار صفحه نمایش برای فعال ماندن برنامه‌ها در پس‌زمینه.",
     ),
+    "wallpaper": MessageLookupByLibrary.simpleMessage("کاغذدیواری"),
+    "wallpaperAdjust": MessageLookupByLibrary.simpleMessage("تنظیم تصویر"),
+    "wallpaperBlur": MessageLookupByLibrary.simpleMessage("محو"),
+    "wallpaperCards": MessageLookupByLibrary.simpleMessage("کارت‌ها"),
+    "wallpaperChange": MessageLookupByLibrary.simpleMessage("تغییر تصویر"),
+    "wallpaperClear": MessageLookupByLibrary.simpleMessage("واضح"),
+    "wallpaperDecodeFailed": MessageLookupByLibrary.simpleMessage(
+      "خواندن این تصویر ممکن نیست",
+    ),
+    "wallpaperDesc": MessageLookupByLibrary.simpleMessage(
+      "تصویر پس‌زمینه برنامه",
+    ),
+    "wallpaperEditor": MessageLookupByLibrary.simpleMessage("ویرایشگر"),
+    "wallpaperEffect": MessageLookupByLibrary.simpleMessage("جلوه"),
+    "wallpaperEmpty": MessageLookupByLibrary.simpleMessage(
+      "کاغذدیواری تنظیم نشده است",
+    ),
+    "wallpaperFade": MessageLookupByLibrary.simpleMessage("پوشش کاغذدیواری"),
+    "wallpaperFadeOut": MessageLookupByLibrary.simpleMessage("محو تدریجی"),
+    "wallpaperFocus": MessageLookupByLibrary.simpleMessage("کادربندی"),
+    "wallpaperFocusDesc": MessageLookupByLibrary.simpleMessage(
+      "برای تنظیم کادر، قاب را بکشید",
+    ),
+    "wallpaperFollow": MessageLookupByLibrary.simpleMessage("مانند کارت‌ها"),
+    "wallpaperLegible": MessageLookupByLibrary.simpleMessage("زمینهٔ تطبیقی"),
+    "wallpaperLegibleDesc": MessageLookupByLibrary.simpleMessage(
+      "زمینه را بر اساس رنگ کاغذدیواری تنظیم می‌کند",
+    ),
+    "wallpaperMuted": MessageLookupByLibrary.simpleMessage("ملایم"),
+    "wallpaperNavBar": MessageLookupByLibrary.simpleMessage(
+      "نوار پیمایش پایین",
+    ),
+    "wallpaperOpacity": MessageLookupByLibrary.simpleMessage("کدری"),
+    "wallpaperOriginal": MessageLookupByLibrary.simpleMessage("اصلی"),
+    "wallpaperOtherPages": MessageLookupByLibrary.simpleMessage(
+      "صفحه‌های بیشتر",
+    ),
+    "wallpaperPages": MessageLookupByLibrary.simpleMessage("محدودهٔ اعمال"),
+    "wallpaperPick": MessageLookupByLibrary.simpleMessage("انتخاب تصویر"),
+    "wallpaperProfilePages": MessageLookupByLibrary.simpleMessage(
+      "زیرصفحه‌های پروفایل‌ها",
+    ),
+    "wallpaperProxyPages": MessageLookupByLibrary.simpleMessage(
+      "زیرصفحه‌های پروکسی‌ها",
+    ),
+    "wallpaperRemove": MessageLookupByLibrary.simpleMessage("حذف کاغذدیواری"),
+    "wallpaperSaturation": MessageLookupByLibrary.simpleMessage("اشباع رنگ"),
+    "wallpaperSettingPages": MessageLookupByLibrary.simpleMessage(
+      "تنظیمات برنامه",
+    ),
+    "wallpaperSidebar": MessageLookupByLibrary.simpleMessage("نوار کناری"),
+    "wallpaperSidebarCard": MessageLookupByLibrary.simpleMessage("کارت شناور"),
+    "wallpaperSidebarFade": MessageLookupByLibrary.simpleMessage("مه ملایم"),
+    "wallpaperSidebarStyle": MessageLookupByLibrary.simpleMessage(
+      "سبک نوار کناری",
+    ),
+    "wallpaperSidebarTitleBar": MessageLookupByLibrary.simpleMessage(
+      "نوار کناری و نوار عنوان",
+    ),
+    "wallpaperTitleFade": MessageLookupByLibrary.simpleMessage("پوشش بالا"),
+    "wallpaperTooLarge": MessageLookupByLibrary.simpleMessage(
+      "تصویر بیش از حد بزرگ است؛ تصویری زیر ۵۰ مگاپیکسل یا JPEG انتخاب کنید",
+    ),
+    "wallpaperToolPages": MessageLookupByLibrary.simpleMessage(
+      "زیرصفحه‌های جعبه ابزار",
+    ),
+    "wallpaperTop": MessageLookupByLibrary.simpleMessage("فقط بالا"),
+    "wallpaperVeil": MessageLookupByLibrary.simpleMessage("پوشش صفحه"),
+    "wallpaperVeilDesc": MessageLookupByLibrary.simpleMessage(
+      "خوانایی صفحه‌های محتوا را بهتر می‌کند",
+    ),
     "wanderingCubes": MessageLookupByLibrary.simpleMessage("مکعب‌های سرگردان"),
     "wave": MessageLookupByLibrary.simpleMessage("موج"),
     "waveSpinner": MessageLookupByLibrary.simpleMessage("چرخنده موجی"),

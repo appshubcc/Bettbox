@@ -12279,6 +12279,371 @@ class AppLocalizations {
       args: [],
     );
   }
+
+  /// `Wallpaper`
+  String get wallpaper {
+    return Intl.message('Wallpaper', name: 'wallpaper', desc: '', args: []);
+  }
+
+  /// `Background image for the app`
+  String get wallpaperDesc {
+    return Intl.message(
+      'Background image for the app',
+      name: 'wallpaperDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No wallpaper set`
+  String get wallpaperEmpty {
+    return Intl.message(
+      'No wallpaper set',
+      name: 'wallpaperEmpty',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose image`
+  String get wallpaperPick {
+    return Intl.message(
+      'Choose image',
+      name: 'wallpaperPick',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Change image`
+  String get wallpaperChange {
+    return Intl.message(
+      'Change image',
+      name: 'wallpaperChange',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Remove wallpaper`
+  String get wallpaperRemove {
+    return Intl.message(
+      'Remove wallpaper',
+      name: 'wallpaperRemove',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Effect`
+  String get wallpaperEffect {
+    return Intl.message('Effect', name: 'wallpaperEffect', desc: '', args: []);
+  }
+
+  /// `Clear`
+  String get wallpaperClear {
+    return Intl.message('Clear', name: 'wallpaperClear', desc: '', args: []);
+  }
+
+  /// `Soft`
+  String get wallpaperMuted {
+    return Intl.message('Soft', name: 'wallpaperMuted', desc: '', args: []);
+  }
+
+  /// `Blur`
+  String get wallpaperBlur {
+    return Intl.message('Blur', name: 'wallpaperBlur', desc: '', args: []);
+  }
+
+  /// `Fade out`
+  String get wallpaperFadeOut {
+    return Intl.message(
+      'Fade out',
+      name: 'wallpaperFadeOut',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Top only`
+  String get wallpaperTop {
+    return Intl.message('Top only', name: 'wallpaperTop', desc: '', args: []);
+  }
+
+  /// `Original`
+  String get wallpaperOriginal {
+    return Intl.message(
+      'Original',
+      name: 'wallpaperOriginal',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Image adjustments`
+  String get wallpaperAdjust {
+    return Intl.message(
+      'Image adjustments',
+      name: 'wallpaperAdjust',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Wallpaper overlay`
+  String get wallpaperFade {
+    return Intl.message(
+      'Wallpaper overlay',
+      name: 'wallpaperFade',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Opacity`
+  String get wallpaperOpacity {
+    return Intl.message(
+      'Opacity',
+      name: 'wallpaperOpacity',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Unable to read this image`
+  String get wallpaperDecodeFailed {
+    return Intl.message(
+      'Unable to read this image',
+      name: 'wallpaperDecodeFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This image is too large; use one under 50 megapixels or a JPEG`
+  String get wallpaperTooLarge {
+    return Intl.message(
+      'This image is too large; use one under 50 megapixels or a JPEG',
+      name: 'wallpaperTooLarge',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Framing`
+  String get wallpaperFocus {
+    return Intl.message('Framing', name: 'wallpaperFocus', desc: '', args: []);
+  }
+
+  /// `Drag the frame to adjust framing`
+  String get wallpaperFocusDesc {
+    return Intl.message(
+      'Drag the frame to adjust framing',
+      name: 'wallpaperFocusDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Saturation`
+  String get wallpaperSaturation {
+    return Intl.message(
+      'Saturation',
+      name: 'wallpaperSaturation',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Top overlay`
+  String get wallpaperTitleFade {
+    return Intl.message(
+      'Top overlay',
+      name: 'wallpaperTitleFade',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Cards`
+  String get wallpaperCards {
+    return Intl.message('Cards', name: 'wallpaperCards', desc: '', args: []);
+  }
+
+  /// `Sidebar`
+  String get wallpaperSidebar {
+    return Intl.message(
+      'Sidebar',
+      name: 'wallpaperSidebar',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Sidebar and title bar`
+  String get wallpaperSidebarTitleBar {
+    return Intl.message(
+      'Sidebar and title bar',
+      name: 'wallpaperSidebarTitleBar',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Sidebar style`
+  String get wallpaperSidebarStyle {
+    return Intl.message(
+      'Sidebar style',
+      name: 'wallpaperSidebarStyle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Floating card`
+  String get wallpaperSidebarCard {
+    return Intl.message(
+      'Floating card',
+      name: 'wallpaperSidebarCard',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Soft mist`
+  String get wallpaperSidebarFade {
+    return Intl.message(
+      'Soft mist',
+      name: 'wallpaperSidebarFade',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Bottom navigation bar`
+  String get wallpaperNavBar {
+    return Intl.message(
+      'Bottom navigation bar',
+      name: 'wallpaperNavBar',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Same as cards`
+  String get wallpaperFollow {
+    return Intl.message(
+      'Same as cards',
+      name: 'wallpaperFollow',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Applies to`
+  String get wallpaperPages {
+    return Intl.message(
+      'Applies to',
+      name: 'wallpaperPages',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `More pages`
+  String get wallpaperOtherPages {
+    return Intl.message(
+      'More pages',
+      name: 'wallpaperOtherPages',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Toolbox subpages`
+  String get wallpaperToolPages {
+    return Intl.message(
+      'Toolbox subpages',
+      name: 'wallpaperToolPages',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Proxies subpages`
+  String get wallpaperProxyPages {
+    return Intl.message(
+      'Proxies subpages',
+      name: 'wallpaperProxyPages',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Profiles subpages`
+  String get wallpaperProfilePages {
+    return Intl.message(
+      'Profiles subpages',
+      name: 'wallpaperProfilePages',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `App settings`
+  String get wallpaperSettingPages {
+    return Intl.message(
+      'App settings',
+      name: 'wallpaperSettingPages',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Editor`
+  String get wallpaperEditor {
+    return Intl.message('Editor', name: 'wallpaperEditor', desc: '', args: []);
+  }
+
+  /// `Page overlay`
+  String get wallpaperVeil {
+    return Intl.message(
+      'Page overlay',
+      name: 'wallpaperVeil',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Improves readability on content pages`
+  String get wallpaperVeilDesc {
+    return Intl.message(
+      'Improves readability on content pages',
+      name: 'wallpaperVeilDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Adaptive backing`
+  String get wallpaperLegible {
+    return Intl.message(
+      'Adaptive backing',
+      name: 'wallpaperLegible',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Adjusts backing to match wallpaper colors`
+  String get wallpaperLegibleDesc {
+    return Intl.message(
+      'Adjusts backing to match wallpaper colors',
+      name: 'wallpaperLegibleDesc',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

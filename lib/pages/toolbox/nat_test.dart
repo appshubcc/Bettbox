@@ -105,7 +105,7 @@ String natReport(StunTestState state) {
   return lines.join('\n');
 }
 
-class NatTestPage extends ConsumerStatefulWidget {
+class NatTestPage extends ConsumerStatefulWidget with WallpaperToolsTarget {
   const NatTestPage({super.key});
 
   @override

@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'common.dart';
 
-class RouteTracePage extends ConsumerStatefulWidget {
+class RouteTracePage extends ConsumerStatefulWidget with WallpaperToolsTarget {
   final String? initialTarget;
   final String? initialNetwork;
   final int? initialPort;

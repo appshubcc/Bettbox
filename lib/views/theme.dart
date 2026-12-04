@@ -6,6 +6,7 @@ import 'package:bett_box/common/common.dart';
 import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/providers/config.dart';
 import 'package:bett_box/state.dart';
+import 'package:bett_box/views/wallpaper.dart';
 import 'package:bett_box/widgets/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -45,6 +46,7 @@ class ThemeView extends ConsumerWidget {
     );
 
     final toggleItems = <Widget>[
+      if (isWallpaperSupported) const _WallpaperItem(),
       if (shouldShowHarmonyFont) const _HarmonyFontItem(),
       const _PhosphorIconsItem(),
       if (system.isWindows) const _TrayIconInvertItem(),
@@ -312,6 +314,37 @@ class _PrimaryColorItemState extends ConsumerState<_PrimaryColorItem> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _WallpaperItem extends StatelessWidget {
+  const _WallpaperItem();
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final onSurfaceVariant = context.colorScheme.onSurfaceVariant;
+    return ListItem(
+      leading: const AppIcon(Icons.image_outlined),
+      horizontalTitleGap: 12,
+      trailing: AppIcon(
+        Icons.chevron_right_rounded,
+        size: 20,
+        color: onSurfaceVariant.opacity60,
+      ),
+      title: Text(
+        appLocalizations.wallpaper,
+        style: textTheme.titleSmall?.copyWith(color: onSurfaceVariant),
+      ),
+      subtitle: Text(
+        appLocalizations.wallpaperDesc,
+        style: textTheme.bodySmall?.copyWith(
+          color: onSurfaceVariant.withValues(alpha: 0.7),
+        ),
+      ),
+      onTap: () =>
+          BaseNavigator.push(context, const WallpaperView(), isSolid: false),
     );
   }
 }

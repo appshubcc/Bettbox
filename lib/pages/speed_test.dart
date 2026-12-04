@@ -108,7 +108,7 @@ double _computePeak(
   return peak;
 }
 
-class SpeedTestPage extends ConsumerStatefulWidget {
+class SpeedTestPage extends ConsumerStatefulWidget with WallpaperToolsTarget {
   final String initialProxy;
   final SheetType type;
 

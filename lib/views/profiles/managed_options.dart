@@ -230,7 +230,8 @@ class _SearchField extends StatelessWidget {
   }
 }
 
-class ManagedOptionsSheet extends ConsumerStatefulWidget {
+class ManagedOptionsSheet extends ConsumerStatefulWidget
+    with WallpaperProfilesTarget {
   final SheetType type;
 
   const ManagedOptionsSheet({super.key, required this.type});
@@ -1094,7 +1095,7 @@ class _RegionsSheetState extends State<_RegionsSheet> {
   }
 }
 
-class _RouteSheet extends StatefulWidget {
+class _RouteSheet extends StatefulWidget with WallpaperProfilesTarget {
   final SheetType type;
   final RouteCatalogIndex catalog;
   final CustomRoute? route;
@@ -1899,7 +1900,7 @@ class _MrsUrlDialogState extends State<_MrsUrlDialog> with IdleAutofocusMixin {
   }
 }
 
-class _RuleSetPickerSheet extends StatefulWidget {
+class _RuleSetPickerSheet extends StatefulWidget with WallpaperProfilesTarget {
   final SheetType type;
   final RouteCatalogIndex catalog;
   final List<String> selected;

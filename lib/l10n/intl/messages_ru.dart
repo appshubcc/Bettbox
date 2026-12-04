@@ -2919,6 +2919,91 @@ class MessageLookup extends MessageLookupByLibrary {
     "wakelockDescription": MessageLookupByLibrary.simpleMessage(
       "Эта функция не требует специальных разрешений, так как использует только блокировку пробуждения экрана, а не CPU. Приложение остаётся активным в фоне, экран не гаснет автоматически, что полезно в некоторых сценариях.",
     ),
+    "wallpaper": MessageLookupByLibrary.simpleMessage("Обои"),
+    "wallpaperAdjust": MessageLookupByLibrary.simpleMessage(
+      "Настройка изображения",
+    ),
+    "wallpaperBlur": MessageLookupByLibrary.simpleMessage("Размытие"),
+    "wallpaperCards": MessageLookupByLibrary.simpleMessage("Карточки"),
+    "wallpaperChange": MessageLookupByLibrary.simpleMessage(
+      "Сменить изображение",
+    ),
+    "wallpaperClear": MessageLookupByLibrary.simpleMessage("Чёткий"),
+    "wallpaperDecodeFailed": MessageLookupByLibrary.simpleMessage(
+      "Не удалось прочитать изображение",
+    ),
+    "wallpaperDesc": MessageLookupByLibrary.simpleMessage(
+      "Фоновое изображение приложения",
+    ),
+    "wallpaperEditor": MessageLookupByLibrary.simpleMessage("Редактор"),
+    "wallpaperEffect": MessageLookupByLibrary.simpleMessage("Эффект"),
+    "wallpaperEmpty": MessageLookupByLibrary.simpleMessage("Обои не заданы"),
+    "wallpaperFade": MessageLookupByLibrary.simpleMessage("Затенение обоев"),
+    "wallpaperFadeOut": MessageLookupByLibrary.simpleMessage("Затухание"),
+    "wallpaperFocus": MessageLookupByLibrary.simpleMessage("Кадрирование"),
+    "wallpaperFocusDesc": MessageLookupByLibrary.simpleMessage(
+      "Перетащите рамку, чтобы выбрать кадр",
+    ),
+    "wallpaperFollow": MessageLookupByLibrary.simpleMessage("Как у карточек"),
+    "wallpaperLegible": MessageLookupByLibrary.simpleMessage(
+      "Адаптивная подложка",
+    ),
+    "wallpaperLegibleDesc": MessageLookupByLibrary.simpleMessage(
+      "Подстраивает подложку под цвета обоев",
+    ),
+    "wallpaperMuted": MessageLookupByLibrary.simpleMessage("Мягкий"),
+    "wallpaperNavBar": MessageLookupByLibrary.simpleMessage(
+      "Нижняя панель навигации",
+    ),
+    "wallpaperOpacity": MessageLookupByLibrary.simpleMessage("Непрозрачность"),
+    "wallpaperOriginal": MessageLookupByLibrary.simpleMessage("Оригинал"),
+    "wallpaperOtherPages": MessageLookupByLibrary.simpleMessage(
+      "Другие страницы",
+    ),
+    "wallpaperPages": MessageLookupByLibrary.simpleMessage(
+      "Область применения",
+    ),
+    "wallpaperPick": MessageLookupByLibrary.simpleMessage(
+      "Выбрать изображение",
+    ),
+    "wallpaperProfilePages": MessageLookupByLibrary.simpleMessage(
+      "Подстраницы профилей",
+    ),
+    "wallpaperProxyPages": MessageLookupByLibrary.simpleMessage(
+      "Подстраницы прокси",
+    ),
+    "wallpaperRemove": MessageLookupByLibrary.simpleMessage("Удалить обои"),
+    "wallpaperSaturation": MessageLookupByLibrary.simpleMessage("Насыщенность"),
+    "wallpaperSettingPages": MessageLookupByLibrary.simpleMessage(
+      "Настройки приложения",
+    ),
+    "wallpaperSidebar": MessageLookupByLibrary.simpleMessage("Боковая панель"),
+    "wallpaperSidebarCard": MessageLookupByLibrary.simpleMessage(
+      "Парящая карточка",
+    ),
+    "wallpaperSidebarFade": MessageLookupByLibrary.simpleMessage(
+      "Мягкая дымка",
+    ),
+    "wallpaperSidebarStyle": MessageLookupByLibrary.simpleMessage(
+      "Стиль боковой панели",
+    ),
+    "wallpaperSidebarTitleBar": MessageLookupByLibrary.simpleMessage(
+      "Боковая панель и заголовок окна",
+    ),
+    "wallpaperTitleFade": MessageLookupByLibrary.simpleMessage(
+      "Затенение сверху",
+    ),
+    "wallpaperTooLarge": MessageLookupByLibrary.simpleMessage(
+      "Изображение слишком большое: выберите файл до 50 Мпикс или JPEG",
+    ),
+    "wallpaperToolPages": MessageLookupByLibrary.simpleMessage(
+      "Подстраницы инструментов",
+    ),
+    "wallpaperTop": MessageLookupByLibrary.simpleMessage("Только верх"),
+    "wallpaperVeil": MessageLookupByLibrary.simpleMessage("Затенение страниц"),
+    "wallpaperVeilDesc": MessageLookupByLibrary.simpleMessage(
+      "Улучшает читаемость страниц с текстом",
+    ),
     "wanderingCubes": MessageLookupByLibrary.simpleMessage("Блуждающие кубы"),
     "wave": MessageLookupByLibrary.simpleMessage("Волна"),
     "waveSpinner": MessageLookupByLibrary.simpleMessage("Волновой спиннер"),

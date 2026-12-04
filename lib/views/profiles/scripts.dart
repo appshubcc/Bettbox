@@ -22,6 +22,7 @@ import 'package:bett_box/widgets/scroll.dart';
 import 'package:bett_box/widgets/sheet.dart';
 import 'package:bett_box/widgets/text.dart';
 import 'package:bett_box/widgets/delay_animation_dialog.dart';
+import 'package:bett_box/widgets/wallpaper.dart';
 import 'package:code_forge/code_forge.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -136,7 +137,7 @@ Future<void> showScriptOtherOptions(
   );
 }
 
-class ScriptsView extends ConsumerStatefulWidget {
+class ScriptsView extends ConsumerStatefulWidget with WallpaperProfilesTarget {
   const ScriptsView({super.key});
 
   @override
@@ -927,7 +928,8 @@ class _ScriptImportOptionsDialog extends StatelessWidget {
   }
 }
 
-class _ScriptCustomOptionsSheet extends ConsumerStatefulWidget {
+class _ScriptCustomOptionsSheet extends ConsumerStatefulWidget
+    with WallpaperProfilesTarget {
   final SheetType type;
   final Script script;
   final Future<void> Function(Map<String, bool> options)? onSave;
@@ -1376,7 +1378,8 @@ Future<void> showGroupSwitchOptions(
   );
 }
 
-class _GroupSwitchOptionsSheet extends ConsumerStatefulWidget {
+class _GroupSwitchOptionsSheet extends ConsumerStatefulWidget
+    with WallpaperProfilesTarget {
   final SheetType type;
   final String profileId;
 

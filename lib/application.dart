@@ -8,9 +8,11 @@ import 'package:bett_box/common/external_control.dart';
 import 'package:bett_box/l10n/l10n.dart';
 import 'package:bett_box/manager/hotkey_manager.dart';
 import 'package:bett_box/manager/manager.dart';
+import 'package:bett_box/models/models.dart';
 import 'package:bett_box/plugins/app.dart';
 import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/state.dart';
+import 'package:bett_box/widgets/wallpaper.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -375,7 +377,11 @@ class ApplicationState extends ConsumerState<Application>
             final locale = ref.watch(
               appSettingProvider.select((state) => state.locale),
             );
-            final themeProps = ref.watch(themeSettingProvider);
+            final themeProps = ref.watch(
+              themeSettingProvider.select(
+                (state) => state.copyWith(wallpaper: const WallpaperProps()),
+              ),
+            );
             final fontFamily = themeProps.useHarmonyFont
                 ? 'HarmonyOS_Sans'
                 : null;
@@ -405,8 +411,10 @@ class ApplicationState extends ConsumerState<Application>
                         return TickerMode(
                           enabled: enabled,
                           child: _buildApp(
-                            AppSidebarContainer(
-                              child: _buildPlatformApp(child!),
+                            WallpaperHost(
+                              child: AppSidebarContainer(
+                                child: _buildPlatformApp(child!),
+                              ),
                             ),
                           ),
                         );

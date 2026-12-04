@@ -1833,6 +1833,7 @@ class AppController {
 
   Future<void> handleClear() async {
     await preferences.clearPreferences();
+    await cleanWallpapers();
     commonPrint.log('Preferences cleared');
     globalState.config = Config(
       themeProps: defaultThemeProps,
@@ -3116,6 +3117,9 @@ class AppController {
     if (configJson['appSetting'] case final Map<String, dynamic> appSetting) {
       appSetting.remove('backupPassword');
     }
+    if (configJson['themeProps'] case final Map<String, dynamic> themeProps) {
+      themeProps.remove('wallpaper');
+    }
     configJson[_backupDesktopKey] = system.isDesktop;
     final managedProps = globalState.config.managedProps;
     if (ManagedScript.isCustom(managedProps)) {
@@ -4073,7 +4077,9 @@ class AppController {
     if (config.dav case final dav?) {
       _ref.read(appDAVSettingProvider.notifier).value = dav;
     }
-    _ref.read(themeSettingProvider.notifier).value = config.themeProps;
+    _ref.read(themeSettingProvider.notifier).value = config.themeProps.copyWith(
+      wallpaper: _ref.read(themeSettingProvider).wallpaper,
+    );
     _ref.read(proxiesStyleSettingProvider.notifier).value = config.proxiesStyle;
     _ref.read(trafficStatsSettingProvider.notifier).value =
         config.trafficStatsProps;

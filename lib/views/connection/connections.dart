@@ -16,10 +16,14 @@ import 'item.dart';
 
 enum _ConnectionsTab { active, closed, all }
 
-class ConnectionsView extends ConsumerStatefulWidget {
+class ConnectionsView extends ConsumerStatefulWidget
+    implements WallpaperTarget {
   final bool respectCurrentPage;
 
   const ConnectionsView({super.key, this.respectCurrentPage = true});
+
+  @override
+  WallpaperPage get wallpaperPage => WallpaperPage.connections;
 
   @override
   ConsumerState<ConnectionsView> createState() => _ConnectionsViewState();

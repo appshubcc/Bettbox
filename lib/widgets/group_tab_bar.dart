@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'effect.dart';
 import 'google_bottom_nav_bar.dart';
 import 'text.dart';
+import 'wallpaper.dart';
 
 class GroupTabBar extends ConsumerStatefulWidget {
   static const double height = 36;
@@ -325,9 +326,11 @@ class _GroupTabBarState extends ConsumerState<GroupTabBar> {
     final colorScheme = context.colorScheme;
     final isLight = colorScheme.brightness == Brightness.light;
 
-    final unselectedBg = isLight
+    final opacity = WallpaperScope.translucencyOf(context);
+    final solidBg = isLight
         ? colorScheme.surfaceContainerLowest
         : colorScheme.surfaceContainerLow;
+    final unselectedBg = solidBg.withValues(alpha: opacity);
     final selectedBg = isLight
         ? Color.alphaBlend(
             colorScheme.secondaryContainer.withValues(alpha: 0.78),
@@ -335,11 +338,11 @@ class _GroupTabBarState extends ConsumerState<GroupTabBar> {
           )
         : Color.alphaBlend(
             colorScheme.primary.withValues(alpha: 0.18),
-            unselectedBg,
+            solidBg,
           );
-    final unselectedBorder = colorScheme.outlineVariant.withValues(
-      alpha: isLight ? 0.35 : 0.16,
-    );
+    final unselectedBorder = opacity == null
+        ? colorScheme.outlineVariant.withValues(alpha: isLight ? 0.35 : 0.16)
+        : WallpaperScope.borderSideOf(colorScheme).color;
     final selectedBorder = colorScheme.primary.withValues(
       alpha: isLight ? 0.45 : 0.55,
     );

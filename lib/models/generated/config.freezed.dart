@@ -2360,9 +2360,327 @@ as double,
 
 
 /// @nodoc
+mixin _$WallpaperProps {
+
+ String? get file;@JsonKey(unknownEnumValue: WallpaperEffect.clear) WallpaperEffect get effect; double? get fade; double? get blur; double? get saturation; double? get title; double? get opacity; double? get sidebar;@JsonKey(unknownEnumValue: WallpaperSidebar.card) WallpaperSidebar get sidebarStyle; double? get navBar; double? get veil; bool get legible;@JsonKey(unknownEnumValue: WallpaperPage.toolbox) Set<WallpaperPage> get pages; double get focusX; double get focusY;
+/// Create a copy of WallpaperProps
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$WallpaperPropsCopyWith<WallpaperProps> get copyWith => _$WallpaperPropsCopyWithImpl<WallpaperProps>(this as WallpaperProps, _$identity);
+
+  /// Serializes this WallpaperProps to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as WallpaperProps;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is WallpaperProps&&(identical(other.file, _this.file) || other.file == _this.file)&&(identical(other.effect, _this.effect) || other.effect == _this.effect)&&(identical(other.fade, _this.fade) || other.fade == _this.fade)&&(identical(other.blur, _this.blur) || other.blur == _this.blur)&&(identical(other.saturation, _this.saturation) || other.saturation == _this.saturation)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.opacity, _this.opacity) || other.opacity == _this.opacity)&&(identical(other.sidebar, _this.sidebar) || other.sidebar == _this.sidebar)&&(identical(other.sidebarStyle, _this.sidebarStyle) || other.sidebarStyle == _this.sidebarStyle)&&(identical(other.navBar, _this.navBar) || other.navBar == _this.navBar)&&(identical(other.veil, _this.veil) || other.veil == _this.veil)&&(identical(other.legible, _this.legible) || other.legible == _this.legible)&&const DeepCollectionEquality().equals(other.pages, _this.pages)&&(identical(other.focusX, _this.focusX) || other.focusX == _this.focusX)&&(identical(other.focusY, _this.focusY) || other.focusY == _this.focusY));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as WallpaperProps;
+  return Object.hash(runtimeType,_this.file,_this.effect,_this.fade,_this.blur,_this.saturation,_this.title,_this.opacity,_this.sidebar,_this.sidebarStyle,_this.navBar,_this.veil,_this.legible,const DeepCollectionEquality().hash(_this.pages),_this.focusX,_this.focusY);
+}
+
+@override
+String toString() {
+  final _this = this as WallpaperProps;
+  return 'WallpaperProps(file: ${_this.file}, effect: ${_this.effect}, fade: ${_this.fade}, blur: ${_this.blur}, saturation: ${_this.saturation}, title: ${_this.title}, opacity: ${_this.opacity}, sidebar: ${_this.sidebar}, sidebarStyle: ${_this.sidebarStyle}, navBar: ${_this.navBar}, veil: ${_this.veil}, legible: ${_this.legible}, pages: ${_this.pages}, focusX: ${_this.focusX}, focusY: ${_this.focusY})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $WallpaperPropsCopyWith<$Res>  {
+  factory $WallpaperPropsCopyWith(WallpaperProps value, $Res Function(WallpaperProps) _then) = _$WallpaperPropsCopyWithImpl;
+@useResult
+$Res call({
+ String? file,@JsonKey(unknownEnumValue: WallpaperEffect.clear) WallpaperEffect effect, double? fade, double? blur, double? saturation, double? title, double? opacity, double? sidebar,@JsonKey(unknownEnumValue: WallpaperSidebar.card) WallpaperSidebar sidebarStyle, double? navBar, double? veil, bool legible,@JsonKey(unknownEnumValue: WallpaperPage.toolbox) Set<WallpaperPage> pages, double focusX, double focusY
+});
+
+
+
+
+}
+/// @nodoc
+class _$WallpaperPropsCopyWithImpl<$Res>
+    implements $WallpaperPropsCopyWith<$Res> {
+  _$WallpaperPropsCopyWithImpl(this._self, this._then);
+
+  final WallpaperProps _self;
+  final $Res Function(WallpaperProps) _then;
+
+/// Create a copy of WallpaperProps
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? file = freezed,Object? effect = null,Object? fade = freezed,Object? blur = freezed,Object? saturation = freezed,Object? title = freezed,Object? opacity = freezed,Object? sidebar = freezed,Object? sidebarStyle = null,Object? navBar = freezed,Object? veil = freezed,Object? legible = null,Object? pages = null,Object? focusX = null,Object? focusY = null,}) {
+  return _then(WallpaperProps(
+file: freezed == file ? _self.file : file // ignore: cast_nullable_to_non_nullable
+as String?,effect: null == effect ? _self.effect : effect // ignore: cast_nullable_to_non_nullable
+as WallpaperEffect,fade: freezed == fade ? _self.fade : fade // ignore: cast_nullable_to_non_nullable
+as double?,blur: freezed == blur ? _self.blur : blur // ignore: cast_nullable_to_non_nullable
+as double?,saturation: freezed == saturation ? _self.saturation : saturation // ignore: cast_nullable_to_non_nullable
+as double?,title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as double?,opacity: freezed == opacity ? _self.opacity : opacity // ignore: cast_nullable_to_non_nullable
+as double?,sidebar: freezed == sidebar ? _self.sidebar : sidebar // ignore: cast_nullable_to_non_nullable
+as double?,sidebarStyle: null == sidebarStyle ? _self.sidebarStyle : sidebarStyle // ignore: cast_nullable_to_non_nullable
+as WallpaperSidebar,navBar: freezed == navBar ? _self.navBar : navBar // ignore: cast_nullable_to_non_nullable
+as double?,veil: freezed == veil ? _self.veil : veil // ignore: cast_nullable_to_non_nullable
+as double?,legible: null == legible ? _self.legible : legible // ignore: cast_nullable_to_non_nullable
+as bool,pages: null == pages ? _self.pages : pages // ignore: cast_nullable_to_non_nullable
+as Set<WallpaperPage>,focusX: null == focusX ? _self.focusX : focusX // ignore: cast_nullable_to_non_nullable
+as double,focusY: null == focusY ? _self.focusY : focusY // ignore: cast_nullable_to_non_nullable
+as double,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [WallpaperProps].
+extension WallpaperPropsPatterns on WallpaperProps {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _WallpaperProps value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _WallpaperProps() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _WallpaperProps value)  $default,){
+final _that = this;
+switch (_that) {
+case _WallpaperProps():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _WallpaperProps value)?  $default,){
+final _that = this;
+switch (_that) {
+case _WallpaperProps() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? file, @JsonKey(unknownEnumValue: WallpaperEffect.clear)  WallpaperEffect effect,  double? fade,  double? blur,  double? saturation,  double? title,  double? opacity,  double? sidebar, @JsonKey(unknownEnumValue: WallpaperSidebar.card)  WallpaperSidebar sidebarStyle,  double? navBar,  double? veil,  bool legible, @JsonKey(unknownEnumValue: WallpaperPage.toolbox)  Set<WallpaperPage> pages,  double focusX,  double focusY)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _WallpaperProps() when $default != null:
+return $default(_that.file,_that.effect,_that.fade,_that.blur,_that.saturation,_that.title,_that.opacity,_that.sidebar,_that.sidebarStyle,_that.navBar,_that.veil,_that.legible,_that.pages,_that.focusX,_that.focusY);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? file, @JsonKey(unknownEnumValue: WallpaperEffect.clear)  WallpaperEffect effect,  double? fade,  double? blur,  double? saturation,  double? title,  double? opacity,  double? sidebar, @JsonKey(unknownEnumValue: WallpaperSidebar.card)  WallpaperSidebar sidebarStyle,  double? navBar,  double? veil,  bool legible, @JsonKey(unknownEnumValue: WallpaperPage.toolbox)  Set<WallpaperPage> pages,  double focusX,  double focusY)  $default,) {final _that = this;
+switch (_that) {
+case _WallpaperProps():
+return $default(_that.file,_that.effect,_that.fade,_that.blur,_that.saturation,_that.title,_that.opacity,_that.sidebar,_that.sidebarStyle,_that.navBar,_that.veil,_that.legible,_that.pages,_that.focusX,_that.focusY);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? file, @JsonKey(unknownEnumValue: WallpaperEffect.clear)  WallpaperEffect effect,  double? fade,  double? blur,  double? saturation,  double? title,  double? opacity,  double? sidebar, @JsonKey(unknownEnumValue: WallpaperSidebar.card)  WallpaperSidebar sidebarStyle,  double? navBar,  double? veil,  bool legible, @JsonKey(unknownEnumValue: WallpaperPage.toolbox)  Set<WallpaperPage> pages,  double focusX,  double focusY)?  $default,) {final _that = this;
+switch (_that) {
+case _WallpaperProps() when $default != null:
+return $default(_that.file,_that.effect,_that.fade,_that.blur,_that.saturation,_that.title,_that.opacity,_that.sidebar,_that.sidebarStyle,_that.navBar,_that.veil,_that.legible,_that.pages,_that.focusX,_that.focusY);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _WallpaperProps implements WallpaperProps {
+  const _WallpaperProps({this.file, @JsonKey(unknownEnumValue: WallpaperEffect.clear) this.effect = WallpaperEffect.clear, this.fade, this.blur, this.saturation, this.title, this.opacity, this.sidebar, @JsonKey(unknownEnumValue: WallpaperSidebar.card) this.sidebarStyle = WallpaperSidebar.card, this.navBar, this.veil, this.legible = true, @JsonKey(unknownEnumValue: WallpaperPage.toolbox)  Set<WallpaperPage> pages = const {WallpaperPage.connections, WallpaperPage.logs, WallpaperPage.toolbox, WallpaperPage.tools, WallpaperPage.proxies, WallpaperPage.profiles, WallpaperPage.settings}, this.focusX = 0.5, this.focusY = 0.5}): _pages = pages;
+  factory _WallpaperProps.fromJson(Map<String, dynamic> json) => _$WallpaperPropsFromJson(json);
+
+@override final  String? file;
+@override@JsonKey(unknownEnumValue: WallpaperEffect.clear) final  WallpaperEffect effect;
+@override final  double? fade;
+@override final  double? blur;
+@override final  double? saturation;
+@override final  double? title;
+@override final  double? opacity;
+@override final  double? sidebar;
+@override@JsonKey(unknownEnumValue: WallpaperSidebar.card) final  WallpaperSidebar sidebarStyle;
+@override final  double? navBar;
+@override final  double? veil;
+@override@JsonKey() final  bool legible;
+ final  Set<WallpaperPage> _pages;
+@override@JsonKey(unknownEnumValue: WallpaperPage.toolbox) Set<WallpaperPage> get pages {
+  if (_pages is EqualUnmodifiableSetView) return _pages;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableSetView(_pages);
+}
+
+@override@JsonKey() final  double focusX;
+@override@JsonKey() final  double focusY;
+
+/// Create a copy of WallpaperProps
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$WallpaperPropsCopyWith<_WallpaperProps> get copyWith => __$WallpaperPropsCopyWithImpl<_WallpaperProps>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$WallpaperPropsToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _WallpaperProps&&(identical(other.file, file) || other.file == file)&&(identical(other.effect, effect) || other.effect == effect)&&(identical(other.fade, fade) || other.fade == fade)&&(identical(other.blur, blur) || other.blur == blur)&&(identical(other.saturation, saturation) || other.saturation == saturation)&&(identical(other.title, title) || other.title == title)&&(identical(other.opacity, opacity) || other.opacity == opacity)&&(identical(other.sidebar, sidebar) || other.sidebar == sidebar)&&(identical(other.sidebarStyle, sidebarStyle) || other.sidebarStyle == sidebarStyle)&&(identical(other.navBar, navBar) || other.navBar == navBar)&&(identical(other.veil, veil) || other.veil == veil)&&(identical(other.legible, legible) || other.legible == legible)&&const DeepCollectionEquality().equals(other.pages, _pages)&&(identical(other.focusX, focusX) || other.focusX == focusX)&&(identical(other.focusY, focusY) || other.focusY == focusY));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,file,effect,fade,blur,saturation,title,opacity,sidebar,sidebarStyle,navBar,veil,legible,const DeepCollectionEquality().hash(_pages),focusX,focusY);
+}
+
+@override
+String toString() {
+    return 'WallpaperProps(file: $file, effect: $effect, fade: $fade, blur: $blur, saturation: $saturation, title: $title, opacity: $opacity, sidebar: $sidebar, sidebarStyle: $sidebarStyle, navBar: $navBar, veil: $veil, legible: $legible, pages: $pages, focusX: $focusX, focusY: $focusY)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$WallpaperPropsCopyWith<$Res> implements $WallpaperPropsCopyWith<$Res> {
+  factory _$WallpaperPropsCopyWith(_WallpaperProps value, $Res Function(_WallpaperProps) _then) = __$WallpaperPropsCopyWithImpl;
+@override @useResult
+$Res call({
+ String? file,@JsonKey(unknownEnumValue: WallpaperEffect.clear) WallpaperEffect effect, double? fade, double? blur, double? saturation, double? title, double? opacity, double? sidebar,@JsonKey(unknownEnumValue: WallpaperSidebar.card) WallpaperSidebar sidebarStyle, double? navBar, double? veil, bool legible,@JsonKey(unknownEnumValue: WallpaperPage.toolbox) Set<WallpaperPage> pages, double focusX, double focusY
+});
+
+
+
+
+}
+/// @nodoc
+class __$WallpaperPropsCopyWithImpl<$Res>
+    implements _$WallpaperPropsCopyWith<$Res> {
+  __$WallpaperPropsCopyWithImpl(this._self, this._then);
+
+  final _WallpaperProps _self;
+  final $Res Function(_WallpaperProps) _then;
+
+/// Create a copy of WallpaperProps
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? file = freezed,Object? effect = null,Object? fade = freezed,Object? blur = freezed,Object? saturation = freezed,Object? title = freezed,Object? opacity = freezed,Object? sidebar = freezed,Object? sidebarStyle = null,Object? navBar = freezed,Object? veil = freezed,Object? legible = null,Object? pages = null,Object? focusX = null,Object? focusY = null,}) {
+  return _then(_WallpaperProps(
+file: freezed == file ? _self.file : file // ignore: cast_nullable_to_non_nullable
+as String?,effect: null == effect ? _self.effect : effect // ignore: cast_nullable_to_non_nullable
+as WallpaperEffect,fade: freezed == fade ? _self.fade : fade // ignore: cast_nullable_to_non_nullable
+as double?,blur: freezed == blur ? _self.blur : blur // ignore: cast_nullable_to_non_nullable
+as double?,saturation: freezed == saturation ? _self.saturation : saturation // ignore: cast_nullable_to_non_nullable
+as double?,title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as double?,opacity: freezed == opacity ? _self.opacity : opacity // ignore: cast_nullable_to_non_nullable
+as double?,sidebar: freezed == sidebar ? _self.sidebar : sidebar // ignore: cast_nullable_to_non_nullable
+as double?,sidebarStyle: null == sidebarStyle ? _self.sidebarStyle : sidebarStyle // ignore: cast_nullable_to_non_nullable
+as WallpaperSidebar,navBar: freezed == navBar ? _self.navBar : navBar // ignore: cast_nullable_to_non_nullable
+as double?,veil: freezed == veil ? _self.veil : veil // ignore: cast_nullable_to_non_nullable
+as double?,legible: null == legible ? _self.legible : legible // ignore: cast_nullable_to_non_nullable
+as bool,pages: null == pages ? _self._pages : pages // ignore: cast_nullable_to_non_nullable
+as Set<WallpaperPage>,focusX: null == focusX ? _self.focusX : focusX // ignore: cast_nullable_to_non_nullable
+as double,focusY: null == focusY ? _self.focusY : focusY // ignore: cast_nullable_to_non_nullable
+as double,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$ThemeProps {
 
- int? get primaryColor; List<int> get primaryColors; ThemeMode get themeMode; DynamicSchemeVariant get schemeVariant; TextScale get textScale; bool get useHarmonyFont; bool get usePhosphorIcons; bool get invertTrayIcon;
+ int? get primaryColor; List<int> get primaryColors; ThemeMode get themeMode; DynamicSchemeVariant get schemeVariant; TextScale get textScale; bool get useHarmonyFont; bool get usePhosphorIcons; bool get invertTrayIcon; WallpaperProps get wallpaper;
 /// Create a copy of ThemeProps
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2376,20 +2694,20 @@ $ThemePropsCopyWith<ThemeProps> get copyWith => _$ThemePropsCopyWithImpl<ThemePr
 @override
 bool operator ==(Object other) {
   final _this = this as ThemeProps;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ThemeProps&&(identical(other.primaryColor, _this.primaryColor) || other.primaryColor == _this.primaryColor)&&const DeepCollectionEquality().equals(other.primaryColors, _this.primaryColors)&&(identical(other.themeMode, _this.themeMode) || other.themeMode == _this.themeMode)&&(identical(other.schemeVariant, _this.schemeVariant) || other.schemeVariant == _this.schemeVariant)&&(identical(other.textScale, _this.textScale) || other.textScale == _this.textScale)&&(identical(other.useHarmonyFont, _this.useHarmonyFont) || other.useHarmonyFont == _this.useHarmonyFont)&&(identical(other.usePhosphorIcons, _this.usePhosphorIcons) || other.usePhosphorIcons == _this.usePhosphorIcons)&&(identical(other.invertTrayIcon, _this.invertTrayIcon) || other.invertTrayIcon == _this.invertTrayIcon));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ThemeProps&&(identical(other.primaryColor, _this.primaryColor) || other.primaryColor == _this.primaryColor)&&const DeepCollectionEquality().equals(other.primaryColors, _this.primaryColors)&&(identical(other.themeMode, _this.themeMode) || other.themeMode == _this.themeMode)&&(identical(other.schemeVariant, _this.schemeVariant) || other.schemeVariant == _this.schemeVariant)&&(identical(other.textScale, _this.textScale) || other.textScale == _this.textScale)&&(identical(other.useHarmonyFont, _this.useHarmonyFont) || other.useHarmonyFont == _this.useHarmonyFont)&&(identical(other.usePhosphorIcons, _this.usePhosphorIcons) || other.usePhosphorIcons == _this.usePhosphorIcons)&&(identical(other.invertTrayIcon, _this.invertTrayIcon) || other.invertTrayIcon == _this.invertTrayIcon)&&(identical(other.wallpaper, _this.wallpaper) || other.wallpaper == _this.wallpaper));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ThemeProps;
-  return Object.hash(runtimeType,_this.primaryColor,const DeepCollectionEquality().hash(_this.primaryColors),_this.themeMode,_this.schemeVariant,_this.textScale,_this.useHarmonyFont,_this.usePhosphorIcons,_this.invertTrayIcon);
+  return Object.hash(runtimeType,_this.primaryColor,const DeepCollectionEquality().hash(_this.primaryColors),_this.themeMode,_this.schemeVariant,_this.textScale,_this.useHarmonyFont,_this.usePhosphorIcons,_this.invertTrayIcon,_this.wallpaper);
 }
 
 @override
 String toString() {
   final _this = this as ThemeProps;
-  return 'ThemeProps(primaryColor: ${_this.primaryColor}, primaryColors: ${_this.primaryColors}, themeMode: ${_this.themeMode}, schemeVariant: ${_this.schemeVariant}, textScale: ${_this.textScale}, useHarmonyFont: ${_this.useHarmonyFont}, usePhosphorIcons: ${_this.usePhosphorIcons}, invertTrayIcon: ${_this.invertTrayIcon})';
+  return 'ThemeProps(primaryColor: ${_this.primaryColor}, primaryColors: ${_this.primaryColors}, themeMode: ${_this.themeMode}, schemeVariant: ${_this.schemeVariant}, textScale: ${_this.textScale}, useHarmonyFont: ${_this.useHarmonyFont}, usePhosphorIcons: ${_this.usePhosphorIcons}, invertTrayIcon: ${_this.invertTrayIcon}, wallpaper: ${_this.wallpaper})';
 }
 
 
@@ -2400,11 +2718,11 @@ abstract mixin class $ThemePropsCopyWith<$Res>  {
   factory $ThemePropsCopyWith(ThemeProps value, $Res Function(ThemeProps) _then) = _$ThemePropsCopyWithImpl;
 @useResult
 $Res call({
- int? primaryColor, List<int> primaryColors, ThemeMode themeMode, DynamicSchemeVariant schemeVariant, TextScale textScale, bool useHarmonyFont, bool usePhosphorIcons, bool invertTrayIcon
+ int? primaryColor, List<int> primaryColors, ThemeMode themeMode, DynamicSchemeVariant schemeVariant, TextScale textScale, bool useHarmonyFont, bool usePhosphorIcons, bool invertTrayIcon, WallpaperProps wallpaper
 });
 
 
-$TextScaleCopyWith<$Res> get textScale;
+$TextScaleCopyWith<$Res> get textScale;$WallpaperPropsCopyWith<$Res> get wallpaper;
 
 }
 /// @nodoc
@@ -2417,7 +2735,7 @@ class _$ThemePropsCopyWithImpl<$Res>
 
 /// Create a copy of ThemeProps
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? primaryColor = freezed,Object? primaryColors = null,Object? themeMode = null,Object? schemeVariant = null,Object? textScale = null,Object? useHarmonyFont = null,Object? usePhosphorIcons = null,Object? invertTrayIcon = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? primaryColor = freezed,Object? primaryColors = null,Object? themeMode = null,Object? schemeVariant = null,Object? textScale = null,Object? useHarmonyFont = null,Object? usePhosphorIcons = null,Object? invertTrayIcon = null,Object? wallpaper = null,}) {
   return _then(ThemeProps(
 primaryColor: freezed == primaryColor ? _self.primaryColor : primaryColor // ignore: cast_nullable_to_non_nullable
 as int?,primaryColors: null == primaryColors ? _self.primaryColors : primaryColors // ignore: cast_nullable_to_non_nullable
@@ -2427,7 +2745,8 @@ as DynamicSchemeVariant,textScale: null == textScale ? _self.textScale : textSca
 as TextScale,useHarmonyFont: null == useHarmonyFont ? _self.useHarmonyFont : useHarmonyFont // ignore: cast_nullable_to_non_nullable
 as bool,usePhosphorIcons: null == usePhosphorIcons ? _self.usePhosphorIcons : usePhosphorIcons // ignore: cast_nullable_to_non_nullable
 as bool,invertTrayIcon: null == invertTrayIcon ? _self.invertTrayIcon : invertTrayIcon // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,wallpaper: null == wallpaper ? _self.wallpaper : wallpaper // ignore: cast_nullable_to_non_nullable
+as WallpaperProps,
   ));
 }
 /// Create a copy of ThemeProps
@@ -2438,6 +2757,15 @@ $TextScaleCopyWith<$Res> get textScale {
   
   return $TextScaleCopyWith<$Res>(_self.textScale, (value) {
     return _then(_self.copyWith(textScale: value));
+  });
+}/// Create a copy of ThemeProps
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$WallpaperPropsCopyWith<$Res> get wallpaper {
+  
+  return $WallpaperPropsCopyWith<$Res>(_self.wallpaper, (value) {
+    return _then(_self.copyWith(wallpaper: value));
   });
 }
 }
@@ -2521,10 +2849,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? primaryColor,  List<int> primaryColors,  ThemeMode themeMode,  DynamicSchemeVariant schemeVariant,  TextScale textScale,  bool useHarmonyFont,  bool usePhosphorIcons,  bool invertTrayIcon)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? primaryColor,  List<int> primaryColors,  ThemeMode themeMode,  DynamicSchemeVariant schemeVariant,  TextScale textScale,  bool useHarmonyFont,  bool usePhosphorIcons,  bool invertTrayIcon,  WallpaperProps wallpaper)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ThemeProps() when $default != null:
-return $default(_that.primaryColor,_that.primaryColors,_that.themeMode,_that.schemeVariant,_that.textScale,_that.useHarmonyFont,_that.usePhosphorIcons,_that.invertTrayIcon);case _:
+return $default(_that.primaryColor,_that.primaryColors,_that.themeMode,_that.schemeVariant,_that.textScale,_that.useHarmonyFont,_that.usePhosphorIcons,_that.invertTrayIcon,_that.wallpaper);case _:
   return orElse();
 
 }
@@ -2542,10 +2870,10 @@ return $default(_that.primaryColor,_that.primaryColors,_that.themeMode,_that.sch
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? primaryColor,  List<int> primaryColors,  ThemeMode themeMode,  DynamicSchemeVariant schemeVariant,  TextScale textScale,  bool useHarmonyFont,  bool usePhosphorIcons,  bool invertTrayIcon)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? primaryColor,  List<int> primaryColors,  ThemeMode themeMode,  DynamicSchemeVariant schemeVariant,  TextScale textScale,  bool useHarmonyFont,  bool usePhosphorIcons,  bool invertTrayIcon,  WallpaperProps wallpaper)  $default,) {final _that = this;
 switch (_that) {
 case _ThemeProps():
-return $default(_that.primaryColor,_that.primaryColors,_that.themeMode,_that.schemeVariant,_that.textScale,_that.useHarmonyFont,_that.usePhosphorIcons,_that.invertTrayIcon);case _:
+return $default(_that.primaryColor,_that.primaryColors,_that.themeMode,_that.schemeVariant,_that.textScale,_that.useHarmonyFont,_that.usePhosphorIcons,_that.invertTrayIcon,_that.wallpaper);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -2562,10 +2890,10 @@ return $default(_that.primaryColor,_that.primaryColors,_that.themeMode,_that.sch
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? primaryColor,  List<int> primaryColors,  ThemeMode themeMode,  DynamicSchemeVariant schemeVariant,  TextScale textScale,  bool useHarmonyFont,  bool usePhosphorIcons,  bool invertTrayIcon)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? primaryColor,  List<int> primaryColors,  ThemeMode themeMode,  DynamicSchemeVariant schemeVariant,  TextScale textScale,  bool useHarmonyFont,  bool usePhosphorIcons,  bool invertTrayIcon,  WallpaperProps wallpaper)?  $default,) {final _that = this;
 switch (_that) {
 case _ThemeProps() when $default != null:
-return $default(_that.primaryColor,_that.primaryColors,_that.themeMode,_that.schemeVariant,_that.textScale,_that.useHarmonyFont,_that.usePhosphorIcons,_that.invertTrayIcon);case _:
+return $default(_that.primaryColor,_that.primaryColors,_that.themeMode,_that.schemeVariant,_that.textScale,_that.useHarmonyFont,_that.usePhosphorIcons,_that.invertTrayIcon,_that.wallpaper);case _:
   return null;
 
 }
@@ -2577,7 +2905,7 @@ return $default(_that.primaryColor,_that.primaryColors,_that.themeMode,_that.sch
 @JsonSerializable()
 
 class _ThemeProps implements ThemeProps {
-  const _ThemeProps({this.primaryColor,  List<int> primaryColors = defaultPrimaryColors, this.themeMode = ThemeMode.system, this.schemeVariant = DynamicSchemeVariant.content, this.textScale = const TextScale(), this.useHarmonyFont = false, this.usePhosphorIcons = true, this.invertTrayIcon = false}): _primaryColors = primaryColors;
+  const _ThemeProps({this.primaryColor,  List<int> primaryColors = defaultPrimaryColors, this.themeMode = ThemeMode.system, this.schemeVariant = DynamicSchemeVariant.content, this.textScale = const TextScale(), this.useHarmonyFont = false, this.usePhosphorIcons = true, this.invertTrayIcon = false, this.wallpaper = const WallpaperProps()}): _primaryColors = primaryColors;
   factory _ThemeProps.fromJson(Map<String, dynamic> json) => _$ThemePropsFromJson(json);
 
 @override final  int? primaryColor;
@@ -2594,6 +2922,7 @@ class _ThemeProps implements ThemeProps {
 @override@JsonKey() final  bool useHarmonyFont;
 @override@JsonKey() final  bool usePhosphorIcons;
 @override@JsonKey() final  bool invertTrayIcon;
+@override@JsonKey() final  WallpaperProps wallpaper;
 
 /// Create a copy of ThemeProps
 /// with the given fields replaced by the non-null parameter values.
@@ -2608,18 +2937,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ThemeProps&&(identical(other.primaryColor, primaryColor) || other.primaryColor == primaryColor)&&const DeepCollectionEquality().equals(other.primaryColors, _primaryColors)&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.schemeVariant, schemeVariant) || other.schemeVariant == schemeVariant)&&(identical(other.textScale, textScale) || other.textScale == textScale)&&(identical(other.useHarmonyFont, useHarmonyFont) || other.useHarmonyFont == useHarmonyFont)&&(identical(other.usePhosphorIcons, usePhosphorIcons) || other.usePhosphorIcons == usePhosphorIcons)&&(identical(other.invertTrayIcon, invertTrayIcon) || other.invertTrayIcon == invertTrayIcon));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ThemeProps&&(identical(other.primaryColor, primaryColor) || other.primaryColor == primaryColor)&&const DeepCollectionEquality().equals(other.primaryColors, _primaryColors)&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.schemeVariant, schemeVariant) || other.schemeVariant == schemeVariant)&&(identical(other.textScale, textScale) || other.textScale == textScale)&&(identical(other.useHarmonyFont, useHarmonyFont) || other.useHarmonyFont == useHarmonyFont)&&(identical(other.usePhosphorIcons, usePhosphorIcons) || other.usePhosphorIcons == usePhosphorIcons)&&(identical(other.invertTrayIcon, invertTrayIcon) || other.invertTrayIcon == invertTrayIcon)&&(identical(other.wallpaper, wallpaper) || other.wallpaper == wallpaper));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,primaryColor,const DeepCollectionEquality().hash(_primaryColors),themeMode,schemeVariant,textScale,useHarmonyFont,usePhosphorIcons,invertTrayIcon);
+    return Object.hash(runtimeType,primaryColor,const DeepCollectionEquality().hash(_primaryColors),themeMode,schemeVariant,textScale,useHarmonyFont,usePhosphorIcons,invertTrayIcon,wallpaper);
 }
 
 @override
 String toString() {
-    return 'ThemeProps(primaryColor: $primaryColor, primaryColors: $primaryColors, themeMode: $themeMode, schemeVariant: $schemeVariant, textScale: $textScale, useHarmonyFont: $useHarmonyFont, usePhosphorIcons: $usePhosphorIcons, invertTrayIcon: $invertTrayIcon)';
+    return 'ThemeProps(primaryColor: $primaryColor, primaryColors: $primaryColors, themeMode: $themeMode, schemeVariant: $schemeVariant, textScale: $textScale, useHarmonyFont: $useHarmonyFont, usePhosphorIcons: $usePhosphorIcons, invertTrayIcon: $invertTrayIcon, wallpaper: $wallpaper)';
 }
 
 
@@ -2630,11 +2959,11 @@ abstract mixin class _$ThemePropsCopyWith<$Res> implements $ThemePropsCopyWith<$
   factory _$ThemePropsCopyWith(_ThemeProps value, $Res Function(_ThemeProps) _then) = __$ThemePropsCopyWithImpl;
 @override @useResult
 $Res call({
- int? primaryColor, List<int> primaryColors, ThemeMode themeMode, DynamicSchemeVariant schemeVariant, TextScale textScale, bool useHarmonyFont, bool usePhosphorIcons, bool invertTrayIcon
+ int? primaryColor, List<int> primaryColors, ThemeMode themeMode, DynamicSchemeVariant schemeVariant, TextScale textScale, bool useHarmonyFont, bool usePhosphorIcons, bool invertTrayIcon, WallpaperProps wallpaper
 });
 
 
-@override $TextScaleCopyWith<$Res> get textScale;
+@override $TextScaleCopyWith<$Res> get textScale;@override $WallpaperPropsCopyWith<$Res> get wallpaper;
 
 }
 /// @nodoc
@@ -2647,7 +2976,7 @@ class __$ThemePropsCopyWithImpl<$Res>
 
 /// Create a copy of ThemeProps
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? primaryColor = freezed,Object? primaryColors = null,Object? themeMode = null,Object? schemeVariant = null,Object? textScale = null,Object? useHarmonyFont = null,Object? usePhosphorIcons = null,Object? invertTrayIcon = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? primaryColor = freezed,Object? primaryColors = null,Object? themeMode = null,Object? schemeVariant = null,Object? textScale = null,Object? useHarmonyFont = null,Object? usePhosphorIcons = null,Object? invertTrayIcon = null,Object? wallpaper = null,}) {
   return _then(_ThemeProps(
 primaryColor: freezed == primaryColor ? _self.primaryColor : primaryColor // ignore: cast_nullable_to_non_nullable
 as int?,primaryColors: null == primaryColors ? _self._primaryColors : primaryColors // ignore: cast_nullable_to_non_nullable
@@ -2657,7 +2986,8 @@ as DynamicSchemeVariant,textScale: null == textScale ? _self.textScale : textSca
 as TextScale,useHarmonyFont: null == useHarmonyFont ? _self.useHarmonyFont : useHarmonyFont // ignore: cast_nullable_to_non_nullable
 as bool,usePhosphorIcons: null == usePhosphorIcons ? _self.usePhosphorIcons : usePhosphorIcons // ignore: cast_nullable_to_non_nullable
 as bool,invertTrayIcon: null == invertTrayIcon ? _self.invertTrayIcon : invertTrayIcon // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,wallpaper: null == wallpaper ? _self.wallpaper : wallpaper // ignore: cast_nullable_to_non_nullable
+as WallpaperProps,
   ));
 }
 
@@ -2669,6 +2999,15 @@ $TextScaleCopyWith<$Res> get textScale {
   
   return $TextScaleCopyWith<$Res>(_self.textScale, (value) {
     return _then(_self.copyWith(textScale: value));
+  });
+}/// Create a copy of ThemeProps
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$WallpaperPropsCopyWith<$Res> get wallpaper {
+  
+  return $WallpaperPropsCopyWith<$Res>(_self.wallpaper, (value) {
+    return _then(_self.copyWith(wallpaper: value));
   });
 }
 }

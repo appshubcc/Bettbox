@@ -763,17 +763,18 @@ class _DashboardStartSwitchState extends ConsumerState<_DashboardStartSwitch> {
       ),
     );
     final isOutlined = style == StartSwitchStyle.outlined;
-    final trackColor = isOutlined
-        ? isLight
-              ? Color.lerp(
-                  colorScheme.surface,
-                  colorScheme.surfaceContainerLowest,
-                  0.5,
-                )
-              : colorScheme.surfaceContainerHigh
-        : displayStart
+    final opacity = WallpaperScope.translucencyOf(context);
+    final tint = displayStart
         ? colorScheme.primary.withValues(alpha: isLight ? 0.12 : 0.2)
         : colorScheme.onSurface.withValues(alpha: 0.06);
+    final trackColor = switch (opacity) {
+      null => isOutlined ? colorScheme.cardColor : tint,
+      _ =>
+        (isOutlined
+                ? colorScheme.cardColor
+                : Color.alphaBlend(tint, colorScheme.cardColor))
+            .withValues(alpha: opacity),
+    };
     final borderSide = isOutlined
         ? BorderSide(
             color: displayStart

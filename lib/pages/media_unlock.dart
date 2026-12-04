@@ -15,7 +15,7 @@ import 'package:flutter_svg/svg.dart';
 
 import 'speed_test.dart';
 
-class MediaUnlockPage extends ConsumerStatefulWidget {
+class MediaUnlockPage extends ConsumerStatefulWidget with WallpaperToolsTarget {
   final SheetType type;
 
   const MediaUnlockPage({super.key, this.type = SheetType.page});
@@ -823,7 +823,7 @@ class _MediaUnlockPageState extends ConsumerState<MediaUnlockPage>
   }
 }
 
-class _PinnedSettingsView extends ConsumerWidget {
+class _PinnedSettingsView extends ConsumerWidget with WallpaperToolsTarget {
   final List<MediaCategory> categories;
   final String Function(MediaCategory category) labelBuilder;
   final Widget Function(MediaPlatform platform) iconBuilder;

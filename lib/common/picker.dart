@@ -75,12 +75,17 @@ class Picker {
     return savePath;
   }
 
-  Future<String?> pickerConfigQRCode() async {
+  Future<String?> pickerImage() async {
     final xFile = await ImagePicker().pickImage(source: ImageSource.gallery);
-    if (xFile == null) {
+    return xFile?.path;
+  }
+
+  Future<String?> pickerConfigQRCode() async {
+    final path = await pickerImage();
+    if (path == null) {
       return null;
     }
-    return decodeProfileUrlFromQrImage(xFile.path);
+    return decodeProfileUrlFromQrImage(path);
   }
 
   Future<String?> decodeProfileUrlFromQrImage(String path) async {

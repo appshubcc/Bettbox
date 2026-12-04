@@ -256,7 +256,6 @@ enum ActionMethod {
   resetConnections,
   closeConnection,
   closeGroupConnections,
-  getDialerDependents,
   checkDialerUdp,
   getExternalProviders,
   getExternalProvider,

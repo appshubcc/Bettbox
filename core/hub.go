@@ -585,12 +585,6 @@ func dialerDependents(groupName string) []string {
 	return names
 }
 
-func handleGetDialerDependents(groupName string) []string {
-	runLock.Lock()
-	defer runLock.Unlock()
-	return dialerDependents(groupName)
-}
-
 func handleCloseGroupConnections(groupName string) bool {
 	runLock.Lock()
 	defer runLock.Unlock()

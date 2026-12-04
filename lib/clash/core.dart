@@ -371,9 +371,6 @@ class ClashCore {
   Future<bool> checkDialerUdp(String name) async =>
       await clashInterface.checkDialerUdp(name);
 
-  Future<List<String>> getDialerDependents(String groupName) async =>
-      await clashInterface.getDialerDependents(groupName);
-
   void resetConnections() {
     _forget(clashInterface.resetConnections(), 'resetConnections');
   }

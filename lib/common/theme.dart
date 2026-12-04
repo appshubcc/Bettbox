@@ -1,5 +1,128 @@
 import 'package:bett_box/common/common.dart';
+import 'package:bett_box/state.dart';
 import 'package:material_ui/material_ui.dart';
+
+const _defaultFabShape = RoundedRectangleBorder(
+  borderRadius: BorderRadius.all(Radius.circular(20)),
+);
+
+const _defaultFabTheme = FloatingActionButtonThemeData(
+  shape: _defaultFabShape,
+  elevation: 3,
+  hoverElevation: 5,
+);
+
+BorderSide _tvFocusBorderSide(ColorScheme colorScheme) =>
+    BorderSide(color: colorScheme.primary, width: 2);
+
+IconButtonThemeData? tvIconButtonTheme(ColorScheme colorScheme) {
+  if (!globalState.isAndroidTV) return null;
+  return IconButtonThemeData(
+    style: ButtonStyle(
+      side: WidgetStateProperty<BorderSide?>.fromMap({
+        WidgetState.focused: _tvFocusBorderSide(colorScheme),
+      }),
+    ),
+  );
+}
+
+OutlinedBorder tvFabShape(OutlinedBorder shape, ColorScheme colorScheme) {
+  if (!globalState.isAndroidTV) return shape;
+  return _TvFocusOutlinedBorder(shape, _tvFocusBorderSide(colorScheme));
+}
+
+FloatingActionButtonThemeData tvFloatingActionButtonTheme(
+  ColorScheme colorScheme,
+) {
+  if (!globalState.isAndroidTV) return _defaultFabTheme;
+  return _defaultFabTheme.copyWith(
+    shape: tvFabShape(_defaultFabShape, colorScheme),
+  );
+}
+
+class _TvFocusOutlinedBorder extends OutlinedBorder
+    implements WidgetStateOutlinedBorder {
+  final OutlinedBorder base;
+  final BorderSide focusSide;
+
+  _TvFocusOutlinedBorder(this.base, this.focusSide) : super(side: base.side);
+
+  @override
+  OutlinedBorder resolve(Set<WidgetState> states) {
+    if (states.contains(WidgetState.focused)) {
+      return base.copyWith(side: focusSide);
+    }
+    return base;
+  }
+
+  @override
+  OutlinedBorder copyWith({BorderSide? side}) =>
+      _TvFocusOutlinedBorder(base.copyWith(side: side), focusSide);
+
+  @override
+  ShapeBorder scale(double t) {
+    final scaled = base.scale(t);
+    return _TvFocusOutlinedBorder(
+      scaled is OutlinedBorder ? scaled : base,
+      focusSide.scale(t),
+    );
+  }
+
+  @override
+  ShapeBorder? lerpFrom(ShapeBorder? a, double t) {
+    if (a is _TvFocusOutlinedBorder) {
+      return _TvFocusOutlinedBorder(
+        OutlinedBorder.lerp(a.base, base, t) ?? base,
+        BorderSide.lerp(a.focusSide, focusSide, t),
+      );
+    }
+    return super.lerpFrom(a, t);
+  }
+
+  @override
+  ShapeBorder? lerpTo(ShapeBorder? b, double t) {
+    if (b is _TvFocusOutlinedBorder) {
+      return _TvFocusOutlinedBorder(
+        OutlinedBorder.lerp(base, b.base, t) ?? b.base,
+        BorderSide.lerp(focusSide, b.focusSide, t),
+      );
+    }
+    return super.lerpTo(b, t);
+  }
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
+      base.getInnerPath(rect, textDirection: textDirection);
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) =>
+      base.getOuterPath(rect, textDirection: textDirection);
+
+  @override
+  bool get preferPaintInterior => base.preferPaintInterior;
+
+  @override
+  void paintInterior(
+    Canvas canvas,
+    Rect rect,
+    Paint paint, {
+    TextDirection? textDirection,
+  }) => base.paintInterior(canvas, rect, paint, textDirection: textDirection);
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) =>
+      base.paint(canvas, rect, textDirection: textDirection);
+
+  @override
+  bool operator ==(Object other) {
+    return other is _TvFocusOutlinedBorder &&
+        other.base == base &&
+        other.focusSide == focusSide;
+  }
+
+  @override
+  int get hashCode => Object.hash(base, focusSide);
+}
 
 class CommonTheme {
   final BuildContext context;

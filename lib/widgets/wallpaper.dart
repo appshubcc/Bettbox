@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:bett_box/common/common.dart';
+import 'package:bett_box/common/theme.dart';
 import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/state.dart';
@@ -53,9 +54,12 @@ class WallpaperScope extends ConsumerWidget {
                 hoverElevation: 0,
                 highlightElevation: 0,
                 disabledElevation: 0,
-                shape: RoundedSuperellipseBorder(
-                  borderRadius: BorderRadius.circular(wallpaperFabRadius),
-                  side: borderSideOf(colorScheme),
+                shape: tvFabShape(
+                  RoundedSuperellipseBorder(
+                    borderRadius: BorderRadius.circular(wallpaperFabRadius),
+                    side: borderSideOf(colorScheme),
+                  ),
+                  colorScheme,
                 ),
               ),
         child: child,
@@ -233,9 +237,12 @@ class WallpaperFab extends ConsumerWidget {
             ? child
             : FloatingActionButtonTheme(
                 data: theme.copyWith(
-                  shape: RoundedSuperellipseBorder(
-                    borderRadius: BorderRadius.circular(_radius),
-                    side: side,
+                  shape: tvFabShape(
+                    RoundedSuperellipseBorder(
+                      borderRadius: BorderRadius.circular(_radius),
+                      side: side,
+                    ),
+                    context.colorScheme,
                   ),
                 ),
                 child: child,

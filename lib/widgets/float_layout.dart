@@ -1,3 +1,4 @@
+import 'package:bett_box/state.dart';
 import 'package:bett_box/widgets/wallpaper.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,6 +15,17 @@ class FloatLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (globalState.isAndroidTV) {
+      return Column(
+        children: [
+          Expanded(child: Center(child: child)),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: SafeArea(top: false, child: floatingWidget),
+          ),
+        ],
+      );
+    }
     return Stack(
       fit: StackFit.loose,
       children: [

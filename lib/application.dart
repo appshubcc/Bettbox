@@ -5,6 +5,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:bett_box/clash/clash.dart';
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/common/external_control.dart';
+import 'package:bett_box/common/theme.dart';
 import 'package:bett_box/l10n/l10n.dart';
 import 'package:bett_box/manager/hotkey_manager.dart';
 import 'package:bett_box/manager/manager.dart';
@@ -90,13 +91,8 @@ class ApplicationState extends ConsumerState<Application>
       appBarTheme: isLight ? _lightAppBarTheme : _darkAppBarTheme,
       colorScheme: colorScheme,
       fontFamily: fontFamily,
-      floatingActionButtonTheme: const FloatingActionButtonThemeData(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(20)),
-        ),
-        elevation: 3,
-        hoverElevation: 5,
-      ),
+      iconButtonTheme: tvIconButtonTheme(colorScheme),
+      floatingActionButtonTheme: tvFloatingActionButtonTheme(colorScheme),
       dialogTheme: DialogThemeData(
         backgroundColor: isLight
             ? colorScheme.surfaceContainerLowest

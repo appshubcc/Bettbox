@@ -526,6 +526,14 @@ List<GridItem> packGridItems(List<GridItem> items, int totalColumns) {
   return packed;
 }
 
+@visibleForTesting
+Widget buildAddDashboardWidgetModal({
+  required List<GridItem> items,
+  required void Function(GridItem item) onAdd,
+}) {
+  return _AddDashboardWidgetModal(items: items, onAdd: onAdd);
+}
+
 class _AddDashboardWidgetModal extends StatelessWidget {
   final List<GridItem> items;
   final void Function(GridItem item) onAdd;
@@ -579,24 +587,45 @@ class _AddedContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTv = globalState.isAndroidTV;
+    final colorScheme = context.colorScheme;
+    final preview = ExcludeFocus(child: ActivateBox(child: child));
+    final addButton = SizedBox(
+      width: 24,
+      height: 24,
+      child: IconButton.filled(
+        iconSize: 20,
+        padding: const EdgeInsets.all(2),
+        onPressed: onAdd,
+        icon: const AppIcon(Icons.add),
+      ),
+    );
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        ActivateBox(child: child),
+        isTv
+            ? FocusStateBuilder(
+                builder: (context, focused) => DecoratedBox(
+                  position: DecorationPosition.foreground,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(20),
+                    border: focused
+                        ? Border.all(color: colorScheme.primary, width: 2.5)
+                        : null,
+                  ),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(20),
+                    onTap: onAdd,
+                    child: preview,
+                  ),
+                ),
+              )
+            : preview,
         Positioned(
           top: -8,
           right: -8,
           child: DeferPointer(
-            child: SizedBox(
-              width: 24,
-              height: 24,
-              child: IconButton.filled(
-                iconSize: 20,
-                padding: const EdgeInsets.all(2),
-                onPressed: onAdd,
-                icon: const AppIcon(Icons.add),
-              ),
-            ),
+            child: isTv ? ExcludeFocus(child: addButton) : addButton,
           ),
         ),
       ],

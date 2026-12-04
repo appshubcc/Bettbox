@@ -637,27 +637,25 @@ _WallpaperProps _$WallpaperPropsFromJson(Map<String, dynamic> json) =>
       navBar: (json['navBar'] as num?)?.toDouble(),
       veil: (json['veil'] as num?)?.toDouble(),
       legible: json['legible'] as bool? ?? true,
-      pages:
-          (json['pages'] as List<dynamic>?)
+      hiddenPages:
+          (json['hiddenPages'] as List<dynamic>?)
               ?.map(
                 (e) => $enumDecode(
                   _$WallpaperPageEnumMap,
                   e,
-                  unknownValue: WallpaperPage.toolbox,
+                  unknownValue: WallpaperPage.editor,
                 ),
               )
               .toSet() ??
-          const {
-            WallpaperPage.connections,
-            WallpaperPage.logs,
-            WallpaperPage.toolbox,
-            WallpaperPage.tools,
-            WallpaperPage.proxies,
-            WallpaperPage.profiles,
-            WallpaperPage.settings,
-          },
+          const {WallpaperPage.editor},
       focusX: (json['focusX'] as num?)?.toDouble() ?? 0.5,
       focusY: (json['focusY'] as num?)?.toDouble() ?? 0.5,
+      separate: json['separate'] as bool? ?? false,
+      history:
+          (json['history'] as List<dynamic>?)
+              ?.map((e) => WallpaperProps.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
     );
 
 Map<String, dynamic> _$WallpaperPropsToJson(_WallpaperProps instance) =>
@@ -674,9 +672,13 @@ Map<String, dynamic> _$WallpaperPropsToJson(_WallpaperProps instance) =>
       'navBar': instance.navBar,
       'veil': instance.veil,
       'legible': instance.legible,
-      'pages': instance.pages.map((e) => _$WallpaperPageEnumMap[e]!).toList(),
+      'hiddenPages': instance.hiddenPages
+          .map((e) => _$WallpaperPageEnumMap[e]!)
+          .toList(),
       'focusX': instance.focusX,
       'focusY': instance.focusY,
+      'separate': instance.separate,
+      'history': instance.history,
     };
 
 const _$WallpaperEffectEnumMap = {
@@ -695,6 +697,10 @@ const _$WallpaperSidebarEnumMap = {
 };
 
 const _$WallpaperPageEnumMap = {
+  WallpaperPage.dashboard: 'dashboard',
+  WallpaperPage.proxyTab: 'proxyTab',
+  WallpaperPage.profileTab: 'profileTab',
+  WallpaperPage.toolTab: 'toolTab',
   WallpaperPage.connections: 'connections',
   WallpaperPage.logs: 'logs',
   WallpaperPage.toolbox: 'toolbox',

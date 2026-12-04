@@ -463,19 +463,13 @@ abstract class WallpaperProps with _$WallpaperProps {
     double? navBar,
     double? veil,
     @Default(true) bool legible,
-    @Default({
-      WallpaperPage.connections,
-      WallpaperPage.logs,
-      WallpaperPage.toolbox,
-      WallpaperPage.tools,
-      WallpaperPage.proxies,
-      WallpaperPage.profiles,
-      WallpaperPage.settings,
-    })
-    @JsonKey(unknownEnumValue: WallpaperPage.toolbox)
-    Set<WallpaperPage> pages,
+    @Default({WallpaperPage.editor})
+    @JsonKey(unknownEnumValue: WallpaperPage.editor)
+    Set<WallpaperPage> hiddenPages,
     @Default(0.5) double focusX,
     @Default(0.5) double focusY,
+    @Default(false) bool separate,
+    @Default([]) List<WallpaperProps> history,
   }) = _WallpaperProps;
 
   factory WallpaperProps.fromJson(Map<String, Object?> json) =>

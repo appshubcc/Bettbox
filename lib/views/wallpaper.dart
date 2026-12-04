@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/enum/enum.dart';
@@ -7,6 +8,7 @@ import 'package:bett_box/models/models.dart';
 import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/state.dart';
 import 'package:bett_box/widgets/widgets.dart';
+import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' show join;
@@ -55,11 +57,33 @@ class WallpaperView extends ConsumerStatefulWidget {
 class _WallpaperViewState extends ConsumerState<WallpaperView> {
   _WallpaperPreview? _preview;
   bool _isPicking = false;
+  String? _directory;
+  final _thumbs = _WallpaperThumbs();
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_loadDirectory());
+  }
+
+  @override
+  void dispose() {
+    _thumbs.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadDirectory() async {
+    final directory = await appPath.wallpaperPath;
+    if (!mounted) return;
+    setState(() => _directory = directory);
+  }
 
   Future<void> _handlePick() async {
     if (_isPicking) return;
     _isPicking = true;
-    final size = View.of(context).display.size;
+    final view = View.of(context);
+    final display = view.display.size;
+    final size = display.isEmpty ? view.physicalSize : display;
     final appController = globalState.appController;
     final path = await appController.safeRun(picker.pickerImage);
     if (path != null && mounted) {
@@ -73,22 +97,43 @@ class _WallpaperViewState extends ConsumerState<WallpaperView> {
 
   Future<void> _import(String path, Size display) async {
     final name = await importWallpaper(path, display);
-    if (!mounted) {
-      await cleanWallpapers(keep: globalState.config.themeProps.wallpaper.file);
-      return;
+    if (mounted) {
+      _updateProps(ref, (props) => props.showFile(name));
+      _retainThumbs();
+      await ref.read(wallpaperProvider.notifier).settle();
     }
-    _updateProps(
-      ref,
-      (props) => props.copyWith(file: name, focusX: 0.5, focusY: 0.5),
+    await cleanWallpapers(keep: globalState.config.themeProps.wallpaper.files);
+  }
+
+  void _retainThumbs() {
+    final directory = _directory;
+    if (directory == null) return;
+    _thumbs.retain({
+      for (final name in globalState.config.themeProps.wallpaper.files)
+        join(directory, name),
+    });
+  }
+
+  void _handleSelect(String file) {
+    if (_isPicking) return;
+    _updateProps(ref, (props) => props.showFile(file));
+  }
+
+  Future<void> _handleForget(String file) async {
+    if (_isPicking) return;
+    final isConfirmed = await globalState.showMessage(
+      title: appLocalizations.tip,
+      message: TextSpan(text: appLocalizations.wallpaperForget),
     );
-    await ref.read(wallpaperProvider.notifier).settle();
-    await cleanWallpapers(keep: name);
+    if (isConfirmed != true || !mounted) return;
+    _updateProps(ref, (props) => props.forget(file));
+    _retainThumbs();
+    await globalState.appController.safeRun(() => deleteWallpaper(file));
   }
 
   void _handleRemove() {
     if (_isPicking) return;
-    _updateProps(ref, (_) => const WallpaperProps());
-    unawaited(globalState.appController.safeRun(cleanWallpapers));
+    _updateProps(ref, (props) => props.hide());
   }
 
   void _setPreview(_WallpaperPreview? preview) {
@@ -115,14 +160,26 @@ class _WallpaperViewState extends ConsumerState<WallpaperView> {
 
   @override
   Widget build(BuildContext context) {
-    final (file, isAdjusted) = ref.watch(
+    final (file, isAdjusted, hasHistory) = ref.watch(
       themeSettingProvider.select(
-        (state) => (state.wallpaper.file, state.wallpaper.isAdjusted),
+        (state) => (
+          state.wallpaper.file,
+          state.wallpaper.isAdjusted,
+          state.wallpaper.history.isNotEmpty,
+        ),
       ),
     );
     final veil = ref.watch(wallpaperProvider.select((state) => state?.veil));
     final isMobileView = ref.watch(isMobileViewProvider);
     final isEmpty = file == null || veil == null;
+    final images = _WallpaperImages(
+      directory: _directory,
+      thumbs: _thumbs,
+      isCentered: isEmpty,
+      onPick: _handlePick,
+      onSelect: _handleSelect,
+      onForget: _handleForget,
+    );
     return WallpaperBackdrop(
       isEnabled: isMobileView,
       child: Stack(
@@ -154,17 +211,19 @@ class _WallpaperViewState extends ConsumerState<WallpaperView> {
                         icon: Icons.image_outlined,
                         label: appLocalizations.wallpaperEmpty,
                         description: appLocalizations.wallpaperDesc,
-                        action: FilledButton.tonalIcon(
-                          onPressed: _handlePick,
-                          icon: const AppIcon(Icons.add, size: 18),
-                          label: Text(appLocalizations.wallpaperPick),
-                        ),
+                        action: file != null || hasHistory
+                            ? images
+                            : FilledButton.tonalIcon(
+                                onPressed: _handlePick,
+                                icon: const AppIcon(Icons.add, size: 18),
+                                label: Text(appLocalizations.wallpaperPick),
+                              ),
                       )
                     : _WallpaperSettings(
                         key: ValueKey(file),
                         file: file,
+                        images: images,
                         onPreview: _setPreview,
-                        onPick: _handlePick,
                         onRemove: _handleRemove,
                       ),
               ),
@@ -190,15 +249,15 @@ class _WallpaperViewState extends ConsumerState<WallpaperView> {
 
 class _WallpaperSettings extends ConsumerStatefulWidget {
   final String file;
+  final Widget images;
   final ValueChanged<_WallpaperPreview?> onPreview;
-  final VoidCallback onPick;
   final VoidCallback onRemove;
 
   const _WallpaperSettings({
     super.key,
     required this.file,
+    required this.images,
     required this.onPreview,
-    required this.onPick,
     required this.onRemove,
   });
 
@@ -261,13 +320,18 @@ class _WallpaperSettingsState extends ConsumerState<_WallpaperSettings> {
   Widget build(BuildContext context) {
     final (effect, focus, legible, hasVeil) = ref.watch(
       themeSettingProvider.select((state) {
-        final WallpaperProps(:effect, :focus, :legible, :pages) =
+        final WallpaperProps(:effect, :focus, :legible, :hiddenPages) =
             state.wallpaper;
         return (
           effect,
           focus,
           legible,
-          pages.any((page) => page != WallpaperPage.toolbox),
+          WallpaperPage.values.any(
+            (page) =>
+                page != WallpaperPage.toolbox &&
+                !WallpaperPage.tabs.contains(page) &&
+                !hiddenPages.contains(page),
+          ),
         );
       }),
     );
@@ -282,6 +346,10 @@ class _WallpaperSettingsState extends ConsumerState<_WallpaperSettings> {
     final fraction =
         view.width * view.height / (sourceSize.width * sourceSize.height);
     return generateListView([
+      ...generateSection(
+        title: appLocalizations.wallpaperImages,
+        items: [widget.images, const _WallpaperSeparate()],
+      ),
       ...generateSection(
         title: appLocalizations.wallpaperEffect,
         items: [
@@ -323,17 +391,7 @@ class _WallpaperSettingsState extends ConsumerState<_WallpaperSettings> {
       ...generateSection(
         title: appLocalizations.wallpaperPages,
         items: [
-          _WallpaperPageItem(
-            page: WallpaperPage.connections,
-            icon: Icons.cable_rounded,
-            title: appLocalizations.connections,
-          ),
-          _WallpaperPageItem(
-            page: WallpaperPage.logs,
-            icon: Icons.adb_rounded,
-            title: appLocalizations.logs,
-          ),
-          const _WallpaperOtherPages(),
+          const _WallpaperShownPages(),
           if (hasVeil) _WallpaperVeilSlider(onPreview: widget.onPreview),
         ],
       ),
@@ -341,12 +399,7 @@ class _WallpaperSettingsState extends ConsumerState<_WallpaperSettings> {
       ...generateSection(
         items: [
           ListItem(
-            leading: const AppIcon(Icons.image_outlined),
-            title: Text(appLocalizations.wallpaperChange),
-            onTap: widget.onPick,
-          ),
-          ListItem(
-            leading: const AppIcon(Icons.delete_outline),
+            leading: const AppIcon(Icons.hide_image_outlined),
             title: Text(appLocalizations.wallpaperRemove),
             onTap: widget.onRemove,
           ),
@@ -544,33 +597,58 @@ class _WallpaperSidebarStyle extends ConsumerWidget {
 
 class _WallpaperPageItem extends ConsumerWidget {
   final WallpaperPage page;
-  final IconData icon;
-  final String title;
 
-  const _WallpaperPageItem({
-    required this.page,
-    required this.icon,
-    required this.title,
-  });
+  const _WallpaperPageItem({required this.page});
+
+  IconData get _icon => switch (page) {
+    WallpaperPage.dashboard => Icons.home_outlined,
+    WallpaperPage.proxyTab => Icons.explore_outlined,
+    WallpaperPage.profileTab => Icons.folder_shared_outlined,
+    WallpaperPage.toolTab => Icons.construction_outlined,
+    WallpaperPage.connections => Icons.cable_rounded,
+    WallpaperPage.logs => Icons.adb_rounded,
+    WallpaperPage.toolbox => Icons.handyman_outlined,
+    WallpaperPage.tools => Icons.speed_rounded,
+    WallpaperPage.proxies => Icons.article_outlined,
+    WallpaperPage.profiles => Icons.folder_outlined,
+    WallpaperPage.settings => Icons.settings_outlined,
+    WallpaperPage.editor => Icons.edit_outlined,
+  };
+
+  String _titleOf(bool isMobileView) => switch (page) {
+    WallpaperPage.dashboard => appLocalizations.dashboard,
+    WallpaperPage.proxyTab => appLocalizations.proxies,
+    WallpaperPage.profileTab => appLocalizations.profiles,
+    WallpaperPage.toolTab =>
+      isMobileView ? appLocalizations.navTools : appLocalizations.settings,
+    WallpaperPage.connections => appLocalizations.connections,
+    WallpaperPage.logs => appLocalizations.logs,
+    WallpaperPage.toolbox => appLocalizations.toolbox,
+    WallpaperPage.tools => appLocalizations.wallpaperToolPages,
+    WallpaperPage.proxies => appLocalizations.wallpaperProxyPages,
+    WallpaperPage.profiles => appLocalizations.wallpaperProfilePages,
+    WallpaperPage.settings => appLocalizations.wallpaperSettingPages,
+    WallpaperPage.editor => appLocalizations.wallpaperEditor,
+  };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isShown = ref.watch(
       themeSettingProvider.select(
-        (state) => state.wallpaper.pages.contains(page),
+        (state) => !state.wallpaper.hiddenPages.contains(page),
       ),
     );
     return ListItem.switchItem(
-      leading: AppIcon(icon),
-      title: Text(title),
+      leading: AppIcon(_icon),
+      title: Text(_titleOf(ref.watch(isMobileViewProvider))),
       delegate: SwitchDelegate(
         value: isShown,
         onChanged: (value) => _updateProps(
           ref,
           (props) => props.copyWith(
-            pages: value
-                ? {...props.pages, page}
-                : props.pages.difference({page}),
+            hiddenPages: value
+                ? props.hiddenPages.difference({page})
+                : {...props.hiddenPages, page},
           ),
         ),
       ),
@@ -578,8 +656,8 @@ class _WallpaperPageItem extends ConsumerWidget {
   }
 }
 
-class _WallpaperOtherPages extends ConsumerWidget {
-  const _WallpaperOtherPages();
+class _WallpaperShownPages extends ConsumerWidget {
+  const _WallpaperShownPages();
 
   void _open(BuildContext context) {
     showSheet(
@@ -587,33 +665,13 @@ class _WallpaperOtherPages extends ConsumerWidget {
       props: const SheetProps(expandable: false),
       builder: (_, type) => AdaptiveSheetScaffold(
         type: type,
-        title: appLocalizations.wallpaperOtherPages,
+        title: appLocalizations.wallpaperShownPages,
         body: generateListView(
           shrinkWrap: true,
           generateSection(
             items: [
-              for (final page in WallpaperPage.others)
-                _WallpaperPageItem(
-                  page: page,
-                  icon: switch (page) {
-                    WallpaperPage.toolbox => Icons.handyman_outlined,
-                    WallpaperPage.tools => Icons.speed_rounded,
-                    WallpaperPage.proxies => Icons.article_outlined,
-                    WallpaperPage.profiles => Icons.folder_outlined,
-                    WallpaperPage.editor => Icons.edit_outlined,
-                    _ => Icons.settings_outlined,
-                  },
-                  title: switch (page) {
-                    WallpaperPage.toolbox => appLocalizations.toolbox,
-                    WallpaperPage.tools => appLocalizations.wallpaperToolPages,
-                    WallpaperPage.proxies =>
-                      appLocalizations.wallpaperProxyPages,
-                    WallpaperPage.profiles =>
-                      appLocalizations.wallpaperProfilePages,
-                    WallpaperPage.editor => appLocalizations.wallpaperEditor,
-                    _ => appLocalizations.wallpaperSettingPages,
-                  },
-                ),
+              for (final page in WallpaperPage.values)
+                _WallpaperPageItem(page: page),
             ],
           ),
         ),
@@ -626,19 +684,19 @@ class _WallpaperOtherPages extends ConsumerWidget {
     final count = ref.watch(
       themeSettingProvider.select(
         (state) =>
-            WallpaperPage.others.where(state.wallpaper.pages.contains).length,
+            WallpaperPage.values.length - state.wallpaper.hiddenPages.length,
       ),
     );
     final colorScheme = context.colorScheme;
     return ListItem(
       leading: const AppIcon(Icons.layers_outlined),
-      title: Text(appLocalizations.wallpaperOtherPages),
+      title: Text(appLocalizations.wallpaperShownPages),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         spacing: 4,
         children: [
           Text(
-            '$count/${WallpaperPage.others.length}',
+            '$count/${WallpaperPage.values.length}',
             style: context.textTheme.labelLarge?.copyWith(
               color: colorScheme.onSurfaceVariant,
             ),
@@ -651,6 +709,261 @@ class _WallpaperOtherPages extends ConsumerWidget {
         ],
       ),
       onTap: () => _open(context),
+    );
+  }
+}
+
+class _WallpaperImages extends ConsumerWidget {
+  static const _previewArea = 10000;
+
+  final String? directory;
+  final _WallpaperThumbs thumbs;
+  final bool isCentered;
+  final VoidCallback onPick;
+  final ValueChanged<String> onSelect;
+  final ValueChanged<String> onForget;
+
+  const _WallpaperImages({
+    required this.directory,
+    required this.thumbs,
+    this.isCentered = false,
+    required this.onPick,
+    required this.onSelect,
+    required this.onForget,
+  });
+
+  Widget _buildTile(
+    BuildContext context, {
+    required Size size,
+    required bool isSelected,
+    required Widget child,
+    required VoidCallback onTap,
+    VoidCallback? onForget,
+  }) {
+    final colorScheme = context.colorScheme;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      onLongPress: onForget,
+      onSecondaryTap: onForget,
+      child: Container(
+        width: size.width,
+        height: size.height,
+        clipBehavior: Clip.antiAlias,
+        decoration: ShapeDecoration(
+          color: colorScheme.pageColor,
+          shape: RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+        foregroundDecoration: ShapeDecoration(
+          shape: RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: isSelected
+                ? BorderSide(color: colorScheme.primary, width: 2)
+                : BorderSide(color: colorScheme.outlineVariant),
+          ),
+        ),
+        child: child,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final (file, history) = ref.watch(
+      themeSettingProvider.select(
+        (state) => (state.wallpaper.file, state.wallpaper.history),
+      ),
+    );
+    final isLoaded = ref.watch(
+      wallpaperProvider.select((state) => state != null),
+    );
+    final current = isLoaded ? file : null;
+    final directory = this.directory;
+    final colorScheme = context.colorScheme;
+    final aspectRatio = wallpaperAreaOf(MediaQuery.sizeOf(context)).aspectRatio;
+    final width = math.sqrt(_previewArea * aspectRatio);
+    final size = Size(width, width / aspectRatio);
+    final ratio = MediaQuery.devicePixelRatioOf(context);
+    final files = [?file, for (final item in history) ?item.file];
+    final strip = SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        spacing: 10,
+        children: [
+          Tooltip(
+            message: appLocalizations.wallpaperPick,
+            child: _buildTile(
+              context,
+              size: size,
+              isSelected: false,
+              onTap: onPick,
+              child: Center(
+                child: AppIcon(
+                  Icons.add_photo_alternate_outlined,
+                  color: colorScheme.primary,
+                ),
+              ),
+            ),
+          ),
+          if (directory != null)
+            for (final name in files)
+              _buildTile(
+                context,
+                size: size,
+                isSelected: name == current,
+                onTap: () {
+                  if (name != file) onSelect(name);
+                },
+                onForget: name == current ? null : () => onForget(name),
+                child: _WallpaperThumb(
+                  key: ValueKey(name),
+                  thumbs: thumbs,
+                  path: join(directory, name),
+                  size: size * ratio,
+                ),
+              ),
+        ],
+      ),
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (isCentered)
+          strip
+        else
+          SizedBox(width: double.infinity, child: strip),
+        if (files.any((name) => name != current))
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(
+              system.isDesktop
+                  ? appLocalizations.wallpaperImagesTipDesktop
+                  : appLocalizations.wallpaperImagesTip,
+              textAlign: TextAlign.center,
+              style: context.textTheme.bodySmall?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _WallpaperThumbs {
+  final Map<String, ui.Image?> _images = {};
+  final Map<String, Future<void>> _pending = {};
+  bool _isDisposed = false;
+
+  bool contains(String path) => _images.containsKey(path);
+
+  void retain(Set<String> paths) {
+    final removed = [
+      for (final path in _images.keys)
+        if (!paths.contains(path)) path,
+    ];
+    final images = [for (final path in removed) _images.remove(path)];
+    _pending.removeWhere((path, _) => !paths.contains(path));
+    if (images.nonNulls.isEmpty) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      for (final image in images) {
+        image?.dispose();
+      }
+    });
+  }
+
+  ui.Image? operator [](String path) => _images[path];
+
+  Future<void> load(String path, Size size) =>
+      _pending[path] ??= _decode(path, size);
+
+  Future<void> _decode(String path, Size size) async {
+    ui.Image? image;
+    try {
+      image = await decodeWallpaper(path, size, crop: true);
+    } catch (e) {
+      commonPrint.warn('Load wallpaper thumbnail failed: $e');
+    }
+    if (_isDisposed || !_pending.containsKey(path)) {
+      image?.dispose();
+      return;
+    }
+    _images[path] = image;
+  }
+
+  void dispose() {
+    _isDisposed = true;
+    for (final image in _images.values) {
+      image?.dispose();
+    }
+    _images.clear();
+  }
+}
+
+class _WallpaperThumb extends StatefulWidget {
+  final _WallpaperThumbs thumbs;
+  final String path;
+  final Size size;
+
+  const _WallpaperThumb({
+    super.key,
+    required this.thumbs,
+    required this.path,
+    required this.size,
+  });
+
+  @override
+  State<_WallpaperThumb> createState() => _WallpaperThumbState();
+}
+
+class _WallpaperThumbState extends State<_WallpaperThumb> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.thumbs.contains(widget.path)) return;
+    unawaited(_load());
+  }
+
+  Future<void> _load() async {
+    await widget.thumbs.load(widget.path, widget.size);
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final thumbs = widget.thumbs;
+    if (!thumbs.contains(widget.path)) return const SizedBox.shrink();
+    final image = thumbs[widget.path];
+    if (image != null) return RawImage(image: image, fit: BoxFit.cover);
+    return Center(
+      child: AppIcon(
+        Icons.broken_image_outlined,
+        color: context.colorScheme.onSurfaceVariant,
+      ),
+    );
+  }
+}
+
+class _WallpaperSeparate extends ConsumerWidget {
+  const _WallpaperSeparate();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final separate = ref.watch(
+      themeSettingProvider.select((state) => state.wallpaper.separate),
+    );
+    return ListItem.switchItem(
+      leading: const AppIcon(Icons.collections_bookmark_outlined),
+      title: Text(appLocalizations.wallpaperSeparate),
+      subtitle: Text(appLocalizations.wallpaperSeparateDesc),
+      delegate: SwitchDelegate(
+        value: separate,
+        onChanged: (value) =>
+            _updateProps(ref, (props) => props.copyWith(separate: value)),
+      ),
     );
   }
 }
@@ -1004,14 +1317,32 @@ class _WallpaperEffectsState extends State<_WallpaperEffects> {
   static const _previewArea = 10000;
 
   final _selectedKey = GlobalKey();
+  final _controller = ScrollController();
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final selected = _selectedKey.currentContext;
-      if (selected != null) Scrollable.ensureVisible(selected, alignment: 0.5);
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _centerSelected());
+  }
+
+  void _centerSelected() {
+    final box = _selectedKey.currentContext?.findRenderObject();
+    if (box == null || !_controller.hasClients) return;
+    final viewport = RenderAbstractViewport.maybeOf(box);
+    if (viewport == null) return;
+    final position = _controller.position;
+    position.jumpTo(
+      viewport
+          .getOffsetToReveal(box, 0.5)
+          .offset
+          .clamp(position.minScrollExtent, position.maxScrollExtent),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 
   WallpaperFrame? _frameOf(WallpaperEffect effect, Size window, double ratio) {
@@ -1052,6 +1383,7 @@ class _WallpaperEffectsState extends State<_WallpaperEffects> {
     return SizedBox(
       width: double.infinity,
       child: SingleChildScrollView(
+        controller: _controller,
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.all(16),
         child: Row(

@@ -2793,19 +2793,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "wakelockDescription": MessageLookupByLibrary.simpleMessage(
       "Keeps the screen on and app active in the background without requiring special CPU wakelock permissions.",
     ),
-    "wallpaper": MessageLookupByLibrary.simpleMessage("Wallpaper"),
+    "wallpaper": MessageLookupByLibrary.simpleMessage("Custom background"),
     "wallpaperAdjust": MessageLookupByLibrary.simpleMessage(
       "Image adjustments",
     ),
     "wallpaperBlur": MessageLookupByLibrary.simpleMessage("Blur"),
     "wallpaperCards": MessageLookupByLibrary.simpleMessage("Cards"),
-    "wallpaperChange": MessageLookupByLibrary.simpleMessage("Change image"),
     "wallpaperClear": MessageLookupByLibrary.simpleMessage("Clear"),
     "wallpaperDecodeFailed": MessageLookupByLibrary.simpleMessage(
       "Unable to read this image",
     ),
     "wallpaperDesc": MessageLookupByLibrary.simpleMessage(
-      "Background image for the app",
+      "Customize the app\'s background and wallpaper",
     ),
     "wallpaperEditor": MessageLookupByLibrary.simpleMessage("Editor"),
     "wallpaperEffect": MessageLookupByLibrary.simpleMessage("Effect"),
@@ -2817,6 +2816,16 @@ class MessageLookup extends MessageLookupByLibrary {
       "Drag the frame to adjust framing",
     ),
     "wallpaperFollow": MessageLookupByLibrary.simpleMessage("Same as cards"),
+    "wallpaperForget": MessageLookupByLibrary.simpleMessage(
+      "Delete this image?",
+    ),
+    "wallpaperImages": MessageLookupByLibrary.simpleMessage("Images"),
+    "wallpaperImagesTip": MessageLookupByLibrary.simpleMessage(
+      "Tap to switch, long press to delete",
+    ),
+    "wallpaperImagesTipDesktop": MessageLookupByLibrary.simpleMessage(
+      "Click to switch, right-click to delete",
+    ),
     "wallpaperLegible": MessageLookupByLibrary.simpleMessage(
       "Adaptive backing",
     ),
@@ -2829,7 +2838,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "wallpaperOpacity": MessageLookupByLibrary.simpleMessage("Opacity"),
     "wallpaperOriginal": MessageLookupByLibrary.simpleMessage("Original"),
-    "wallpaperOtherPages": MessageLookupByLibrary.simpleMessage("More pages"),
     "wallpaperPages": MessageLookupByLibrary.simpleMessage("Applies to"),
     "wallpaperPick": MessageLookupByLibrary.simpleMessage("Choose image"),
     "wallpaperProfilePages": MessageLookupByLibrary.simpleMessage(
@@ -2840,9 +2848,16 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "wallpaperRemove": MessageLookupByLibrary.simpleMessage("Remove wallpaper"),
     "wallpaperSaturation": MessageLookupByLibrary.simpleMessage("Saturation"),
+    "wallpaperSeparate": MessageLookupByLibrary.simpleMessage(
+      "Per-image settings",
+    ),
+    "wallpaperSeparateDesc": MessageLookupByLibrary.simpleMessage(
+      "Each wallpaper remembers its own effect and adjustments",
+    ),
     "wallpaperSettingPages": MessageLookupByLibrary.simpleMessage(
       "App settings",
     ),
+    "wallpaperShownPages": MessageLookupByLibrary.simpleMessage("Shown on"),
     "wallpaperSidebar": MessageLookupByLibrary.simpleMessage("Sidebar"),
     "wallpaperSidebarCard": MessageLookupByLibrary.simpleMessage(
       "Floating card",

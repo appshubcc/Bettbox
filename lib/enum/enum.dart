@@ -838,6 +838,10 @@ enum RouteCategory {
 enum WallpaperEffect { clear, muted, blur, fade, top, original }
 
 enum WallpaperPage {
+  dashboard,
+  proxyTab,
+  profileTab,
+  toolTab,
   connections,
   logs,
   toolbox,
@@ -847,7 +851,7 @@ enum WallpaperPage {
   settings,
   editor;
 
-  static const others = [toolbox, tools, proxies, profiles, settings, editor];
+  static const tabs = {dashboard, proxyTab, profileTab, toolTab};
 }
 
 enum WallpaperSidebar { card, fade, none }

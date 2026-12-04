@@ -2835,17 +2835,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "wakelockDescription": MessageLookupByLibrary.simpleMessage(
       "جلوگیری از خاموش شدن خودکار صفحه نمایش برای فعال ماندن برنامه‌ها در پس‌زمینه.",
     ),
-    "wallpaper": MessageLookupByLibrary.simpleMessage("کاغذدیواری"),
+    "wallpaper": MessageLookupByLibrary.simpleMessage("پس‌زمینهٔ شخصی"),
     "wallpaperAdjust": MessageLookupByLibrary.simpleMessage("تنظیم تصویر"),
     "wallpaperBlur": MessageLookupByLibrary.simpleMessage("محو"),
     "wallpaperCards": MessageLookupByLibrary.simpleMessage("کارت‌ها"),
-    "wallpaperChange": MessageLookupByLibrary.simpleMessage("تغییر تصویر"),
     "wallpaperClear": MessageLookupByLibrary.simpleMessage("واضح"),
     "wallpaperDecodeFailed": MessageLookupByLibrary.simpleMessage(
       "خواندن این تصویر ممکن نیست",
     ),
     "wallpaperDesc": MessageLookupByLibrary.simpleMessage(
-      "تصویر پس‌زمینه برنامه",
+      "سفارشی‌سازی پس‌زمینه و کاغذدیواری برنامه",
     ),
     "wallpaperEditor": MessageLookupByLibrary.simpleMessage("ویرایشگر"),
     "wallpaperEffect": MessageLookupByLibrary.simpleMessage("جلوه"),
@@ -2859,6 +2858,16 @@ class MessageLookup extends MessageLookupByLibrary {
       "برای تنظیم کادر، قاب را بکشید",
     ),
     "wallpaperFollow": MessageLookupByLibrary.simpleMessage("مانند کارت‌ها"),
+    "wallpaperForget": MessageLookupByLibrary.simpleMessage(
+      "این تصویر حذف شود؟",
+    ),
+    "wallpaperImages": MessageLookupByLibrary.simpleMessage("تصویرها"),
+    "wallpaperImagesTip": MessageLookupByLibrary.simpleMessage(
+      "برای تغییر ضربه بزنید، برای حذف نگه دارید",
+    ),
+    "wallpaperImagesTipDesktop": MessageLookupByLibrary.simpleMessage(
+      "برای تغییر کلیک کنید، برای حذف کلیک راست کنید",
+    ),
     "wallpaperLegible": MessageLookupByLibrary.simpleMessage("زمینهٔ تطبیقی"),
     "wallpaperLegibleDesc": MessageLookupByLibrary.simpleMessage(
       "زمینه را بر اساس رنگ کاغذدیواری تنظیم می‌کند",
@@ -2869,9 +2878,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "wallpaperOpacity": MessageLookupByLibrary.simpleMessage("کدری"),
     "wallpaperOriginal": MessageLookupByLibrary.simpleMessage("اصلی"),
-    "wallpaperOtherPages": MessageLookupByLibrary.simpleMessage(
-      "صفحه‌های بیشتر",
-    ),
     "wallpaperPages": MessageLookupByLibrary.simpleMessage("محدودهٔ اعمال"),
     "wallpaperPick": MessageLookupByLibrary.simpleMessage("انتخاب تصویر"),
     "wallpaperProfilePages": MessageLookupByLibrary.simpleMessage(
@@ -2882,8 +2888,17 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "wallpaperRemove": MessageLookupByLibrary.simpleMessage("حذف کاغذدیواری"),
     "wallpaperSaturation": MessageLookupByLibrary.simpleMessage("اشباع رنگ"),
+    "wallpaperSeparate": MessageLookupByLibrary.simpleMessage(
+      "ذخیرهٔ جداگانهٔ تنظیمات",
+    ),
+    "wallpaperSeparateDesc": MessageLookupByLibrary.simpleMessage(
+      "هر کاغذدیواری جلوه و تنظیمات خودش را به خاطر می‌سپارد",
+    ),
     "wallpaperSettingPages": MessageLookupByLibrary.simpleMessage(
       "تنظیمات برنامه",
+    ),
+    "wallpaperShownPages": MessageLookupByLibrary.simpleMessage(
+      "صفحه‌های نمایش",
     ),
     "wallpaperSidebar": MessageLookupByLibrary.simpleMessage("نوار کناری"),
     "wallpaperSidebarCard": MessageLookupByLibrary.simpleMessage("کارت شناور"),

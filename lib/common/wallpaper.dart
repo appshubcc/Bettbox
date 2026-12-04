@@ -14,13 +14,14 @@ import 'package:path/path.dart';
 
 bool get isWallpaperSupported => !globalState.isAndroidTV;
 
-const wallpaperPages = {
-  PageLabel.dashboard,
-  PageLabel.proxies,
-  PageLabel.profiles,
-  PageLabel.tools,
+const wallpaperTabs = {
+  PageLabel.dashboard: WallpaperPage.dashboard,
+  PageLabel.proxies: WallpaperPage.proxyTab,
+  PageLabel.profiles: WallpaperPage.profileTab,
+  PageLabel.tools: WallpaperPage.toolTab,
 };
 
+const maxWallpaperImages = 12;
 const maxWallpaperBlur = 30.0;
 const maxWallpaperSaturation = 1.5;
 const minWallpaperOpacity = 0.5;
@@ -144,6 +145,45 @@ extension WallpaperPropsExt on WallpaperProps {
       legible && sidebarStyle == WallpaperSidebar.none
       ? WallpaperSidebar.card
       : sidebarStyle;
+
+  Set<String> get files => {?file, for (final item in history) ?item.file};
+
+  List<WallpaperProps> _keep(String? file, Iterable<WallpaperProps> items) {
+    final seen = {?file};
+    return [
+      for (final item in items)
+        if (item.file case final name? when seen.add(name)) item,
+    ].take(maxWallpaperImages - (file == null ? 0 : 1)).toList();
+  }
+
+  Iterable<WallpaperProps> get _withCurrent => [
+    if (file != null) copyWith(history: const []),
+    ...history,
+  ];
+
+  WallpaperProps showFile(String file) {
+    final saved = history.where((item) => item.file == file).firstOrNull;
+    final look = separate ? saved ?? this : this;
+    return look.copyWith(
+      file: file,
+      focusX: saved?.focusX ?? 0.5,
+      focusY: saved?.focusY ?? 0.5,
+      hiddenPages: hiddenPages,
+      separate: separate,
+      history: _keep(file, _withCurrent),
+    );
+  }
+
+  WallpaperProps hide() =>
+      copyWith(file: null, history: _keep(null, _withCurrent));
+
+  WallpaperProps forget(String file) {
+    final current = this.file == file ? null : this.file;
+    return copyWith(
+      file: current,
+      history: _keep(current, history.where((item) => item.file != file)),
+    );
+  }
 }
 
 double _titleAlpha(WallpaperProps props, double fade, double floor) {
@@ -461,7 +501,10 @@ Future<WallpaperPicture> prepareWallpaper(WallpaperSpec spec) async {
         sample: sample,
       );
     }
-    final size = Size(rect.width.roundToDouble(), rect.height.roundToDouble());
+    final size = Size(
+      math.max(1, rect.width.roundToDouble()),
+      math.max(1, rect.height.roundToDouble()),
+    );
     final image = await _toImage(
       size,
       (canvas) => _paintSource(
@@ -761,11 +804,16 @@ Future<String> importWallpaper(String path, Size display) async {
   return name;
 }
 
-Future<void> cleanWallpapers({String? keep}) async {
+Future<void> deleteWallpaper(String name) async {
+  final file = File(join(await appPath.wallpaperPath, name));
+  if (await file.exists()) await file.delete();
+}
+
+Future<void> cleanWallpapers({Set<String> keep = const {}}) async {
   final directory = Directory(await appPath.wallpaperPath);
   if (!await directory.exists()) return;
   await for (final entity in directory.list()) {
-    if (basename(entity.path) == keep) continue;
+    if (keep.contains(basename(entity.path))) continue;
     try {
       await entity.delete(recursive: true);
     } catch (e) {

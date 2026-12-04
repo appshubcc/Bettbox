@@ -160,6 +160,27 @@ class _WallpaperBackdropState extends ConsumerState<WallpaperBackdrop> {
   }
 }
 
+class WallpaperGate extends StatelessWidget {
+  final bool isEnabled;
+  final Widget child;
+
+  const WallpaperGate({
+    super.key,
+    required this.isEnabled,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final surface = _WallpaperSurface.of(context);
+    return _WallpaperSurface(
+      frame: isEnabled ? surface?.frame : null,
+      box: surface?.box ?? () => null,
+      child: child,
+    );
+  }
+}
+
 class WallpaperPainter extends CustomPainter {
   final WallpaperFrame frame;
 
@@ -349,38 +370,41 @@ mixin WallpaperConnectionsTarget implements WallpaperTarget {
 }
 
 class WallpaperPanel extends ConsumerWidget {
+  final WallpaperPage? page;
   final Widget child;
 
-  const WallpaperPanel({super.key, required this.child});
+  const WallpaperPanel({super.key, this.page, required this.child});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final page = switch (child) {
-      WallpaperTarget(:final wallpaperPage) => wallpaperPage,
-      _ => WallpaperPage.settings,
-    };
+    final page =
+        this.page ??
+        switch (child) {
+          WallpaperTarget(:final wallpaperPage) => wallpaperPage,
+          _ => WallpaperPage.settings,
+        };
+    final isTab = WallpaperPage.tabs.contains(page);
     final isMobileView = ref.watch(isMobileViewProvider);
     final isShown = ref.watch(
       themeSettingProvider.select(
-        (state) => state.wallpaper.pages.contains(page),
+        (state) => !state.wallpaper.hiddenPages.contains(page),
       ),
     );
     final veil = ref.watch(wallpaperProvider.select((state) => state?.veil));
     final alpha = switch (isShown) {
-      true => page == WallpaperPage.toolbox ? 0.0 : veil ?? 0,
+      true => isTab || page == WallpaperPage.toolbox ? 0.0 : veil ?? 0,
       false => isMobileView ? 0.0 : 1.0,
     };
-    return WallpaperBackdrop(
-      isEnabled: isShown && isMobileView,
-      child: WallpaperScope(
-        isEnabled: isShown,
-        child: WallpaperVeil(
-          alpha: veil == null ? 0 : alpha,
-          isRounded: system.isDesktop && !isMobileView,
-          child: child,
-        ),
+    final body = WallpaperScope(
+      isEnabled: isShown,
+      child: WallpaperVeil(
+        alpha: veil == null ? 0 : alpha,
+        isRounded: system.isDesktop && !isMobileView,
+        child: child,
       ),
     );
+    if (isTab) return body;
+    return WallpaperBackdrop(isEnabled: isShown && isMobileView, child: body);
   }
 }
 

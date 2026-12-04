@@ -2919,21 +2919,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "wakelockDescription": MessageLookupByLibrary.simpleMessage(
       "Эта функция не требует специальных разрешений, так как использует только блокировку пробуждения экрана, а не CPU. Приложение остаётся активным в фоне, экран не гаснет автоматически, что полезно в некоторых сценариях.",
     ),
-    "wallpaper": MessageLookupByLibrary.simpleMessage("Обои"),
+    "wallpaper": MessageLookupByLibrary.simpleMessage("Свой фон"),
     "wallpaperAdjust": MessageLookupByLibrary.simpleMessage(
       "Настройка изображения",
     ),
     "wallpaperBlur": MessageLookupByLibrary.simpleMessage("Размытие"),
     "wallpaperCards": MessageLookupByLibrary.simpleMessage("Карточки"),
-    "wallpaperChange": MessageLookupByLibrary.simpleMessage(
-      "Сменить изображение",
-    ),
     "wallpaperClear": MessageLookupByLibrary.simpleMessage("Чёткий"),
     "wallpaperDecodeFailed": MessageLookupByLibrary.simpleMessage(
       "Не удалось прочитать изображение",
     ),
     "wallpaperDesc": MessageLookupByLibrary.simpleMessage(
-      "Фоновое изображение приложения",
+      "Настройка фона и обоев приложения",
     ),
     "wallpaperEditor": MessageLookupByLibrary.simpleMessage("Редактор"),
     "wallpaperEffect": MessageLookupByLibrary.simpleMessage("Эффект"),
@@ -2945,6 +2942,16 @@ class MessageLookup extends MessageLookupByLibrary {
       "Перетащите рамку, чтобы выбрать кадр",
     ),
     "wallpaperFollow": MessageLookupByLibrary.simpleMessage("Как у карточек"),
+    "wallpaperForget": MessageLookupByLibrary.simpleMessage(
+      "Удалить это изображение?",
+    ),
+    "wallpaperImages": MessageLookupByLibrary.simpleMessage("Изображения"),
+    "wallpaperImagesTip": MessageLookupByLibrary.simpleMessage(
+      "Нажмите, чтобы выбрать; удерживайте, чтобы удалить",
+    ),
+    "wallpaperImagesTipDesktop": MessageLookupByLibrary.simpleMessage(
+      "Щёлкните, чтобы выбрать; правый щелчок — удалить",
+    ),
     "wallpaperLegible": MessageLookupByLibrary.simpleMessage(
       "Адаптивная подложка",
     ),
@@ -2957,9 +2964,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "wallpaperOpacity": MessageLookupByLibrary.simpleMessage("Непрозрачность"),
     "wallpaperOriginal": MessageLookupByLibrary.simpleMessage("Оригинал"),
-    "wallpaperOtherPages": MessageLookupByLibrary.simpleMessage(
-      "Другие страницы",
-    ),
     "wallpaperPages": MessageLookupByLibrary.simpleMessage(
       "Область применения",
     ),
@@ -2974,8 +2978,17 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "wallpaperRemove": MessageLookupByLibrary.simpleMessage("Удалить обои"),
     "wallpaperSaturation": MessageLookupByLibrary.simpleMessage("Насыщенность"),
+    "wallpaperSeparate": MessageLookupByLibrary.simpleMessage(
+      "Настройки для каждого изображения",
+    ),
+    "wallpaperSeparateDesc": MessageLookupByLibrary.simpleMessage(
+      "Каждые обои запоминают свои эффекты и настройки",
+    ),
     "wallpaperSettingPages": MessageLookupByLibrary.simpleMessage(
       "Настройки приложения",
+    ),
+    "wallpaperShownPages": MessageLookupByLibrary.simpleMessage(
+      "Где показывать",
     ),
     "wallpaperSidebar": MessageLookupByLibrary.simpleMessage("Боковая панель"),
     "wallpaperSidebarCard": MessageLookupByLibrary.simpleMessage(

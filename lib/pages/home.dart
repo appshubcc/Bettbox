@@ -107,6 +107,16 @@ class _HomePageState extends State<HomePage> {
                     );
                   },
                 );
+          final tab =
+              wallpaperTabs[navigationItems
+                  .elementAtOrNull(currentIndex)
+                  ?.label];
+          final isTabShown = ref.watch(
+            themeSettingProvider.select(
+              (state) =>
+                  tab == null || !state.wallpaper.hiddenPages.contains(tab),
+            ),
+          );
           if (child == null) {
             return const SizedBox();
           }
@@ -161,7 +171,12 @@ class _HomePageState extends State<HomePage> {
                     left: 0,
                     right: 0,
                     bottom: 0,
-                    child: RepaintBoundary(child: navBar),
+                    child: RepaintBoundary(
+                      child: WallpaperGate(
+                        isEnabled: isTabShown,
+                        child: navBar,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -383,9 +398,7 @@ class _NavigationPageState extends ConsumerState<_NavigationPage>
   Widget _buildView(BuildContext context) {
     final view = widget.item.builder(context);
     if (!isWallpaperSupported) return view;
-    return wallpaperPages.contains(widget.item.label)
-        ? WallpaperScope(child: view)
-        : WallpaperPanel(child: view);
+    return WallpaperPanel(page: wallpaperTabs[widget.item.label], child: view);
   }
 
   @override

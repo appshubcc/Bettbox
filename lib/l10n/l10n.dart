@@ -12280,15 +12280,20 @@ class AppLocalizations {
     );
   }
 
-  /// `Wallpaper`
+  /// `Custom background`
   String get wallpaper {
-    return Intl.message('Wallpaper', name: 'wallpaper', desc: '', args: []);
+    return Intl.message(
+      'Custom background',
+      name: 'wallpaper',
+      desc: '',
+      args: [],
+    );
   }
 
-  /// `Background image for the app`
+  /// `Customize the app's background and wallpaper`
   String get wallpaperDesc {
     return Intl.message(
-      'Background image for the app',
+      'Customize the app\'s background and wallpaper',
       name: 'wallpaperDesc',
       desc: '',
       args: [],
@@ -12315,21 +12320,66 @@ class AppLocalizations {
     );
   }
 
-  /// `Change image`
-  String get wallpaperChange {
-    return Intl.message(
-      'Change image',
-      name: 'wallpaperChange',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Remove wallpaper`
   String get wallpaperRemove {
     return Intl.message(
       'Remove wallpaper',
       name: 'wallpaperRemove',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Images`
+  String get wallpaperImages {
+    return Intl.message('Images', name: 'wallpaperImages', desc: '', args: []);
+  }
+
+  /// `Tap to switch, long press to delete`
+  String get wallpaperImagesTip {
+    return Intl.message(
+      'Tap to switch, long press to delete',
+      name: 'wallpaperImagesTip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Click to switch, right-click to delete`
+  String get wallpaperImagesTipDesktop {
+    return Intl.message(
+      'Click to switch, right-click to delete',
+      name: 'wallpaperImagesTipDesktop',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Delete this image?`
+  String get wallpaperForget {
+    return Intl.message(
+      'Delete this image?',
+      name: 'wallpaperForget',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Per-image settings`
+  String get wallpaperSeparate {
+    return Intl.message(
+      'Per-image settings',
+      name: 'wallpaperSeparate',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Each wallpaper remembers its own effect and adjustments`
+  String get wallpaperSeparateDesc {
+    return Intl.message(
+      'Each wallpaper remembers its own effect and adjustments',
+      name: 'wallpaperSeparateDesc',
       desc: '',
       args: [],
     );
@@ -12550,11 +12600,11 @@ class AppLocalizations {
     );
   }
 
-  /// `More pages`
-  String get wallpaperOtherPages {
+  /// `Shown on`
+  String get wallpaperShownPages {
     return Intl.message(
-      'More pages',
-      name: 'wallpaperOtherPages',
+      'Shown on',
+      name: 'wallpaperShownPages',
       desc: '',
       args: [],
     );

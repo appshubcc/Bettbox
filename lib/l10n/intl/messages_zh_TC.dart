@@ -2108,12 +2108,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "wallpaperFocus": MessageLookupByLibrary.simpleMessage("取景"),
     "wallpaperFocusDesc": MessageLookupByLibrary.simpleMessage("拖曳選框調整取景"),
     "wallpaperFollow": MessageLookupByLibrary.simpleMessage("跟隨卡片"),
-    "wallpaperForget": MessageLookupByLibrary.simpleMessage("確定刪除這張圖片嗎？"),
+    "wallpaperGallery": MessageLookupByLibrary.simpleMessage("圖庫"),
     "wallpaperImages": MessageLookupByLibrary.simpleMessage("圖片"),
-    "wallpaperImagesTip": MessageLookupByLibrary.simpleMessage("點按切換，長按刪除"),
-    "wallpaperImagesTipDesktop": MessageLookupByLibrary.simpleMessage(
-      "點擊切換，右鍵刪除",
-    ),
     "wallpaperLegible": MessageLookupByLibrary.simpleMessage("自適應底色"),
     "wallpaperLegibleDesc": MessageLookupByLibrary.simpleMessage(
       "根據桌布顏色自動調整底色",
@@ -2127,10 +2123,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "wallpaperProfilePages": MessageLookupByLibrary.simpleMessage("配置頁子頁面"),
     "wallpaperProxyPages": MessageLookupByLibrary.simpleMessage("代理頁子頁面"),
     "wallpaperRemove": MessageLookupByLibrary.simpleMessage("移除桌布"),
-    "wallpaperSaturation": MessageLookupByLibrary.simpleMessage("飽和度"),
     "wallpaperSeparate": MessageLookupByLibrary.simpleMessage("獨立儲存個性設定"),
     "wallpaperSeparateDesc": MessageLookupByLibrary.simpleMessage(
-      "每張桌布單獨記住自己的效果與調整",
+      "單獨記憶每張桌布的調整與效果",
     ),
     "wallpaperSettingPages": MessageLookupByLibrary.simpleMessage("應用程式設定"),
     "wallpaperShownPages": MessageLookupByLibrary.simpleMessage("顯示頁面"),

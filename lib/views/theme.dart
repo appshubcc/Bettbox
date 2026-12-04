@@ -509,39 +509,18 @@ class _TextScaleFactorItem extends ConsumerWidget {
                   status: !enable,
                   child: ActivateBox(
                     active: enable,
-                    child: SliderTheme(
-                      data: SliderThemeData(
-                        trackHeight: 4,
-                        activeTrackColor: colorScheme.primary,
-                        inactiveTrackColor: colorScheme.primary.withValues(
-                          alpha: 0.2,
-                        ),
-                        thumbColor: colorScheme.primary,
-                        overlayShape: SliderComponentShape.noOverlay,
-                        thumbShape: const RoundSliderThumbShape(
-                          enabledThumbRadius: 10,
-                          elevation: 0,
-                          pressedElevation: 0,
-                        ),
-                        tickMarkShape: SliderTickMarkShape.noTickMark,
-                        trackShape: const RoundedRectSliderTrackShape(),
-                      ),
-                      child: Slider(
-                        padding: EdgeInsets.zero,
-                        min: minTextScale,
-                        max: maxTextScale,
-                        divisions: ((maxTextScale - minTextScale) / 0.05)
-                            .round(),
-                        value: scale,
-                        onChanged: (value) {
-                          ref
-                              .read(themeSettingProvider.notifier)
-                              .updateState(
-                                (state) =>
-                                    state.copyWith.textScale(scale: value),
-                              );
-                        },
-                      ),
+                    child: CommonSlider(
+                      min: minTextScale,
+                      max: maxTextScale,
+                      divisions: ((maxTextScale - minTextScale) / 0.05).round(),
+                      value: scale,
+                      onChanged: (value) {
+                        ref
+                            .read(themeSettingProvider.notifier)
+                            .updateState(
+                              (state) => state.copyWith.textScale(scale: value),
+                            );
+                      },
                     ),
                   ),
                 ),

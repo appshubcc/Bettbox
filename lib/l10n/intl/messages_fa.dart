@@ -2858,16 +2858,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "برای تنظیم کادر، قاب را بکشید",
     ),
     "wallpaperFollow": MessageLookupByLibrary.simpleMessage("مانند کارت‌ها"),
-    "wallpaperForget": MessageLookupByLibrary.simpleMessage(
-      "این تصویر حذف شود؟",
-    ),
+    "wallpaperGallery": MessageLookupByLibrary.simpleMessage("گالری"),
     "wallpaperImages": MessageLookupByLibrary.simpleMessage("تصویرها"),
-    "wallpaperImagesTip": MessageLookupByLibrary.simpleMessage(
-      "برای تغییر ضربه بزنید، برای حذف نگه دارید",
-    ),
-    "wallpaperImagesTipDesktop": MessageLookupByLibrary.simpleMessage(
-      "برای تغییر کلیک کنید، برای حذف کلیک راست کنید",
-    ),
     "wallpaperLegible": MessageLookupByLibrary.simpleMessage("زمینهٔ تطبیقی"),
     "wallpaperLegibleDesc": MessageLookupByLibrary.simpleMessage(
       "زمینه را بر اساس رنگ کاغذدیواری تنظیم می‌کند",
@@ -2887,12 +2879,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "زیرصفحه‌های پروکسی‌ها",
     ),
     "wallpaperRemove": MessageLookupByLibrary.simpleMessage("حذف کاغذدیواری"),
-    "wallpaperSaturation": MessageLookupByLibrary.simpleMessage("اشباع رنگ"),
     "wallpaperSeparate": MessageLookupByLibrary.simpleMessage(
       "ذخیرهٔ جداگانهٔ تنظیمات",
     ),
     "wallpaperSeparateDesc": MessageLookupByLibrary.simpleMessage(
-      "هر کاغذدیواری جلوه و تنظیمات خودش را به خاطر می‌سپارد",
+      "تنظیمات و جلوهٔ هر کاغذدیواری جداگانه به خاطر سپرده می‌شود",
     ),
     "wallpaperSettingPages": MessageLookupByLibrary.simpleMessage(
       "تنظیمات برنامه",

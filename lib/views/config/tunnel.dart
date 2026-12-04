@@ -244,9 +244,11 @@ class TunnelListView extends ConsumerWidget {
                 children: [const TunnelListWidget()],
               ),
             ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _showTunnelDialog(context, ref, tunnels),
-        child: const AppIcon(Icons.add),
+      floatingActionButton: WallpaperFab(
+        child: FloatingActionButton(
+          onPressed: () => _showTunnelDialog(context, ref, tunnels),
+          child: const AppIcon(Icons.add),
+        ),
       ),
     );
   }

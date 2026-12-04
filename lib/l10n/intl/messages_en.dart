@@ -2816,16 +2816,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Drag the frame to adjust framing",
     ),
     "wallpaperFollow": MessageLookupByLibrary.simpleMessage("Same as cards"),
-    "wallpaperForget": MessageLookupByLibrary.simpleMessage(
-      "Delete this image?",
-    ),
+    "wallpaperGallery": MessageLookupByLibrary.simpleMessage("Gallery"),
     "wallpaperImages": MessageLookupByLibrary.simpleMessage("Images"),
-    "wallpaperImagesTip": MessageLookupByLibrary.simpleMessage(
-      "Tap to switch, long press to delete",
-    ),
-    "wallpaperImagesTipDesktop": MessageLookupByLibrary.simpleMessage(
-      "Click to switch, right-click to delete",
-    ),
     "wallpaperLegible": MessageLookupByLibrary.simpleMessage(
       "Adaptive backing",
     ),
@@ -2847,12 +2839,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "Proxies subpages",
     ),
     "wallpaperRemove": MessageLookupByLibrary.simpleMessage("Remove wallpaper"),
-    "wallpaperSaturation": MessageLookupByLibrary.simpleMessage("Saturation"),
     "wallpaperSeparate": MessageLookupByLibrary.simpleMessage(
       "Per-image settings",
     ),
     "wallpaperSeparateDesc": MessageLookupByLibrary.simpleMessage(
-      "Each wallpaper remembers its own effect and adjustments",
+      "Remember adjustments and effect for each wallpaper",
     ),
     "wallpaperSettingPages": MessageLookupByLibrary.simpleMessage(
       "App settings",

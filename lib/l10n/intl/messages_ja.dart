@@ -2377,14 +2377,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "wallpaperFocus": MessageLookupByLibrary.simpleMessage("構図"),
     "wallpaperFocusDesc": MessageLookupByLibrary.simpleMessage("枠をドラッグして構図を調整"),
     "wallpaperFollow": MessageLookupByLibrary.simpleMessage("カードと同じ"),
-    "wallpaperForget": MessageLookupByLibrary.simpleMessage("この画像を削除しますか？"),
+    "wallpaperGallery": MessageLookupByLibrary.simpleMessage("ギャラリー"),
     "wallpaperImages": MessageLookupByLibrary.simpleMessage("画像"),
-    "wallpaperImagesTip": MessageLookupByLibrary.simpleMessage(
-      "タップで切り替え、長押しで削除",
-    ),
-    "wallpaperImagesTipDesktop": MessageLookupByLibrary.simpleMessage(
-      "クリックで切り替え、右クリックで削除",
-    ),
     "wallpaperLegible": MessageLookupByLibrary.simpleMessage("背景色の自動調整"),
     "wallpaperLegibleDesc": MessageLookupByLibrary.simpleMessage(
       "壁紙の色に応じて背景色を自動調整します",
@@ -2398,10 +2392,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "wallpaperProfilePages": MessageLookupByLibrary.simpleMessage("サブスクのサブページ"),
     "wallpaperProxyPages": MessageLookupByLibrary.simpleMessage("プロキシのサブページ"),
     "wallpaperRemove": MessageLookupByLibrary.simpleMessage("壁紙を削除"),
-    "wallpaperSaturation": MessageLookupByLibrary.simpleMessage("彩度"),
     "wallpaperSeparate": MessageLookupByLibrary.simpleMessage("画像ごとに設定を保存"),
     "wallpaperSeparateDesc": MessageLookupByLibrary.simpleMessage(
-      "壁紙ごとに効果と調整を記憶します",
+      "壁紙ごとに調整と効果を個別に記憶します",
     ),
     "wallpaperSettingPages": MessageLookupByLibrary.simpleMessage("アプリ設定"),
     "wallpaperShownPages": MessageLookupByLibrary.simpleMessage("表示するページ"),

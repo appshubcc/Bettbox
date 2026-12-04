@@ -34,9 +34,33 @@ class WallpaperScope extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final opacity = ref.watch(
-      wallpaperProvider.select((state) => state?.opacity),
+      wallpaperProvider.select((state) => isEnabled ? state?.opacity : null),
     );
-    return _WallpaperOpacity(opacity: isEnabled ? opacity : null, child: child);
+    final colorScheme = context.colorScheme;
+    final fabTheme = Theme.of(context).floatingActionButtonTheme;
+    return _WallpaperOpacity(
+      opacity: opacity,
+      child: FloatingActionButtonTheme(
+        data: opacity == null || opacity == 1
+            ? fabTheme
+            : fabTheme.copyWith(
+                backgroundColor: colorScheme.cardColor.withValues(
+                  alpha: opacity,
+                ),
+                foregroundColor: colorScheme.primary,
+                elevation: 0,
+                focusElevation: 0,
+                hoverElevation: 0,
+                highlightElevation: 0,
+                disabledElevation: 0,
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.circular(wallpaperFabRadius),
+                  side: borderSideOf(colorScheme),
+                ),
+              ),
+        child: child,
+      ),
+    );
   }
 }
 
@@ -141,9 +165,10 @@ class _WallpaperBackdropState extends ConsumerState<WallpaperBackdrop> {
   @override
   Widget build(BuildContext context) {
     final frame = _frame;
+    final parent = widget.isEnabled ? null : _WallpaperSurface.of(context);
     return _WallpaperSurface(
-      frame: frame,
-      box: _findBox,
+      frame: frame ?? parent?.frame,
+      box: parent?.box ?? _findBox,
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -177,6 +202,20 @@ class WallpaperGate extends StatelessWidget {
       frame: isEnabled ? surface?.frame : null,
       box: surface?.box ?? () => null,
       child: child,
+    );
+  }
+}
+
+class WallpaperFab extends StatelessWidget {
+  final Widget child;
+
+  const WallpaperFab({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return WallpaperGate(
+      isEnabled: WallpaperScope.translucencyOf(context) != null,
+      child: WallpaperPatch(radius: wallpaperFabRadius, child: child),
     );
   }
 }

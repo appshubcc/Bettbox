@@ -381,12 +381,14 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
             ? getFloatingBottomBarFABReserveHeight(context)
             : 0,
       ),
-      child: FloatingActionButton.extended(
-        heroTag: null,
-        onPressed: _showNodes ? _handleShowAddNode : _handleShowAddExtendPage,
-        icon: const AppIcon(Icons.add),
-        label: Text(
-          _showNodes ? appLocalizations.addNode : appLocalizations.addProfile,
+      child: WallpaperFab(
+        child: FloatingActionButton.extended(
+          heroTag: null,
+          onPressed: _showNodes ? _handleShowAddNode : _handleShowAddExtendPage,
+          icon: const AppIcon(Icons.add),
+          label: Text(
+            _showNodes ? appLocalizations.addNode : appLocalizations.addProfile,
+          ),
         ),
       ),
     );

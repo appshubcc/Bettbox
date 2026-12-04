@@ -2942,16 +2942,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Перетащите рамку, чтобы выбрать кадр",
     ),
     "wallpaperFollow": MessageLookupByLibrary.simpleMessage("Как у карточек"),
-    "wallpaperForget": MessageLookupByLibrary.simpleMessage(
-      "Удалить это изображение?",
-    ),
+    "wallpaperGallery": MessageLookupByLibrary.simpleMessage("Галерея"),
     "wallpaperImages": MessageLookupByLibrary.simpleMessage("Изображения"),
-    "wallpaperImagesTip": MessageLookupByLibrary.simpleMessage(
-      "Нажмите, чтобы выбрать; удерживайте, чтобы удалить",
-    ),
-    "wallpaperImagesTipDesktop": MessageLookupByLibrary.simpleMessage(
-      "Щёлкните, чтобы выбрать; правый щелчок — удалить",
-    ),
     "wallpaperLegible": MessageLookupByLibrary.simpleMessage(
       "Адаптивная подложка",
     ),
@@ -2977,12 +2969,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "Подстраницы прокси",
     ),
     "wallpaperRemove": MessageLookupByLibrary.simpleMessage("Удалить обои"),
-    "wallpaperSaturation": MessageLookupByLibrary.simpleMessage("Насыщенность"),
     "wallpaperSeparate": MessageLookupByLibrary.simpleMessage(
       "Настройки для каждого изображения",
     ),
     "wallpaperSeparateDesc": MessageLookupByLibrary.simpleMessage(
-      "Каждые обои запоминают свои эффекты и настройки",
+      "Запоминать настройки и эффект для каждых обоев",
     ),
     "wallpaperSettingPages": MessageLookupByLibrary.simpleMessage(
       "Настройки приложения",

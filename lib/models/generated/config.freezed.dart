@@ -2362,7 +2362,7 @@ as double,
 /// @nodoc
 mixin _$WallpaperProps {
 
- String? get file;@JsonKey(unknownEnumValue: WallpaperEffect.clear) WallpaperEffect get effect; double? get fade; double? get blur; double? get saturation; double? get title; double? get opacity; double? get sidebar;@JsonKey(unknownEnumValue: WallpaperSidebar.card) WallpaperSidebar get sidebarStyle; double? get navBar; double? get veil; bool get legible;@JsonKey(unknownEnumValue: WallpaperPage.editor) Set<WallpaperPage> get hiddenPages; double get focusX; double get focusY; bool get separate; List<WallpaperProps> get history;
+ String? get file;@JsonKey(unknownEnumValue: WallpaperEffect.top) WallpaperEffect get effect; double? get fade; double? get blur; double? get title; double? get opacity; double? get sidebar;@JsonKey(unknownEnumValue: WallpaperSidebar.card) WallpaperSidebar get sidebarStyle; double? get navBar; double? get veil; bool get legible;@JsonKey(unknownEnumValue: WallpaperPage.editor) Set<WallpaperPage> get hiddenPages; double get focusX; double get focusY; bool get separate; List<WallpaperProps> get history;
 /// Create a copy of WallpaperProps
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2376,20 +2376,20 @@ $WallpaperPropsCopyWith<WallpaperProps> get copyWith => _$WallpaperPropsCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as WallpaperProps;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WallpaperProps&&(identical(other.file, _this.file) || other.file == _this.file)&&(identical(other.effect, _this.effect) || other.effect == _this.effect)&&(identical(other.fade, _this.fade) || other.fade == _this.fade)&&(identical(other.blur, _this.blur) || other.blur == _this.blur)&&(identical(other.saturation, _this.saturation) || other.saturation == _this.saturation)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.opacity, _this.opacity) || other.opacity == _this.opacity)&&(identical(other.sidebar, _this.sidebar) || other.sidebar == _this.sidebar)&&(identical(other.sidebarStyle, _this.sidebarStyle) || other.sidebarStyle == _this.sidebarStyle)&&(identical(other.navBar, _this.navBar) || other.navBar == _this.navBar)&&(identical(other.veil, _this.veil) || other.veil == _this.veil)&&(identical(other.legible, _this.legible) || other.legible == _this.legible)&&const DeepCollectionEquality().equals(other.hiddenPages, _this.hiddenPages)&&(identical(other.focusX, _this.focusX) || other.focusX == _this.focusX)&&(identical(other.focusY, _this.focusY) || other.focusY == _this.focusY)&&(identical(other.separate, _this.separate) || other.separate == _this.separate)&&const DeepCollectionEquality().equals(other.history, _this.history));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is WallpaperProps&&(identical(other.file, _this.file) || other.file == _this.file)&&(identical(other.effect, _this.effect) || other.effect == _this.effect)&&(identical(other.fade, _this.fade) || other.fade == _this.fade)&&(identical(other.blur, _this.blur) || other.blur == _this.blur)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.opacity, _this.opacity) || other.opacity == _this.opacity)&&(identical(other.sidebar, _this.sidebar) || other.sidebar == _this.sidebar)&&(identical(other.sidebarStyle, _this.sidebarStyle) || other.sidebarStyle == _this.sidebarStyle)&&(identical(other.navBar, _this.navBar) || other.navBar == _this.navBar)&&(identical(other.veil, _this.veil) || other.veil == _this.veil)&&(identical(other.legible, _this.legible) || other.legible == _this.legible)&&const DeepCollectionEquality().equals(other.hiddenPages, _this.hiddenPages)&&(identical(other.focusX, _this.focusX) || other.focusX == _this.focusX)&&(identical(other.focusY, _this.focusY) || other.focusY == _this.focusY)&&(identical(other.separate, _this.separate) || other.separate == _this.separate)&&const DeepCollectionEquality().equals(other.history, _this.history));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as WallpaperProps;
-  return Object.hash(runtimeType,_this.file,_this.effect,_this.fade,_this.blur,_this.saturation,_this.title,_this.opacity,_this.sidebar,_this.sidebarStyle,_this.navBar,_this.veil,_this.legible,const DeepCollectionEquality().hash(_this.hiddenPages),_this.focusX,_this.focusY,_this.separate,const DeepCollectionEquality().hash(_this.history));
+  return Object.hash(runtimeType,_this.file,_this.effect,_this.fade,_this.blur,_this.title,_this.opacity,_this.sidebar,_this.sidebarStyle,_this.navBar,_this.veil,_this.legible,const DeepCollectionEquality().hash(_this.hiddenPages),_this.focusX,_this.focusY,_this.separate,const DeepCollectionEquality().hash(_this.history));
 }
 
 @override
 String toString() {
   final _this = this as WallpaperProps;
-  return 'WallpaperProps(file: ${_this.file}, effect: ${_this.effect}, fade: ${_this.fade}, blur: ${_this.blur}, saturation: ${_this.saturation}, title: ${_this.title}, opacity: ${_this.opacity}, sidebar: ${_this.sidebar}, sidebarStyle: ${_this.sidebarStyle}, navBar: ${_this.navBar}, veil: ${_this.veil}, legible: ${_this.legible}, hiddenPages: ${_this.hiddenPages}, focusX: ${_this.focusX}, focusY: ${_this.focusY}, separate: ${_this.separate}, history: ${_this.history})';
+  return 'WallpaperProps(file: ${_this.file}, effect: ${_this.effect}, fade: ${_this.fade}, blur: ${_this.blur}, title: ${_this.title}, opacity: ${_this.opacity}, sidebar: ${_this.sidebar}, sidebarStyle: ${_this.sidebarStyle}, navBar: ${_this.navBar}, veil: ${_this.veil}, legible: ${_this.legible}, hiddenPages: ${_this.hiddenPages}, focusX: ${_this.focusX}, focusY: ${_this.focusY}, separate: ${_this.separate}, history: ${_this.history})';
 }
 
 
@@ -2400,7 +2400,7 @@ abstract mixin class $WallpaperPropsCopyWith<$Res>  {
   factory $WallpaperPropsCopyWith(WallpaperProps value, $Res Function(WallpaperProps) _then) = _$WallpaperPropsCopyWithImpl;
 @useResult
 $Res call({
- String? file,@JsonKey(unknownEnumValue: WallpaperEffect.clear) WallpaperEffect effect, double? fade, double? blur, double? saturation, double? title, double? opacity, double? sidebar,@JsonKey(unknownEnumValue: WallpaperSidebar.card) WallpaperSidebar sidebarStyle, double? navBar, double? veil, bool legible,@JsonKey(unknownEnumValue: WallpaperPage.editor) Set<WallpaperPage> hiddenPages, double focusX, double focusY, bool separate, List<WallpaperProps> history
+ String? file,@JsonKey(unknownEnumValue: WallpaperEffect.top) WallpaperEffect effect, double? fade, double? blur, double? title, double? opacity, double? sidebar,@JsonKey(unknownEnumValue: WallpaperSidebar.card) WallpaperSidebar sidebarStyle, double? navBar, double? veil, bool legible,@JsonKey(unknownEnumValue: WallpaperPage.editor) Set<WallpaperPage> hiddenPages, double focusX, double focusY, bool separate, List<WallpaperProps> history
 });
 
 
@@ -2417,13 +2417,12 @@ class _$WallpaperPropsCopyWithImpl<$Res>
 
 /// Create a copy of WallpaperProps
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? file = freezed,Object? effect = null,Object? fade = freezed,Object? blur = freezed,Object? saturation = freezed,Object? title = freezed,Object? opacity = freezed,Object? sidebar = freezed,Object? sidebarStyle = null,Object? navBar = freezed,Object? veil = freezed,Object? legible = null,Object? hiddenPages = null,Object? focusX = null,Object? focusY = null,Object? separate = null,Object? history = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? file = freezed,Object? effect = null,Object? fade = freezed,Object? blur = freezed,Object? title = freezed,Object? opacity = freezed,Object? sidebar = freezed,Object? sidebarStyle = null,Object? navBar = freezed,Object? veil = freezed,Object? legible = null,Object? hiddenPages = null,Object? focusX = null,Object? focusY = null,Object? separate = null,Object? history = null,}) {
   return _then(WallpaperProps(
 file: freezed == file ? _self.file : file // ignore: cast_nullable_to_non_nullable
 as String?,effect: null == effect ? _self.effect : effect // ignore: cast_nullable_to_non_nullable
 as WallpaperEffect,fade: freezed == fade ? _self.fade : fade // ignore: cast_nullable_to_non_nullable
 as double?,blur: freezed == blur ? _self.blur : blur // ignore: cast_nullable_to_non_nullable
-as double?,saturation: freezed == saturation ? _self.saturation : saturation // ignore: cast_nullable_to_non_nullable
 as double?,title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as double?,opacity: freezed == opacity ? _self.opacity : opacity // ignore: cast_nullable_to_non_nullable
 as double?,sidebar: freezed == sidebar ? _self.sidebar : sidebar // ignore: cast_nullable_to_non_nullable
@@ -2521,10 +2520,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? file, @JsonKey(unknownEnumValue: WallpaperEffect.clear)  WallpaperEffect effect,  double? fade,  double? blur,  double? saturation,  double? title,  double? opacity,  double? sidebar, @JsonKey(unknownEnumValue: WallpaperSidebar.card)  WallpaperSidebar sidebarStyle,  double? navBar,  double? veil,  bool legible, @JsonKey(unknownEnumValue: WallpaperPage.editor)  Set<WallpaperPage> hiddenPages,  double focusX,  double focusY,  bool separate,  List<WallpaperProps> history)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? file, @JsonKey(unknownEnumValue: WallpaperEffect.top)  WallpaperEffect effect,  double? fade,  double? blur,  double? title,  double? opacity,  double? sidebar, @JsonKey(unknownEnumValue: WallpaperSidebar.card)  WallpaperSidebar sidebarStyle,  double? navBar,  double? veil,  bool legible, @JsonKey(unknownEnumValue: WallpaperPage.editor)  Set<WallpaperPage> hiddenPages,  double focusX,  double focusY,  bool separate,  List<WallpaperProps> history)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _WallpaperProps() when $default != null:
-return $default(_that.file,_that.effect,_that.fade,_that.blur,_that.saturation,_that.title,_that.opacity,_that.sidebar,_that.sidebarStyle,_that.navBar,_that.veil,_that.legible,_that.hiddenPages,_that.focusX,_that.focusY,_that.separate,_that.history);case _:
+return $default(_that.file,_that.effect,_that.fade,_that.blur,_that.title,_that.opacity,_that.sidebar,_that.sidebarStyle,_that.navBar,_that.veil,_that.legible,_that.hiddenPages,_that.focusX,_that.focusY,_that.separate,_that.history);case _:
   return orElse();
 
 }
@@ -2542,10 +2541,10 @@ return $default(_that.file,_that.effect,_that.fade,_that.blur,_that.saturation,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? file, @JsonKey(unknownEnumValue: WallpaperEffect.clear)  WallpaperEffect effect,  double? fade,  double? blur,  double? saturation,  double? title,  double? opacity,  double? sidebar, @JsonKey(unknownEnumValue: WallpaperSidebar.card)  WallpaperSidebar sidebarStyle,  double? navBar,  double? veil,  bool legible, @JsonKey(unknownEnumValue: WallpaperPage.editor)  Set<WallpaperPage> hiddenPages,  double focusX,  double focusY,  bool separate,  List<WallpaperProps> history)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? file, @JsonKey(unknownEnumValue: WallpaperEffect.top)  WallpaperEffect effect,  double? fade,  double? blur,  double? title,  double? opacity,  double? sidebar, @JsonKey(unknownEnumValue: WallpaperSidebar.card)  WallpaperSidebar sidebarStyle,  double? navBar,  double? veil,  bool legible, @JsonKey(unknownEnumValue: WallpaperPage.editor)  Set<WallpaperPage> hiddenPages,  double focusX,  double focusY,  bool separate,  List<WallpaperProps> history)  $default,) {final _that = this;
 switch (_that) {
 case _WallpaperProps():
-return $default(_that.file,_that.effect,_that.fade,_that.blur,_that.saturation,_that.title,_that.opacity,_that.sidebar,_that.sidebarStyle,_that.navBar,_that.veil,_that.legible,_that.hiddenPages,_that.focusX,_that.focusY,_that.separate,_that.history);case _:
+return $default(_that.file,_that.effect,_that.fade,_that.blur,_that.title,_that.opacity,_that.sidebar,_that.sidebarStyle,_that.navBar,_that.veil,_that.legible,_that.hiddenPages,_that.focusX,_that.focusY,_that.separate,_that.history);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -2562,10 +2561,10 @@ return $default(_that.file,_that.effect,_that.fade,_that.blur,_that.saturation,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? file, @JsonKey(unknownEnumValue: WallpaperEffect.clear)  WallpaperEffect effect,  double? fade,  double? blur,  double? saturation,  double? title,  double? opacity,  double? sidebar, @JsonKey(unknownEnumValue: WallpaperSidebar.card)  WallpaperSidebar sidebarStyle,  double? navBar,  double? veil,  bool legible, @JsonKey(unknownEnumValue: WallpaperPage.editor)  Set<WallpaperPage> hiddenPages,  double focusX,  double focusY,  bool separate,  List<WallpaperProps> history)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? file, @JsonKey(unknownEnumValue: WallpaperEffect.top)  WallpaperEffect effect,  double? fade,  double? blur,  double? title,  double? opacity,  double? sidebar, @JsonKey(unknownEnumValue: WallpaperSidebar.card)  WallpaperSidebar sidebarStyle,  double? navBar,  double? veil,  bool legible, @JsonKey(unknownEnumValue: WallpaperPage.editor)  Set<WallpaperPage> hiddenPages,  double focusX,  double focusY,  bool separate,  List<WallpaperProps> history)?  $default,) {final _that = this;
 switch (_that) {
 case _WallpaperProps() when $default != null:
-return $default(_that.file,_that.effect,_that.fade,_that.blur,_that.saturation,_that.title,_that.opacity,_that.sidebar,_that.sidebarStyle,_that.navBar,_that.veil,_that.legible,_that.hiddenPages,_that.focusX,_that.focusY,_that.separate,_that.history);case _:
+return $default(_that.file,_that.effect,_that.fade,_that.blur,_that.title,_that.opacity,_that.sidebar,_that.sidebarStyle,_that.navBar,_that.veil,_that.legible,_that.hiddenPages,_that.focusX,_that.focusY,_that.separate,_that.history);case _:
   return null;
 
 }
@@ -2577,14 +2576,13 @@ return $default(_that.file,_that.effect,_that.fade,_that.blur,_that.saturation,_
 @JsonSerializable()
 
 class _WallpaperProps implements WallpaperProps {
-  const _WallpaperProps({this.file, @JsonKey(unknownEnumValue: WallpaperEffect.clear) this.effect = WallpaperEffect.clear, this.fade, this.blur, this.saturation, this.title, this.opacity, this.sidebar, @JsonKey(unknownEnumValue: WallpaperSidebar.card) this.sidebarStyle = WallpaperSidebar.card, this.navBar, this.veil, this.legible = true, @JsonKey(unknownEnumValue: WallpaperPage.editor)  Set<WallpaperPage> hiddenPages = const {WallpaperPage.editor}, this.focusX = 0.5, this.focusY = 0.5, this.separate = false,  List<WallpaperProps> history = const []}): _hiddenPages = hiddenPages,_history = history;
+  const _WallpaperProps({this.file, @JsonKey(unknownEnumValue: WallpaperEffect.top) this.effect = WallpaperEffect.top, this.fade, this.blur, this.title, this.opacity, this.sidebar, @JsonKey(unknownEnumValue: WallpaperSidebar.card) this.sidebarStyle = WallpaperSidebar.card, this.navBar, this.veil, this.legible = true, @JsonKey(unknownEnumValue: WallpaperPage.editor)  Set<WallpaperPage> hiddenPages = const {WallpaperPage.editor}, this.focusX = 0.5, this.focusY = 0.5, this.separate = false,  List<WallpaperProps> history = const []}): _hiddenPages = hiddenPages,_history = history;
   factory _WallpaperProps.fromJson(Map<String, dynamic> json) => _$WallpaperPropsFromJson(json);
 
 @override final  String? file;
-@override@JsonKey(unknownEnumValue: WallpaperEffect.clear) final  WallpaperEffect effect;
+@override@JsonKey(unknownEnumValue: WallpaperEffect.top) final  WallpaperEffect effect;
 @override final  double? fade;
 @override final  double? blur;
-@override final  double? saturation;
 @override final  double? title;
 @override final  double? opacity;
 @override final  double? sidebar;
@@ -2623,18 +2621,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _WallpaperProps&&(identical(other.file, file) || other.file == file)&&(identical(other.effect, effect) || other.effect == effect)&&(identical(other.fade, fade) || other.fade == fade)&&(identical(other.blur, blur) || other.blur == blur)&&(identical(other.saturation, saturation) || other.saturation == saturation)&&(identical(other.title, title) || other.title == title)&&(identical(other.opacity, opacity) || other.opacity == opacity)&&(identical(other.sidebar, sidebar) || other.sidebar == sidebar)&&(identical(other.sidebarStyle, sidebarStyle) || other.sidebarStyle == sidebarStyle)&&(identical(other.navBar, navBar) || other.navBar == navBar)&&(identical(other.veil, veil) || other.veil == veil)&&(identical(other.legible, legible) || other.legible == legible)&&const DeepCollectionEquality().equals(other.hiddenPages, _hiddenPages)&&(identical(other.focusX, focusX) || other.focusX == focusX)&&(identical(other.focusY, focusY) || other.focusY == focusY)&&(identical(other.separate, separate) || other.separate == separate)&&const DeepCollectionEquality().equals(other.history, _history));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _WallpaperProps&&(identical(other.file, file) || other.file == file)&&(identical(other.effect, effect) || other.effect == effect)&&(identical(other.fade, fade) || other.fade == fade)&&(identical(other.blur, blur) || other.blur == blur)&&(identical(other.title, title) || other.title == title)&&(identical(other.opacity, opacity) || other.opacity == opacity)&&(identical(other.sidebar, sidebar) || other.sidebar == sidebar)&&(identical(other.sidebarStyle, sidebarStyle) || other.sidebarStyle == sidebarStyle)&&(identical(other.navBar, navBar) || other.navBar == navBar)&&(identical(other.veil, veil) || other.veil == veil)&&(identical(other.legible, legible) || other.legible == legible)&&const DeepCollectionEquality().equals(other.hiddenPages, _hiddenPages)&&(identical(other.focusX, focusX) || other.focusX == focusX)&&(identical(other.focusY, focusY) || other.focusY == focusY)&&(identical(other.separate, separate) || other.separate == separate)&&const DeepCollectionEquality().equals(other.history, _history));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,file,effect,fade,blur,saturation,title,opacity,sidebar,sidebarStyle,navBar,veil,legible,const DeepCollectionEquality().hash(_hiddenPages),focusX,focusY,separate,const DeepCollectionEquality().hash(_history));
+    return Object.hash(runtimeType,file,effect,fade,blur,title,opacity,sidebar,sidebarStyle,navBar,veil,legible,const DeepCollectionEquality().hash(_hiddenPages),focusX,focusY,separate,const DeepCollectionEquality().hash(_history));
 }
 
 @override
 String toString() {
-    return 'WallpaperProps(file: $file, effect: $effect, fade: $fade, blur: $blur, saturation: $saturation, title: $title, opacity: $opacity, sidebar: $sidebar, sidebarStyle: $sidebarStyle, navBar: $navBar, veil: $veil, legible: $legible, hiddenPages: $hiddenPages, focusX: $focusX, focusY: $focusY, separate: $separate, history: $history)';
+    return 'WallpaperProps(file: $file, effect: $effect, fade: $fade, blur: $blur, title: $title, opacity: $opacity, sidebar: $sidebar, sidebarStyle: $sidebarStyle, navBar: $navBar, veil: $veil, legible: $legible, hiddenPages: $hiddenPages, focusX: $focusX, focusY: $focusY, separate: $separate, history: $history)';
 }
 
 
@@ -2645,7 +2643,7 @@ abstract mixin class _$WallpaperPropsCopyWith<$Res> implements $WallpaperPropsCo
   factory _$WallpaperPropsCopyWith(_WallpaperProps value, $Res Function(_WallpaperProps) _then) = __$WallpaperPropsCopyWithImpl;
 @override @useResult
 $Res call({
- String? file,@JsonKey(unknownEnumValue: WallpaperEffect.clear) WallpaperEffect effect, double? fade, double? blur, double? saturation, double? title, double? opacity, double? sidebar,@JsonKey(unknownEnumValue: WallpaperSidebar.card) WallpaperSidebar sidebarStyle, double? navBar, double? veil, bool legible,@JsonKey(unknownEnumValue: WallpaperPage.editor) Set<WallpaperPage> hiddenPages, double focusX, double focusY, bool separate, List<WallpaperProps> history
+ String? file,@JsonKey(unknownEnumValue: WallpaperEffect.top) WallpaperEffect effect, double? fade, double? blur, double? title, double? opacity, double? sidebar,@JsonKey(unknownEnumValue: WallpaperSidebar.card) WallpaperSidebar sidebarStyle, double? navBar, double? veil, bool legible,@JsonKey(unknownEnumValue: WallpaperPage.editor) Set<WallpaperPage> hiddenPages, double focusX, double focusY, bool separate, List<WallpaperProps> history
 });
 
 
@@ -2662,13 +2660,12 @@ class __$WallpaperPropsCopyWithImpl<$Res>
 
 /// Create a copy of WallpaperProps
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? file = freezed,Object? effect = null,Object? fade = freezed,Object? blur = freezed,Object? saturation = freezed,Object? title = freezed,Object? opacity = freezed,Object? sidebar = freezed,Object? sidebarStyle = null,Object? navBar = freezed,Object? veil = freezed,Object? legible = null,Object? hiddenPages = null,Object? focusX = null,Object? focusY = null,Object? separate = null,Object? history = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? file = freezed,Object? effect = null,Object? fade = freezed,Object? blur = freezed,Object? title = freezed,Object? opacity = freezed,Object? sidebar = freezed,Object? sidebarStyle = null,Object? navBar = freezed,Object? veil = freezed,Object? legible = null,Object? hiddenPages = null,Object? focusX = null,Object? focusY = null,Object? separate = null,Object? history = null,}) {
   return _then(_WallpaperProps(
 file: freezed == file ? _self.file : file // ignore: cast_nullable_to_non_nullable
 as String?,effect: null == effect ? _self.effect : effect // ignore: cast_nullable_to_non_nullable
 as WallpaperEffect,fade: freezed == fade ? _self.fade : fade // ignore: cast_nullable_to_non_nullable
 as double?,blur: freezed == blur ? _self.blur : blur // ignore: cast_nullable_to_non_nullable
-as double?,saturation: freezed == saturation ? _self.saturation : saturation // ignore: cast_nullable_to_non_nullable
 as double?,title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as double?,opacity: freezed == opacity ? _self.opacity : opacity // ignore: cast_nullable_to_non_nullable
 as double?,sidebar: freezed == sidebar ? _self.sidebar : sidebar // ignore: cast_nullable_to_non_nullable

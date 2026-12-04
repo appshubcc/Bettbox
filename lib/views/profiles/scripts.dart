@@ -765,11 +765,13 @@ class _ScriptsViewState extends ConsumerState<ScriptsView> {
   @override
   Widget build(BuildContext context) {
     return CommonScaffold(
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          _handleImport();
-        },
-        child: AppIcon(Icons.add),
+      floatingActionButton: WallpaperFab(
+        child: FloatingActionButton(
+          onPressed: () {
+            _handleImport();
+          },
+          child: AppIcon(Icons.add),
+        ),
       ),
       actions: [
         IconButton(

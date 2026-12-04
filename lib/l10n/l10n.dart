@@ -12335,31 +12335,11 @@ class AppLocalizations {
     return Intl.message('Images', name: 'wallpaperImages', desc: '', args: []);
   }
 
-  /// `Tap to switch, long press to delete`
-  String get wallpaperImagesTip {
+  /// `Gallery`
+  String get wallpaperGallery {
     return Intl.message(
-      'Tap to switch, long press to delete',
-      name: 'wallpaperImagesTip',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Click to switch, right-click to delete`
-  String get wallpaperImagesTipDesktop {
-    return Intl.message(
-      'Click to switch, right-click to delete',
-      name: 'wallpaperImagesTipDesktop',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Delete this image?`
-  String get wallpaperForget {
-    return Intl.message(
-      'Delete this image?',
-      name: 'wallpaperForget',
+      'Gallery',
+      name: 'wallpaperGallery',
       desc: '',
       args: [],
     );
@@ -12375,10 +12355,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Each wallpaper remembers its own effect and adjustments`
+  /// `Remember adjustments and effect for each wallpaper`
   String get wallpaperSeparateDesc {
     return Intl.message(
-      'Each wallpaper remembers its own effect and adjustments',
+      'Remember adjustments and effect for each wallpaper',
       name: 'wallpaperSeparateDesc',
       desc: '',
       args: [],
@@ -12490,16 +12470,6 @@ class AppLocalizations {
     return Intl.message(
       'Drag the frame to adjust framing',
       name: 'wallpaperFocusDesc',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Saturation`
-  String get wallpaperSaturation {
-    return Intl.message(
-      'Saturation',
-      name: 'wallpaperSaturation',
       desc: '',
       args: [],
     );

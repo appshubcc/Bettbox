@@ -2365,14 +2365,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "프레임을 드래그해 구도 조정",
     ),
     "wallpaperFollow": MessageLookupByLibrary.simpleMessage("카드와 동일"),
-    "wallpaperForget": MessageLookupByLibrary.simpleMessage("이 이미지를 삭제할까요?"),
+    "wallpaperGallery": MessageLookupByLibrary.simpleMessage("갤러리"),
     "wallpaperImages": MessageLookupByLibrary.simpleMessage("이미지"),
-    "wallpaperImagesTip": MessageLookupByLibrary.simpleMessage(
-      "탭하여 전환, 길게 눌러 삭제",
-    ),
-    "wallpaperImagesTipDesktop": MessageLookupByLibrary.simpleMessage(
-      "클릭하여 전환, 우클릭하여 삭제",
-    ),
     "wallpaperLegible": MessageLookupByLibrary.simpleMessage("배경색 자동 조절"),
     "wallpaperLegibleDesc": MessageLookupByLibrary.simpleMessage(
       "배경화면 색상에 맞춰 배경색을 자동으로 조정합니다",
@@ -2386,10 +2380,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "wallpaperProfilePages": MessageLookupByLibrary.simpleMessage("프로필 하위 페이지"),
     "wallpaperProxyPages": MessageLookupByLibrary.simpleMessage("프록시 하위 페이지"),
     "wallpaperRemove": MessageLookupByLibrary.simpleMessage("배경화면 제거"),
-    "wallpaperSaturation": MessageLookupByLibrary.simpleMessage("채도"),
     "wallpaperSeparate": MessageLookupByLibrary.simpleMessage("이미지별 설정 저장"),
     "wallpaperSeparateDesc": MessageLookupByLibrary.simpleMessage(
-      "배경화면마다 효과와 조정을 따로 기억합니다",
+      "배경화면마다 조정과 효과를 따로 기억합니다",
     ),
     "wallpaperSettingPages": MessageLookupByLibrary.simpleMessage("앱 설정"),
     "wallpaperShownPages": MessageLookupByLibrary.simpleMessage("표시할 페이지"),

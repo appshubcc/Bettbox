@@ -835,7 +835,7 @@ enum RouteCategory {
   other,
 }
 
-enum WallpaperEffect { clear, muted, blur, fade, top, original }
+enum WallpaperEffect { top, clear, muted, blur, fade, original }
 
 enum WallpaperPage {
   dashboard,

@@ -9,6 +9,7 @@ import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/state.dart';
 import 'package:bett_box/widgets/widgets.dart';
 import 'package:flutter/rendering.dart' show RenderAbstractViewport;
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' show join;
@@ -25,24 +26,11 @@ void _updateProps(
 }
 
 extension on WallpaperProps {
-  bool get isAdjusted => [
-    fade,
-    blur,
-    saturation,
-    title,
-    opacity,
-    sidebar,
-    navBar,
-    veil,
-  ].nonNulls.isNotEmpty;
+  bool get isAdjusted =>
+      [fade, blur, title, opacity, sidebar, navBar, veil].nonNulls.isNotEmpty;
 
-  WallpaperProps resetLook() => copyWith(
-    fade: null,
-    blur: null,
-    saturation: null,
-    title: null,
-    opacity: null,
-  );
+  WallpaperProps resetLook() =>
+      copyWith(fade: null, blur: null, title: null, opacity: null);
 }
 
 enum _WallpaperPreview { navBar, veil }
@@ -119,16 +107,41 @@ class _WallpaperViewState extends ConsumerState<WallpaperView> {
     _updateProps(ref, (props) => props.showFile(file));
   }
 
-  Future<void> _handleForget(String file) async {
-    if (_isPicking) return;
+  Future<bool> _handleForget(Set<String> files) async {
+    if (_isPicking) return false;
     final isConfirmed = await globalState.showMessage(
       title: appLocalizations.tip,
-      message: TextSpan(text: appLocalizations.wallpaperForget),
+      message: TextSpan(
+        text: appLocalizations.deleteMultipTip(
+          appLocalizations.wallpaperImages,
+        ),
+      ),
     );
-    if (isConfirmed != true || !mounted) return;
-    _updateProps(ref, (props) => props.forget(file));
+    if (isConfirmed != true || !mounted) return false;
+    _updateProps(
+      ref,
+      (props) => files.fold(props, (props, file) => props.forget(file)),
+    );
     _retainThumbs();
-    await globalState.appController.safeRun(() => deleteWallpaper(file));
+    await globalState.appController.safeRun(
+      () => Future.wait(files.map(deleteWallpaper)),
+    );
+    return true;
+  }
+
+  void _openGallery() {
+    showSheet(
+      context: context,
+      props: const SheetProps(expandable: false),
+      builder: (_, type) => _WallpaperGallery(
+        type: type,
+        directory: _directory,
+        thumbs: _thumbs,
+        onPick: _handlePick,
+        onSelect: _handleSelect,
+        onForget: _handleForget,
+      ),
+    );
   }
 
   void _handleRemove() {
@@ -172,13 +185,10 @@ class _WallpaperViewState extends ConsumerState<WallpaperView> {
     final veil = ref.watch(wallpaperProvider.select((state) => state?.veil));
     final isMobileView = ref.watch(isMobileViewProvider);
     final isEmpty = file == null || veil == null;
-    final images = _WallpaperImages(
+    final images = _WallpaperGalleryItem(
       directory: _directory,
       thumbs: _thumbs,
-      isCentered: isEmpty,
-      onPick: _handlePick,
-      onSelect: _handleSelect,
-      onForget: _handleForget,
+      onOpen: _openGallery,
     );
     return WallpaperBackdrop(
       isEnabled: isMobileView,
@@ -212,7 +222,14 @@ class _WallpaperViewState extends ConsumerState<WallpaperView> {
                         label: appLocalizations.wallpaperEmpty,
                         description: appLocalizations.wallpaperDesc,
                         action: file != null || hasHistory
-                            ? images
+                            ? FilledButton.tonalIcon(
+                                onPressed: _openGallery,
+                                icon: const AppIcon(
+                                  Icons.photo_library_outlined,
+                                  size: 18,
+                                ),
+                                label: Text(appLocalizations.wallpaperGallery),
+                              )
                             : FilledButton.tonalIcon(
                                 onPressed: _handlePick,
                                 icon: const AppIcon(Icons.add, size: 18),
@@ -433,7 +450,6 @@ class _WallpaperAdjust extends ConsumerWidget {
     final fade = props.fadeOf(context.colorScheme.brightness);
     final title = _limit(props.title, frame.floor) ?? frame.title;
     final blur = props.blurValue;
-    final saturation = props.saturationValue;
     return _WallpaperSliders(
       children: [
         _WallpaperSlider(
@@ -457,19 +473,11 @@ class _WallpaperAdjust extends ConsumerWidget {
           label: appLocalizations.wallpaperBlur,
           value: blur,
           max: maxWallpaperBlur,
+          divisions: maxWallpaperBlur.round(),
           text: '${blur.round()}',
           isCustom: props.blur != null,
           onChanged: (value) =>
               _updateProps(ref, (props) => props.copyWith(blur: value)),
-        ),
-        _WallpaperSlider(
-          label: appLocalizations.wallpaperSaturation,
-          value: saturation,
-          max: maxWallpaperSaturation,
-          text: _percentOf(saturation),
-          isCustom: props.saturation != null,
-          onChanged: (value) =>
-              _updateProps(ref, (props) => props.copyWith(saturation: value)),
         ),
       ],
     );
@@ -713,64 +721,237 @@ class _WallpaperShownPages extends ConsumerWidget {
   }
 }
 
-class _WallpaperImages extends ConsumerWidget {
-  static const _previewArea = 10000;
+const _thumbRadius = 12.0;
+
+double _thumbExtentOf(double aspectRatio) => aspectRatio < 1 ? 90 : 180;
+
+Size _thumbSizeOf(BuildContext context) {
+  final aspectRatio = wallpaperAreaOf(MediaQuery.sizeOf(context)).aspectRatio;
+  final extent = _thumbExtentOf(aspectRatio);
+  return Size(extent, extent / aspectRatio) *
+      MediaQuery.devicePixelRatioOf(context);
+}
+
+class _WallpaperGalleryItem extends ConsumerWidget {
+  static const _height = 40.0;
+  static const _shift = 12.0;
 
   final String? directory;
   final _WallpaperThumbs thumbs;
-  final bool isCentered;
-  final VoidCallback onPick;
-  final ValueChanged<String> onSelect;
-  final ValueChanged<String> onForget;
+  final VoidCallback onOpen;
 
-  const _WallpaperImages({
+  const _WallpaperGalleryItem({
     required this.directory,
     required this.thumbs,
-    this.isCentered = false,
+    required this.onOpen,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final (file, history) = ref.watch(
+      themeSettingProvider.select(
+        (state) => (state.wallpaper.file, state.wallpaper.history),
+      ),
+    );
+    final colorScheme = context.colorScheme;
+    final aspectRatio = wallpaperAreaOf(MediaQuery.sizeOf(context)).aspectRatio;
+    final size = Size(_height * aspectRatio, _height);
+    final decode = _thumbSizeOf(context);
+    final files = [?file, for (final item in history) ?item.file].take(3);
+    final borderRadius = BorderRadius.circular(6);
+    final stack = switch (directory) {
+      final directory? when files.isNotEmpty => SizedBox(
+        width: size.width + (files.length - 1) * _shift,
+        height: size.height,
+        child: Stack(
+          children: [
+            for (final (index, name) in files.indexed.toList().reversed)
+              Positioned(
+                left: index * _shift,
+                width: size.width,
+                height: size.height,
+                child: Container(
+                  clipBehavior: Clip.antiAlias,
+                  decoration: ShapeDecoration(
+                    color: colorScheme.pageColor,
+                    shape: RoundedSuperellipseBorder(
+                      borderRadius: borderRadius,
+                    ),
+                  ),
+                  foregroundDecoration: ShapeDecoration(
+                    shape: RoundedSuperellipseBorder(
+                      borderRadius: borderRadius,
+                      side: BorderSide(
+                        color: colorScheme.surfaceContainerLowest,
+                        width: 1.5,
+                      ),
+                    ),
+                  ),
+                  child: _WallpaperThumb(
+                    key: ValueKey(name),
+                    thumbs: thumbs,
+                    path: join(directory, name),
+                    size: decode,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+      _ => const SizedBox.shrink(),
+    };
+    return ListItem(
+      leading: const AppIcon(Icons.photo_library_outlined),
+      title: Text(appLocalizations.wallpaperGallery),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 4,
+        children: [
+          stack,
+          AppIcon(
+            Icons.chevron_right_rounded,
+            size: 20,
+            color: colorScheme.onSurfaceVariant.opacity60,
+          ),
+        ],
+      ),
+      onTap: onOpen,
+    );
+  }
+}
+
+class _WallpaperGallery extends ConsumerStatefulWidget {
+  final SheetType type;
+  final String? directory;
+  final _WallpaperThumbs thumbs;
+  final VoidCallback onPick;
+  final ValueChanged<String> onSelect;
+  final Future<bool> Function(Set<String> files) onForget;
+
+  const _WallpaperGallery({
+    required this.type,
+    required this.directory,
+    required this.thumbs,
     required this.onPick,
     required this.onSelect,
     required this.onForget,
   });
 
-  Widget _buildTile(
-    BuildContext context, {
-    required Size size,
-    required bool isSelected,
-    required Widget child,
-    required VoidCallback onTap,
-    VoidCallback? onForget,
-  }) {
+  @override
+  ConsumerState<_WallpaperGallery> createState() => _WallpaperGalleryState();
+}
+
+class _WallpaperGalleryState extends ConsumerState<_WallpaperGallery> {
+  List<String> _order = const [];
+  Set<String>? _selected;
+
+  List<String> _arrange(List<String> files) => [
+    for (final name in files)
+      if (!_order.contains(name)) name,
+    for (final name in _order)
+      if (files.contains(name)) name,
+  ];
+
+  void _handleTap(String name, String? file) {
+    final selected = _selected;
+    if (selected != null) {
+      setState(
+        () => _selected = selected.contains(name)
+            ? selected.difference({name})
+            : {...selected, name},
+      );
+      return;
+    }
+    if (name != file) widget.onSelect(name);
+  }
+
+  void _handleLongPress(String name) {
+    final isEnabled = ref.read(
+      appSettingProvider.select((state) => state.enableNavBarHapticFeedback),
+    );
+    if (system.isAndroid && isEnabled) HapticFeedback.mediumImpact();
+    setState(() => _selected = {name});
+  }
+
+  Future<void> _handleDelete(Set<String> files) async {
+    if (files.isEmpty) return;
+    final isDeleted = await widget.onForget(files);
+    if (!isDeleted || !mounted) return;
+    setState(() => _selected = null);
+  }
+
+  double get _bottom => widget.type == SheetType.bottomSheet
+      ? MediaQuery.paddingOf(context).bottom
+      : 0;
+
+  Widget _buildGrid(List<String> files, String? file, String? current) {
+    final selected = _selected;
+    final directory = widget.directory;
     final colorScheme = context.colorScheme;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      onLongPress: onForget,
-      onSecondaryTap: onForget,
-      child: Container(
-        width: size.width,
-        height: size.height,
-        clipBehavior: Clip.antiAlias,
-        decoration: ShapeDecoration(
-          color: colorScheme.pageColor,
-          shape: RoundedSuperellipseBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-        foregroundDecoration: ShapeDecoration(
-          shape: RoundedSuperellipseBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: isSelected
-                ? BorderSide(color: colorScheme.primary, width: 2)
-                : BorderSide(color: colorScheme.outlineVariant),
-          ),
-        ),
-        child: child,
+    final aspectRatio = wallpaperAreaOf(MediaQuery.sizeOf(context)).aspectRatio;
+    final decode = _thumbSizeOf(context);
+    final grid = GridView(
+      shrinkWrap: true,
+      padding: EdgeInsets.fromLTRB(
+        16,
+        4,
+        16,
+        selected == null ? 16 + _bottom : 8,
       ),
+      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: _thumbExtentOf(aspectRatio),
+        childAspectRatio: aspectRatio,
+        mainAxisSpacing: 10,
+        crossAxisSpacing: 10,
+      ),
+      children: [
+        if (selected == null) _WallpaperAddTile(onTap: widget.onPick),
+        if (directory != null)
+          for (final name in files)
+            _WallpaperTile(
+              key: ValueKey(name),
+              thumb: _WallpaperThumb(
+                thumbs: widget.thumbs,
+                path: join(directory, name),
+                size: decode,
+              ),
+              isCurrent: name == current,
+              isChecked: selected?.contains(name),
+              onTap: () => _handleTap(name, file),
+              onLongPress: selected == null
+                  ? () => _handleLongPress(name)
+                  : null,
+            ),
+      ],
+    );
+    if (selected == null) return grid;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(child: grid),
+        Padding(
+          padding: EdgeInsets.fromLTRB(16, 8, 16, 16 + _bottom),
+          child: SizedBox(
+            width: double.infinity,
+            child: FilledButton.tonalIcon(
+              style: FilledButton.styleFrom(
+                backgroundColor: colorScheme.error.withValues(alpha: 0.12),
+                foregroundColor: colorScheme.error,
+              ),
+              onPressed: selected.isEmpty
+                  ? null
+                  : () => _handleDelete(selected),
+              icon: const AppIcon(Icons.delete_outline, size: 18),
+              label: Text(appLocalizations.delete),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final (file, history) = ref.watch(
       themeSettingProvider.select(
         (state) => (state.wallpaper.file, state.wallpaper.history),
@@ -780,75 +961,182 @@ class _WallpaperImages extends ConsumerWidget {
       wallpaperProvider.select((state) => state != null),
     );
     final current = isLoaded ? file : null;
-    final directory = this.directory;
-    final colorScheme = context.colorScheme;
-    final aspectRatio = wallpaperAreaOf(MediaQuery.sizeOf(context)).aspectRatio;
-    final width = math.sqrt(_previewArea * aspectRatio);
-    final size = Size(width, width / aspectRatio);
-    final ratio = MediaQuery.devicePixelRatioOf(context);
-    final files = [?file, for (final item in history) ?item.file];
-    final strip = SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        spacing: 10,
-        children: [
-          Tooltip(
-            message: appLocalizations.wallpaperPick,
-            child: _buildTile(
-              context,
-              size: size,
-              isSelected: false,
-              onTap: onPick,
-              child: Center(
-                child: AppIcon(
-                  Icons.add_photo_alternate_outlined,
-                  color: colorScheme.primary,
+    final files = _order = _arrange([
+      ?file,
+      for (final item in history) ?item.file,
+    ]);
+    final selected = _selected;
+    return AdaptiveSheetScaffold(
+      type: widget.type,
+      title: selected == null
+          ? appLocalizations.wallpaperGallery
+          : appLocalizations.selectedCountTitle(selected.length),
+      badge: selected == null ? '${files.length}/$maxWallpaperImages' : null,
+      actions: selected == null
+          ? [
+              if (files.isNotEmpty)
+                IconButton(
+                  onPressed: () => setState(() => _selected = {}),
+                  tooltip: appLocalizations.edit,
+                  icon: const AppIcon(Icons.edit_outlined),
                 ),
+            ]
+          : [
+              IconButton(
+                onPressed: () => setState(
+                  () => _selected = selected.length == files.length
+                      ? {}
+                      : files.toSet(),
+                ),
+                tooltip: appLocalizations.selectAll,
+                icon: const AppIcon(Icons.select_all_rounded),
+              ),
+              IconButton(
+                onPressed: () => setState(() => _selected = null),
+                tooltip: appLocalizations.cancel,
+                icon: const AppIcon(Icons.close_rounded),
+              ),
+            ],
+      body: _buildGrid(files, file, current),
+    );
+  }
+}
+
+class _WallpaperAddTile extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _WallpaperAddTile({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    return Tooltip(
+      message: appLocalizations.wallpaperPick,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          decoration: ShapeDecoration(
+            color: colorScheme.primary.withValues(alpha: 0.06),
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(_thumbRadius),
+              side: BorderSide(
+                color: colorScheme.primary.withValues(alpha: 0.3),
               ),
             ),
           ),
-          if (directory != null)
-            for (final name in files)
-              _buildTile(
-                context,
-                size: size,
-                isSelected: name == current,
-                onTap: () {
-                  if (name != file) onSelect(name);
-                },
-                onForget: name == current ? null : () => onForget(name),
-                child: _WallpaperThumb(
-                  key: ValueKey(name),
-                  thumbs: thumbs,
-                  path: join(directory, name),
-                  size: size * ratio,
-                ),
-              ),
-        ],
+          child: Center(
+            child: AppIcon(
+              Icons.add_photo_alternate_outlined,
+              color: colorScheme.primary,
+            ),
+          ),
+        ),
       ),
     );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (isCentered)
-          strip
-        else
-          SizedBox(width: double.infinity, child: strip),
-        if (files.any((name) => name != current))
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Text(
-              system.isDesktop
-                  ? appLocalizations.wallpaperImagesTipDesktop
-                  : appLocalizations.wallpaperImagesTip,
-              textAlign: TextAlign.center,
-              style: context.textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
+  }
+}
+
+class _WallpaperTile extends StatelessWidget {
+  final Widget thumb;
+  final bool isCurrent;
+  final bool? isChecked;
+  final VoidCallback onTap;
+  final VoidCallback? onLongPress;
+
+  const _WallpaperTile({
+    super.key,
+    required this.thumb,
+    required this.isCurrent,
+    required this.onTap,
+    this.isChecked,
+    this.onLongPress,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final isChecked = this.isChecked;
+    final isMarked = isChecked ?? isCurrent;
+    final borderRadius = BorderRadius.circular(_thumbRadius);
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      onLongPress: onLongPress,
+      onSecondaryTap: onLongPress,
+      child: Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: ShapeDecoration(
+          color: colorScheme.pageColor,
+          shape: RoundedSuperellipseBorder(borderRadius: borderRadius),
+        ),
+        foregroundDecoration: ShapeDecoration(
+          shape: RoundedSuperellipseBorder(
+            borderRadius: borderRadius,
+            side: isMarked
+                ? BorderSide(color: colorScheme.primary, width: 2)
+                : BorderSide(color: colorScheme.outlineVariant),
           ),
-      ],
+        ),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            thumb,
+            if (isCurrent)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 8,
+                child: Center(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    decoration: ShapeDecoration(
+                      color: colorScheme.surfaceContainerLowest.withValues(
+                        alpha: 0.9,
+                      ),
+                      shape: const StadiumBorder(),
+                    ),
+                    child: Text(
+                      appLocalizations.inUse,
+                      style: context.textTheme.labelSmall?.copyWith(
+                        color: colorScheme.primary,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            if (isChecked != null)
+              Positioned(
+                top: 8,
+                right: 8,
+                child: Container(
+                  width: 22,
+                  height: 22,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: isChecked
+                        ? colorScheme.primary
+                        : colorScheme.scrim.withValues(alpha: 0.2),
+                    border: Border.all(
+                      color: isChecked ? colorScheme.primary : Colors.white,
+                      width: 1.5,
+                    ),
+                  ),
+                  child: isChecked
+                      ? AppIcon(
+                          Icons.check_rounded,
+                          size: 14,
+                          color: colorScheme.onPrimary,
+                        )
+                      : null,
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -1191,6 +1479,7 @@ class _WallpaperSlider extends StatelessWidget {
   final double value;
   final double min;
   final double max;
+  final int? divisions;
   final bool isCustom;
   final ValueChanged<double?> onChanged;
   final ValueChanged<bool>? onActive;
@@ -1206,6 +1495,7 @@ class _WallpaperSlider extends StatelessWidget {
     this.onActive,
     this.min = 0,
     this.max = 1,
+    this.divisions,
   });
 
   @override
@@ -1217,10 +1507,9 @@ class _WallpaperSlider extends StatelessWidget {
     final description = this.description;
     final hint = this.hint;
     return Padding(
-      padding: const EdgeInsets.only(top: 4, bottom: 8),
+      padding: const EdgeInsets.only(top: 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 4,
         children: [
           Row(
             children: [
@@ -1264,29 +1553,13 @@ class _WallpaperSlider extends StatelessWidget {
                 ),
             ],
           ),
-          SliderTheme(
-            data: SliderThemeData(
-              trackHeight: 4,
-              activeTrackColor: colorScheme.primary,
-              inactiveTrackColor: colorScheme.primary.withValues(alpha: 0.2),
-              thumbColor: colorScheme.primary,
-              overlayShape: SliderComponentShape.noOverlay,
-              thumbShape: const RoundSliderThumbShape(
-                enabledThumbRadius: 10,
-                elevation: 0,
-                pressedElevation: 0,
-              ),
-              trackShape: const RoundedRectSliderTrackShape(),
-            ),
-            child: Slider(
-              padding: EdgeInsets.zero,
-              min: min,
-              max: max,
-              value: value.clamp(min, max),
-              onChanged: onChanged,
-              onChangeStart: (_) => onActive?.call(true),
-              onChangeEnd: (_) => onActive?.call(false),
-            ),
+          CommonSlider(
+            min: min,
+            max: max,
+            divisions: divisions ?? ((max - min) * 100).round(),
+            value: value,
+            onChanged: onChanged,
+            onActive: onActive,
           ),
         ],
       ),

@@ -2098,12 +2098,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "wallpaperFocus": MessageLookupByLibrary.simpleMessage("取景"),
     "wallpaperFocusDesc": MessageLookupByLibrary.simpleMessage("拖动选框调整取景"),
     "wallpaperFollow": MessageLookupByLibrary.simpleMessage("跟随卡片"),
-    "wallpaperForget": MessageLookupByLibrary.simpleMessage("确定删除这张图片吗？"),
+    "wallpaperGallery": MessageLookupByLibrary.simpleMessage("图库"),
     "wallpaperImages": MessageLookupByLibrary.simpleMessage("图片"),
-    "wallpaperImagesTip": MessageLookupByLibrary.simpleMessage("点按切换，长按删除"),
-    "wallpaperImagesTipDesktop": MessageLookupByLibrary.simpleMessage(
-      "点击切换，右键删除",
-    ),
     "wallpaperLegible": MessageLookupByLibrary.simpleMessage("自适应底色"),
     "wallpaperLegibleDesc": MessageLookupByLibrary.simpleMessage(
       "根据壁纸颜色自动调整底色",
@@ -2117,10 +2113,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "wallpaperProfilePages": MessageLookupByLibrary.simpleMessage("配置页子页面"),
     "wallpaperProxyPages": MessageLookupByLibrary.simpleMessage("代理页子页面"),
     "wallpaperRemove": MessageLookupByLibrary.simpleMessage("移除壁纸"),
-    "wallpaperSaturation": MessageLookupByLibrary.simpleMessage("饱和度"),
     "wallpaperSeparate": MessageLookupByLibrary.simpleMessage("独立保存个性设置"),
     "wallpaperSeparateDesc": MessageLookupByLibrary.simpleMessage(
-      "每张壁纸单独记住自己的效果和调整",
+      "单独记忆每张壁纸的调整与效果",
     ),
     "wallpaperSettingPages": MessageLookupByLibrary.simpleMessage("应用设置"),
     "wallpaperShownPages": MessageLookupByLibrary.simpleMessage("显示页面"),

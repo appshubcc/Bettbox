@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/widgets/fade_box.dart';
@@ -190,9 +188,7 @@ class CommonCard extends StatelessWidget {
         : Color.alphaBlend(colorScheme.primary.withValues(alpha: tint), base);
     final opacity = WallpaperScope.translucencyOf(context);
     if (opacity == null) return color;
-    return color.withValues(
-      alpha: isSelected ? math.max(opacity, wallpaperSelectedOpacity) : opacity,
-    );
+    return color.withValues(alpha: opacity);
   }
 
   @override

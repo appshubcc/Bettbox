@@ -618,12 +618,11 @@ _WallpaperProps _$WallpaperPropsFromJson(Map<String, dynamic> json) =>
           $enumDecodeNullable(
             _$WallpaperEffectEnumMap,
             json['effect'],
-            unknownValue: WallpaperEffect.clear,
+            unknownValue: WallpaperEffect.top,
           ) ??
-          WallpaperEffect.clear,
+          WallpaperEffect.top,
       fade: (json['fade'] as num?)?.toDouble(),
       blur: (json['blur'] as num?)?.toDouble(),
-      saturation: (json['saturation'] as num?)?.toDouble(),
       title: (json['title'] as num?)?.toDouble(),
       opacity: (json['opacity'] as num?)?.toDouble(),
       sidebar: (json['sidebar'] as num?)?.toDouble(),
@@ -664,7 +663,6 @@ Map<String, dynamic> _$WallpaperPropsToJson(_WallpaperProps instance) =>
       'effect': _$WallpaperEffectEnumMap[instance.effect]!,
       'fade': instance.fade,
       'blur': instance.blur,
-      'saturation': instance.saturation,
       'title': instance.title,
       'opacity': instance.opacity,
       'sidebar': instance.sidebar,
@@ -682,11 +680,11 @@ Map<String, dynamic> _$WallpaperPropsToJson(_WallpaperProps instance) =>
     };
 
 const _$WallpaperEffectEnumMap = {
+  WallpaperEffect.top: 'top',
   WallpaperEffect.clear: 'clear',
   WallpaperEffect.muted: 'muted',
   WallpaperEffect.blur: 'blur',
   WallpaperEffect.fade: 'fade',
-  WallpaperEffect.top: 'top',
   WallpaperEffect.original: 'original',
 };
 

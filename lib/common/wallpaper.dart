@@ -23,10 +23,9 @@ const wallpaperTabs = {
 
 const maxWallpaperImages = 12;
 const maxWallpaperBlur = 30.0;
-const maxWallpaperSaturation = 1.5;
 const minWallpaperOpacity = 0.5;
-const wallpaperSelectedOpacity = 0.92;
 const wallpaperPanelRadius = 16.0;
+const wallpaperFabRadius = 20.0;
 const _screenScale = 0.75;
 const _desktopBounds = Size(2560, 1600);
 const _maxStoredPixels = 12e6;
@@ -34,6 +33,7 @@ const _maxStoredSide = 4096;
 const _maxSourcePixels = 50e6;
 const _blurUnit = 900.0;
 const _veil = 0.6;
+const _floorSlack = 0.2;
 const _mistRows = 12;
 const _mistExtent = 160.0;
 const _mistOpacity = 0.5;
@@ -134,12 +134,7 @@ extension WallpaperPropsExt on WallpaperProps {
 
   double get blurValue => blur ?? effect.blur;
 
-  double get saturationValue => saturation ?? effect.saturation;
-
   Offset get focus => Offset(focusX, focusY);
-
-  double opacityOf(Brightness brightness) =>
-      opacity ?? effect.opacity(brightness);
 
   WallpaperSidebar get sidebarLook =>
       legible && sidebarStyle == WallpaperSidebar.none
@@ -186,16 +181,14 @@ extension WallpaperPropsExt on WallpaperProps {
   }
 }
 
-double _titleAlpha(WallpaperProps props, double fade, double floor) {
-  final title =
-      props.title ??
-      switch (props.effect) {
-        WallpaperEffect.fade => 0,
-        WallpaperEffect.blur => math.min(0.25, fade),
-        _ => fade,
-      };
-  return math.max(title, floor);
-}
+double _titleAlpha(WallpaperEffect effect, double fade) => switch (effect) {
+  WallpaperEffect.fade => 0,
+  WallpaperEffect.blur => math.min(0.25, fade),
+  _ => fade,
+};
+
+double _limitOf(double floor, double auto) =>
+    math.max(0, math.min(floor, auto - _floorSlack));
 
 List<WallpaperStop> _overlayStops(
   WallpaperEffect effect, {
@@ -467,7 +460,7 @@ WallpaperSpec wallpaperSpecOf(
   return (
     path: path,
     blur: blur,
-    saturation: props.saturationValue,
+    saturation: props.effect.saturation,
     bounds: isCropped
         ? request.size * (request.ratio * _screenScale * scale * detail)
         : _desktopBounds * (scale * detail),
@@ -579,7 +572,9 @@ WallpaperFrame layoutWallpaper(
           contrast: effect.titleContrast,
         )
       : 0.0;
-  final title = _titleAlpha(props, fade, titleFloor);
+  final autoTitle = math.max(_titleAlpha(effect, fade), titleFloor);
+  final titleLimit = _limitOf(titleFloor, autoTitle);
+  final title = math.max(props.title ?? autoTitle, titleLimit);
   final stops = _overlayStops(
     effect,
     fade: fade,
@@ -606,7 +601,13 @@ WallpaperFrame layoutWallpaper(
           contrast: 4.5,
         )
       : 0.0;
-  final opacity = math.max(props.opacityOf(brightness), floor);
+  final autoOpacity = math.max(effect.opacity(brightness), floor);
+  final opacityLimit = isChecked
+      ? math.max(minWallpaperOpacity, _limitOf(floor, autoOpacity))
+      : 0.0;
+  final opacity = math.max(props.opacity ?? autoOpacity, opacityLimit);
+  final autoVeil = math.max(_veil, veilFloor);
+  final veilLimit = _limitOf(veilFloor, autoVeil);
   List<Color> mistOf(double strength) {
     final share = math.min(1.0, _mistExtent / size.width);
     final colors = <Color>[];
@@ -668,9 +669,9 @@ WallpaperFrame layoutWallpaper(
           : 0,
       mist: hasMist ? mistOf(sidebarAid) : const [],
     ),
-    navBar: math.max(props.navBar ?? opacity, floor),
-    veil: math.max(props.veil ?? _veil, veilFloor),
-    floors: (title: titleFloor, opacity: floor, veil: veilFloor),
+    navBar: math.max(props.navBar ?? opacity, opacityLimit),
+    veil: math.max(props.veil ?? autoVeil, veilLimit),
+    floors: (title: titleLimit, opacity: opacityLimit, veil: veilLimit),
   );
 }
 

@@ -630,19 +630,21 @@ class _DelayTestButtonState extends ConsumerState<DelayTestButton>
         return Stack(
           alignment: Alignment.center,
           children: [
-            FloatingActionButton.extended(
-              heroTag: null,
-              onPressed:
-                  delayTestCoordinator.isTesting || widget.groupName.isEmpty
-                  ? null
-                  : _healthcheck,
-              icon: Transform.scale(
-                scale: contentScale,
-                child: Icon(context.resolveIcon(Icons.network_ping)),
-              ),
-              label: Transform.scale(
-                scale: contentScale,
-                child: Text(appLocalizations.startTest),
+            WallpaperFab(
+              child: FloatingActionButton.extended(
+                heroTag: null,
+                onPressed:
+                    delayTestCoordinator.isTesting || widget.groupName.isEmpty
+                    ? null
+                    : _healthcheck,
+                icon: Transform.scale(
+                  scale: contentScale,
+                  child: Icon(context.resolveIcon(Icons.network_ping)),
+                ),
+                label: Transform.scale(
+                  scale: contentScale,
+                  child: Text(appLocalizations.startTest),
+                ),
               ),
             ),
             if (showLoading)
@@ -654,7 +656,10 @@ class _DelayTestButtonState extends ConsumerState<DelayTestButton>
                     maxWidth: 30,
                     maxHeight: 16,
                     child: SpinKitThreeBounce(
-                      color: context.colorScheme.onPrimaryContainer,
+                      color:
+                          FloatingActionButtonTheme.of(context)
+                              .foregroundColor ??
+                          context.colorScheme.onPrimaryContainer,
                       size: 16,
                     ),
                   ),

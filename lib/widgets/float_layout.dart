@@ -1,3 +1,4 @@
+import 'package:bett_box/widgets/wallpaper.dart';
 import 'package:material_ui/material_ui.dart';
 
 class FloatLayout extends StatelessWidget {
@@ -36,7 +37,7 @@ class FloatWrapper extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.all(kFloatingActionButtonMargin),
-      child: child,
+      child: WallpaperFab(child: child),
     );
   }
 }

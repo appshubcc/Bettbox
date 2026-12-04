@@ -24,6 +24,7 @@ export 'scaffold.dart';
 export 'setting.dart';
 export 'sheet.dart';
 export 'slide_pages.dart';
+export 'slider.dart';
 export 'side_sheet.dart';
 export 'subscription_info_view.dart';
 export 'text.dart';

@@ -448,12 +448,11 @@ abstract class TextScale with _$TextScale {
 abstract class WallpaperProps with _$WallpaperProps {
   const factory WallpaperProps({
     String? file,
-    @Default(WallpaperEffect.clear)
-    @JsonKey(unknownEnumValue: WallpaperEffect.clear)
+    @Default(WallpaperEffect.top)
+    @JsonKey(unknownEnumValue: WallpaperEffect.top)
     WallpaperEffect effect,
     double? fade,
     double? blur,
-    double? saturation,
     double? title,
     double? opacity,
     double? sidebar,

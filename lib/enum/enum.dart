@@ -854,3 +854,5 @@ enum WallpaperPage {
 }
 
 enum WallpaperSidebar { card, fade, none }
+
+enum ActionStyle { plain, circle, group, capsule }

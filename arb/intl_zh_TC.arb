@@ -1471,5 +1471,9 @@
   "wallpaperVeil": "頁面遮罩",
   "wallpaperVeilDesc": "增強內容頁面的可讀性",
   "wallpaperLegible": "自適應底色",
-  "wallpaperLegibleDesc": "根據桌布顏色自動調整底色"
+  "wallpaperLegibleDesc": "根據桌布顏色自動調整底色",
+  "actionStyle": "按鈕樣式",
+  "actionStyleCircle": "圓形",
+  "actionStyleGroup": "分組",
+  "actionStyleCapsule": "膠囊"
 }

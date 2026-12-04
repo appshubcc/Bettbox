@@ -1471,5 +1471,9 @@
   "wallpaperVeil": "ページのオーバーレイ",
   "wallpaperVeilDesc": "コンテンツページを読みやすくします",
   "wallpaperLegible": "背景色の自動調整",
-  "wallpaperLegibleDesc": "壁紙の色に応じて背景色を自動調整します"
+  "wallpaperLegibleDesc": "壁紙の色に応じて背景色を自動調整します",
+  "actionStyle": "ボタンのスタイル",
+  "actionStyleCircle": "円形",
+  "actionStyleGroup": "グループ",
+  "actionStyleCapsule": "カプセル"
 }

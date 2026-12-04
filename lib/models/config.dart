@@ -487,6 +487,9 @@ abstract class ThemeProps with _$ThemeProps {
     @Default(true) bool usePhosphorIcons,
     @Default(false) bool invertTrayIcon,
     @Default(WallpaperProps()) WallpaperProps wallpaper,
+    @JsonKey(unknownEnumValue: ActionStyle.plain)
+    @Default(ActionStyle.plain)
+    ActionStyle actionStyle,
   }) = _ThemeProps;
 
   factory ThemeProps.fromJson(Map<String, Object?> json) =>

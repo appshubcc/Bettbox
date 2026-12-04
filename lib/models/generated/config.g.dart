@@ -734,6 +734,13 @@ _ThemeProps _$ThemePropsFromJson(Map<String, dynamic> json) => _ThemeProps(
   wallpaper: json['wallpaper'] == null
       ? const WallpaperProps()
       : WallpaperProps.fromJson(json['wallpaper'] as Map<String, dynamic>),
+  actionStyle:
+      $enumDecodeNullable(
+        _$ActionStyleEnumMap,
+        json['actionStyle'],
+        unknownValue: ActionStyle.plain,
+      ) ??
+      ActionStyle.plain,
 );
 
 Map<String, dynamic> _$ThemePropsToJson(_ThemeProps instance) =>
@@ -747,6 +754,7 @@ Map<String, dynamic> _$ThemePropsToJson(_ThemeProps instance) =>
       'usePhosphorIcons': instance.usePhosphorIcons,
       'invertTrayIcon': instance.invertTrayIcon,
       'wallpaper': instance.wallpaper,
+      'actionStyle': _$ActionStyleEnumMap[instance.actionStyle]!,
     };
 
 const _$ThemeModeEnumMap = {
@@ -765,6 +773,13 @@ const _$DynamicSchemeVariantEnumMap = {
   DynamicSchemeVariant.content: 'content',
   DynamicSchemeVariant.rainbow: 'rainbow',
   DynamicSchemeVariant.fruitSalad: 'fruitSalad',
+};
+
+const _$ActionStyleEnumMap = {
+  ActionStyle.plain: 'plain',
+  ActionStyle.circle: 'circle',
+  ActionStyle.group: 'group',
+  ActionStyle.capsule: 'capsule',
 };
 
 _ScriptProps _$ScriptPropsFromJson(Map<String, dynamic> json) => _ScriptProps(

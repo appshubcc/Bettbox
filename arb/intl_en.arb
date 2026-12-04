@@ -1470,5 +1470,9 @@
   "wallpaperVeil": "Page overlay",
   "wallpaperVeilDesc": "Improves readability on content pages",
   "wallpaperLegible": "Adaptive backing",
-  "wallpaperLegibleDesc": "Adjusts backing to match wallpaper colors"
+  "wallpaperLegibleDesc": "Adjusts backing to match wallpaper colors",
+  "actionStyle": "Button style",
+  "actionStyleCircle": "Circles",
+  "actionStyleGroup": "Grouped",
+  "actionStyleCapsule": "Capsule"
 }

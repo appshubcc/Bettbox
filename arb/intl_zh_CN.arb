@@ -1471,5 +1471,9 @@
   "wallpaperVeil": "页面遮罩",
   "wallpaperVeilDesc": "增强内容页面的可读性",
   "wallpaperLegible": "自适应底色",
-  "wallpaperLegibleDesc": "根据壁纸颜色自动调整底色"
+  "wallpaperLegibleDesc": "根据壁纸颜色自动调整底色",
+  "actionStyle": "按钮样式",
+  "actionStyleCircle": "圆形",
+  "actionStyleGroup": "分组",
+  "actionStyleCapsule": "胶囊"
 }

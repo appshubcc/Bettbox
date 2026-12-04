@@ -1475,5 +1475,9 @@
   "wallpaperVeil": "Затенение страниц",
   "wallpaperVeilDesc": "Улучшает читаемость страниц с текстом",
   "wallpaperLegible": "Адаптивная подложка",
-  "wallpaperLegibleDesc": "Подстраивает подложку под цвета обоев"
+  "wallpaperLegibleDesc": "Подстраивает подложку под цвета обоев",
+  "actionStyle": "Стиль кнопок",
+  "actionStyleCircle": "Круги",
+  "actionStyleGroup": "Группа",
+  "actionStyleCapsule": "Капсула"
 }

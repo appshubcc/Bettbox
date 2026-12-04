@@ -206,16 +206,41 @@ class WallpaperGate extends StatelessWidget {
   }
 }
 
-class WallpaperFab extends StatelessWidget {
+class WallpaperFab extends ConsumerWidget {
+  static const _radius = 28.0;
+
   final Widget child;
 
   const WallpaperFab({super.key, required this.child});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isPlain = ref.watch(
+      themeSettingProvider.select(
+        (state) => state.actionStyle == ActionStyle.plain,
+      ),
+    );
+    final theme = FloatingActionButtonTheme.of(context);
+    final side = switch (theme.shape) {
+      final OutlinedBorder shape => shape.side,
+      _ => BorderSide.none,
+    };
     return WallpaperGate(
       isEnabled: WallpaperScope.translucencyOf(context) != null,
-      child: WallpaperPatch(radius: wallpaperFabRadius, child: child),
+      child: WallpaperPatch(
+        radius: isPlain ? wallpaperFabRadius : _radius,
+        child: isPlain
+            ? child
+            : FloatingActionButtonTheme(
+                data: theme.copyWith(
+                  shape: RoundedSuperellipseBorder(
+                    borderRadius: BorderRadius.circular(_radius),
+                    side: side,
+                  ),
+                ),
+                child: child,
+              ),
+      ),
     );
   }
 }

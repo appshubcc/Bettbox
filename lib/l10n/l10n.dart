@@ -12664,6 +12664,46 @@ class AppLocalizations {
       args: [],
     );
   }
+
+  /// `Button style`
+  String get actionStyle {
+    return Intl.message(
+      'Button style',
+      name: 'actionStyle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Circles`
+  String get actionStyleCircle {
+    return Intl.message(
+      'Circles',
+      name: 'actionStyleCircle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Grouped`
+  String get actionStyleGroup {
+    return Intl.message(
+      'Grouped',
+      name: 'actionStyleGroup',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Capsule`
+  String get actionStyleCapsule {
+    return Intl.message(
+      'Capsule',
+      name: 'actionStyleCapsule',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

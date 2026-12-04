@@ -137,6 +137,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
     bool showStartSwitch,
     bool isDark,
     bool watermark,
+    bool isPlain,
   ) {
     return [
       _buildIsEdit((isEdit) {
@@ -182,7 +183,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
                     )
                   : const AppIcon(Icons.more_vert),
             );
-            if (!showStartSwitch) return button;
+            if (!showStartSwitch || !isPlain) return button;
             return Transform.translate(
               offset: const Offset(4, 0),
               child: button,
@@ -243,7 +244,12 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
           ),
         );
       }),
-      if (showStartSwitch) _DashboardStartSwitch(key: _startSwitchKey),
+      if (showStartSwitch)
+        isPlain
+            ? UngroupedAction(
+                child: _DashboardStartSwitch(key: _startSwitchKey),
+              )
+            : _DashboardStartSwitch(key: _startSwitchKey),
     ];
   }
 
@@ -330,6 +336,11 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
       appSettingProvider.select((state) => state.dashboardWatermark),
     );
     ref.watch(themeSettingProvider.select((state) => state.textScale));
+    final isPlain = ref.watch(
+      themeSettingProvider.select(
+        (state) => state.actionStyle == ActionStyle.plain,
+      ),
+    );
 
     final spacing = 12.mAp;
     final sizes = ref.watch(
@@ -354,6 +365,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
         showStartSwitch: showStartSwitch,
         isDark: isDark,
         watermark: watermark,
+        isPlain: isPlain,
         spacing: spacing,
         children: children,
       ),
@@ -367,6 +379,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
     required bool showStartSwitch,
     required bool isDark,
     required bool watermark,
+    required bool isPlain,
     required double spacing,
     required List<DashboardTile> children,
   }) {
@@ -391,7 +404,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
         ),
       ),
       actions: [
-        ..._buildActions(showStartSwitch, isDark, watermark),
+        ..._buildActions(showStartSwitch, isDark, watermark, isPlain),
         if (inset > 4) SizedBox(width: inset - 4),
       ],
       body: ScrollEdgeRise(
@@ -767,15 +780,22 @@ class _DashboardStartSwitchState extends ConsumerState<_DashboardStartSwitch> {
     final tint = displayStart
         ? colorScheme.primary.withValues(alpha: isLight ? 0.12 : 0.2)
         : colorScheme.onSurface.withValues(alpha: 0.06);
-    final trackColor = switch (opacity) {
-      null => isOutlined ? colorScheme.cardColor : tint,
-      _ =>
-        (isOutlined
-                ? colorScheme.cardColor
-                : Color.alphaBlend(tint, colorScheme.cardColor))
-            .withValues(alpha: opacity),
-    };
-    final borderSide = isOutlined
+    final isGrouped = ref.watch(
+      themeSettingProvider.select(
+        (state) => state.actionStyle != ActionStyle.plain,
+      ),
+    );
+    final trackColor = isGrouped
+        ? Colors.transparent
+        : switch (opacity) {
+            null => isOutlined ? colorScheme.cardColor : tint,
+            _ =>
+              (isOutlined
+                      ? colorScheme.cardColor
+                      : Color.alphaBlend(tint, colorScheme.cardColor))
+                  .withValues(alpha: opacity),
+          };
+    final borderSide = isOutlined && !isGrouped
         ? BorderSide(
             color: displayStart
                 ? colorScheme.primary.withValues(alpha: 0.45)
@@ -798,7 +818,7 @@ class _DashboardStartSwitchState extends ConsumerState<_DashboardStartSwitch> {
     ];
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+      padding: EdgeInsets.symmetric(horizontal: isGrouped ? 0 : 8),
       child: AnimatedOpacity(
         opacity: isAvailable ? 1 : 0.38,
         duration: midDuration,

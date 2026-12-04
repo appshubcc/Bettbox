@@ -1471,5 +1471,9 @@
   "wallpaperVeil": "페이지 오버레이",
   "wallpaperVeilDesc": "콘텐츠 페이지의 가독성을 높입니다",
   "wallpaperLegible": "배경색 자동 조절",
-  "wallpaperLegibleDesc": "배경화면 색상에 맞춰 배경색을 자동으로 조정합니다"
+  "wallpaperLegibleDesc": "배경화면 색상에 맞춰 배경색을 자동으로 조정합니다",
+  "actionStyle": "버튼 스타일",
+  "actionStyleCircle": "원형",
+  "actionStyleGroup": "그룹",
+  "actionStyleCapsule": "캡슐"
 }

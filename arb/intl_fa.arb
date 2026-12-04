@@ -1471,5 +1471,9 @@
   "wallpaperVeil": "پوشش صفحه",
   "wallpaperVeilDesc": "خوانایی صفحه‌های محتوا را بهتر می‌کند",
   "wallpaperLegible": "زمینهٔ تطبیقی",
-  "wallpaperLegibleDesc": "زمینه را بر اساس رنگ کاغذدیواری تنظیم می‌کند"
+  "wallpaperLegibleDesc": "زمینه را بر اساس رنگ کاغذدیواری تنظیم می‌کند",
+  "actionStyle": "سبک دکمه‌ها",
+  "actionStyleCircle": "دایره‌ای",
+  "actionStyleGroup": "گروهی",
+  "actionStyleCapsule": "کپسولی"
 }

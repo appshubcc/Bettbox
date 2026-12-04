@@ -58,6 +58,10 @@ class ThemeView extends ConsumerWidget {
         title: appLocalizations.themeMode,
         items: [const _ThemeModeItem()],
       ),
+      ...generateSection(
+        title: appLocalizations.actionStyle,
+        items: [const _ActionStyleItem()],
+      ),
       const SizedBox(child: _PrimaryColorItem()),
       if (toggleItems.isNotEmpty) ...generateSection(items: toggleItems),
     ];
@@ -107,6 +111,40 @@ class _ThemeModeItem extends ConsumerWidget {
           ref
               .read(themeSettingProvider.notifier)
               .updateState((state) => state.copyWith(themeMode: mode));
+        },
+      ),
+    );
+  }
+}
+
+class _ActionStyleItem extends ConsumerWidget {
+  const _ActionStyleItem();
+
+  String _labelOf(ActionStyle style) => switch (style) {
+    ActionStyle.plain => appLocalizations.defaultText,
+    ActionStyle.circle => appLocalizations.actionStyleCircle,
+    ActionStyle.group => appLocalizations.actionStyleGroup,
+    ActionStyle.capsule => appLocalizations.actionStyleCapsule,
+  };
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final actionStyle = ref.watch(
+      themeSettingProvider.select((state) => state.actionStyle),
+    );
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: SegmentButtonGroup<ActionStyle>(
+        maxWidth: 480,
+        options: [
+          for (final style in ActionStyle.values)
+            SegmentOption(value: style, label: _labelOf(style)),
+        ],
+        selected: actionStyle,
+        onSelected: (style) {
+          ref
+              .read(themeSettingProvider.notifier)
+              .updateState((state) => state.copyWith(actionStyle: style));
         },
       ),
     );

@@ -803,7 +803,13 @@ rules:
 	params := patchParams(t, `{
 		"general": {"mode": "rule"},
 		"prepend-rules": ["DOMAIN,first.com,DIRECT"],
-		"override-rules": {"rules": ["DOMAIN,own.com,香港"]},
+		"override-rules": {"rules": [
+			"DOMAIN,own.com,香港",
+			"IP-CIDR,10.0.0.0/24,EasyTier,no-resolve",
+			"DOMAIN,g.com,GLOBAL",
+			"DOMAIN,p.com,PASS-RULE",
+			"RULE-SET,missing,DIRECT"
+		]},
 		"shared-rules": {"fallback": "默认代理", "rules": [
 			"PROCESS-NAME,com.twitter.android,香港",
 			"DOMAIN-SUFFIX,jp.com,日本",
@@ -820,6 +826,8 @@ rules:
 	want := []string{
 		"DOMAIN,first.com,DIRECT",
 		"DOMAIN,own.com,香港",
+		"DOMAIN,g.com,GLOBAL",
+		"DOMAIN,p.com,PASS-RULE",
 		"PROCESS-NAME,com.twitter.android,香港",
 		"DOMAIN-SUFFIX,jp.com,默认代理",
 		"IP-CIDR,1.1.1.1/32,默认代理,no-resolve",
@@ -842,7 +850,8 @@ rules:
 	}
 	want = []string{
 		"DOMAIN,first.com,DIRECT",
-		"DOMAIN,own.com,香港",
+		"DOMAIN,g.com,GLOBAL",
+		"DOMAIN,p.com,PASS-RULE",
 		"DOMAIN,direct.com,DIRECT",
 		"MATCH,DIRECT",
 	}

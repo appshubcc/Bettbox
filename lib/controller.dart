@@ -2717,7 +2717,11 @@ class AppController {
       if (isExists) {
         await profileFile.delete(recursive: true);
       }
-      for (final stem in ['cache-$profileId', 'cache-$profileId-managed']) {
+      for (final stem in [
+        'cache-$profileId',
+        'cache-$profileId-managed',
+        'cache-$profileId-expanded',
+      ]) {
         for (final extension in const ['json', 'key']) {
           final cacheFile = File(join(relayPath, '$stem.$extension'));
           if (await cacheFile.exists()) {

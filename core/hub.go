@@ -32,6 +32,7 @@ import (
 	"github.com/metacubex/mihomo/component/geodata"
 	"github.com/metacubex/mihomo/component/iface"
 	"github.com/metacubex/mihomo/component/mmdb"
+	"github.com/metacubex/mihomo/component/profile/cachefile"
 	"github.com/metacubex/mihomo/component/resolver"
 	"github.com/metacubex/mihomo/component/updater"
 	"github.com/metacubex/mihomo/config"
@@ -1035,6 +1036,10 @@ func handleGetMode() string {
 
 func handleSetState(params string) {
 	_ = json.Unmarshal([]byte(params), state.CurrentState)
+	tunnel.SetBlockQUIC(
+		state.CurrentState.VpnProps.DisableQuic,
+		state.CurrentState.VpnProps.DisableQuicBypassDirect,
+	)
 	toolbox.ConfigureTrafficStats(
 		state.CurrentState.TrafficStats,
 		state.CurrentState.CurrentProfileName,
@@ -1456,6 +1461,7 @@ func handleSuspend(mode int) bool {
 		})
 		resetOverlays(tunnel.Proxies(), tunnel.Providers())
 		closeIdleOutbounds(tunnel.Proxies(), tunnel.Providers())
+		cachefile.FlushPendingFakeIP()
 
 		freeCoreMemory(true)
 		currentSuspendMode = 1
@@ -1467,6 +1473,7 @@ func handleSuspend(mode int) bool {
 		log.Infoln("[APP] Doze suspend mode enabled")
 		pauseHealthChecks()
 		closeIdleOutbounds(tunnel.Proxies(), tunnel.Providers())
+		cachefile.FlushPendingFakeIP()
 		toolbox.SuspendTrafficStats(true)
 		freeCoreMemory(true)
 		currentSuspendMode = 2

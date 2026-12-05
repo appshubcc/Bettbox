@@ -120,6 +120,12 @@ func (f *Fallback) findAliveProxy(touch bool) C.Proxy {
 		}
 	}
 
+	if f.selected != "" {
+		if proxy := firstAliveProxy(proxies, f.testUrl); proxy != nil {
+			return proxy
+		}
+	}
+
 	return proxies[0]
 }
 

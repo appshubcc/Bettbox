@@ -11,6 +11,7 @@ import (
 
 	N "github.com/metacubex/mihomo/common/net"
 	"github.com/metacubex/mihomo/component/ca"
+	tlsC "github.com/metacubex/mihomo/component/tls"
 	C "github.com/metacubex/mihomo/constant"
 
 	"github.com/metacubex/http"
@@ -169,6 +170,7 @@ func NewHttp(option HttpOption) (*Http, error) {
 		if err != nil {
 			return nil, err
 		}
+		tlsConfig = tlsC.WithClientSessionCache(tlsConfig, net.JoinHostPort(option.Server, strconv.Itoa(option.Port)))
 	}
 
 	outbound := &Http{

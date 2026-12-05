@@ -11,6 +11,7 @@ import (
 
 	N "github.com/metacubex/mihomo/common/net"
 	"github.com/metacubex/mihomo/component/ca"
+	tlsC "github.com/metacubex/mihomo/component/tls"
 	C "github.com/metacubex/mihomo/constant"
 	"github.com/metacubex/mihomo/transport/socks5"
 
@@ -187,6 +188,7 @@ func NewSocks5(option Socks5Option) (*Socks5, error) {
 		if err != nil {
 			return nil, err
 		}
+		tlsConfig = tlsC.WithClientSessionCache(tlsConfig, net.JoinHostPort(option.Server, strconv.Itoa(option.Port)))
 	}
 
 	outbound := &Socks5{

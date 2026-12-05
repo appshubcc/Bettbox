@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/metacubex/mihomo/component/ca"
+	tlsC "github.com/metacubex/mihomo/component/tls"
 )
 
 const (
@@ -221,6 +222,7 @@ func newHTTPClient(serverAddress string, tlsEnabled bool, hostOverride string, d
 		if err != nil {
 			return nil, httpClientTarget{}, err
 		}
+		transportTLSConfig = tlsC.WithClientSessionCache(transportTLSConfig, dialAddr)
 		dialerTLSConfig = transportTLSConfig.Clone()
 	}
 	dialer := newPreconnectDialer(urlHost, dialAddr, serverName, dialerTLSConfig, dial)

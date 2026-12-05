@@ -470,6 +470,7 @@ func handleUDPConn(packet C.PacketAdapter) {
 		return sender
 	})
 	if !loaded {
+		firstPacketIsQUIC := blockQUICMode.Load() != BlockQUICOff && IsQUICInitial(packet.Data())
 		dial := func() (C.PacketConn, C.WriteBackProxy, error) {
 			originMetadata := metadata  // save origin metadata
 			metadata = metadata.Clone() // don't modify PacketAdapter's metadata
@@ -490,6 +491,10 @@ func handleUDPConn(packet C.PacketAdapter) {
 			target := proxy
 			for a := proxy; a != nil; a = a.Unwrap(metadata, false) {
 				target = a
+			}
+			if ShouldBlockQUIC(firstPacketIsQUIC, target, metadata) {
+				RejectBlockedQUIC(packet, metadata, rule, proxy)
+				return nil, nil, errQUICBlocked
 			}
 			if target.Type() == C.Reject {
 				if rejector, ok := packet.(C.PacketRejector); ok {

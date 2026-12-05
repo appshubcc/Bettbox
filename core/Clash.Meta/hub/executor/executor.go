@@ -243,6 +243,7 @@ func updateDNS(c *config.DNS, generalIPv6 bool) {
 		resolver.ProxyServerHostResolver = nil
 		resolver.DirectHostResolver = nil
 		dns.ReCreateServer("", nil, nil)
+		cachefile.FlushPendingFakeIP()
 		return
 	}
 
@@ -278,6 +279,7 @@ func updateDNS(c *config.DNS, generalIPv6 bool) {
 	// reuse cache of old host mapper
 	if old := resolver.DefaultHostMapper; old != nil {
 		m.PatchFrom(old.(*dns.ResolverEnhancer))
+		cachefile.FlushPendingFakeIP()
 	}
 
 	s := dns.NewService(r, m)
@@ -540,6 +542,7 @@ func Shutdown() {
 	listener.Cleanup()
 	tproxy.CleanupTProxyIPTables()
 	resolver.StoreFakePoolState()
+	cachefile.FlushPendingFakeIP()
 
 	log.Warnln("Mihomo shutting down")
 }

@@ -1849,6 +1849,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "speedTestMultiThread": MessageLookupByLibrary.simpleMessage("多執行緒"),
     "speedTestOutbound": MessageLookupByLibrary.simpleMessage("出站"),
     "speedTestPacketLoss": MessageLookupByLibrary.simpleMessage("丟包"),
+    "speedTestPickNode": MessageLookupByLibrary.simpleMessage("指定節點"),
     "speedTestProbing": MessageLookupByLibrary.simpleMessage("正在探測出站…"),
     "speedTestProtocol": MessageLookupByLibrary.simpleMessage("協定"),
     "speedTestProtocolDesc": MessageLookupByLibrary.simpleMessage(
@@ -1873,7 +1874,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "使用系統 DNS 解析",
     ),
     "speedTestUseSystemDnsDesc": MessageLookupByLibrary.simpleMessage(
-      "開啟後，強制使用系統 DNS 來解析選中的測速伺服器，這在某些情況下會很有用",
+      "開啟後，強制使用系統 DNS 來解析選中的測速伺服器，當需要特殊直連測試時，這會比較有用",
     ),
     "spinningCircle": MessageLookupByLibrary.simpleMessage("圓盤翻轉"),
     "spinningLines": MessageLookupByLibrary.simpleMessage("流光旋繞"),
@@ -1947,9 +1948,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "toolSpeedTestDesc": MessageLookupByLibrary.simpleMessage("測量下載、上傳速度與網路延遲"),
     "toolbox": MessageLookupByLibrary.simpleMessage("工具箱"),
     "toolboxDesc": MessageLookupByLibrary.simpleMessage("網路診斷調試與實用工具"),
-    "toolboxEditTip": MessageLookupByLibrary.simpleMessage("點按卡片切換大小，長按拖曳調整位置"),
+    "toolboxEditTip": MessageLookupByLibrary.simpleMessage(
+      "點擊卡片可切換大小形態，長按拖曳調整位置",
+    ),
     "toolboxEditTipDesktop": MessageLookupByLibrary.simpleMessage(
-      "點擊卡片切換大小，拖曳調整位置",
+      "點擊卡片可切換大小形態，拖曳調整位置",
     ),
     "toolboxEditTipTv": MessageLookupByLibrary.simpleMessage("選中卡片後按確認鍵切換大小"),
     "tools": MessageLookupByLibrary.simpleMessage("更多"),

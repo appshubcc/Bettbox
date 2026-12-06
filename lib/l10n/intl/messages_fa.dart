@@ -2499,6 +2499,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "speedTestMultiThread": MessageLookupByLibrary.simpleMessage("چندرشته"),
     "speedTestOutbound": MessageLookupByLibrary.simpleMessage("خروجی"),
     "speedTestPacketLoss": MessageLookupByLibrary.simpleMessage("افت بسته"),
+    "speedTestPickNode": MessageLookupByLibrary.simpleMessage("انتخاب گره"),
     "speedTestProbing": MessageLookupByLibrary.simpleMessage(
       "در حال شناسایی خروجی…",
     ),
@@ -2525,7 +2526,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "تفکیک با DNS سیستم",
     ),
     "speedTestUseSystemDnsDesc": MessageLookupByLibrary.simpleMessage(
-      "با فعال‌سازی، سرور تست سرعت انتخاب‌شده همیشه با DNS سیستم تفکیک می‌شود که در برخی موارد مفید است",
+      "با فعال‌سازی، سرور تست سرعت انتخاب‌شده همیشه با DNS سیستم تفکیک می‌شود که برای تست‌های ویژهٔ اتصال مستقیم مفید است",
     ),
     "spinningCircle": MessageLookupByLibrary.simpleMessage("دایره چرخان"),
     "spinningLines": MessageLookupByLibrary.simpleMessage("خطوط چرخان"),

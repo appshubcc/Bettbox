@@ -2525,7 +2525,7 @@ class _OutboundPickerState extends State<_OutboundPicker> {
           widget.title ??
           (batch
               ? appLocalizations.mediaBatchScope
-              : appLocalizations.speedTestOutbound),
+              : appLocalizations.speedTestPickNode),
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
       overrideScroll: true,
       child: ListView(

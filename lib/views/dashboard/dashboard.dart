@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/models/models.dart';
+import 'package:bett_box/pages/toolbox/common.dart';
 import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/state.dart';
 import 'package:bett_box/widgets/widgets.dart';
@@ -452,6 +453,19 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
                                 ),
                               )
                             : const SizedBox.shrink(),
+                      ),
+                      _buildIsEdit(
+                        (isEdit) => AnimatedSize(
+                          duration: const Duration(milliseconds: 240),
+                          curve: Curves.easeOutCubic,
+                          alignment: Alignment.topCenter,
+                          child: isEdit
+                              ? const Padding(
+                                  padding: EdgeInsets.only(bottom: 12),
+                                  child: EditableGridTip(),
+                                )
+                              : const SizedBox(width: double.infinity),
+                        ),
                       ),
                       _buildIsEdit(
                         (isEdit) => EditableGrid<DashboardTile>(

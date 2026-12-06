@@ -81,7 +81,7 @@ void main() {
     final log = <String>[];
     await tester.pumpWidget(_Harness(editing: true, log: log));
     await tester.pump();
-    expect(find.byIcon(Icons.open_in_full_rounded), findsNWidgets(3));
+    expect(find.byIcon(Icons.open_in_full_rounded), findsNothing);
     expect(find.byIcon(Icons.close_rounded), findsNWidgets(3));
 
     final before = tester.getTopLeft(find.text('C'));

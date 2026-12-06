@@ -343,21 +343,6 @@ class _EditTile<T extends Object> extends StatelessWidget {
       clipBehavior: Clip.none,
       children: [
         tappable,
-        if (onResize != null)
-          PositionedDirectional(
-            top: 6,
-            end: 6,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onResize,
-              child: _badge(
-                context,
-                Icons.open_in_full_rounded,
-                colorScheme.primary,
-                colorScheme.onPrimary,
-              ),
-            ),
-          ),
         if (onDelete != null)
           PositionedDirectional(
             top: -8,

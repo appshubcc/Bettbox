@@ -372,6 +372,22 @@ class ToolInfoGrid extends StatelessWidget {
   }
 }
 
+class EditableGridTip extends StatelessWidget {
+  const EditableGridTip({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ToolNote(
+      icon: Icons.touch_app_outlined,
+      text: globalState.isAndroidTV
+          ? appLocalizations.toolboxEditTipTv
+          : system.isDesktop
+          ? appLocalizations.toolboxEditTipDesktop
+          : appLocalizations.toolboxEditTip,
+    );
+  }
+}
+
 class ToolNote extends StatelessWidget {
   final IconData icon;
   final String text;

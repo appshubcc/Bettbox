@@ -302,7 +302,7 @@ final Map<IconData, IconData> _phosphorIconMap = {
   Icons.undo: PhosphorIconsRegular.arrowCounterClockwise,
   Icons.unfold_less: PhosphorIconsRegular.arrowsInLineVertical,
   Icons.unfold_more: PhosphorIconsRegular.arrowsOutLineVertical,
-  Icons.unfold_more_rounded: PhosphorIconsRegular.arrowsOutLineVertical,
+  Icons.unfold_more_rounded: PhosphorIconsRegular.caretDown,
   Icons.update: PhosphorIconsRegular.arrowsClockwise,
   Icons.upload: PhosphorIconsRegular.uploadSimple,
   Icons.upload_file_sharp: PhosphorIconsRegular.fileArrowUp,

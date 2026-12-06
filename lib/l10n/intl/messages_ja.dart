@@ -2070,6 +2070,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "speedTestMultiThread": MessageLookupByLibrary.simpleMessage("マルチ"),
     "speedTestOutbound": MessageLookupByLibrary.simpleMessage("アウトバウンド"),
     "speedTestPacketLoss": MessageLookupByLibrary.simpleMessage("パケットロス"),
+    "speedTestPickNode": MessageLookupByLibrary.simpleMessage("ノードを指定"),
     "speedTestProbing": MessageLookupByLibrary.simpleMessage("アウトバウンドを検出中…"),
     "speedTestProtocol": MessageLookupByLibrary.simpleMessage("プロトコル"),
     "speedTestProtocolDesc": MessageLookupByLibrary.simpleMessage(
@@ -2094,7 +2095,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "システム DNS で解決",
     ),
     "speedTestUseSystemDnsDesc": MessageLookupByLibrary.simpleMessage(
-      "有効にすると、選択した速度テストサーバーを常にシステム DNS で解決します。状況によって役立ちます",
+      "有効にすると、選択した速度テストサーバーを常にシステム DNS で解決します。特殊な直接接続テストが必要な場合に役立ちます",
     ),
     "spinningCircle": MessageLookupByLibrary.simpleMessage("スピンサークル"),
     "spinningLines": MessageLookupByLibrary.simpleMessage("スピンライン"),

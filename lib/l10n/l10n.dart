@@ -7225,6 +7225,16 @@ class AppLocalizations {
     );
   }
 
+  /// `Select Node`
+  String get speedTestPickNode {
+    return Intl.message(
+      'Select Node',
+      name: 'speedTestPickNode',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Not started · Direct test`
   String get speedTestCoreStopped {
     return Intl.message(
@@ -7580,10 +7590,10 @@ class AppLocalizations {
     );
   }
 
-  /// `When enabled, the selected speed test server is always resolved with system DNS, which can help in some cases`
+  /// `When enabled, the selected speed test server is always resolved with system DNS, which is useful for special direct connection tests`
   String get speedTestUseSystemDnsDesc {
     return Intl.message(
-      'When enabled, the selected speed test server is always resolved with system DNS, which can help in some cases',
+      'When enabled, the selected speed test server is always resolved with system DNS, which is useful for special direct connection tests',
       name: 'speedTestUseSystemDnsDesc',
       desc: '',
       args: [],

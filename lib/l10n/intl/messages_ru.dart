@@ -2553,6 +2553,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "speedTestMultiThread": MessageLookupByLibrary.simpleMessage("Несколько"),
     "speedTestOutbound": MessageLookupByLibrary.simpleMessage("Выход"),
     "speedTestPacketLoss": MessageLookupByLibrary.simpleMessage("Потери"),
+    "speedTestPickNode": MessageLookupByLibrary.simpleMessage("Выбор узла"),
     "speedTestProbing": MessageLookupByLibrary.simpleMessage(
       "Определение выхода…",
     ),
@@ -2585,7 +2586,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Разрешать через системный DNS",
     ),
     "speedTestUseSystemDnsDesc": MessageLookupByLibrary.simpleMessage(
-      "Если включено, выбранный сервер теста всегда разрешается через системный DNS — иногда это помогает",
+      "Если включено, выбранный сервер теста всегда разрешается через системный DNS — полезно для особых тестов прямого подключения",
     ),
     "spinningCircle": MessageLookupByLibrary.simpleMessage("Вращающийся диск"),
     "spinningLines": MessageLookupByLibrary.simpleMessage("Вращающиеся линии"),

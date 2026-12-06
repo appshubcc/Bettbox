@@ -2058,6 +2058,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "speedTestMultiThread": MessageLookupByLibrary.simpleMessage("다중"),
     "speedTestOutbound": MessageLookupByLibrary.simpleMessage("아웃바운드"),
     "speedTestPacketLoss": MessageLookupByLibrary.simpleMessage("패킷 손실"),
+    "speedTestPickNode": MessageLookupByLibrary.simpleMessage("노드 지정"),
     "speedTestProbing": MessageLookupByLibrary.simpleMessage("아웃바운드 확인 중…"),
     "speedTestProtocol": MessageLookupByLibrary.simpleMessage("프로토콜"),
     "speedTestProtocolDesc": MessageLookupByLibrary.simpleMessage(
@@ -2082,7 +2083,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "시스템 DNS로 확인",
     ),
     "speedTestUseSystemDnsDesc": MessageLookupByLibrary.simpleMessage(
-      "켜면 선택한 속도 테스트 서버를 항상 시스템 DNS로 확인합니다. 경우에 따라 유용합니다",
+      "켜면 선택한 속도 테스트 서버를 항상 시스템 DNS로 확인합니다. 특수한 직접 연결 테스트가 필요할 때 유용합니다",
     ),
     "spinningCircle": MessageLookupByLibrary.simpleMessage("스피닝 서클"),
     "spinningLines": MessageLookupByLibrary.simpleMessage("스핀 라인"),

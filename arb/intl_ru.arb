@@ -58,6 +58,8 @@
   "loopbackProtectionDesc": "Блокировать loopback-трафик при ошибках сети",
   "disableQuic": "Отключить QUIC",
   "disableQuicDesc": "Отключить QUIC для устранения сетевых проблем",
+  "disableQuicBypassDirect": "Обходить напрямую",
+  "disableQuicBypassDirectDesc": "Автоматически пропускать прямой трафик QUIC",
   "notificationHighPriority": "Высокий приоритет",
   "notificationHighPriorityDesc": "Постоянное уведомление с высоким приоритетом",
   "notificationHighPriorityTip": "Уведомления с высоким приоритетом могут решить проблемы работы в фоне на некоторых кастомных прошивках. Если ваш VPN работает нормально, рекомендуется оставить выключенным. Включить?",

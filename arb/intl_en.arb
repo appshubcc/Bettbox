@@ -58,6 +58,8 @@
   "loopbackProtectionDesc": "Block loopback traffic from errors",
   "disableQuic": "Disable QUIC",
   "disableQuicDesc": "Disable QUIC to mitigate specific network issues",
+  "disableQuicBypassDirect": "Bypass Direct",
+  "disableQuicBypassDirectDesc": "Automatically allow direct QUIC traffic",
   "notificationHighPriority": "High Priority",
   "notificationHighPriorityDesc": "Foreground high-priority notification",
   "notificationHighPriorityTip": "High-priority notifications can alleviate background core keep-alive issues on some customized systems. If your VPN service is currently running normally, it is recommended to keep this option disabled. Are you sure you want to enable it?",

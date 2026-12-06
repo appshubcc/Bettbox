@@ -740,6 +740,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "حالت مستقیم، پروکسی وجود ندارد",
     ),
     "disableQuic": MessageLookupByLibrary.simpleMessage("غیرفعال‌سازی QUIC"),
+    "disableQuicBypassDirect": MessageLookupByLibrary.simpleMessage(
+      "عبور ترافیک مستقیم",
+    ),
+    "disableQuicBypassDirectDesc": MessageLookupByLibrary.simpleMessage(
+      "اجازه خودکار به ترافیک QUIC مستقیم",
+    ),
     "disableQuicDesc": MessageLookupByLibrary.simpleMessage(
       "غیرفعال‌سازی QUIC برای کاهش مشکلات شبکه",
     ),

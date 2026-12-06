@@ -58,6 +58,8 @@
   "loopbackProtectionDesc": "阻断网络错误引起的回环流量",
   "disableQuic": "禁用QUIC",
   "disableQuicDesc": "禁用 QUIC 以缓解特定网络问题",
+  "disableQuicBypassDirect": "绕过直连",
+  "disableQuicBypassDirectDesc": "自动放行网络中的直连 QUIC 流量",
   "notificationHighPriority": "高优先级",
   "notificationHighPriorityDesc": "调整当前通知栏为前台高优先级",
   "notificationHighPriorityTip": "高优先级通知在有些定制系统上可以缓解后台核心保活的问题，如果你的 VPN 服务当前运行正常，这个选项建议继续保持关闭，确定要开启吗",

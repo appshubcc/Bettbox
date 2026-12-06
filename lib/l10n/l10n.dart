@@ -525,6 +525,26 @@ class AppLocalizations {
     );
   }
 
+  /// `Bypass Direct`
+  String get disableQuicBypassDirect {
+    return Intl.message(
+      'Bypass Direct',
+      name: 'disableQuicBypassDirect',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Automatically allow direct QUIC traffic`
+  String get disableQuicBypassDirectDesc {
+    return Intl.message(
+      'Automatically allow direct QUIC traffic',
+      name: 'disableQuicBypassDirectDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `High Priority`
   String get notificationHighPriority {
     return Intl.message(

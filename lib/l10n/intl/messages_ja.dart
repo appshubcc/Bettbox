@@ -629,6 +629,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "ダイレクトモード、プロキシなし",
     ),
     "disableQuic": MessageLookupByLibrary.simpleMessage("QUIC無効化"),
+    "disableQuicBypassDirect": MessageLookupByLibrary.simpleMessage("直通をバイパス"),
+    "disableQuicBypassDirectDesc": MessageLookupByLibrary.simpleMessage(
+      "ダイレクト通信の QUIC トラフィックを自動許可",
+    ),
     "disableQuicDesc": MessageLookupByLibrary.simpleMessage(
       "特定の通信問題を緩和するためQUICを無効化",
     ),

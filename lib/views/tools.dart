@@ -741,6 +741,16 @@ class _ToolViewState extends ConsumerState<ToolsView> {
           const OtherSettingView(),
         ),
       ),
+      _SearchItem(
+        title: appLocalizations.disableQuicBypassDirect,
+        subtitle: appLocalizations.disableQuicBypassDirectDesc,
+        category: otherSettingsCategory,
+        onTap: (context, _) => _pushPage(
+          context,
+          appLocalizations.otherSettings,
+          const OtherSettingView(),
+        ),
+      ),
       if (system.isAndroid)
         _SearchItem(
           title: appLocalizations.notificationHighPriority,

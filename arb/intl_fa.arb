@@ -58,6 +58,8 @@
   "loopbackProtectionDesc": "مسدودسازی لوپ‌بک ناشی از خطای شبکه",
   "disableQuic": "غیرفعال‌سازی QUIC",
   "disableQuicDesc": "غیرفعال‌سازی QUIC برای کاهش مشکلات شبکه",
+  "disableQuicBypassDirect": "عبور ترافیک مستقیم",
+  "disableQuicBypassDirectDesc": "اجازه خودکار به ترافیک QUIC مستقیم",
   "notificationHighPriority": "اولویت بالا",
   "notificationHighPriorityDesc": "اعلان با اولویت بالا در پیش‌زمینه",
   "notificationHighPriorityTip": "اعلان‌های با اولویت بالا می‌توانند مشکلات زنده نگه داشتن پس‌زمینه را در برخی سیستم‌ها کاهش دهند. اگر سرویس شما به درستی کار می‌کند، پیشنهاد می‌شود خاموش بماند. آیا فعال شود؟",

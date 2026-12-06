@@ -58,6 +58,8 @@
   "loopbackProtectionDesc": "오류로 인한 루프백 트래픽 차단",
   "disableQuic": "QUIC 비활성화",
   "disableQuicDesc": "특정 네트워크 문제를 완화하기 위해 QUIC 비활성화",
+  "disableQuicBypassDirect": "직접 연결 우회",
+  "disableQuicBypassDirectDesc": "직접 연결의 QUIC 트래픽을 자동으로 허용",
   "notificationHighPriority": "높은 우선순위",
   "notificationHighPriorityDesc": "포그라운드 높은 우선순위 알림 설정",
   "notificationHighPriorityTip": "높은 우선순위 알림은 일부 커스텀 OS에서 백그라운드 코어 유지 문제를 완화할 수 있습니다. 현재 VPN 서비스가 정상 작동 중이라면 비활성화를 유지하는 것이 좋습니다. 활성화하시겠습니까?",

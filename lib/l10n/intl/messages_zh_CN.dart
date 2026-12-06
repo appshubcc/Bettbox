@@ -566,6 +566,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "direct": MessageLookupByLibrary.simpleMessage("直连"),
     "directModeNoProxy": MessageLookupByLibrary.simpleMessage("直连模式，暂无代理"),
     "disableQuic": MessageLookupByLibrary.simpleMessage("禁用QUIC"),
+    "disableQuicBypassDirect": MessageLookupByLibrary.simpleMessage("绕过直连"),
+    "disableQuicBypassDirectDesc": MessageLookupByLibrary.simpleMessage(
+      "自动放行网络中的直连 QUIC 流量",
+    ),
     "disableQuicDesc": MessageLookupByLibrary.simpleMessage(
       "禁用 QUIC 以缓解特定网络问题",
     ),

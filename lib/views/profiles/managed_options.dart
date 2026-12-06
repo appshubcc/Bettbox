@@ -477,19 +477,8 @@ class _ManagedOptionsSheetState extends ConsumerState<ManagedOptionsSheet> {
       icons: _icons,
       onSave: (values) async {
         if (!mounted) return;
-        if (values.containsKey('禁用内核QUIC流量') ||
-            values.containsKey('屏蔽内核QUIC流量')) {
-          final quic = values['禁用内核QUIC流量'] ?? values['屏蔽内核QUIC流量'] ?? true;
-          ref
-              .read(vpnSettingProvider.notifier)
-              .updateState((state) => state.copyWith(disableQuic: quic));
-        }
         setState(() {
           _options.addAll(values);
-          if (_options.containsKey('屏蔽内核QUIC流量')) {
-            _options['禁用内核QUIC流量'] ??= _options['屏蔽内核QUIC流量']!;
-            _options.remove('屏蔽内核QUIC流量');
-          }
           _order = _arrange(_order);
           _persist();
         });

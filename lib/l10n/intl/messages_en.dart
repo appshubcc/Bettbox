@@ -742,6 +742,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "Direct mode, no proxies",
     ),
     "disableQuic": MessageLookupByLibrary.simpleMessage("Disable QUIC"),
+    "disableQuicBypassDirect": MessageLookupByLibrary.simpleMessage(
+      "Bypass Direct",
+    ),
+    "disableQuicBypassDirectDesc": MessageLookupByLibrary.simpleMessage(
+      "Automatically allow direct QUIC traffic",
+    ),
     "disableQuicDesc": MessageLookupByLibrary.simpleMessage(
       "Disable QUIC to mitigate specific network issues",
     ),

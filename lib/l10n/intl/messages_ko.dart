@@ -627,6 +627,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "직접 연결 모드, 프록시 없음",
     ),
     "disableQuic": MessageLookupByLibrary.simpleMessage("QUIC 비활성화"),
+    "disableQuicBypassDirect": MessageLookupByLibrary.simpleMessage("직접 연결 우회"),
+    "disableQuicBypassDirectDesc": MessageLookupByLibrary.simpleMessage(
+      "직접 연결의 QUIC 트래픽을 자동으로 허용",
+    ),
     "disableQuicDesc": MessageLookupByLibrary.simpleMessage(
       "특정 네트워크 문제를 완화하기 위해 QUIC 비활성화",
     ),

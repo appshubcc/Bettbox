@@ -762,6 +762,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "Прямой режим, прокси не используются",
     ),
     "disableQuic": MessageLookupByLibrary.simpleMessage("Отключить QUIC"),
+    "disableQuicBypassDirect": MessageLookupByLibrary.simpleMessage(
+      "Обходить напрямую",
+    ),
+    "disableQuicBypassDirectDesc": MessageLookupByLibrary.simpleMessage(
+      "Автоматически пропускать прямой трафик QUIC",
+    ),
     "disableQuicDesc": MessageLookupByLibrary.simpleMessage(
       "Отключить QUIC для устранения сетевых проблем",
     ),

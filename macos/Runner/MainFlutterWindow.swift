@@ -4,6 +4,8 @@ import window_manager
 import LaunchAtLogin
 
 class MainFlutterWindow: NSWindow {
+    private var appearanceObservation: NSKeyValueObservation?
+
     override func awakeFromNib() {
         let flutterViewController = FlutterViewController()
         let windowFrame = self.frame
@@ -29,9 +31,37 @@ class MainFlutterWindow: NSWindow {
             }
         }
 
+        observeAppearance(flutterViewController.engine)
+
         RegisterGeneratedPlugins(registry: flutterViewController)
 
         super.awakeFromNib()
+    }
+
+    private func observeAppearance(_ engine: FlutterEngine) {
+        let channel = FlutterBasicMessageChannel(
+            name: "flutter/settings", binaryMessenger: engine.binaryMessenger,
+            codec: FlutterJSONMessageCodec.sharedInstance()
+        )
+        appearanceObservation = NSApp.observe(\.effectiveAppearance) { [weak engine] app, _ in
+            if let engine {
+                DistributedNotificationCenter.default().removeObserver(
+                    engine,
+                    name: NSNotification.Name("AppleInterfaceThemeChangedNotification"),
+                    object: nil
+                )
+            }
+            let isDark = app.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+            let hourFormat =
+                DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: .current) ?? ""
+            DispatchQueue.main.async {
+                channel.sendMessage([
+                    "platformBrightness": isDark ? "dark" : "light",
+                    "textScaleFactor": 1.0,
+                    "alwaysUse24HourFormat": !hourFormat.contains("a"),
+                ])
+            }
+        }
     }
 
     private func setupTitlebar() {

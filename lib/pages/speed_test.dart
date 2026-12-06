@@ -2483,15 +2483,20 @@ class _OutboundPicker extends StatefulWidget {
 }
 
 class _OutboundPickerState extends State<_OutboundPicker> {
-  late final Set<String> _expandedGroups = {
-    ...widget.groups
-        .where(
-          (group) =>
-              group.name == widget.selected ||
-              group.all.any((proxy) => proxy.name == widget.selected),
-        )
-        .map((group) => group.name),
-  };
+  late final Set<String> _expandedGroups = {?_initialGroup()};
+
+  String? _initialGroup() {
+    final selected = widget.selected;
+    final groups = widget.groups;
+    if (selected.isEmpty) return null;
+    if (groups.any((group) => group.name == selected)) return selected;
+    final owners = groups.where(
+      (group) => group.all.any((proxy) => proxy.name == selected),
+    );
+    return (owners.where((group) => group.now == selected).firstOrNull ??
+            owners.firstOrNull)
+        ?.name;
+  }
 
   void _select(String value) => Navigator.of(
     context,

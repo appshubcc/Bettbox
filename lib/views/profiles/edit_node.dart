@@ -699,8 +699,7 @@ class EditNodeViewState extends ConsumerState<EditNodeView> {
                   landing: landing,
                   groups: [
                     for (final group in groups)
-                      if (group.type == GroupType.Selector &&
-                          group.name != GroupName.GLOBAL.name)
+                      if (group.name != GroupName.GLOBAL.name)
                         group.name,
                   ],
                   onPickFront: _handlePickFront,

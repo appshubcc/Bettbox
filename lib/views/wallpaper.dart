@@ -291,10 +291,14 @@ class _WallpaperSettingsState extends ConsumerState<_WallpaperSettings> {
   @override
   void initState() {
     super.initState();
-    unawaited(_load());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.afterRouteTransition(() => unawaited(_load()));
+    });
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
     final path = join(await appPath.wallpaperPath, widget.file);
     if (!mounted) return;
     final ratio = wallpaperAreaOf(MediaQuery.sizeOf(context)).aspectRatio;
@@ -1590,6 +1594,11 @@ class _WallpaperEffectsState extends State<_WallpaperEffects> {
   static const _previewArea = 10000;
 
   final _selectedKey = GlobalKey();
+  final Map<
+    WallpaperEffect,
+    (WallpaperPicture, WallpaperRequest, WallpaperFrame)
+  >
+  _frames = {};
   final _controller = ScrollController();
 
   @override
@@ -1621,7 +1630,7 @@ class _WallpaperEffectsState extends State<_WallpaperEffects> {
   WallpaperFrame? _frameOf(WallpaperEffect effect, Size window, double ratio) {
     final picture = widget.pictures[(effect.blur, effect.saturation)];
     if (picture == null) return null;
-    return layoutWallpaper(picture, (
+    final WallpaperRequest request = (
       props: WallpaperProps(
         effect: effect,
         legible: widget.legible,
@@ -1636,7 +1645,15 @@ class _WallpaperEffectsState extends State<_WallpaperEffects> {
         MediaQueryData.fromView(View.of(context)).viewPadding.top,
       ),
       blend: 0,
-    ));
+    );
+    if (_frames[effect]
+        case (final cachedPicture, final cachedRequest, final frame)
+        when cachedPicture == picture && cachedRequest == request) {
+      return frame;
+    }
+    final frame = layoutWallpaper(picture, request);
+    _frames[effect] = (picture, request, frame);
+    return frame;
   }
 
   String _labelOf(WallpaperEffect effect) => switch (effect) {

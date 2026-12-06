@@ -270,6 +270,7 @@ class AdaptiveSheetScaffold extends ConsumerWidget implements WallpaperTarget {
       scrolledUnderElevation: 0,
       surfaceTintColor: Colors.transparent,
       title: _SheetTitle(title: title, badge: badge),
+      titleTextStyle: pageTitleStyle(context),
       actions: genStyledActions(context, [
         if (actions.isEmpty && sideSheet) const CloseButton(),
         ...actions,

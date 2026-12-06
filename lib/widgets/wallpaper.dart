@@ -221,7 +221,9 @@ class WallpaperFab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isPlain = ref.watch(
       themeSettingProvider.select(
-        (state) => state.actionStyle == ActionStyle.plain,
+        (state) =>
+            state.actionStyle == ActionStyle.plain ||
+            state.actionStyle == ActionStyle.group,
       ),
     );
     final theme = FloatingActionButtonTheme.of(context);

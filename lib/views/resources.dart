@@ -168,7 +168,7 @@ class _ResourcesViewState extends ConsumerState<ResourcesView> {
           ListHeader(
             title: appLocalizations.geoBuiltInResources,
             padding: const EdgeInsets.only(
-              left: 16,
+              left: 24,
               right: 8,
               top: 4,
               bottom: 8,

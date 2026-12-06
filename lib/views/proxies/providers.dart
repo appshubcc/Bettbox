@@ -175,7 +175,7 @@ class _ProvidersBodyState extends ConsumerState<ProvidersBody> {
                           title: section.title,
                           padding: current == 0
                               ? const EdgeInsets.only(
-                                  left: 16,
+                                  left: 24,
                                   right: 8,
                                   top: 4,
                                   bottom: 8,

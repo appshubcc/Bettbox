@@ -850,8 +850,13 @@ class _DashboardStartSwitchState extends ConsumerState<_DashboardStartSwitch> {
           onPressed: canPress ? _handleStart : null,
           style: ButtonStyle(
             visualDensity: VisualDensity.standard,
-            padding: const WidgetStatePropertyAll(
-              EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            padding: WidgetStatePropertyAll(
+              EdgeInsetsDirectional.fromSTEB(
+                isGrouped ? 0 : 8,
+                4,
+                isGrouped ? 4 : 8,
+                4,
+              ),
             ),
             minimumSize: const WidgetStatePropertyAll(Size.zero),
             backgroundColor: WidgetStatePropertyAll(trackColor),

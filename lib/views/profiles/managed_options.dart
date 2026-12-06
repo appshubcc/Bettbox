@@ -1396,7 +1396,7 @@ class _RouteSheetState extends State<_RouteSheet> {
   }
 
   Widget _header(String title) =>
-      ListHeader(title: title, padding: const EdgeInsets.fromLTRB(4, 20, 4, 8));
+      ListHeader(title: title, padding: const EdgeInsets.fromLTRB(8, 20, 8, 8));
 
   Widget _largeTip(BuildContext context, List<String> sets) {
     final large = sets.any(
@@ -1533,7 +1533,7 @@ class _RouteSheetState extends State<_RouteSheet> {
     children: [
       ListHeader(
         title: title,
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+        padding: const EdgeInsets.fromLTRB(24, 16, 16, 8),
       ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),

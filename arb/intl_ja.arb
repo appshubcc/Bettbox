@@ -58,6 +58,8 @@
   "loopbackProtectionDesc": "エラーによるループバックを遮断",
   "disableQuic": "QUIC無効化",
   "disableQuicDesc": "特定の通信問題を緩和するためQUICを無効化",
+  "disableQuicBypassDirect": "直通をバイパス",
+  "disableQuicBypassDirectDesc": "ダイレクト通信の QUIC トラフィックを自動許可",
   "notificationHighPriority": "高優先度",
   "notificationHighPriorityDesc": "通知を高優先度（フォアグラウンド）に設定",
   "notificationHighPriorityTip": "高優先度の通知は、一部のカスタムOSでバックグラウンド維持の問題を緩和できます。現在VPNが正常に動作している場合は無効のままにすることをお勧めします。有効にしますか？",

@@ -724,7 +724,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
           contentPadding: EdgeInsets.zero,
           hintText: appLocalizations.unnamed,
         ),
-        style: context.textTheme.titleLarge,
+        style: pageTitleStyle(context),
         autofocus: false,
       ),
     );
@@ -815,7 +815,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
                           widget.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: context.textTheme.titleLarge,
+                          style: pageTitleStyle(context),
                         ),
                       ),
                     const SizedBox(width: 4),

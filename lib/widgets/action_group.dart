@@ -11,6 +11,7 @@ import 'wallpaper.dart';
 
 const actionGroupHeight = 40.0;
 const actionIconSize = 22.0;
+const _edgeSpacing = 16.0;
 const _touchHeight = kMinInteractiveDimension;
 
 class ActionGroup extends ConsumerWidget {
@@ -305,10 +306,13 @@ List<Widget> groupActions(List<Widget> actions, ActionStyle style) {
         const SizedBox(width: 8),
       item,
     ],
-    const SizedBox(width: 8),
+    const SizedBox(width: _edgeSpacing),
   ];
 }
 
-Widget circleAction(Widget action) => Center(
-  child: ActionGroup(style: ActionStyle.circle, children: [action]),
+Widget circleAction(Widget action) => Padding(
+  padding: const EdgeInsetsDirectional.only(start: _edgeSpacing),
+  child: Center(
+    child: ActionGroup(style: ActionStyle.circle, children: [action]),
+  ),
 );

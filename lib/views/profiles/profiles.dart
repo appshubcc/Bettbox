@@ -375,6 +375,9 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
 
   Widget _buildFAB() {
     final isMobileView = ref.watch(isMobileViewProvider);
+    final label = _showNodes
+        ? appLocalizations.addNode
+        : appLocalizations.addProfile;
     return Padding(
       padding: EdgeInsets.only(
         bottom: isMobileView
@@ -386,9 +389,7 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
           heroTag: null,
           onPressed: _showNodes ? _handleShowAddNode : _handleShowAddExtendPage,
           icon: const AppIcon(Icons.add),
-          label: Text(
-            _showNodes ? appLocalizations.addNode : appLocalizations.addProfile,
-          ),
+          label: Text(label),
         ),
       ),
     );

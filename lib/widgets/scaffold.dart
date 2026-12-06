@@ -320,6 +320,9 @@ class CommonScaffoldState extends State<CommonScaffold> {
                   return _buildAppBarWrap(
                     AppBar(
                       centerTitle: widget.centerTitle ?? false,
+                      titleTextStyle: _isSearch
+                          ? null
+                          : pageTitleStyle(context),
                       leading: genStyledLeading(
                         context,
                         _buildLeading(),
@@ -805,6 +808,9 @@ List<Widget> genStyledActions(
     for (final action in actions) _resolveAction(context, action),
   ], style);
 }
+
+TextStyle? pageTitleStyle(BuildContext context) =>
+    context.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w500);
 
 Widget? genStyledLeading(
   BuildContext context,

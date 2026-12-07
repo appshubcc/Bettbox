@@ -30,7 +30,6 @@ class Application extends ConsumerStatefulWidget {
 
 class ApplicationState extends ConsumerState<Application>
     with WidgetsBindingObserver {
-  Timer? _autoUpdateGroupTaskTimer;
   Timer? _autoUpdateProfilesTaskTimer;
 
   final _pageTransitionsTheme = const PageTransitionsTheme(
@@ -279,27 +278,15 @@ class ApplicationState extends ConsumerState<Application>
   void _syncAutoUpdateTasks() {
     final shouldRun = _isForeground && !globalState.backgroundMode.value;
     if (!shouldRun) {
-      _autoUpdateGroupTaskTimer?.cancel();
-      _autoUpdateGroupTaskTimer = null;
       if (!system.isDesktop) {
         _autoUpdateProfilesTaskTimer?.cancel();
         _autoUpdateProfilesTaskTimer = null;
       }
       return;
     }
-    if (_autoUpdateGroupTaskTimer == null) {
-      _autoUpdateGroupTask();
-    }
     if (_autoUpdateProfilesTaskTimer == null) {
       _autoUpdateProfilesTask();
     }
-  }
-
-  void _autoUpdateGroupTask() {
-    _autoUpdateGroupTaskTimer = Timer.periodic(
-      const Duration(seconds: 60),
-      (_) => globalState.appController.updateGroupsDebounce(),
-    );
   }
 
   void _autoUpdateProfilesTask() {
@@ -448,7 +435,6 @@ class ApplicationState extends ConsumerState<Application>
     globalState.backgroundMode.removeListener(_syncAutoUpdateTasks);
     WidgetsBinding.instance.removeObserver(this);
     linkManager.destroy();
-    _autoUpdateGroupTaskTimer?.cancel();
     _autoUpdateProfilesTaskTimer?.cancel();
     ExternalControl.stop();
     if (!system.isAndroid && !globalState.isExiting) {

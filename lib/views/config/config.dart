@@ -78,16 +78,46 @@ class _ConfigViewState extends State<ConfigView> {
           builder: (_) => const NetworkListView(),
         ),
       ),
-      ListItem(
+      ListItem.next(
         title: const Text('DNS'),
         subtitle: Text(appLocalizations.dnsDesc),
         leading: const AppIcon(Icons.dns_outlined),
-        trailing: AppIcon(
-          Icons.chevron_right_rounded,
-          size: 20,
-          color: context.colorScheme.onSurfaceVariant.opacity60,
+        delegate: NextDelegate(
+          title: 'DNS',
+          actions: [
+            Consumer(
+              builder: (context, ref, _) {
+                return IconButton(
+                  onPressed: () async {
+                    final res = await globalState.showMessage(
+                      title: appLocalizations.reset,
+                      message: TextSpan(text: appLocalizations.resetTip),
+                    );
+                    if (res != true || !context.mounted) {
+                      return;
+                    }
+                    ref
+                        .read(patchClashConfigProvider.notifier)
+                        .updateState(
+                          (state) => state.copyWith(dns: defaultDns),
+                        );
+                  },
+                  tooltip: appLocalizations.reset,
+                  icon: const AppIcon(Icons.replay),
+                );
+              },
+            ),
+            Builder(
+              builder: (context) => IconButton(
+                onPressed: () => showDnsTrace(context),
+                tooltip: appLocalizations.dnsTrace,
+                icon: const AppIcon(Icons.build_outlined),
+              ),
+            ),
+          ],
+          builder: (_) => const DnsListView(),
+          blur: false,
         ),
-        onTap: () => showDnsConfig(context),
       ),
       ListItem.next(
         title: const Text('NTP'),

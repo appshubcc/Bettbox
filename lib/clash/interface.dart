@@ -38,6 +38,7 @@ mixin ClashInterface {
     String? ageSecretKey,
     String? providersPath,
     bool refresh,
+    bool nodeDns,
   });
 
   Future<Result<dynamic>> mergeProfiles(String params);
@@ -453,6 +454,7 @@ abstract class ClashHandlerInterface with ClashInterface {
     String? ageSecretKey,
     String? providersPath,
     bool refresh = false,
+    bool nodeDns = false,
   }) {
     return invoke<Result<dynamic>>(
       method: ActionMethod.exportConfig,
@@ -463,6 +465,7 @@ abstract class ClashHandlerInterface with ClashInterface {
         'expand-providers': providersPath != null,
         'providers-path': providersPath ?? '',
         'refresh': refresh,
+        'node-dns': nodeDns,
       }),
       timeout: const Duration(seconds: 60),
       defaultValue: Result.error('exportConfig timeout'),

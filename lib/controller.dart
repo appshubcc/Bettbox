@@ -4122,6 +4122,8 @@ class AppController {
     _ref.read(proxiesStyleSettingProvider.notifier).value = config.proxiesStyle;
     _ref.read(trafficStatsSettingProvider.notifier).value =
         config.trafficStatsProps;
+    _ref.read(overrideDnsProvider.notifier).value = config.overrideDns;
+    _ref.read(nodeDnsProvider.notifier).value = config.nodeDns;
     _ref.read(overrideNtpProvider.notifier).value = config.overrideNtp;
     _ref.read(overrideSnifferProvider.notifier).value = config.overrideSniffer;
     _ref.read(overrideTunnelProvider.notifier).value = config.overrideTunnel;

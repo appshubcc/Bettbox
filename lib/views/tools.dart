@@ -1084,14 +1084,65 @@ class _ToolViewState extends ConsumerState<ToolsView> {
       ),
     ]);
 
-    items.add(
+    final dnsCategory = '$configCategory/DNS';
+    items.addAll([
       _SearchItem(
-        title: 'DNS',
-        subtitle: appLocalizations.dnsDesc,
-        category: configCategory,
-        onTap: (context, _) => showDnsConfig(context),
+        title: appLocalizations.dnsTrace,
+        subtitle: appLocalizations.dnsTraceDesc,
+        category: dnsCategory,
+        onTap: (context, _) => showDnsTrace(context),
       ),
-    );
+      for (final (title, subtitle) in <(String, String?)>[
+        (appLocalizations.overrideDns, appLocalizations.overrideDnsDesc),
+        (appLocalizations.nodeDns, appLocalizations.nodeDnsDesc),
+        (appLocalizations.status, appLocalizations.statusDesc),
+        (appLocalizations.listen, null),
+        (appLocalizations.cacheAlgorithm, null),
+        (appLocalizations.useHosts, null),
+        (appLocalizations.useSystemHosts, null),
+        ('IPv6', null),
+        (appLocalizations.respectRules, appLocalizations.respectRulesDesc),
+        ('PreferH3', appLocalizations.preferH3Desc),
+        (appLocalizations.dnsMode, null),
+        (appLocalizations.fakeipRange, null),
+        (appLocalizations.fakeipRangeV6, null),
+        (appLocalizations.fakeIpFilterMode, null),
+        (appLocalizations.fakeipFilter, null),
+        (appLocalizations.fakeipTtl, null),
+        (
+          appLocalizations.defaultNameserver,
+          appLocalizations.defaultNameserverDesc,
+        ),
+        (
+          appLocalizations.nameserverPolicy,
+          appLocalizations.nameserverPolicyDesc,
+        ),
+        (appLocalizations.nameserver, appLocalizations.nameserverDesc),
+        (appLocalizations.fallback, appLocalizations.fallbackDesc),
+        (
+          appLocalizations.proxyNameserver,
+          appLocalizations.proxyNameserverDesc,
+        ),
+        (
+          appLocalizations.directNameserver,
+          appLocalizations.directNameserverDesc,
+        ),
+        (appLocalizations.directNameserverFollowPolicy, null),
+        ('Geoip', null),
+        (appLocalizations.geoipCode, null),
+        (
+          appLocalizations.fallbackConcurrent,
+          appLocalizations.fallbackConcurrentDesc,
+        ),
+        (appLocalizations.ipcidr, null),
+      ])
+        _SearchItem(
+          title: title,
+          subtitle: subtitle,
+          category: dnsCategory,
+          onTap: (context, _) => _pushPage(context, 'DNS', const DnsListView()),
+        ),
+    ]);
 
     final ntpCategory = '$configCategory/NTP';
     items.addAll([

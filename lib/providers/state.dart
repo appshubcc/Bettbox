@@ -40,6 +40,8 @@ Config configState(Ref ref) {
   final appSetting = ref.watch(appSettingProvider);
   final profiles = ref.watch(profilesProvider);
   final currentProfileId = ref.watch(currentProfileIdProvider);
+  final overrideDns = ref.watch(overrideDnsProvider);
+  final nodeDns = ref.watch(nodeDnsProvider);
   final overrideNtp = ref.watch(overrideNtpProvider);
   final overrideSniffer = ref.watch(overrideSnifferProvider);
   final overrideTunnel = ref.watch(overrideTunnelProvider);
@@ -65,6 +67,8 @@ Config configState(Ref ref) {
     trafficStatsProps: trafficStatsProps,
     vpnProps: vpnProps,
     networkProps: networkProps,
+    overrideDns: overrideDns,
+    nodeDns: nodeDns,
     overrideNtp: overrideNtp,
     overrideSniffer: overrideSniffer,
     overrideTunnel: overrideTunnel,
@@ -1087,7 +1091,16 @@ bool currentProfileScriptActive(Ref ref) {
 }
 
 @riverpod
-({String? a, String? b, String? c, bool d, String e, String f, String g})
+({
+  String? a,
+  String? b,
+  String? c,
+  bool d,
+  String e,
+  String f,
+  String g,
+  String h,
+})
 needSetup(Ref ref) {
   final profileId = ref.watch(currentProfileIdProvider);
   final runsManagedScript = ref.watch(
@@ -1137,6 +1150,13 @@ needSetup(Ref ref) {
   final hosts = jsonEncode(
     ref.watch(patchClashConfigProvider.select((state) => state.hosts)),
   );
+  final dns = managed
+      ? ''
+      : jsonEncode([
+          ref.watch(overrideDnsProvider),
+          ref.watch(nodeDnsProvider),
+          ref.watch(patchClashConfigProvider.select((state) => state.dns)),
+        ]);
   return (
     a: profileId,
     b: sharedRules.isEmpty
@@ -1147,6 +1167,7 @@ needSetup(Ref ref) {
     e: interfaceName,
     f: nodes,
     g: hosts,
+    h: dns,
   );
 }
 

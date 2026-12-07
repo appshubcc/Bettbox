@@ -501,6 +501,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "درخواست استثنا از بهینه‌سازی باتری",
     ),
     "bind": MessageLookupByLibrary.simpleMessage("اتصال"),
+    "blacklist": MessageLookupByLibrary.simpleMessage("لیست سیاه"),
     "blacklistMode": MessageLookupByLibrary.simpleMessage("حالت لیست سیاه"),
     "blockComment": MessageLookupByLibrary.simpleMessage("کامنت"),
     "builtIn": MessageLookupByLibrary.simpleMessage("داخلی"),
@@ -542,6 +543,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "bypassPrivateRouteDesc": MessageLookupByLibrary.simpleMessage(
       "استثنای خودکار آدرس‌های شبکه خصوصی (LAN)",
+    ),
+    "cacheAlgorithm": MessageLookupByLibrary.simpleMessage(
+      "الگوریتم حافظه پنهان",
     ),
     "cacheCorrupt": MessageLookupByLibrary.simpleMessage(
       "حافظه پنهان آسیب دیده است. آیا پاکسازی شود؟",
@@ -698,6 +702,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "dashboardTotal": MessageLookupByLibrary.simpleMessage("مجموع"),
     "days": m9,
     "defaultGateway": MessageLookupByLibrary.simpleMessage("گیت‌وی"),
+    "defaultNameserver": MessageLookupByLibrary.simpleMessage(
+      "سرور نام پیش‌فرض",
+    ),
+    "defaultNameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "تحلیل سرورهای DNS",
+    ),
     "defaultSort": MessageLookupByLibrary.simpleMessage("مرتب‌سازی پیش‌فرض"),
     "defaultText": MessageLookupByLibrary.simpleMessage("پیش‌فرض"),
     "delay": MessageLookupByLibrary.simpleMessage("تاخیر"),
@@ -739,6 +749,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "directModeNoProxy": MessageLookupByLibrary.simpleMessage(
       "حالت مستقیم، پروکسی وجود ندارد",
     ),
+    "directNameserver": MessageLookupByLibrary.simpleMessage("DNS مستقیم"),
+    "directNameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "تحلیل دامنه‌های اتصال مستقیم",
+    ),
+    "directNameserverFollowPolicy": MessageLookupByLibrary.simpleMessage(
+      "DNS مستقیم از سیاست پیروی کند",
+    ),
     "disableQuic": MessageLookupByLibrary.simpleMessage("غیرفعال‌سازی QUIC"),
     "disableQuicBypassDirect": MessageLookupByLibrary.simpleMessage(
       "عبور ترافیک مستقیم",
@@ -764,7 +781,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "dnsCacheCleared": MessageLookupByLibrary.simpleMessage(
       "کش FakeIP و DNS پاک شد",
     ),
-    "dnsDesc": MessageLookupByLibrary.simpleMessage("مشاهده پیکربندی فعلی DNS"),
+    "dnsDesc": MessageLookupByLibrary.simpleMessage("تنظیمات مربوط به DNS"),
     "dnsFakeIpAssign": MessageLookupByLibrary.simpleMessage(
       "آدرس مجازی اختصاص می‌یابد",
     ),
@@ -877,6 +894,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "سرورهای مختص دامنه",
     ),
     "dnsTestDomain": MessageLookupByLibrary.simpleMessage("دامنه آزمایشی"),
+    "dnsTrace": MessageLookupByLibrary.simpleMessage("ردیابی تفکیک"),
+    "dnsTraceDesc": MessageLookupByLibrary.simpleMessage(
+      "مشاهده پیکربندی در حال اجرا و ردیابی روند تفکیک دامنه",
+    ),
     "dnsUnused": MessageLookupByLibrary.simpleMessage("استفاده نشده"),
     "doYouWantToPass": MessageLookupByLibrary.simpleMessage(
       "آیا می‌خواهید مجوز دهید برای:",
@@ -953,9 +974,27 @@ class MessageLookup extends MessageLookupByLibrary {
     "fadingCube": MessageLookupByLibrary.simpleMessage("مکعب محوشونده"),
     "fadingFour": MessageLookupByLibrary.simpleMessage("چهار دایره محوشونده"),
     "fadingGrid": MessageLookupByLibrary.simpleMessage("شبکه محوشونده"),
+    "fakeIpFilterMode": MessageLookupByLibrary.simpleMessage(
+      "حالت فیلتر FakeIP",
+    ),
     "fakeIpFilterModeDesc": MessageLookupByLibrary.simpleMessage(
       "تعیین حالت فیلتر FakeIP",
     ),
+    "fakeipFilter": MessageLookupByLibrary.simpleMessage("لیست فیلتر FakeIP"),
+    "fakeipRange": MessageLookupByLibrary.simpleMessage("محدوده FakeIP"),
+    "fakeipRangeV6": MessageLookupByLibrary.simpleMessage("محدوده FakeIPv6"),
+    "fakeipTtl": MessageLookupByLibrary.simpleMessage("زمان اعتبار FakeIP"),
+    "fallback": MessageLookupByLibrary.simpleMessage("فالبک DNS"),
+    "fallbackConcurrent": MessageLookupByLibrary.simpleMessage(
+      "استعلام همزمان فالبک",
+    ),
+    "fallbackConcurrentDesc": MessageLookupByLibrary.simpleMessage(
+      "استعلام همزمان از DNS اصلی و فالبک",
+    ),
+    "fallbackDesc": MessageLookupByLibrary.simpleMessage(
+      "استفاده برای دامنه‌های خارجی",
+    ),
+    "fallbackFilter": MessageLookupByLibrary.simpleMessage("فیلتر فالبک"),
     "fast": MessageLookupByLibrary.simpleMessage("سریع"),
     "fcmAndroidTip": MessageLookupByLibrary.simpleMessage(
       " به دلیل محدودیت‌های مجوز سیستم، در Android ممکن است برای نتایج دقیق‌تر لازم باشد گزینه \'میانبر زدن VPN\' را در تنظیمات شبکه غیرفعال کنید",
@@ -1043,6 +1082,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "استفاده از لودر کم‌مصرف داده‌های GEO",
     ),
     "geodataUse": MessageLookupByLibrary.simpleMessage("بارگذاری GEO"),
+    "geoipCode": MessageLookupByLibrary.simpleMessage("کد GeoIP"),
     "global": MessageLookupByLibrary.simpleMessage("سراسر جهان"),
     "go": MessageLookupByLibrary.simpleMessage("رفتن"),
     "goDownload": MessageLookupByLibrary.simpleMessage("رفتن به دانلود"),
@@ -1403,6 +1443,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "limitedUnlock": MessageLookupByLibrary.simpleMessage("فقط اختصاصی"),
     "lineWrap": MessageLookupByLibrary.simpleMessage("شکستن خطوط"),
     "list": MessageLookupByLibrary.simpleMessage("فهرست"),
+    "listen": MessageLookupByLibrary.simpleMessage("شنود"),
     "local": MessageLookupByLibrary.simpleMessage("محلی"),
     "localBackupDesc": MessageLookupByLibrary.simpleMessage(
       "پشتیبان‌گیری داده‌ها در فایل محلی",
@@ -1620,6 +1661,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "mrsViewRules": MessageLookupByLibrary.simpleMessage("مشاهده فهرست قوانین"),
     "name": MessageLookupByLibrary.simpleMessage("نام"),
     "nameSort": MessageLookupByLibrary.simpleMessage("مرتب‌سازی بر اساس نام"),
+    "nameserver": MessageLookupByLibrary.simpleMessage("سرور نام (Nameserver)"),
+    "nameserverDesc": MessageLookupByLibrary.simpleMessage("تحلیل دامنه‌ها"),
+    "nameserverPolicy": MessageLookupByLibrary.simpleMessage("سیاست سرور نام"),
+    "nameserverPolicyDesc": MessageLookupByLibrary.simpleMessage(
+      "تعیین سیاست DNS برای دامنه‌ها",
+    ),
     "natCopyResult": MessageLookupByLibrary.simpleMessage("کپی نتیجه"),
     "natDescBlocked": MessageLookupByLibrary.simpleMessage(
       "پاسخ STUN دریافت نشد؛ ممکن است UDP توسط فایروال، ISP یا نود خروجی مسدود شده باشد.",
@@ -1770,6 +1817,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "node": MessageLookupByLibrary.simpleMessage("گره"),
     "nodeClipboardDesc": MessageLookupByLibrary.simpleMessage(
       "پیوند اشتراک، Base64 و قطعه YAML پشتیبانی می‌شود",
+    ),
+    "nodeDns": MessageLookupByLibrary.simpleMessage("DNS خصوصی گره‌ها"),
+    "nodeDnsDesc": MessageLookupByLibrary.simpleMessage(
+      "حفظ سیاست تفکیک DNS خصوصی پروفایل",
     ),
     "nodeExclusion": MessageLookupByLibrary.simpleMessage("استثنای نودها"),
     "nodeExclusionDesc": MessageLookupByLibrary.simpleMessage(
@@ -1964,6 +2015,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "overrideDestinationDesc": MessageLookupByLibrary.simpleMessage(
       "استفاده از نتیجه اسنیفر برای آدرس مقصد",
     ),
+    "overrideDns": MessageLookupByLibrary.simpleMessage("اورراید DNS"),
+    "overrideDnsDesc": MessageLookupByLibrary.simpleMessage(
+      "جایگزینی تنظیمات DNS پروفایل",
+    ),
+    "overrideDnsInactive": MessageLookupByLibrary.simpleMessage(
+      "با فعال بودن حالت مدیریت‌شده یا اسکریپت اورراید، از DNS داخلی استفاده می‌شود و گزینه‌های بازنویسی زیر دیگر اعمال نمی‌شوند",
+    ),
     "overrideExperimental": MessageLookupByLibrary.simpleMessage(
       "اورراید تنظیمات آزمایشی",
     ),
@@ -2035,6 +2093,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "ساعت شنی ظریف",
     ),
     "powerSwitch": MessageLookupByLibrary.simpleMessage("کلید روشن/خاموش"),
+    "preferH3Desc": MessageLookupByLibrary.simpleMessage(
+      "اولویت استفاده از HTTP/3 در DoH",
+    ),
     "pressKeyboard": MessageLookupByLibrary.simpleMessage(
       "لطفاً کلید را فشار دهید",
     ),
@@ -2086,6 +2147,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "proxyChains": MessageLookupByLibrary.simpleMessage("زنجیره پروکسی"),
     "proxyGroup": MessageLookupByLibrary.simpleMessage("گروه پروکسی"),
     "proxyGroupsCount": MessageLookupByLibrary.simpleMessage("گروه‌های پروکسی"),
+    "proxyNameserver": MessageLookupByLibrary.simpleMessage("DNS پروکسی"),
+    "proxyNameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "تحلیل دامنه‌های پروکسی",
+    ),
     "proxyPort": MessageLookupByLibrary.simpleMessage("پورت پروکسی"),
     "proxyPortDesc": MessageLookupByLibrary.simpleMessage(
       "تنظیم پورت گوش به زنگ Clash",
@@ -2210,6 +2275,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "resources": MessageLookupByLibrary.simpleMessage("منابع خارجی"),
     "resourcesDesc": MessageLookupByLibrary.simpleMessage(
       "مشاهده منابع خارجی یا مجموعه قوانین",
+    ),
+    "respectRules": MessageLookupByLibrary.simpleMessage("پیروی از قوانین"),
+    "respectRulesDesc": MessageLookupByLibrary.simpleMessage(
+      "اتصالات DNS از قوانین پیروی کنند",
     ),
     "restart": MessageLookupByLibrary.simpleMessage("راه‌اندازی مجدد"),
     "restartApp": MessageLookupByLibrary.simpleMessage(
@@ -2548,6 +2617,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "startSwitchTonal": MessageLookupByLibrary.simpleMessage("رنگی ملایم"),
     "startTest": MessageLookupByLibrary.simpleMessage("تست تاخیر"),
     "startVpn": MessageLookupByLibrary.simpleMessage("در حال شروع..."),
+    "status": MessageLookupByLibrary.simpleMessage("وضعیت"),
+    "statusDesc": MessageLookupByLibrary.simpleMessage(
+      "در صورت غیرفعال بودن از DNS سیستم استفاده می‌شود",
+    ),
     "stop": MessageLookupByLibrary.simpleMessage("توقف"),
     "stopVpn": MessageLookupByLibrary.simpleMessage("در حال توقف..."),
     "storeFix": MessageLookupByLibrary.simpleMessage("ترمیم استور"),
@@ -2821,6 +2894,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "useGlobalScriptOverride": MessageLookupByLibrary.simpleMessage(
       "اسکریپت هر پروفایل",
     ),
+    "useHosts": MessageLookupByLibrary.simpleMessage("استفاده از Hosts"),
+    "useSystemHosts": MessageLookupByLibrary.simpleMessage(
+      "استفاده از Hosts سیستم",
+    ),
     "userAuth": MessageLookupByLibrary.simpleMessage("احراز هویت کاربر"),
     "userAuthEmpty": MessageLookupByLibrary.simpleMessage(
       "کاربری برای احراز هویت تنظیم نشده، اتصال شبکه محلی نیازی به مشخصات ندارد",
@@ -2933,6 +3010,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "webDAVConfiguration": MessageLookupByLibrary.simpleMessage(
       "تنظیمات WebDAV",
     ),
+    "whitelist": MessageLookupByLibrary.simpleMessage("لیست سفید"),
     "whitelistMode": MessageLookupByLibrary.simpleMessage("حالت لیست سفید"),
     "writeToSystem": MessageLookupByLibrary.simpleMessage("اعمال به سیستم"),
     "writeToSystemDesc": MessageLookupByLibrary.simpleMessage(

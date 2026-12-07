@@ -37,6 +37,7 @@ type ExportConfigParams struct {
 	ExpandProviders bool   `json:"expand-providers"`
 	ProvidersPath   string `json:"providers-path"`
 	Refresh         bool   `json:"refresh"`
+	NodeDns         bool   `json:"node-dns"`
 }
 
 type InitParams struct {

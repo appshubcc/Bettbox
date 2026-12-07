@@ -2497,6 +2497,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "specialRules": MessageLookupByLibrary.simpleMessage("Специальные правила"),
     "speedTest": MessageLookupByLibrary.simpleMessage("Тест скорости"),
     "speedTestAgain": MessageLookupByLibrary.simpleMessage("Повторить"),
+    "speedTestAverage": MessageLookupByLibrary.simpleMessage("Сред."),
     "speedTestChangeOutbound": MessageLookupByLibrary.simpleMessage(
       "Сменить выход",
     ),
@@ -2553,6 +2554,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "speedTestMultiThread": MessageLookupByLibrary.simpleMessage("Несколько"),
     "speedTestOutbound": MessageLookupByLibrary.simpleMessage("Выход"),
     "speedTestPacketLoss": MessageLookupByLibrary.simpleMessage("Потери"),
+    "speedTestPeak": MessageLookupByLibrary.simpleMessage("Пик"),
     "speedTestPickNode": MessageLookupByLibrary.simpleMessage("Выбор узла"),
     "speedTestProbing": MessageLookupByLibrary.simpleMessage(
       "Определение выхода…",
@@ -2736,6 +2738,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tracerouteTip": MessageLookupByLibrary.simpleMessage(
       "Трассировка идёт мимо прокси: ICMP отправляется напрямую с сетевого интерфейса устройства и показывает реальный путь локальной сети. Хоп без ответа обычно означает, что маршрутизатор не отвечает на запросы, а не потерю пакетов",
     ),
+    "trafficDailyAvg": MessageLookupByLibrary.simpleMessage("В день"),
     "trafficRanking": MessageLookupByLibrary.simpleMessage("Рейтинг"),
     "trafficStatsClearTip": MessageLookupByLibrary.simpleMessage(
       "Очистить всю статистику трафика?",
@@ -2766,6 +2769,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "trafficTrend": MessageLookupByLibrary.simpleMessage("Динамика"),
     "trafficUsage": MessageLookupByLibrary.simpleMessage("Трафик"),
+    "trafficViewDay": MessageLookupByLibrary.simpleMessage("Открыть день"),
     "trayClickBehavior": MessageLookupByLibrary.simpleMessage(
       "Действие при нажатии на значок",
     ),

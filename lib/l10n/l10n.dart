@@ -7535,6 +7535,16 @@ class AppLocalizations {
     );
   }
 
+  /// `Peak`
+  String get speedTestPeak {
+    return Intl.message('Peak', name: 'speedTestPeak', desc: '', args: []);
+  }
+
+  /// `Avg`
+  String get speedTestAverage {
+    return Intl.message('Avg', name: 'speedTestAverage', desc: '', args: []);
+  }
+
   /// `Network Quality`
   String get speedTestQuality {
     return Intl.message(
@@ -10028,6 +10038,21 @@ class AppLocalizations {
   /// `Trend`
   String get trafficTrend {
     return Intl.message('Trend', name: 'trafficTrend', desc: '', args: []);
+  }
+
+  /// `Daily avg`
+  String get trafficDailyAvg {
+    return Intl.message(
+      'Daily avg',
+      name: 'trafficDailyAvg',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `View day`
+  String get trafficViewDay {
+    return Intl.message('View day', name: 'trafficViewDay', desc: '', args: []);
   }
 
   /// `Ranking`

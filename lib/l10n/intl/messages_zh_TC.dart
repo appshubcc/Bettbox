@@ -1807,6 +1807,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "specialRules": MessageLookupByLibrary.simpleMessage("特殊規則"),
     "speedTest": MessageLookupByLibrary.simpleMessage("網速測試"),
     "speedTestAgain": MessageLookupByLibrary.simpleMessage("重新測速"),
+    "speedTestAverage": MessageLookupByLibrary.simpleMessage("均值"),
     "speedTestChangeOutbound": MessageLookupByLibrary.simpleMessage("更換出站"),
     "speedTestClearHistoryTip": MessageLookupByLibrary.simpleMessage(
       "確定清空全部測速記錄？",
@@ -1849,6 +1850,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "speedTestMultiThread": MessageLookupByLibrary.simpleMessage("多執行緒"),
     "speedTestOutbound": MessageLookupByLibrary.simpleMessage("出站"),
     "speedTestPacketLoss": MessageLookupByLibrary.simpleMessage("丟包"),
+    "speedTestPeak": MessageLookupByLibrary.simpleMessage("峰值"),
     "speedTestPickNode": MessageLookupByLibrary.simpleMessage("指定節點"),
     "speedTestProbing": MessageLookupByLibrary.simpleMessage("正在探測出站…"),
     "speedTestProtocol": MessageLookupByLibrary.simpleMessage("協定"),
@@ -1980,6 +1982,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tracerouteTip": MessageLookupByLibrary.simpleMessage(
       "路由追蹤不經過代理，直接從本機網卡送出 ICMP 封包，顯示本地網路到目標的真實路徑。無回應的跳通常是路由器不回覆探測，不代表封包遺失",
     ),
+    "trafficDailyAvg": MessageLookupByLibrary.simpleMessage("日均"),
     "trafficRanking": MessageLookupByLibrary.simpleMessage("排行"),
     "trafficStatsClearTip": MessageLookupByLibrary.simpleMessage(
       "確定清除全部流量統計資料嗎？",
@@ -2000,6 +2003,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "trafficTrend": MessageLookupByLibrary.simpleMessage("趨勢"),
     "trafficUsage": MessageLookupByLibrary.simpleMessage("流量統計"),
+    "trafficViewDay": MessageLookupByLibrary.simpleMessage("查看當日"),
     "trayClickBehavior": MessageLookupByLibrary.simpleMessage("托盤點擊行為"),
     "trayEnhancement": MessageLookupByLibrary.simpleMessage("托盤增強"),
     "trayEnhancementDesc": MessageLookupByLibrary.simpleMessage(

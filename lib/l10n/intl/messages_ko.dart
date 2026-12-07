@@ -2006,6 +2006,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "specialRules": MessageLookupByLibrary.simpleMessage("특수 규칙"),
     "speedTest": MessageLookupByLibrary.simpleMessage("속도 테스트"),
     "speedTestAgain": MessageLookupByLibrary.simpleMessage("다시 측정"),
+    "speedTestAverage": MessageLookupByLibrary.simpleMessage("평균"),
     "speedTestChangeOutbound": MessageLookupByLibrary.simpleMessage("아웃바운드 변경"),
     "speedTestClearHistoryTip": MessageLookupByLibrary.simpleMessage(
       "모든 측정 기록을 삭제할까요?",
@@ -2058,6 +2059,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "speedTestMultiThread": MessageLookupByLibrary.simpleMessage("다중"),
     "speedTestOutbound": MessageLookupByLibrary.simpleMessage("아웃바운드"),
     "speedTestPacketLoss": MessageLookupByLibrary.simpleMessage("패킷 손실"),
+    "speedTestPeak": MessageLookupByLibrary.simpleMessage("최대"),
     "speedTestPickNode": MessageLookupByLibrary.simpleMessage("노드 지정"),
     "speedTestProbing": MessageLookupByLibrary.simpleMessage("아웃바운드 확인 중…"),
     "speedTestProtocol": MessageLookupByLibrary.simpleMessage("프로토콜"),
@@ -2199,6 +2201,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tracerouteTip": MessageLookupByLibrary.simpleMessage(
       "경로 추적은 프록시를 거치지 않고 기기의 네트워크 인터페이스에서 ICMP를 직접 보내 로컬 네트워크의 실제 경로를 보여줍니다. 응답 없는 홉은 대개 라우터가 프로브에 응답하지 않는 것이며 패킷 손실을 뜻하지 않습니다",
     ),
+    "trafficDailyAvg": MessageLookupByLibrary.simpleMessage("일평균"),
     "trafficRanking": MessageLookupByLibrary.simpleMessage("순위"),
     "trafficStatsClearTip": MessageLookupByLibrary.simpleMessage(
       "모든 트래픽 통계를 삭제할까요?",
@@ -2221,6 +2224,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "trafficTrend": MessageLookupByLibrary.simpleMessage("추이"),
     "trafficUsage": MessageLookupByLibrary.simpleMessage("트래픽 사용량"),
+    "trafficViewDay": MessageLookupByLibrary.simpleMessage("해당일 보기"),
     "trayClickBehavior": MessageLookupByLibrary.simpleMessage("트레이 클릭 동작"),
     "trayEnhancement": MessageLookupByLibrary.simpleMessage("트레이 기능 향상"),
     "trayEnhancementDesc": MessageLookupByLibrary.simpleMessage(

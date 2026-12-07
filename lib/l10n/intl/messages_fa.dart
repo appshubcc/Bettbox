@@ -2443,6 +2443,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "specialRules": MessageLookupByLibrary.simpleMessage("قوانین ویژه"),
     "speedTest": MessageLookupByLibrary.simpleMessage("تست سرعت"),
     "speedTestAgain": MessageLookupByLibrary.simpleMessage("تست مجدد"),
+    "speedTestAverage": MessageLookupByLibrary.simpleMessage("میانگین"),
     "speedTestChangeOutbound": MessageLookupByLibrary.simpleMessage(
       "تغییر خروجی",
     ),
@@ -2499,6 +2500,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "speedTestMultiThread": MessageLookupByLibrary.simpleMessage("چندرشته"),
     "speedTestOutbound": MessageLookupByLibrary.simpleMessage("خروجی"),
     "speedTestPacketLoss": MessageLookupByLibrary.simpleMessage("افت بسته"),
+    "speedTestPeak": MessageLookupByLibrary.simpleMessage("اوج"),
     "speedTestPickNode": MessageLookupByLibrary.simpleMessage("انتخاب گره"),
     "speedTestProbing": MessageLookupByLibrary.simpleMessage(
       "در حال شناسایی خروجی…",
@@ -2662,6 +2664,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tracerouteTip": MessageLookupByLibrary.simpleMessage(
       "ردیابی مسیر از پروکسی عبور نمی‌کند و ICMP را مستقیماً از رابط شبکه دستگاه می‌فرستد تا مسیر واقعی شبکه محلی را نشان دهد. گامِ بدون پاسخ معمولاً یعنی روتر به کاوش پاسخ نمی‌دهد، نه افت بسته",
     ),
+    "trafficDailyAvg": MessageLookupByLibrary.simpleMessage("میانگین روزانه"),
     "trafficRanking": MessageLookupByLibrary.simpleMessage("رتبه‌بندی"),
     "trafficStatsClearTip": MessageLookupByLibrary.simpleMessage(
       "همهٔ آمار ترافیک پاک شود؟",
@@ -2690,6 +2693,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "trafficTrend": MessageLookupByLibrary.simpleMessage("روند"),
     "trafficUsage": MessageLookupByLibrary.simpleMessage("مصرف ترافیک"),
+    "trafficViewDay": MessageLookupByLibrary.simpleMessage("مشاهده روز"),
     "trayClickBehavior": MessageLookupByLibrary.simpleMessage(
       "رفتار کلیک روی سینی",
     ),

@@ -2403,6 +2403,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "specialRules": MessageLookupByLibrary.simpleMessage("Special Rules"),
     "speedTest": MessageLookupByLibrary.simpleMessage("Speed Test"),
     "speedTestAgain": MessageLookupByLibrary.simpleMessage("Test Again"),
+    "speedTestAverage": MessageLookupByLibrary.simpleMessage("Avg"),
     "speedTestChangeOutbound": MessageLookupByLibrary.simpleMessage(
       "Change Outbound",
     ),
@@ -2461,6 +2462,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "speedTestMultiThread": MessageLookupByLibrary.simpleMessage("Multi"),
     "speedTestOutbound": MessageLookupByLibrary.simpleMessage("Outbound"),
     "speedTestPacketLoss": MessageLookupByLibrary.simpleMessage("Packet Loss"),
+    "speedTestPeak": MessageLookupByLibrary.simpleMessage("Peak"),
     "speedTestPickNode": MessageLookupByLibrary.simpleMessage("Select Node"),
     "speedTestProbing": MessageLookupByLibrary.simpleMessage(
       "Detecting outbound…",
@@ -2626,6 +2628,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tracerouteTip": MessageLookupByLibrary.simpleMessage(
       "Traceroute bypasses the proxy and sends ICMP straight from this device\'s network interface, showing the real path of the local network. A hop with no reply usually means the router ignores probes, not packet loss",
     ),
+    "trafficDailyAvg": MessageLookupByLibrary.simpleMessage("Daily avg"),
     "trafficRanking": MessageLookupByLibrary.simpleMessage("Ranking"),
     "trafficStatsClearTip": MessageLookupByLibrary.simpleMessage(
       "Clear all traffic statistics?",
@@ -2656,6 +2659,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "trafficTrend": MessageLookupByLibrary.simpleMessage("Trend"),
     "trafficUsage": MessageLookupByLibrary.simpleMessage("Traffic Usage"),
+    "trafficViewDay": MessageLookupByLibrary.simpleMessage("View day"),
     "trayClickBehavior": MessageLookupByLibrary.simpleMessage(
       "Tray Click Behavior",
     ),

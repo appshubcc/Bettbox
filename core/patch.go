@@ -50,6 +50,8 @@ type PatchParams struct {
 	ProvidersPath      string            `json:"providers-path"`
 	NodeExcludeFilter  string            `json:"node-exclude-filter"`
 	HealthCheckTimeout int               `json:"health-check-timeout"`
+	TestInterval       *int              `json:"test-interval"`
+	TestTolerance      *int              `json:"test-tolerance"`
 	OverrideRules      *PatchRules       `json:"override-rules"`
 	SharedRules        *PatchSharedRules `json:"shared-rules"`
 	PrependRules       []string          `json:"prepend-rules"`
@@ -546,12 +548,26 @@ func patchProxyGroups(raw *config.RawConfig, params *PatchParams) bool {
 	}
 
 	for _, group := range raw.ProxyGroup {
+		if group == nil {
+			continue
+		}
 		switch tolerance := group["tolerance"].(type) {
 		case float64:
 			group["tolerance"] = int(tolerance)
 		case string:
 			if value, err := strconv.Atoi(strings.TrimSpace(tolerance)); err == nil {
 				group["tolerance"] = value
+			}
+		}
+		switch group["type"] {
+		case "url-test":
+			if params.TestTolerance != nil {
+				group["tolerance"] = *params.TestTolerance
+			}
+			fallthrough
+		case "fallback", "load-balance":
+			if params.TestInterval != nil {
+				group["interval"] = *params.TestInterval
 			}
 		}
 	}

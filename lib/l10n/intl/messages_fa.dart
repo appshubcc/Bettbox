@@ -2659,6 +2659,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "tcpConcurrentDesc": MessageLookupByLibrary.simpleMessage(
       "اجازه به اتصال‌های همزمان TCP",
     ),
+    "testInterval": MessageLookupByLibrary.simpleMessage("فاصله تست"),
+    "testIntervalDesc": MessageLookupByLibrary.simpleMessage(
+      "فاصله زمانی تست تأخیر نودها در گروه‌های خودکار",
+    ),
+    "testTolerance": MessageLookupByLibrary.simpleMessage("تحمل تأخیر"),
+    "testToleranceDesc": MessageLookupByLibrary.simpleMessage(
+      "تنظیم تحمل تعویض گروه‌های تست خودکار",
+    ),
     "testUrl": MessageLookupByLibrary.simpleMessage("آدرس تست"),
     "testing": MessageLookupByLibrary.simpleMessage("در حال بررسی"),
     "textScale": MessageLookupByLibrary.simpleMessage("مقیاس متن"),

@@ -56,8 +56,12 @@ Config configState(Ref ref) {
   final dav = ref.watch(appDAVSettingProvider);
   final windowProps = ref.watch(windowSettingProvider);
   final nodes = ref.watch(nodesProvider);
+  final testInterval = ref.watch(testIntervalProvider);
+  final testTolerance = ref.watch(testToleranceProvider);
   return Config(
     nodes: nodes,
+    testInterval: testInterval,
+    testTolerance: testTolerance,
     dav: dav,
     windowProps: windowProps,
     hotKeyActions: hotKeyActions,

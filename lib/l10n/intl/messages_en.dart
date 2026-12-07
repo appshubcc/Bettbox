@@ -2627,6 +2627,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "tcpConcurrentDesc": MessageLookupByLibrary.simpleMessage(
       "Allow concurrent TCP connections",
     ),
+    "testInterval": MessageLookupByLibrary.simpleMessage("Test Interval"),
+    "testIntervalDesc": MessageLookupByLibrary.simpleMessage(
+      "How often auto groups test node delay",
+    ),
+    "testTolerance": MessageLookupByLibrary.simpleMessage("Delay Tolerance"),
+    "testToleranceDesc": MessageLookupByLibrary.simpleMessage(
+      "Adjust the switching tolerance of auto test groups",
+    ),
     "testUrl": MessageLookupByLibrary.simpleMessage("Test URL"),
     "testing": MessageLookupByLibrary.simpleMessage("Testing"),
     "textScale": MessageLookupByLibrary.simpleMessage("Text Scaling"),

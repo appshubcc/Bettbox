@@ -2192,6 +2192,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "tcpConcurrentDesc": MessageLookupByLibrary.simpleMessage(
       "TCP 동시 다중 연결 허용",
     ),
+    "testInterval": MessageLookupByLibrary.simpleMessage("테스트 간격"),
+    "testIntervalDesc": MessageLookupByLibrary.simpleMessage(
+      "자동 테스트 그룹의 지연 측정 간격",
+    ),
+    "testTolerance": MessageLookupByLibrary.simpleMessage("지연 허용치"),
+    "testToleranceDesc": MessageLookupByLibrary.simpleMessage(
+      "자동 테스트 그룹의 전환 허용치 조정",
+    ),
     "testUrl": MessageLookupByLibrary.simpleMessage("테스트 URL"),
     "testing": MessageLookupByLibrary.simpleMessage("검사 중"),
     "textScale": MessageLookupByLibrary.simpleMessage("텍스트 배율"),

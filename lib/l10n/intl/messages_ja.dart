@@ -2202,6 +2202,14 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "tcpConcurrent": MessageLookupByLibrary.simpleMessage("TCP並列接続"),
     "tcpConcurrentDesc": MessageLookupByLibrary.simpleMessage("TCPの同時並列接続を許可"),
+    "testInterval": MessageLookupByLibrary.simpleMessage("テスト間隔"),
+    "testIntervalDesc": MessageLookupByLibrary.simpleMessage(
+      "自動テストグループが遅延を測定する間隔",
+    ),
+    "testTolerance": MessageLookupByLibrary.simpleMessage("遅延許容差"),
+    "testToleranceDesc": MessageLookupByLibrary.simpleMessage(
+      "自動テストグループの切り替え許容差を調整",
+    ),
     "testUrl": MessageLookupByLibrary.simpleMessage("テストURL"),
     "testing": MessageLookupByLibrary.simpleMessage("検出中"),
     "textScale": MessageLookupByLibrary.simpleMessage("テキスト倍率"),

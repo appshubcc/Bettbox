@@ -48,7 +48,7 @@ final class ConfigStateProvider
   }
 }
 
-String _$configStateHash() => r'b3119c2a3110c30d7042b8d742149095b0e6f78d';
+String _$configStateHash() => r'f3a8bd922a32a96a860079fdf71f0a821775d4d2';
 
 @ProviderFor(currentGroupsState)
 final currentGroupsStateProvider = CurrentGroupsStateProvider._();

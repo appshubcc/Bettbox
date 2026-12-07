@@ -2020,6 +2020,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "specialRules": MessageLookupByLibrary.simpleMessage("特殊ルール"),
     "speedTest": MessageLookupByLibrary.simpleMessage("速度テスト"),
     "speedTestAgain": MessageLookupByLibrary.simpleMessage("再測定"),
+    "speedTestAverage": MessageLookupByLibrary.simpleMessage("平均"),
     "speedTestChangeOutbound": MessageLookupByLibrary.simpleMessage(
       "アウトバウンドを変更",
     ),
@@ -2070,6 +2071,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "speedTestMultiThread": MessageLookupByLibrary.simpleMessage("マルチ"),
     "speedTestOutbound": MessageLookupByLibrary.simpleMessage("アウトバウンド"),
     "speedTestPacketLoss": MessageLookupByLibrary.simpleMessage("パケットロス"),
+    "speedTestPeak": MessageLookupByLibrary.simpleMessage("最大"),
     "speedTestPickNode": MessageLookupByLibrary.simpleMessage("ノードを指定"),
     "speedTestProbing": MessageLookupByLibrary.simpleMessage("アウトバウンドを検出中…"),
     "speedTestProtocol": MessageLookupByLibrary.simpleMessage("プロトコル"),
@@ -2215,6 +2217,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tracerouteTip": MessageLookupByLibrary.simpleMessage(
       "トレースルートはプロキシを経由せず、端末のネットワークインターフェースから直接 ICMP を送信し、ローカルネットワークの実際の経路を表示します。応答のないホップは通常ルーターが応答しないだけで、パケットロスではありません",
     ),
+    "trafficDailyAvg": MessageLookupByLibrary.simpleMessage("日平均"),
     "trafficRanking": MessageLookupByLibrary.simpleMessage("ランキング"),
     "trafficStatsClearTip": MessageLookupByLibrary.simpleMessage(
       "すべての通信量統計を削除しますか？",
@@ -2237,6 +2240,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "trafficTrend": MessageLookupByLibrary.simpleMessage("推移"),
     "trafficUsage": MessageLookupByLibrary.simpleMessage("通信量統計"),
+    "trafficViewDay": MessageLookupByLibrary.simpleMessage("当日を見る"),
     "trayClickBehavior": MessageLookupByLibrary.simpleMessage("トレイクリック動作"),
     "trayEnhancement": MessageLookupByLibrary.simpleMessage("トレイ拡張"),
     "trayEnhancementDesc": MessageLookupByLibrary.simpleMessage(

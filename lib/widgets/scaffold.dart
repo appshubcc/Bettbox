@@ -139,6 +139,7 @@ class CommonScaffoldState extends State<CommonScaffold> {
       );
     }
     if (oldWidget.searchState != widget.searchState) {
+      _textController.clear();
       _appBarState.value = _appBarState.value.copyWith(
         searchState: widget.searchState,
       );

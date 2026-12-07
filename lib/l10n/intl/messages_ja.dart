@@ -430,6 +430,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "バッテリー最適化の除外権限をリクエスト",
     ),
     "bind": MessageLookupByLibrary.simpleMessage("連携"),
+    "blacklist": MessageLookupByLibrary.simpleMessage("ブラックリスト"),
     "blacklistMode": MessageLookupByLibrary.simpleMessage("ブラックリストモード"),
     "blockComment": MessageLookupByLibrary.simpleMessage("コメント"),
     "builtIn": MessageLookupByLibrary.simpleMessage("内蔵"),
@@ -468,6 +469,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "bypassPrivateRouteDesc": MessageLookupByLibrary.simpleMessage(
       "ローカルIP（プライベートIP）を自動バイパス",
     ),
+    "cacheAlgorithm": MessageLookupByLibrary.simpleMessage("キャッシュアルゴリズム"),
     "cacheCorrupt": MessageLookupByLibrary.simpleMessage(
       "キャッシュが破損しています。クリアしますか？",
     ),
@@ -593,6 +595,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "dashboardTotal": MessageLookupByLibrary.simpleMessage("合計"),
     "days": m9,
     "defaultGateway": MessageLookupByLibrary.simpleMessage("ゲートウェイ"),
+    "defaultNameserver": MessageLookupByLibrary.simpleMessage("デフォルトDNSサーバー"),
+    "defaultNameserverDesc": MessageLookupByLibrary.simpleMessage("DNSサーバーの解決"),
     "defaultSort": MessageLookupByLibrary.simpleMessage("デフォルト順"),
     "defaultText": MessageLookupByLibrary.simpleMessage("デフォルト"),
     "delay": MessageLookupByLibrary.simpleMessage("レイテンシ"),
@@ -628,6 +632,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "directModeNoProxy": MessageLookupByLibrary.simpleMessage(
       "ダイレクトモード、プロキシなし",
     ),
+    "directNameserver": MessageLookupByLibrary.simpleMessage("直連用DNS"),
+    "directNameserverDesc": MessageLookupByLibrary.simpleMessage("直連ドメインの解決"),
+    "directNameserverFollowPolicy": MessageLookupByLibrary.simpleMessage(
+      "直連DNSもポリシーに従う",
+    ),
     "disableQuic": MessageLookupByLibrary.simpleMessage("QUIC無効化"),
     "disableQuicBypassDirect": MessageLookupByLibrary.simpleMessage("直通をバイパス"),
     "disableQuicBypassDirectDesc": MessageLookupByLibrary.simpleMessage(
@@ -651,7 +660,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "dnsCacheCleared": MessageLookupByLibrary.simpleMessage(
       "FakeIP と DNS キャッシュを消去しました",
     ),
-    "dnsDesc": MessageLookupByLibrary.simpleMessage("現在の DNS 設定を表示"),
+    "dnsDesc": MessageLookupByLibrary.simpleMessage("DNS関連の設定を更新"),
     "dnsFakeIpAssign": MessageLookupByLibrary.simpleMessage("仮想アドレスを割り当て"),
     "dnsFakeIpPool": m13,
     "dnsFakeIpReal": MessageLookupByLibrary.simpleMessage("実アドレスを返す"),
@@ -742,6 +751,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "dnsStageMain": MessageLookupByLibrary.simpleMessage("デフォルト DNS"),
     "dnsStagePolicy": MessageLookupByLibrary.simpleMessage("ドメイン別サーバー"),
     "dnsTestDomain": MessageLookupByLibrary.simpleMessage("テストドメイン"),
+    "dnsTrace": MessageLookupByLibrary.simpleMessage("解決トレース"),
+    "dnsTraceDesc": MessageLookupByLibrary.simpleMessage(
+      "実行時の設定を表示し、ドメインの解決過程を追跡",
+    ),
     "dnsUnused": MessageLookupByLibrary.simpleMessage("未使用"),
     "doYouWantToPass": MessageLookupByLibrary.simpleMessage("許可しますか："),
     "domain": MessageLookupByLibrary.simpleMessage("ドメイン"),
@@ -806,9 +819,21 @@ class MessageLookup extends MessageLookupByLibrary {
     "fadingCube": MessageLookupByLibrary.simpleMessage("フェードキューブ"),
     "fadingFour": MessageLookupByLibrary.simpleMessage("フェードフォースクエア"),
     "fadingGrid": MessageLookupByLibrary.simpleMessage("フェードグリッド"),
+    "fakeIpFilterMode": MessageLookupByLibrary.simpleMessage("FakeIPフィルターモード"),
     "fakeIpFilterModeDesc": MessageLookupByLibrary.simpleMessage(
       "FakeIPフィルターの動作モードを指定",
     ),
+    "fakeipFilter": MessageLookupByLibrary.simpleMessage("FakeIPフィルターリスト"),
+    "fakeipRange": MessageLookupByLibrary.simpleMessage("FakeIP範囲"),
+    "fakeipRangeV6": MessageLookupByLibrary.simpleMessage("FakeIPv6範囲"),
+    "fakeipTtl": MessageLookupByLibrary.simpleMessage("FakeIP TTL"),
+    "fallback": MessageLookupByLibrary.simpleMessage("フォールバックDNS"),
+    "fallbackConcurrent": MessageLookupByLibrary.simpleMessage("フォールバック並行検索"),
+    "fallbackConcurrentDesc": MessageLookupByLibrary.simpleMessage(
+      "デフォルトDNSとフォールバックDNSを同時に照会",
+    ),
+    "fallbackDesc": MessageLookupByLibrary.simpleMessage("主に海外ドメインの解決に使用"),
+    "fallbackFilter": MessageLookupByLibrary.simpleMessage("フォールバックフィルター"),
     "fast": MessageLookupByLibrary.simpleMessage("速い"),
     "fcmAndroidTip": MessageLookupByLibrary.simpleMessage(
       "システム権限の都合上、Android ではより正確な結果を得るため、ネットワーク設定の「VPNの迂回を許可」をオフにする必要がある場合があります",
@@ -878,6 +903,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "メモリ消費を抑えたGEOローダーを使用",
     ),
     "geodataUse": MessageLookupByLibrary.simpleMessage("GEO読込"),
+    "geoipCode": MessageLookupByLibrary.simpleMessage("GeoIPコード"),
     "global": MessageLookupByLibrary.simpleMessage("グローバル"),
     "go": MessageLookupByLibrary.simpleMessage("移動"),
     "goDownload": MessageLookupByLibrary.simpleMessage("ダウンロードへ"),
@@ -1180,6 +1206,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "limitedUnlock": MessageLookupByLibrary.simpleMessage("自作のみ"),
     "lineWrap": MessageLookupByLibrary.simpleMessage("折り返し"),
     "list": MessageLookupByLibrary.simpleMessage("リスト"),
+    "listen": MessageLookupByLibrary.simpleMessage("リスニング"),
     "local": MessageLookupByLibrary.simpleMessage("ローカル"),
     "localBackupDesc": MessageLookupByLibrary.simpleMessage("ローカルにデータをバックアップ"),
     "localFile": MessageLookupByLibrary.simpleMessage("ローカルファイル"),
@@ -1351,6 +1378,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "mrsViewRules": MessageLookupByLibrary.simpleMessage("ルール一覧を表示"),
     "name": MessageLookupByLibrary.simpleMessage("名前"),
     "nameSort": MessageLookupByLibrary.simpleMessage("名前順"),
+    "nameserver": MessageLookupByLibrary.simpleMessage("ネームサーバー"),
+    "nameserverDesc": MessageLookupByLibrary.simpleMessage("ドメイン名の解決"),
+    "nameserverPolicy": MessageLookupByLibrary.simpleMessage("ネームサーバーポリシー"),
+    "nameserverPolicyDesc": MessageLookupByLibrary.simpleMessage(
+      "特定ドメイン用のDNSポリシーを指定",
+    ),
     "natCopyResult": MessageLookupByLibrary.simpleMessage("結果をコピー"),
     "natDescBlocked": MessageLookupByLibrary.simpleMessage(
       "STUN 応答がありません。ファイアウォール、ISP、またはアウトバウンドが UDP をブロックしている可能性があります。",
@@ -1481,6 +1514,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "node": MessageLookupByLibrary.simpleMessage("ノード"),
     "nodeClipboardDesc": MessageLookupByLibrary.simpleMessage(
       "共有リンク、Base64、YAML 断片に対応",
+    ),
+    "nodeDns": MessageLookupByLibrary.simpleMessage("ノードのプライベート DNS"),
+    "nodeDnsDesc": MessageLookupByLibrary.simpleMessage(
+      "プロファイル内のプライベート DNS 解決ポリシーを保持",
     ),
     "nodeExclusion": MessageLookupByLibrary.simpleMessage("ノード除外"),
     "nodeExclusionDesc": MessageLookupByLibrary.simpleMessage(
@@ -1639,6 +1676,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "overrideDestinationDesc": MessageLookupByLibrary.simpleMessage(
       "スニッフィング結果で宛先アドレスを置換",
     ),
+    "overrideDns": MessageLookupByLibrary.simpleMessage("DNSオーバーライド"),
+    "overrideDnsDesc": MessageLookupByLibrary.simpleMessage(
+      "プロファイル内のDNS設定を上書き",
+    ),
+    "overrideDnsInactive": MessageLookupByLibrary.simpleMessage(
+      "マネージドモードまたはオーバーライドスクリプトが有効な場合は内蔵の DNS を使用し、以下の上書きオプションは適用されません",
+    ),
     "overrideExperimental": MessageLookupByLibrary.simpleMessage(
       "実験的機能オーバーライド",
     ),
@@ -1704,6 +1748,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "リファインドグラス",
     ),
     "powerSwitch": MessageLookupByLibrary.simpleMessage("電源スイッチ"),
+    "preferH3Desc": MessageLookupByLibrary.simpleMessage("DoHでHTTP/3を優先使用"),
     "pressKeyboard": MessageLookupByLibrary.simpleMessage("キーを入力してください"),
     "preview": MessageLookupByLibrary.simpleMessage("プレビュー"),
     "privateIp": MessageLookupByLibrary.simpleMessage("プライベート / LAN IP アドレス"),
@@ -1745,6 +1790,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "proxyChains": MessageLookupByLibrary.simpleMessage("プロキシチェーン"),
     "proxyGroup": MessageLookupByLibrary.simpleMessage("プロキシグループ"),
     "proxyGroupsCount": MessageLookupByLibrary.simpleMessage("プロキシグループ"),
+    "proxyNameserver": MessageLookupByLibrary.simpleMessage("プロキシ用DNS"),
+    "proxyNameserverDesc": MessageLookupByLibrary.simpleMessage("ノードのドメイン解決"),
     "proxyPort": MessageLookupByLibrary.simpleMessage("プロキシポート"),
     "proxyPortDesc": MessageLookupByLibrary.simpleMessage("Clashのリスニングポート設定"),
     "proxyProviders": MessageLookupByLibrary.simpleMessage("プロキシプロバイダー"),
@@ -1836,6 +1883,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "resetTip": MessageLookupByLibrary.simpleMessage("本当にリセットしますか？"),
     "resources": MessageLookupByLibrary.simpleMessage("外部リソース"),
     "resourcesDesc": MessageLookupByLibrary.simpleMessage("外部リソースやルールセットを表示"),
+    "respectRules": MessageLookupByLibrary.simpleMessage("ルールに従う"),
+    "respectRulesDesc": MessageLookupByLibrary.simpleMessage(
+      "DNS接続でRules設定を適用",
+    ),
     "restart": MessageLookupByLibrary.simpleMessage("再起動"),
     "restartApp": MessageLookupByLibrary.simpleMessage("アプリ再起動"),
     "restartCoreDesc": MessageLookupByLibrary.simpleMessage("カーネルを手動で再起動しますか？"),
@@ -2115,6 +2166,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "startSwitchTonal": MessageLookupByLibrary.simpleMessage("淡色"),
     "startTest": MessageLookupByLibrary.simpleMessage("レイテンシテスト"),
     "startVpn": MessageLookupByLibrary.simpleMessage("起動中..."),
+    "status": MessageLookupByLibrary.simpleMessage("ステータス"),
+    "statusDesc": MessageLookupByLibrary.simpleMessage("オフにするとシステムDNSを使用します"),
     "stop": MessageLookupByLibrary.simpleMessage("停止"),
     "stopVpn": MessageLookupByLibrary.simpleMessage("停止中..."),
     "storeFix": MessageLookupByLibrary.simpleMessage("ストア修復"),
@@ -2348,6 +2401,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "useGlobalScriptOverride": MessageLookupByLibrary.simpleMessage(
       "プロファイルごとのスクリプト",
     ),
+    "useHosts": MessageLookupByLibrary.simpleMessage("Hostsを使用"),
+    "useSystemHosts": MessageLookupByLibrary.simpleMessage("システムHostsを使用"),
     "userAuth": MessageLookupByLibrary.simpleMessage("ユーザー認証"),
     "userAuthEmpty": MessageLookupByLibrary.simpleMessage(
       "認証ユーザーが設定されていません。LAN接続には資格情報が不要です",
@@ -2432,6 +2487,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "wave": MessageLookupByLibrary.simpleMessage("ウェーブ"),
     "waveSpinner": MessageLookupByLibrary.simpleMessage("ウェーブスピナー"),
     "webDAVConfiguration": MessageLookupByLibrary.simpleMessage("WebDAV設定"),
+    "whitelist": MessageLookupByLibrary.simpleMessage("ホワイトリスト"),
     "whitelistMode": MessageLookupByLibrary.simpleMessage("ホワイトリストモード"),
     "writeToSystem": MessageLookupByLibrary.simpleMessage("システムへ適用"),
     "writeToSystemDesc": MessageLookupByLibrary.simpleMessage("管理者権限が必要です"),

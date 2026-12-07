@@ -515,6 +515,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Запросить добавление в белый список энергосбережения",
     ),
     "bind": MessageLookupByLibrary.simpleMessage("Привязать"),
+    "blacklist": MessageLookupByLibrary.simpleMessage("Чёрный список"),
     "blacklistMode": MessageLookupByLibrary.simpleMessage(
       "Режим чёрного списка",
     ),
@@ -562,6 +563,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "bypassPrivateRouteDesc": MessageLookupByLibrary.simpleMessage(
       "Направлять локальные IP-адреса в обход прокси",
+    ),
+    "cacheAlgorithm": MessageLookupByLibrary.simpleMessage(
+      "Алгоритм кэширования",
     ),
     "cacheCorrupt": MessageLookupByLibrary.simpleMessage(
       "Кэш повреждён. Очистить?",
@@ -718,6 +722,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "dashboardTotal": MessageLookupByLibrary.simpleMessage("Всего"),
     "days": m9,
     "defaultGateway": MessageLookupByLibrary.simpleMessage("Шлюз"),
+    "defaultNameserver": MessageLookupByLibrary.simpleMessage(
+      "DNS по умолчанию",
+    ),
+    "defaultNameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "Разрешение DNS-серверов",
+    ),
     "defaultSort": MessageLookupByLibrary.simpleMessage("По умолчанию"),
     "defaultText": MessageLookupByLibrary.simpleMessage("По умолчанию"),
     "delay": MessageLookupByLibrary.simpleMessage("Задержка"),
@@ -761,6 +771,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "directModeNoProxy": MessageLookupByLibrary.simpleMessage(
       "Прямой режим, прокси не используются",
     ),
+    "directNameserver": MessageLookupByLibrary.simpleMessage(
+      "DNS для прямого подключения",
+    ),
+    "directNameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "Разрешение прямых доменов",
+    ),
+    "directNameserverFollowPolicy": MessageLookupByLibrary.simpleMessage(
+      "Прямой DNS учитывает политики DNS",
+    ),
     "disableQuic": MessageLookupByLibrary.simpleMessage("Отключить QUIC"),
     "disableQuicBypassDirect": MessageLookupByLibrary.simpleMessage(
       "Обходить напрямую",
@@ -788,9 +807,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "dnsCacheCleared": MessageLookupByLibrary.simpleMessage(
       "Кэш FakeIP и DNS очищен",
     ),
-    "dnsDesc": MessageLookupByLibrary.simpleMessage(
-      "Просмотр текущей конфигурации DNS",
-    ),
+    "dnsDesc": MessageLookupByLibrary.simpleMessage("Настройки DNS"),
     "dnsFakeIpAssign": MessageLookupByLibrary.simpleMessage(
       "выдаётся виртуальный адрес",
     ),
@@ -903,6 +920,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Серверы по доменам",
     ),
     "dnsTestDomain": MessageLookupByLibrary.simpleMessage("Тестовый домен"),
+    "dnsTrace": MessageLookupByLibrary.simpleMessage("Трассировка разрешения"),
+    "dnsTraceDesc": MessageLookupByLibrary.simpleMessage(
+      "Просмотр рабочей конфигурации и трассировка разрешения домена",
+    ),
     "dnsUnused": MessageLookupByLibrary.simpleMessage("Не используется"),
     "doYouWantToPass": MessageLookupByLibrary.simpleMessage("Разрешить"),
     "domain": MessageLookupByLibrary.simpleMessage("Домен"),
@@ -983,8 +1004,28 @@ class MessageLookup extends MessageLookupByLibrary {
     "fadingCube": MessageLookupByLibrary.simpleMessage("Затухающий куб"),
     "fadingFour": MessageLookupByLibrary.simpleMessage("Затухающие точки"),
     "fadingGrid": MessageLookupByLibrary.simpleMessage("Затухающая сетка"),
+    "fakeIpFilterMode": MessageLookupByLibrary.simpleMessage(
+      "Режим фильтрации FakeIP",
+    ),
     "fakeIpFilterModeDesc": MessageLookupByLibrary.simpleMessage(
       "Указать режим фильтрации FakeIP",
+    ),
+    "fakeipFilter": MessageLookupByLibrary.simpleMessage("Фильтр FakeIP"),
+    "fakeipRange": MessageLookupByLibrary.simpleMessage("Диапазон FakeIP"),
+    "fakeipRangeV6": MessageLookupByLibrary.simpleMessage("Диапазон FakeIPv6"),
+    "fakeipTtl": MessageLookupByLibrary.simpleMessage("Время жизни FakeIP"),
+    "fallback": MessageLookupByLibrary.simpleMessage("Резервный DNS"),
+    "fallbackConcurrent": MessageLookupByLibrary.simpleMessage(
+      "Параллельный опрос резервного DNS",
+    ),
+    "fallbackConcurrentDesc": MessageLookupByLibrary.simpleMessage(
+      "Одновременный опрос основного и резервного DNS",
+    ),
+    "fallbackDesc": MessageLookupByLibrary.simpleMessage(
+      "Обычно используются зарубежные DNS",
+    ),
+    "fallbackFilter": MessageLookupByLibrary.simpleMessage(
+      "Фильтр резервного DNS",
     ),
     "fast": MessageLookupByLibrary.simpleMessage("Быстро"),
     "fcmAndroidTip": MessageLookupByLibrary.simpleMessage(
@@ -1075,6 +1116,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Использовать загрузчик GEO с низким потреблением памяти",
     ),
     "geodataUse": MessageLookupByLibrary.simpleMessage("Загрузка GEO"),
+    "geoipCode": MessageLookupByLibrary.simpleMessage("Код GeoIP"),
     "global": MessageLookupByLibrary.simpleMessage("Глобально"),
     "go": MessageLookupByLibrary.simpleMessage("Перейти"),
     "goDownload": MessageLookupByLibrary.simpleMessage("Перейти к загрузке"),
@@ -1451,6 +1493,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "limitedUnlock": MessageLookupByLibrary.simpleMessage("Только Originals"),
     "lineWrap": MessageLookupByLibrary.simpleMessage("Перенос строк"),
     "list": MessageLookupByLibrary.simpleMessage("Список"),
+    "listen": MessageLookupByLibrary.simpleMessage("Прослушивание"),
     "local": MessageLookupByLibrary.simpleMessage("Локальное хранилище"),
     "localBackupDesc": MessageLookupByLibrary.simpleMessage("Бэкап в файл"),
     "localFile": MessageLookupByLibrary.simpleMessage("Локальный файл"),
@@ -1666,6 +1709,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "mrsViewRules": MessageLookupByLibrary.simpleMessage("Список правил"),
     "name": MessageLookupByLibrary.simpleMessage("Имя"),
     "nameSort": MessageLookupByLibrary.simpleMessage("По имени"),
+    "nameserver": MessageLookupByLibrary.simpleMessage("Основной DNS"),
+    "nameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "Разрешение доменов",
+    ),
+    "nameserverPolicy": MessageLookupByLibrary.simpleMessage("Политика DNS"),
+    "nameserverPolicyDesc": MessageLookupByLibrary.simpleMessage(
+      "Указать политику DNS для конкретных доменов",
+    ),
     "natCopyResult": MessageLookupByLibrary.simpleMessage(
       "Копировать результат",
     ),
@@ -1822,6 +1873,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "node": MessageLookupByLibrary.simpleMessage("Узел"),
     "nodeClipboardDesc": MessageLookupByLibrary.simpleMessage(
       "Поддерживаются ссылки, Base64 и фрагменты YAML",
+    ),
+    "nodeDns": MessageLookupByLibrary.simpleMessage("Частный DNS узлов"),
+    "nodeDnsDesc": MessageLookupByLibrary.simpleMessage(
+      "Сохранять политику частного DNS из профиля",
     ),
     "nodeExclusion": MessageLookupByLibrary.simpleMessage("Исключение узлов"),
     "nodeExclusionDesc": MessageLookupByLibrary.simpleMessage(
@@ -2016,6 +2071,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "overrideDestinationDesc": MessageLookupByLibrary.simpleMessage(
       "Использовать результаты сниффинга для переопределения целевого адреса",
     ),
+    "overrideDns": MessageLookupByLibrary.simpleMessage("Переопределить DNS"),
+    "overrideDnsDesc": MessageLookupByLibrary.simpleMessage(
+      "Включить переопределение настроек DNS в конфигурации",
+    ),
+    "overrideDnsInactive": MessageLookupByLibrary.simpleMessage(
+      "При управляемом режиме или включённом скрипте переопределения используется собственный DNS, параметры переопределения ниже не применяются",
+    ),
     "overrideExperimental": MessageLookupByLibrary.simpleMessage(
       "Переопределить экспериментальное",
     ),
@@ -2087,6 +2149,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Точные песочные часы",
     ),
     "powerSwitch": MessageLookupByLibrary.simpleMessage("Запуск"),
+    "preferH3Desc": MessageLookupByLibrary.simpleMessage(
+      "Приоритет HTTP/3 для DoH",
+    ),
     "pressKeyboard": MessageLookupByLibrary.simpleMessage("Нажмите клавиши"),
     "preview": MessageLookupByLibrary.simpleMessage("Предпросмотр"),
     "privateIp": MessageLookupByLibrary.simpleMessage(
@@ -2138,6 +2203,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "proxyChains": MessageLookupByLibrary.simpleMessage("Цепочка прокси"),
     "proxyGroup": MessageLookupByLibrary.simpleMessage("Группа прокси"),
     "proxyGroupsCount": MessageLookupByLibrary.simpleMessage("Группы"),
+    "proxyNameserver": MessageLookupByLibrary.simpleMessage("DNS для прокси"),
+    "proxyNameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "Разрешение доменов прокси",
+    ),
     "proxyPort": MessageLookupByLibrary.simpleMessage("Порт прокси"),
     "proxyPortDesc": MessageLookupByLibrary.simpleMessage(
       "Установить порт прослушивания Clash",
@@ -2258,6 +2327,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "resources": MessageLookupByLibrary.simpleMessage("Внешние ресурсы"),
     "resourcesDesc": MessageLookupByLibrary.simpleMessage(
       "Просмотр внешних ресурсов и наборов правил",
+    ),
+    "respectRules": MessageLookupByLibrary.simpleMessage("Следовать правилам"),
+    "respectRulesDesc": MessageLookupByLibrary.simpleMessage(
+      "DNS-запросы следуют правилам маршрутизации",
     ),
     "restart": MessageLookupByLibrary.simpleMessage("Перезапуск"),
     "restartApp": MessageLookupByLibrary.simpleMessage("Перезапустить"),
@@ -2610,6 +2683,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "startSwitchTonal": MessageLookupByLibrary.simpleMessage("Тональный"),
     "startTest": MessageLookupByLibrary.simpleMessage("Тест задержки"),
     "startVpn": MessageLookupByLibrary.simpleMessage("Запуск VPN"),
+    "status": MessageLookupByLibrary.simpleMessage("Статус"),
+    "statusDesc": MessageLookupByLibrary.simpleMessage(
+      "Использовать системный DNS при выключении",
+    ),
     "stop": MessageLookupByLibrary.simpleMessage("Остановка"),
     "stopVpn": MessageLookupByLibrary.simpleMessage("Остановка VPN"),
     "storeFix": MessageLookupByLibrary.simpleMessage("Исправление Google Play"),
@@ -2903,6 +2980,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "useGlobalScriptOverride": MessageLookupByLibrary.simpleMessage(
       "Скрипт для профилей",
     ),
+    "useHosts": MessageLookupByLibrary.simpleMessage("Использовать hosts"),
+    "useSystemHosts": MessageLookupByLibrary.simpleMessage(
+      "Использовать системные hosts",
+    ),
     "userAuth": MessageLookupByLibrary.simpleMessage(
       "Аутентификация пользователей",
     ),
@@ -3029,6 +3110,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "webDAVConfiguration": MessageLookupByLibrary.simpleMessage(
       "Настройки WebDAV",
     ),
+    "whitelist": MessageLookupByLibrary.simpleMessage("Белый список"),
     "whitelistMode": MessageLookupByLibrary.simpleMessage(
       "Режим белого списка",
     ),

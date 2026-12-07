@@ -1094,7 +1094,14 @@ func handleExportConfig(params *ExportConfigParams) error {
 			return err
 		}
 	}
-	bytes, err := json.Marshal(rawCfg)
+	exported := struct {
+		*config.RawConfig
+		NodeDns *nodeDnsExport `json:"x-node-dns,omitempty"`
+	}{RawConfig: rawCfg}
+	if params.NodeDns {
+		exported.NodeDns = deriveNodeDns(&rawCfg.DNS, rawCfg.Hosts, rawCfg.Proxy).export()
+	}
+	bytes, err := json.Marshal(exported)
 	if err != nil {
 		return err
 	}

@@ -499,6 +499,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Request battery optimization whitelist",
     ),
     "bind": MessageLookupByLibrary.simpleMessage("Bind"),
+    "blacklist": MessageLookupByLibrary.simpleMessage("Blacklist"),
     "blacklistMode": MessageLookupByLibrary.simpleMessage("Blacklist Mode"),
     "blockComment": MessageLookupByLibrary.simpleMessage("Comment"),
     "builtIn": MessageLookupByLibrary.simpleMessage("Built-in"),
@@ -541,6 +542,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "bypassPrivateRouteDesc": MessageLookupByLibrary.simpleMessage(
       "Automatically bypass private network IP addresses",
     ),
+    "cacheAlgorithm": MessageLookupByLibrary.simpleMessage("Cache Algorithm"),
     "cacheCorrupt": MessageLookupByLibrary.simpleMessage(
       "Cache corrupted. Clear it?",
     ),
@@ -700,6 +702,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "dashboardTotal": MessageLookupByLibrary.simpleMessage("Total"),
     "days": m9,
     "defaultGateway": MessageLookupByLibrary.simpleMessage("Gateway"),
+    "defaultNameserver": MessageLookupByLibrary.simpleMessage(
+      "Default Nameserver",
+    ),
+    "defaultNameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "Resolve DNS servers",
+    ),
     "defaultSort": MessageLookupByLibrary.simpleMessage("Default Sort"),
     "defaultText": MessageLookupByLibrary.simpleMessage("Default"),
     "delay": MessageLookupByLibrary.simpleMessage("Delay"),
@@ -741,6 +749,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "directModeNoProxy": MessageLookupByLibrary.simpleMessage(
       "Direct mode, no proxies",
     ),
+    "directNameserver": MessageLookupByLibrary.simpleMessage(
+      "Direct Nameserver",
+    ),
+    "directNameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "Resolve direct domains",
+    ),
+    "directNameserverFollowPolicy": MessageLookupByLibrary.simpleMessage(
+      "Direct DNS Follows Policy",
+    ),
     "disableQuic": MessageLookupByLibrary.simpleMessage("Disable QUIC"),
     "disableQuicBypassDirect": MessageLookupByLibrary.simpleMessage(
       "Bypass Direct",
@@ -766,9 +783,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "dnsCacheCleared": MessageLookupByLibrary.simpleMessage(
       "FakeIP and DNS cache cleared",
     ),
-    "dnsDesc": MessageLookupByLibrary.simpleMessage(
-      "View current DNS configuration",
-    ),
+    "dnsDesc": MessageLookupByLibrary.simpleMessage("DNS-related settings"),
     "dnsFakeIpAssign": MessageLookupByLibrary.simpleMessage(
       "assigns a virtual address",
     ),
@@ -881,6 +896,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Per-domain servers",
     ),
     "dnsTestDomain": MessageLookupByLibrary.simpleMessage("Test domain"),
+    "dnsTrace": MessageLookupByLibrary.simpleMessage("Resolution Trace"),
+    "dnsTraceDesc": MessageLookupByLibrary.simpleMessage(
+      "View runtime configuration and trace how a domain resolves",
+    ),
     "dnsUnused": MessageLookupByLibrary.simpleMessage("Not used"),
     "doYouWantToPass": MessageLookupByLibrary.simpleMessage(
       "Do you want to pass",
@@ -959,9 +978,27 @@ class MessageLookup extends MessageLookupByLibrary {
     "fadingCube": MessageLookupByLibrary.simpleMessage("Fading Cube"),
     "fadingFour": MessageLookupByLibrary.simpleMessage("Fading Four"),
     "fadingGrid": MessageLookupByLibrary.simpleMessage("Fading Grid"),
+    "fakeIpFilterMode": MessageLookupByLibrary.simpleMessage(
+      "FakeIP Filter Mode",
+    ),
     "fakeIpFilterModeDesc": MessageLookupByLibrary.simpleMessage(
       "Specify FakeIP filter mode",
     ),
+    "fakeipFilter": MessageLookupByLibrary.simpleMessage("FakeIP Filter"),
+    "fakeipRange": MessageLookupByLibrary.simpleMessage("FakeIP Range"),
+    "fakeipRangeV6": MessageLookupByLibrary.simpleMessage("FakeIPv6 Range"),
+    "fakeipTtl": MessageLookupByLibrary.simpleMessage("FakeIP TTL"),
+    "fallback": MessageLookupByLibrary.simpleMessage("Fallback"),
+    "fallbackConcurrent": MessageLookupByLibrary.simpleMessage(
+      "Fallback Concurrent",
+    ),
+    "fallbackConcurrentDesc": MessageLookupByLibrary.simpleMessage(
+      "Query default DNS and Fallback synchronously",
+    ),
+    "fallbackDesc": MessageLookupByLibrary.simpleMessage(
+      "Usually offshore DNS",
+    ),
+    "fallbackFilter": MessageLookupByLibrary.simpleMessage("Fallback Filter"),
     "fast": MessageLookupByLibrary.simpleMessage("Fast"),
     "fcmAndroidTip": MessageLookupByLibrary.simpleMessage(
       " Due to system permission reasons, on Android you may need to disable \"Allow bypass VPN\" in network settings to get more accurate results",
@@ -1047,6 +1084,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Use GEO low memory loader",
     ),
     "geodataUse": MessageLookupByLibrary.simpleMessage("GEO Load"),
+    "geoipCode": MessageLookupByLibrary.simpleMessage("GeoIP Code"),
     "global": MessageLookupByLibrary.simpleMessage("Global"),
     "go": MessageLookupByLibrary.simpleMessage("Go"),
     "goDownload": MessageLookupByLibrary.simpleMessage("Download Now"),
@@ -1397,6 +1435,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "limitedUnlock": MessageLookupByLibrary.simpleMessage("Originals Only"),
     "lineWrap": MessageLookupByLibrary.simpleMessage("Wrap Lines"),
     "list": MessageLookupByLibrary.simpleMessage("List"),
+    "listen": MessageLookupByLibrary.simpleMessage("Listen"),
     "local": MessageLookupByLibrary.simpleMessage("Local"),
     "localBackupDesc": MessageLookupByLibrary.simpleMessage(
       "Backup data locally",
@@ -1604,6 +1643,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "mrsViewRules": MessageLookupByLibrary.simpleMessage("View rules"),
     "name": MessageLookupByLibrary.simpleMessage("Name"),
     "nameSort": MessageLookupByLibrary.simpleMessage("Sort by Name"),
+    "nameserver": MessageLookupByLibrary.simpleMessage("Nameserver"),
+    "nameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "Resolve domain names",
+    ),
+    "nameserverPolicy": MessageLookupByLibrary.simpleMessage(
+      "Nameserver Policy",
+    ),
+    "nameserverPolicyDesc": MessageLookupByLibrary.simpleMessage(
+      "Specify domain-specific nameservers",
+    ),
     "natCopyResult": MessageLookupByLibrary.simpleMessage("Copy Result"),
     "natDescBlocked": MessageLookupByLibrary.simpleMessage(
       "No STUN reply. UDP may be blocked by a firewall, your ISP or the outbound node.",
@@ -1754,6 +1803,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "node": MessageLookupByLibrary.simpleMessage("Node"),
     "nodeClipboardDesc": MessageLookupByLibrary.simpleMessage(
       "Share links, Base64 and YAML snippets are supported",
+    ),
+    "nodeDns": MessageLookupByLibrary.simpleMessage("Node Private DNS"),
+    "nodeDnsDesc": MessageLookupByLibrary.simpleMessage(
+      "Keep the profile\'s private DNS resolution policy",
     ),
     "nodeExclusion": MessageLookupByLibrary.simpleMessage("Node Exclusion"),
     "nodeExclusionDesc": MessageLookupByLibrary.simpleMessage(
@@ -1946,6 +1999,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "overrideDestinationDesc": MessageLookupByLibrary.simpleMessage(
       "Override destination with sniffed result",
     ),
+    "overrideDns": MessageLookupByLibrary.simpleMessage("Override DNS"),
+    "overrideDnsDesc": MessageLookupByLibrary.simpleMessage(
+      "Override profile\'s DNS settings",
+    ),
+    "overrideDnsInactive": MessageLookupByLibrary.simpleMessage(
+      "With managed mode or an override script on, the built-in DNS is used and the override options below no longer apply",
+    ),
     "overrideExperimental": MessageLookupByLibrary.simpleMessage(
       "Override Experimental",
     ),
@@ -2017,6 +2077,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Refined Hourglass",
     ),
     "powerSwitch": MessageLookupByLibrary.simpleMessage("Power"),
+    "preferH3Desc": MessageLookupByLibrary.simpleMessage(
+      "Prioritize DoH HTTP/3",
+    ),
     "pressKeyboard": MessageLookupByLibrary.simpleMessage("Press a key"),
     "preview": MessageLookupByLibrary.simpleMessage("Preview"),
     "privateIp": MessageLookupByLibrary.simpleMessage(
@@ -2062,6 +2125,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "proxyChains": MessageLookupByLibrary.simpleMessage("Proxy Chains"),
     "proxyGroup": MessageLookupByLibrary.simpleMessage("Proxy Group"),
     "proxyGroupsCount": MessageLookupByLibrary.simpleMessage("Proxy Groups"),
+    "proxyNameserver": MessageLookupByLibrary.simpleMessage("Proxy Nameserver"),
+    "proxyNameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "Resolve proxy node domains",
+    ),
     "proxyPort": MessageLookupByLibrary.simpleMessage("Proxy Port"),
     "proxyPortDesc": MessageLookupByLibrary.simpleMessage(
       "Set the Clash listening port",
@@ -2182,6 +2249,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "resources": MessageLookupByLibrary.simpleMessage("External Resources"),
     "resourcesDesc": MessageLookupByLibrary.simpleMessage(
       "View external resources and rule sets",
+    ),
+    "respectRules": MessageLookupByLibrary.simpleMessage("Respect Rules"),
+    "respectRulesDesc": MessageLookupByLibrary.simpleMessage(
+      "DNS connections follow Rules",
     ),
     "restart": MessageLookupByLibrary.simpleMessage("Restart"),
     "restartApp": MessageLookupByLibrary.simpleMessage("Restart App"),
@@ -2516,6 +2587,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "startSwitchTonal": MessageLookupByLibrary.simpleMessage("Tonal"),
     "startTest": MessageLookupByLibrary.simpleMessage("Delay Test"),
     "startVpn": MessageLookupByLibrary.simpleMessage("Starting..."),
+    "status": MessageLookupByLibrary.simpleMessage("Status"),
+    "statusDesc": MessageLookupByLibrary.simpleMessage(
+      "Uses system DNS when disabled",
+    ),
     "stop": MessageLookupByLibrary.simpleMessage("Stop"),
     "stopVpn": MessageLookupByLibrary.simpleMessage("Stopping..."),
     "storeFix": MessageLookupByLibrary.simpleMessage("Store Fix"),
@@ -2779,6 +2854,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "useGlobalScriptOverride": MessageLookupByLibrary.simpleMessage(
       "Script per Profile",
     ),
+    "useHosts": MessageLookupByLibrary.simpleMessage("Use Hosts"),
+    "useSystemHosts": MessageLookupByLibrary.simpleMessage("Use System Hosts"),
     "userAuth": MessageLookupByLibrary.simpleMessage("User Authentication"),
     "userAuthEmpty": MessageLookupByLibrary.simpleMessage(
       "No authentication configured, LAN connections do not require credentials",
@@ -2893,6 +2970,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "webDAVConfiguration": MessageLookupByLibrary.simpleMessage(
       "WebDAV Configuration",
     ),
+    "whitelist": MessageLookupByLibrary.simpleMessage("Whitelist"),
     "whitelistMode": MessageLookupByLibrary.simpleMessage("Whitelist Mode"),
     "writeToSystem": MessageLookupByLibrary.simpleMessage("Write to System"),
     "writeToSystemDesc": MessageLookupByLibrary.simpleMessage(

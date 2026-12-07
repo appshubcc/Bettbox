@@ -1048,7 +1048,8 @@ class GlobalState {
         await _exportProfileConfig(
           profile,
           exported.path,
-          managed: expand,
+          expand: expand,
+          nodeDns: managed,
           refresh: refresh,
         );
         await JavaScriptRuntimeManager.evaluateScriptFile(
@@ -1089,7 +1090,8 @@ class GlobalState {
       () => _exportProfileConfig(
         profile,
         file.path,
-        managed: true,
+        expand: true,
+        nodeDns: false,
         refresh: refresh,
       ),
     );
@@ -1151,15 +1153,17 @@ class GlobalState {
   Future<void> _exportProfileConfig(
     Profile profile,
     String output, {
-    required bool managed,
+    required bool expand,
+    required bool nodeDns,
     required bool refresh,
   }) {
     return clashCore.exportConfig(
       profile.id,
       output,
       ageSecretKey: profile.ageSecretKey,
-      expandProviders: managed,
+      expandProviders: expand,
       refresh: refresh,
+      nodeDns: nodeDns,
     );
   }
 
@@ -1236,6 +1240,11 @@ class GlobalState {
     final scriptActive = _groupSwitchesIgnored(profile);
     final overrideData = profile.overrideData;
     final listenPorts = patchConfig.listenPorts;
+    final dns = patchConfig.dns.copyWith(
+      fakeIpRangeV6: patchConfig.dns.effectiveFakeIpRangeV6(
+        ipv6Enabled: patchConfig.ipv6,
+      ),
+    );
 
     return {
       'general': general,
@@ -1250,6 +1259,21 @@ class GlobalState {
             'value': ['131.107.255.255', 'fd3e:4f5a:5b81::1'],
           },
       ],
+      'override-dns':
+          config.overrideDns &&
+          !profile.isManaged &&
+          config.scriptProps.findScript(profile.scriptId) == null,
+      'node-dns': config.nodeDns,
+      'dns': {
+        ...dns.toJson(),
+        'nameserver-policy': {
+          for (final entry in dns.nameserverPolicy.entries)
+            entry.key: [
+              for (final server in entry.value.split(RegExp('[,;]')))
+                if (server.trim() case final value when value.isNotEmpty) value,
+            ],
+        },
+      },
       'ntp': config.overrideNtp ? patchConfig.ntp.toJson() : null,
       'sniffer': config.overrideSniffer ? patchConfig.sniffer.toJson() : null,
       'experimental': config.overrideExperimental

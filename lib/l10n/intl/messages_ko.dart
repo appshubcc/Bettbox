@@ -428,6 +428,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "배터리 최적화 예외 권한 요청",
     ),
     "bind": MessageLookupByLibrary.simpleMessage("연결"),
+    "blacklist": MessageLookupByLibrary.simpleMessage("블랙리스트"),
     "blacklistMode": MessageLookupByLibrary.simpleMessage("블랙리스트 모드"),
     "blockComment": MessageLookupByLibrary.simpleMessage("주석"),
     "builtIn": MessageLookupByLibrary.simpleMessage("내장"),
@@ -464,6 +465,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "bypassPrivateRouteDesc": MessageLookupByLibrary.simpleMessage(
       "사설 네트워크 IP 주소 자동 우회",
     ),
+    "cacheAlgorithm": MessageLookupByLibrary.simpleMessage("캐시 알고리즘"),
     "cacheCorrupt": MessageLookupByLibrary.simpleMessage(
       "캐시가 손상되었습니다. 초기화하시겠습니까?",
     ),
@@ -591,6 +593,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "dashboardTotal": MessageLookupByLibrary.simpleMessage("합계"),
     "days": m9,
     "defaultGateway": MessageLookupByLibrary.simpleMessage("게이트웨이"),
+    "defaultNameserver": MessageLookupByLibrary.simpleMessage("기본 네임서버"),
+    "defaultNameserverDesc": MessageLookupByLibrary.simpleMessage("DNS 서버 해석"),
     "defaultSort": MessageLookupByLibrary.simpleMessage("기본순 정렬"),
     "defaultText": MessageLookupByLibrary.simpleMessage("기본값"),
     "delay": MessageLookupByLibrary.simpleMessage("지연 시간"),
@@ -626,6 +630,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "directModeNoProxy": MessageLookupByLibrary.simpleMessage(
       "직접 연결 모드, 프록시 없음",
     ),
+    "directNameserver": MessageLookupByLibrary.simpleMessage("직접 연결용 네임서버"),
+    "directNameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "직접 연결 도메인 해석",
+    ),
+    "directNameserverFollowPolicy": MessageLookupByLibrary.simpleMessage(
+      "직접 연결 DNS도 정책 준수",
+    ),
     "disableQuic": MessageLookupByLibrary.simpleMessage("QUIC 비활성화"),
     "disableQuicBypassDirect": MessageLookupByLibrary.simpleMessage("직접 연결 우회"),
     "disableQuicBypassDirectDesc": MessageLookupByLibrary.simpleMessage(
@@ -649,7 +660,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "dnsCacheCleared": MessageLookupByLibrary.simpleMessage(
       "FakeIP 및 DNS 캐시를 지웠습니다",
     ),
-    "dnsDesc": MessageLookupByLibrary.simpleMessage("현재 DNS 설정 보기"),
+    "dnsDesc": MessageLookupByLibrary.simpleMessage("DNS 관련 설정 업데이트"),
     "dnsFakeIpAssign": MessageLookupByLibrary.simpleMessage("가상 주소 할당"),
     "dnsFakeIpPool": m13,
     "dnsFakeIpReal": MessageLookupByLibrary.simpleMessage("실제 주소 반환"),
@@ -744,6 +755,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "dnsStageMain": MessageLookupByLibrary.simpleMessage("기본 DNS"),
     "dnsStagePolicy": MessageLookupByLibrary.simpleMessage("도메인별 서버"),
     "dnsTestDomain": MessageLookupByLibrary.simpleMessage("테스트 도메인"),
+    "dnsTrace": MessageLookupByLibrary.simpleMessage("확인 추적"),
+    "dnsTraceDesc": MessageLookupByLibrary.simpleMessage(
+      "런타임 설정을 보고 도메인 확인 과정을 추적",
+    ),
     "dnsUnused": MessageLookupByLibrary.simpleMessage("사용 안 함"),
     "doYouWantToPass": MessageLookupByLibrary.simpleMessage("다음 요청을 허용하시겠습니까:"),
     "domain": MessageLookupByLibrary.simpleMessage("도메인"),
@@ -808,9 +823,21 @@ class MessageLookup extends MessageLookupByLibrary {
     "fadingCube": MessageLookupByLibrary.simpleMessage("페이딩 큐브"),
     "fadingFour": MessageLookupByLibrary.simpleMessage("페이딩 포 스퀘어"),
     "fadingGrid": MessageLookupByLibrary.simpleMessage("페이딩 그리드"),
+    "fakeIpFilterMode": MessageLookupByLibrary.simpleMessage("FakeIP 필터 모드"),
     "fakeIpFilterModeDesc": MessageLookupByLibrary.simpleMessage(
       "FakeIP 필터 동작 모드 지정",
     ),
+    "fakeipFilter": MessageLookupByLibrary.simpleMessage("FakeIP 필터 목록"),
+    "fakeipRange": MessageLookupByLibrary.simpleMessage("FakeIP 범위"),
+    "fakeipRangeV6": MessageLookupByLibrary.simpleMessage("FakeIPv6 범위"),
+    "fakeipTtl": MessageLookupByLibrary.simpleMessage("FakeIP TTL"),
+    "fallback": MessageLookupByLibrary.simpleMessage("폴백 DNS"),
+    "fallbackConcurrent": MessageLookupByLibrary.simpleMessage("폴백 동시 쿼리"),
+    "fallbackConcurrentDesc": MessageLookupByLibrary.simpleMessage(
+      "기본 DNS와 폴백 DNS 동시 조회",
+    ),
+    "fallbackDesc": MessageLookupByLibrary.simpleMessage("주로 해외 도메인 해석에 사용"),
+    "fallbackFilter": MessageLookupByLibrary.simpleMessage("폴백 필터"),
     "fast": MessageLookupByLibrary.simpleMessage("빠름"),
     "fcmAndroidTip": MessageLookupByLibrary.simpleMessage(
       " 시스템 권한 문제로 Android에서는 더 정확한 결과를 위해 네트워크 설정의 \'VPN 우회 허용\' 옵션을 꺼야 할 수 있습니다",
@@ -880,6 +907,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "메모리 사용량이 적은 GEO 로더 사용",
     ),
     "geodataUse": MessageLookupByLibrary.simpleMessage("GEO로드"),
+    "geoipCode": MessageLookupByLibrary.simpleMessage("GeoIP 코드"),
     "global": MessageLookupByLibrary.simpleMessage("글로벌"),
     "go": MessageLookupByLibrary.simpleMessage("이동"),
     "goDownload": MessageLookupByLibrary.simpleMessage("다운로드 이동"),
@@ -1178,6 +1206,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "limitedUnlock": MessageLookupByLibrary.simpleMessage("오리지널만"),
     "lineWrap": MessageLookupByLibrary.simpleMessage("자동 줄바꿈"),
     "list": MessageLookupByLibrary.simpleMessage("목록"),
+    "listen": MessageLookupByLibrary.simpleMessage("수신"),
     "local": MessageLookupByLibrary.simpleMessage("로컬"),
     "localBackupDesc": MessageLookupByLibrary.simpleMessage("로컬 파일로 데이터 백업"),
     "localFile": MessageLookupByLibrary.simpleMessage("로컬 파일"),
@@ -1351,6 +1380,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "mrsViewRules": MessageLookupByLibrary.simpleMessage("규칙 목록 보기"),
     "name": MessageLookupByLibrary.simpleMessage("이름"),
     "nameSort": MessageLookupByLibrary.simpleMessage("이름순 정렬"),
+    "nameserver": MessageLookupByLibrary.simpleMessage("네임서버"),
+    "nameserverDesc": MessageLookupByLibrary.simpleMessage("도메인 이름 해석"),
+    "nameserverPolicy": MessageLookupByLibrary.simpleMessage("네임서버 정책"),
+    "nameserverPolicyDesc": MessageLookupByLibrary.simpleMessage(
+      "특정 도메인용 DNS 정책 지정",
+    ),
     "natCopyResult": MessageLookupByLibrary.simpleMessage("결과 복사"),
     "natDescBlocked": MessageLookupByLibrary.simpleMessage(
       "STUN 응답이 없습니다. 방화벽, ISP 또는 아웃바운드가 UDP를 차단했을 수 있습니다.",
@@ -1480,6 +1515,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "nodeClipboardDesc": MessageLookupByLibrary.simpleMessage(
       "공유 링크, Base64, YAML 조각 지원",
     ),
+    "nodeDns": MessageLookupByLibrary.simpleMessage("노드 사설 DNS"),
+    "nodeDnsDesc": MessageLookupByLibrary.simpleMessage("프로필의 사설 DNS 확인 정책 유지"),
     "nodeExclusion": MessageLookupByLibrary.simpleMessage("노드 제외"),
     "nodeExclusionDesc": MessageLookupByLibrary.simpleMessage(
       "지정한 키워드와 일치하는 노드 제외",
@@ -1643,6 +1680,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "overrideDestinationDesc": MessageLookupByLibrary.simpleMessage(
       "스니핑 결과로 대상 주소 대체",
     ),
+    "overrideDns": MessageLookupByLibrary.simpleMessage("DNS 오버라이드"),
+    "overrideDnsDesc": MessageLookupByLibrary.simpleMessage(
+      "프로필의 DNS 설정을 덮어씁니다",
+    ),
+    "overrideDnsInactive": MessageLookupByLibrary.simpleMessage(
+      "관리 모드 또는 오버라이드 스크립트가 켜져 있으면 자체 DNS를 사용하며 아래 덮어쓰기 옵션은 적용되지 않습니다",
+    ),
     "overrideExperimental": MessageLookupByLibrary.simpleMessage(
       "실험적 기능 오버라이드",
     ),
@@ -1704,6 +1748,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "pouringHourGlass": MessageLookupByLibrary.simpleMessage("흐르는 모래시계"),
     "pouringHourGlassRefined": MessageLookupByLibrary.simpleMessage("정밀 모래시계"),
     "powerSwitch": MessageLookupByLibrary.simpleMessage("전원 스위치"),
+    "preferH3Desc": MessageLookupByLibrary.simpleMessage("DoH에서 HTTP/3 우선 사용"),
     "pressKeyboard": MessageLookupByLibrary.simpleMessage("키를 누르세요"),
     "preview": MessageLookupByLibrary.simpleMessage("미리보기"),
     "privateIp": MessageLookupByLibrary.simpleMessage("사설 / LAN IP 주소"),
@@ -1745,6 +1790,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "proxyChains": MessageLookupByLibrary.simpleMessage("프록시 체인"),
     "proxyGroup": MessageLookupByLibrary.simpleMessage("프록시 그룹"),
     "proxyGroupsCount": MessageLookupByLibrary.simpleMessage("프록시 그룹"),
+    "proxyNameserver": MessageLookupByLibrary.simpleMessage("프록시용 네임서버"),
+    "proxyNameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "프록시 노드 도메인 해석",
+    ),
     "proxyPort": MessageLookupByLibrary.simpleMessage("프록시 포트"),
     "proxyPortDesc": MessageLookupByLibrary.simpleMessage("Clash 수신 포트 설정"),
     "proxyProviders": MessageLookupByLibrary.simpleMessage("프록시 프로바이더"),
@@ -1832,6 +1881,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "resetTip": MessageLookupByLibrary.simpleMessage("정말 초기화하시겠습니까?"),
     "resources": MessageLookupByLibrary.simpleMessage("외부 리소스"),
     "resourcesDesc": MessageLookupByLibrary.simpleMessage("외부 리소스 및 규칙 세트 보기"),
+    "respectRules": MessageLookupByLibrary.simpleMessage("규칙 준수"),
+    "respectRulesDesc": MessageLookupByLibrary.simpleMessage(
+      "DNS 연결 시 Rules 설정 적용",
+    ),
     "restart": MessageLookupByLibrary.simpleMessage("재시작"),
     "restartApp": MessageLookupByLibrary.simpleMessage("앱 재시작"),
     "restartCoreDesc": MessageLookupByLibrary.simpleMessage(
@@ -2101,6 +2154,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "startSwitchTonal": MessageLookupByLibrary.simpleMessage("틴트"),
     "startTest": MessageLookupByLibrary.simpleMessage("지연 시간 테스트"),
     "startVpn": MessageLookupByLibrary.simpleMessage("시작 중..."),
+    "status": MessageLookupByLibrary.simpleMessage("상태"),
+    "statusDesc": MessageLookupByLibrary.simpleMessage("끄면 시스템 DNS를 사용합니다"),
     "stop": MessageLookupByLibrary.simpleMessage("정지"),
     "stopVpn": MessageLookupByLibrary.simpleMessage("정지 중..."),
     "storeFix": MessageLookupByLibrary.simpleMessage("스토어 복구"),
@@ -2332,6 +2387,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "useGlobalScriptOverride": MessageLookupByLibrary.simpleMessage(
       "프로필별 스크립트",
     ),
+    "useHosts": MessageLookupByLibrary.simpleMessage("Hosts 사용"),
+    "useSystemHosts": MessageLookupByLibrary.simpleMessage("시스템 Hosts 사용"),
     "userAuth": MessageLookupByLibrary.simpleMessage("사용자 인증"),
     "userAuthEmpty": MessageLookupByLibrary.simpleMessage(
       "인증 사용자가 설정되지 않았습니다. LAN 연결에는 자격 증명이 필요하지 않습니다",
@@ -2420,6 +2477,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "wave": MessageLookupByLibrary.simpleMessage("웨이브"),
     "waveSpinner": MessageLookupByLibrary.simpleMessage("웨이브 스피너"),
     "webDAVConfiguration": MessageLookupByLibrary.simpleMessage("WebDAV 설정"),
+    "whitelist": MessageLookupByLibrary.simpleMessage("화이트리스트"),
     "whitelistMode": MessageLookupByLibrary.simpleMessage("화이트리스트 모드"),
     "writeToSystem": MessageLookupByLibrary.simpleMessage("시스템 적용"),
     "writeToSystemDesc": MessageLookupByLibrary.simpleMessage("관리자 권한이 필요합니다"),

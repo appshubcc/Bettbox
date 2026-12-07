@@ -232,6 +232,7 @@ class ClashCore {
     String? ageSecretKey,
     bool expandProviders = false,
     bool refresh = false,
+    bool nodeDns = false,
   }) async {
     final res = await clashInterface.exportConfig(
       await appPath.getProfilePath(id),
@@ -241,6 +242,7 @@ class ClashCore {
           ? await appPath.getProvidersDirPath(id)
           : null,
       refresh: refresh,
+      nodeDns: nodeDns,
     );
     if (res.isError) {
       throw res.message;

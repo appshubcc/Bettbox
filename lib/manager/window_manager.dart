@@ -181,14 +181,14 @@ class _WindowContainerState extends ConsumerState<WindowManager>
   }
 
   @override
-  void onWindowFocus() {
-    if (globalState.backgroundMode.value) {
-      globalState.handleForeground();
-      _scheduleRenderToggle(true);
-      unawaited(globalState.resumeForegroundUpdates());
-      unawaited(globalState.appController.syncWakelockIfNeeded());
-    }
+  void onWindowFocus() async {
     super.onWindowFocus();
+    if (!globalState.backgroundMode.value) return;
+    if (!(await window?.isVisible ?? false)) return;
+    globalState.handleForeground();
+    _scheduleRenderToggle(true);
+    unawaited(globalState.resumeForegroundUpdates());
+    unawaited(globalState.appController.syncWakelockIfNeeded());
   }
 
   @override

@@ -5750,6 +5750,21 @@ class AppLocalizations {
     );
   }
 
+  /// `Input rules`
+  String get inputRules {
+    return Intl.message('Input rules', name: 'inputRules', desc: '', args: []);
+  }
+
+  /// `One rule per line; classical rules are not supported`
+  String get inlineRuleSetHint {
+    return Intl.message(
+      'One rule per line; classical rules are not supported',
+      name: 'inlineRuleSetHint',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Import failed`
   String get importFailed {
     return Intl.message(
@@ -11064,6 +11079,16 @@ class AppLocalizations {
     return Intl.message(
       'Custom rule set URL',
       name: 'customRuleSetUrl',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Custom rule set`
+  String get customRuleSet {
+    return Intl.message(
+      'Custom rule set',
+      name: 'customRuleSet',
       desc: '',
       args: [],
     );

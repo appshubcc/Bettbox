@@ -578,6 +578,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "currentSelection": MessageLookupByLibrary.simpleMessage("現在の選択"),
     "custom": MessageLookupByLibrary.simpleMessage("カスタム"),
     "customDashboardTitle": MessageLookupByLibrary.simpleMessage("カスタムタイトル"),
+    "customRuleSet": MessageLookupByLibrary.simpleMessage("カスタムルールセット"),
     "customRuleSetUrl": MessageLookupByLibrary.simpleMessage("カスタムルールセット URL"),
     "customScriptOptions": MessageLookupByLibrary.simpleMessage("カスタムルール"),
     "customUrl": MessageLookupByLibrary.simpleMessage("カスタムURL"),
@@ -949,9 +950,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "injectNodeEmpty": MessageLookupByLibrary.simpleMessage(
       "現在の設定の読み込み後にプロキシグループを選択できます",
     ),
+    "inlineRuleSetHint": MessageLookupByLibrary.simpleMessage(
+      "1 行に 1 つ。classical ルールには対応していません",
+    ),
     "inputCorrectHotkey": MessageLookupByLibrary.simpleMessage(
       "正しいショートカットキーを入力してください",
     ),
+    "inputRules": MessageLookupByLibrary.simpleMessage("ルールを入力"),
     "install": MessageLookupByLibrary.simpleMessage("インストール"),
     "installTime": MessageLookupByLibrary.simpleMessage("インストール日時"),
     "intelligentSelected": MessageLookupByLibrary.simpleMessage("スマート選択"),

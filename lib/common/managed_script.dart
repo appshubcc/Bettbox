@@ -219,8 +219,17 @@ class CustomRuleSet {
 
   final String behavior;
   final String url;
+  final String sourceType;
+  final String? declaredFormat;
+  final String? displayName;
 
-  const CustomRuleSet({required this.behavior, required this.url});
+  const CustomRuleSet({
+    required this.behavior,
+    required this.url,
+    this.sourceType = 'http',
+    this.declaredFormat,
+    this.displayName,
+  });
 
   static CustomRuleSet? parse(String key) {
     for (final behavior in behaviors) {
@@ -233,6 +242,39 @@ class CustomRuleSet {
     }
     return null;
   }
+
+  static CustomRuleSet? parseImported(String key) {
+    final parts = key.split(':');
+    if (parts.length < 4 ||
+        parts.length > 5 ||
+        !['file', 'inline'].contains(parts.first) ||
+        !behaviors.contains(parts[1])) {
+      return null;
+    }
+    try {
+      return CustomRuleSet(
+        behavior: parts[1],
+        url: utf8.decode(base64Url.decode(base64Url.normalize(parts[3]))),
+        sourceType: parts.first,
+        declaredFormat: parts[2],
+        displayName: parts.length == 5
+            ? utf8.decode(base64Url.decode(base64Url.normalize(parts[4])))
+            : null,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static String importedKey({
+    required String type,
+    required String behavior,
+    required String format,
+    required String value,
+    String? name,
+  }) =>
+      '$type:$behavior:$format:${base64Url.encode(utf8.encode(value))}'
+      '${name == null ? '' : ':${base64Url.encode(utf8.encode(name))}'}';
 
   static bool isValidUrl(String value) {
     final uri = Uri.tryParse(value.trim());
@@ -251,6 +293,7 @@ class CustomRuleSet {
   String get key => '$behavior:$url';
 
   String get format {
+    if (declaredFormat != null) return declaredFormat!;
     final path = Uri.tryParse(url)?.path.toLowerCase() ?? '';
     if (path.endsWith('.mrs')) return 'mrs';
     if (path.endsWith('.yaml') || path.endsWith('.yml')) return 'yaml';
@@ -258,6 +301,8 @@ class CustomRuleSet {
   }
 
   String get name {
+    if (displayName != null) return displayName!;
+    if (sourceType == 'inline') return 'inline_${url.toMd5().substring(0, 10)}';
     final uri = Uri.tryParse(url);
     final file =
         uri?.pathSegments.lastWhere(
@@ -425,7 +470,8 @@ class RouteCatalogIndex {
   String? autoIcon(String name, Iterable<String> keys) {
     if (_matchName(name) case final icon?) return icon;
     for (final key in keys) {
-      if (CustomRuleSet.parse(key) case final custom?) {
+      if (CustomRuleSet.parse(key) ?? CustomRuleSet.parseImported(key)
+          case final custom?) {
         if (_matchName(custom.name) case final icon?) return icon;
       }
       if (_serviceSets[key] case final icon?) return icon;
@@ -513,6 +559,19 @@ class ManagedScript {
                   'tag': custom.tag,
                   'url': mirrorUrl(custom.url),
                   'format': custom.format,
+                }
+              else if (CustomRuleSet.parseImported(key) case final custom?)
+                {
+                  'type': custom.sourceType,
+                  'tag': custom.tag,
+                  'behavior': custom.behavior,
+                  if (custom.sourceType == 'file') 'format': custom.format,
+                  if (custom.sourceType == 'file') 'path': custom.url,
+                  if (custom.sourceType == 'inline')
+                    'payload': custom.url
+                        .split(RegExp(r'\r?\n'))
+                        .where((line) => line.trim().isNotEmpty)
+                        .toList(),
                 },
           ],
         },

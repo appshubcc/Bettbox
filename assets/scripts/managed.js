@@ -1029,8 +1029,22 @@ function buildCustomServices(reservedNames) {
     for (const set of route.sets) {
       if (!set || typeof set.tag !== 'string') continue;
 
-      const ipcidr = set.type === 'geoip';
+      const ipcidr = set.type === 'geoip' || set.behavior === 'ipcidr';
       const kind = ipcidr ? 'geoip' : 'geosite';
+      if (set.type === 'file' || set.type === 'inline') {
+        let providerName = set.tag;
+        while (knownProviders[providerName]) providerName = `${providerName}_`;
+        knownProviders[providerName] = {
+          type: set.type,
+          behavior: set.behavior,
+          ...(set.format && { format: set.format }),
+          ...(set.type === 'file' && { path: set.path }),
+          ...(set.type === 'inline' && { payload: set.payload }),
+        };
+        providers[providerName] = knownProviders[providerName];
+        (ipcidr ? ipRules : rules).push(`RULE-SET,${providerName},${route.name}`);
+        continue;
+      }
       const bundled = typeof set.url !== 'string';
       const url = bundled ? `${ruleSetBaseUrl}${kind}/${set.tag}.mrs` : set.url;
       const format = !bundled && ['yaml', 'text'].includes(set.format) ? set.format : 'mrs';

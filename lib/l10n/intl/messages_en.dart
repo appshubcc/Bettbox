@@ -681,6 +681,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "customDashboardTitle": MessageLookupByLibrary.simpleMessage(
       "Custom Title",
     ),
+    "customRuleSet": MessageLookupByLibrary.simpleMessage("Custom rule set"),
     "customRuleSetUrl": MessageLookupByLibrary.simpleMessage(
       "Custom rule set URL",
     ),
@@ -1128,9 +1129,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "injectNodeEmpty": MessageLookupByLibrary.simpleMessage(
       "Proxy groups become selectable after the current profile is loaded",
     ),
+    "inlineRuleSetHint": MessageLookupByLibrary.simpleMessage(
+      "One rule per line; classical rules are not supported",
+    ),
     "inputCorrectHotkey": MessageLookupByLibrary.simpleMessage(
       "Enter a valid hotkey",
     ),
+    "inputRules": MessageLookupByLibrary.simpleMessage("Input rules"),
     "install": MessageLookupByLibrary.simpleMessage("Install"),
     "installTime": MessageLookupByLibrary.simpleMessage("Install Time"),
     "intelligentSelected": MessageLookupByLibrary.simpleMessage("Smart Select"),

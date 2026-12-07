@@ -533,7 +533,15 @@ class System {
   }
 
   Future<void> exit() async {
-    if (system.isAndroid) await SystemNavigator.pop();
+    if (system.isAndroid) {
+      try {
+        await app.exitApp();
+        return;
+      } catch (_) {
+        await SystemNavigator.pop();
+        return;
+      }
+    }
     await window?.close();
   }
 

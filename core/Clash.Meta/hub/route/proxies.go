@@ -152,6 +152,7 @@ func unfixedProxy(w http.ResponseWriter, r *http.Request) {
 	if selectAble, ok := proxy.Adapter().(outboundgroup.SelectAble); ok && proxy.Type() != C.Selector {
 		selectAble.ForceSet("")
 		cachefile.Cache().SetSelected(proxy.Name(), "")
+		notifyStateChanged()
 		render.NoContent(w, r)
 		return
 	}

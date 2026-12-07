@@ -25,6 +25,7 @@ import (
 
 	"github.com/metacubex/mihomo/adapter"
 	"github.com/metacubex/mihomo/adapter/outboundgroup"
+	adapterProvider "github.com/metacubex/mihomo/adapter/provider"
 	"github.com/metacubex/mihomo/common/observable"
 	"github.com/metacubex/mihomo/common/utils"
 	"github.com/metacubex/mihomo/common/yaml"
@@ -39,6 +40,7 @@ import (
 	"github.com/metacubex/mihomo/constant"
 	cp "github.com/metacubex/mihomo/constant/provider"
 	"github.com/metacubex/mihomo/hub/executor"
+	"github.com/metacubex/mihomo/hub/route"
 	"github.com/metacubex/mihomo/listener"
 	"github.com/metacubex/mihomo/log"
 	mihomoNtp "github.com/metacubex/mihomo/ntp/ntp"
@@ -293,6 +295,10 @@ func orderedGroupNames(proxies map[string]constant.Proxy) []string {
 }
 
 func marshalProxies(proxies map[string]constant.Proxy) ([]byte, error) {
+	return marshalProxiesAt(proxies, currentGroupsChangeSeq())
+}
+
+func marshalProxiesAt(proxies map[string]constant.Proxy, seq uint64) ([]byte, error) {
 	groupNames := orderedGroupNames(proxies)
 	payload := proxiesPayload{
 		Names:  make([]string, 0, len(proxies)),
@@ -344,7 +350,7 @@ func marshalProxies(proxies map[string]constant.Proxy) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	rememberGroupNows(nows)
+	rememberGroupNowsAt(nows, seq, true)
 	return data, nil
 }
 
@@ -354,7 +360,8 @@ func handleGetProxies() string {
 	if !isInit {
 		return ""
 	}
-	bytes, err := marshalProxies(tunnel.Proxies())
+	seq := currentGroupsChangeSeq()
+	bytes, err := marshalProxiesAt(tunnel.Proxies(), seq)
 	if err != nil {
 		log.Errorln("[APP] marshal proxies error: %v", err)
 		return ""
@@ -1529,6 +1536,13 @@ func init() {
 			value = int32(delay)
 		}
 		pushDelay(Delay{Url: url, Name: name, Value: value})
+	}
+	route.SwitchProxiesCallback = func(string, string) {
+		notifyGroupsChanged()
+	}
+	route.StateChangedCallback = notifyGroupsChanged
+	adapterProvider.OnProxiesUpdated = func(string) {
+		notifyGroupsChanged()
 	}
 	statistic.DefaultRequestNotify = func(c statistic.Tracker) {
 		info := c.Info()

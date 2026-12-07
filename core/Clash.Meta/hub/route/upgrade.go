@@ -14,11 +14,12 @@ import (
 
 func upgradeRouter() http.Handler {
 	r := chi.NewRouter()
-	r.Post("/ui", updateUI)
-	r.Post("/", func(w http.ResponseWriter, r *http.Request) {
+	notSupported := func(w http.ResponseWriter, r *http.Request) {
 		render.Status(r, http.StatusForbidden)
 		render.JSON(w, r, newError("Not supported"))
-	})
+	}
+	r.Post("/ui", notSupported)
+	r.Post("/", notSupported)
 	if !embedMode {
 		r.Post("/geo", updateGeoDatabases)
 	}

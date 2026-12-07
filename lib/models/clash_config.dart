@@ -802,8 +802,6 @@ abstract class ClashConfig with _$ClashConfig {
     @JsonKey(name: 'external-controller-port')
     int externalControllerPort,
     String? secret,
-    @JsonKey(name: 'external-ui-name') String? externalUiName,
-    @JsonKey(name: 'external-ui-url') String? externalUiUrl,
     @Default({}) HostsMap hosts,
   }) = _ClashConfig;
 

@@ -85,6 +85,14 @@ _AppSettingProps _$AppSettingPropsFromJson(
       : sidebarFlyoutEntriesSafeFromJson(json['sidebarFlyoutEntries'] as List?),
   dashboardTitle: json['dashboardTitle'] as String?,
   dashboardWatermark: json['dashboardWatermark'] as bool? ?? false,
+  dashboardPanel:
+      $enumDecodeNullable(
+        _$DashboardPanelEnumMap,
+        json['dashboardPanel'],
+        unknownValue: DashboardPanel.zashboard,
+      ) ??
+      DashboardPanel.zashboard,
+  dashboardPanelHttps: json['dashboardPanelHttps'] as bool? ?? true,
   toolboxTiles:
       (json['toolboxTiles'] as List<dynamic>?)
           ?.map((e) => e as String)
@@ -181,6 +189,8 @@ Map<String, dynamic> _$AppSettingPropsToJson(_AppSettingProps instance) =>
           .toList(),
       'dashboardTitle': instance.dashboardTitle,
       'dashboardWatermark': instance.dashboardWatermark,
+      'dashboardPanel': _$DashboardPanelEnumMap[instance.dashboardPanel]!,
+      'dashboardPanelHttps': instance.dashboardPanelHttps,
       'toolboxTiles': instance.toolboxTiles,
       'mrsTapAction': _$MrsTapActionEnumMap[instance.mrsTapAction]!,
       'mrsResolveDns': instance.mrsResolveDns,
@@ -207,6 +217,12 @@ const _$SidebarFlyoutDelayEnumMap = {
   SidebarFlyoutDelay.fast: 'fast',
   SidebarFlyoutDelay.standard: 'standard',
   SidebarFlyoutDelay.slow: 'slow',
+};
+
+const _$DashboardPanelEnumMap = {
+  DashboardPanel.zashboard: 'zashboard',
+  DashboardPanel.metacubexd: 'metacubexd',
+  DashboardPanel.yacd: 'yacd',
 };
 
 const _$MrsTapActionEnumMap = {

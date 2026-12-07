@@ -704,6 +704,16 @@ enum AppUpdateStatus { available, downloading, ready }
 
 enum StartSwitchStyle { tonal, outlined }
 
+enum DashboardPanel {
+  zashboard('Zashboard'),
+  metacubexd('MetaCubeXD'),
+  yacd('Yacd');
+
+  const DashboardPanel(this.label);
+
+  final String label;
+}
+
 enum ProfileUsageStyle { bar, ring, concentric }
 
 extension ProfileUsageStyleExt on ProfileUsageStyle {

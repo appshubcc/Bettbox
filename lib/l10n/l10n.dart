@@ -6375,11 +6375,41 @@ class AppLocalizations {
     );
   }
 
-  /// `Open Zashboard`
-  String get openDashboard {
+  /// `Open {name}`
+  String openDashboard(Object name) {
     return Intl.message(
-      'Open Zashboard',
+      'Open $name',
       name: 'openDashboard',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `Dashboard`
+  String get dashboardPanel {
+    return Intl.message(
+      'Dashboard',
+      name: 'dashboardPanel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Use HTTPS`
+  String get dashboardPanelHttps {
+    return Intl.message(
+      'Use HTTPS',
+      name: 'dashboardPanelHttps',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Access the encrypted online panel by default`
+  String get dashboardPanelHttpsDesc {
+    return Intl.message(
+      'Access the encrypted online panel by default',
+      name: 'dashboardPanelHttpsDesc',
       desc: '',
       args: [],
     );

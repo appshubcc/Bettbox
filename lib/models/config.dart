@@ -620,6 +620,8 @@ abstract class Config with _$Config {
     @Default([]) List<ProxyNode> nodes,
     @Default('') String nodeExcludeFilter,
     @Default(5000) int healthCheckTimeout,
+    int? testInterval,
+    int? testTolerance,
   }) = _Config;
 
   factory Config.fromJson(Map<String, Object?> json) => _$ConfigFromJson(json);

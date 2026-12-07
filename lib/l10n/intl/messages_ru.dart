@@ -2729,6 +2729,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "tcpConcurrentDesc": MessageLookupByLibrary.simpleMessage(
       "Разрешить параллельные TCP-соединения",
     ),
+    "testInterval": MessageLookupByLibrary.simpleMessage("Интервал проверки"),
+    "testIntervalDesc": MessageLookupByLibrary.simpleMessage(
+      "Как часто автогруппы проверяют задержку узлов",
+    ),
+    "testTolerance": MessageLookupByLibrary.simpleMessage("Допуск задержки"),
+    "testToleranceDesc": MessageLookupByLibrary.simpleMessage(
+      "Настройка допуска переключения автогрупп",
+    ),
     "testUrl": MessageLookupByLibrary.simpleMessage("URL теста"),
     "testing": MessageLookupByLibrary.simpleMessage("Проверка"),
     "textScale": MessageLookupByLibrary.simpleMessage("Масштаб текста"),

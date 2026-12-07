@@ -3580,6 +3580,46 @@ class AppLocalizations {
     );
   }
 
+  /// `Test Interval`
+  String get testInterval {
+    return Intl.message(
+      'Test Interval',
+      name: 'testInterval',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `How often auto groups test node delay`
+  String get testIntervalDesc {
+    return Intl.message(
+      'How often auto groups test node delay',
+      name: 'testIntervalDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Delay Tolerance`
+  String get testTolerance {
+    return Intl.message(
+      'Delay Tolerance',
+      name: 'testTolerance',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Adjust the switching tolerance of auto test groups`
+  String get testToleranceDesc {
+    return Intl.message(
+      'Adjust the switching tolerance of auto test groups',
+      name: 'testToleranceDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Concurrency Limit`
   String get concurrencyLimit {
     return Intl.message(

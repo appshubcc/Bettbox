@@ -4133,6 +4133,8 @@ class AppController {
         config.nodeExcludeFilter;
     _ref.read(healthCheckTimeoutProvider.notifier).value =
         config.healthCheckTimeout;
+    _ref.read(testIntervalProvider.notifier).value = config.testInterval;
+    _ref.read(testToleranceProvider.notifier).value = config.testTolerance;
   }
 
   Future<T?> safeRun<T>(

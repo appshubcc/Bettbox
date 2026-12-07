@@ -1286,6 +1286,8 @@ class GlobalState {
       'nodes': config.nodes.patchOf(profile.id, managed: profile.isManaged),
       'node-exclude-filter': config.nodeExcludeFilter,
       'health-check-timeout': config.healthCheckTimeout,
+      'test-interval': config.testInterval,
+      'test-tolerance': config.testTolerance,
       'override-rules': overrideData.enable
           ? {'rules': overrideData.runningRule}
           : null,

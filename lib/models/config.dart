@@ -237,6 +237,10 @@ abstract class AppSettingProps with _$AppSettingProps {
     List<SidebarFlyoutEntry> sidebarFlyoutEntries,
     String? dashboardTitle,
     @Default(false) bool dashboardWatermark,
+    @JsonKey(unknownEnumValue: DashboardPanel.zashboard)
+    @Default(DashboardPanel.zashboard)
+    DashboardPanel dashboardPanel,
+    @Default(true) bool dashboardPanelHttps,
     @Default(<String>[]) List<String> toolboxTiles,
     @JsonKey(unknownEnumValue: MrsTapAction.viewRules)
     @Default(MrsTapAction.viewRules)

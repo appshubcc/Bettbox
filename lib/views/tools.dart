@@ -423,12 +423,8 @@ class _ToolViewState extends ConsumerState<ToolsView> {
         title: appLocalizations.disclaimer,
         category: otherCategory,
         leading: const AppIcon(Icons.gavel_outlined),
-        onTap: (context, _) async {
-          final accepted = await globalState.appController.showDisclaimer();
-          if (!accepted) {
-            unawaited(globalState.appController.handleExit());
-          }
-        },
+        onTap: (context, _) =>
+            unawaited(globalState.appController.openDisclaimer()),
       ),
       _SearchItem(
         title: appLocalizations.about,
@@ -1671,13 +1667,7 @@ class _DisclaimerItem extends _ToolsItem {
     return ListItem(
       leading: const AppIcon(Icons.gavel_outlined),
       title: Text(appLocalizations.disclaimer),
-      onTap: () async {
-        final isDisclaimerAccepted = await globalState.appController
-            .showDisclaimer();
-        if (!isDisclaimerAccepted) {
-          unawaited(globalState.appController.handleExit());
-        }
-      },
+      onTap: () => unawaited(globalState.appController.openDisclaimer()),
     );
   }
 }

@@ -1778,6 +1778,25 @@ class AppController {
     globalState.isExiting = true;
 
     try {
+      if (system.isAndroid) {
+        final isSmartStopped =
+            await vpn_service.service?.isSmartStopped().catchError(
+              (_) => false,
+            ) ??
+            false;
+        final isRunning =
+            isSmartStopped ||
+            globalState.isStart ||
+            _ref.read(runTimeProvider.notifier).isStart;
+        if (isRunning) {
+          try {
+            await updateStatus(false).timeout(const Duration(seconds: 3));
+          } catch (e) {
+            commonPrint.warn('Stop before exit failed: $e');
+            await vpn_service.service?.stopVpn();
+          }
+        }
+      }
       if (system.isDesktop) {
         try {
           await trayManager.destroy();
@@ -1810,7 +1829,7 @@ class AppController {
       if (!exitLock.isCompleted) {
         exitLock.complete();
       }
-      unawaited(system.exit());
+      await system.exit();
     }
   }
 
@@ -2181,6 +2200,10 @@ class AppController {
       commonPrint.error(details.exceptionAsString(), module: 'UI');
     };
 
+    await _handlePreference();
+    if (globalState.isExiting) return;
+    if (!await _handleDisclaimer()) return;
+
     vpn_service.service?.addNativeEventCallback((method, arguments) async {
       if (method == 'log') {
         final data = arguments as Map? ?? const {};
@@ -2258,8 +2281,6 @@ class AppController {
     await syncDesktopRuntimeState(preferCurrentState: true);
     await updateTray(true, false, true);
 
-    await _handlePreference();
-    await _handlerDisclaimer();
     if (system.isWindows) {
       unawaited(
         setProcessPriority(
@@ -2531,45 +2552,76 @@ class AppController {
     });
   }
 
-  Future<bool> showDisclaimer() async {
+  Future<bool?> showDisclaimer({bool requireAccept = false}) async {
+    final mustAccept =
+        requireAccept || !_ref.read(appSettingProvider).disclaimerAccepted;
     return await globalState.showCommonDialog<bool>(
-          dismissible: false,
-          child: CommonDialog(
-            title: appLocalizations.disclaimer,
-            actions: [
-              TextButton(
-                onPressed: () {
-                  Navigator.of(context).pop<bool>(false);
-                },
-                child: Text(appLocalizations.exit),
-              ),
-              TextButton(
-                onPressed: () {
+      dismissible: !mustAccept,
+      child: Builder(
+        builder: (dialogContext) => CommonDialog(
+          title: appLocalizations.disclaimer,
+          canPop: !mustAccept,
+          actions: [
+            TextButton(
+              style: mustAccept
+                  ? null
+                  : TextButton.styleFrom(
+                      foregroundColor: dialogContext.colorScheme.error,
+                    ),
+              onPressed: () {
+                if (!mustAccept) {
+                  _ref
+                      .read(appSettingProvider.notifier)
+                      .updateState(
+                        (state) => state.copyWith(disclaimerAccepted: false),
+                      );
+                }
+                Navigator.of(dialogContext).pop<bool>(false);
+              },
+              child: Text(appLocalizations.exit),
+            ),
+            TextButton(
+              onPressed: () {
+                if (mustAccept) {
                   _ref
                       .read(appSettingProvider.notifier)
                       .updateState(
                         (state) => state.copyWith(disclaimerAccepted: true),
                       );
-                  Navigator.of(context).pop<bool>(true);
-                },
-                child: Text(appLocalizations.agree),
+                }
+                Navigator.of(dialogContext).pop<bool>(true);
+              },
+              child: Text(
+                mustAccept ? appLocalizations.agree : appLocalizations.close,
               ),
-            ],
-            child: SelectableText(appLocalizations.disclaimerDesc),
-          ),
-        ) ??
-        false;
+            ),
+          ],
+          child: SelectableText(appLocalizations.disclaimerDesc),
+        ),
+      ),
+    );
   }
 
-  Future<void> _handlerDisclaimer() async {
-    if (_ref.read(appSettingProvider).disclaimerAccepted) {
-      return;
-    }
-    final isDisclaimerAccepted = await showDisclaimer();
-    if (!isDisclaimerAccepted) {
+  Future<void> openDisclaimer() async {
+    final accepted = await showDisclaimer();
+    if (accepted == false) {
       await handleExit();
     }
-    return;
+  }
+
+  Future<bool> _handleDisclaimer() async {
+    if (_ref.read(appSettingProvider).disclaimerAccepted) {
+      return true;
+    }
+    if (system.isDesktop) {
+      await window?.show();
+    }
+    final accepted = await showDisclaimer(requireAccept: true) ?? false;
+    if (!accepted) {
+      await handleExit();
+      return false;
+    }
+    return true;
   }
 
   Future<void> addProfileFormURL(String url, {String? ageSecretKey}) async {

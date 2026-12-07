@@ -242,6 +242,7 @@ class ApplicationState extends ConsumerState<Application>
       globalState.appController = AppController(currentContext, ref);
     }
     await globalState.appController.init();
+    if (globalState.isExiting) return;
     if (!appPath.isPortable) {
       try {
         await ExternalControl.start();

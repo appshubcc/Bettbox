@@ -56,10 +56,14 @@ Config configState(Ref ref) {
   final dav = ref.watch(appDAVSettingProvider);
   final windowProps = ref.watch(windowSettingProvider);
   final nodes = ref.watch(nodesProvider);
+  final nodeExcludeFilter = ref.watch(nodeExcludeFilterProvider);
+  final healthCheckTimeout = ref.watch(healthCheckTimeoutProvider);
   final testInterval = ref.watch(testIntervalProvider);
   final testTolerance = ref.watch(testToleranceProvider);
   return Config(
     nodes: nodes,
+    nodeExcludeFilter: nodeExcludeFilter,
+    healthCheckTimeout: healthCheckTimeout,
     testInterval: testInterval,
     testTolerance: testTolerance,
     dav: dav,

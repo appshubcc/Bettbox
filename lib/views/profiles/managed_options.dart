@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/enum/enum.dart';
@@ -10,6 +11,7 @@ import 'package:bett_box/views/profiles/scripts.dart';
 import 'package:bett_box/widgets/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
 
 const _rejectTarget = 'REJECT';
 const _largeRuleSetCount = 10000;
@@ -600,7 +602,9 @@ class _ManagedOptionsSheetState extends ConsumerState<ManagedOptionsSheet> {
               {
                 for (final key in route.sets)
                   catalog.sets[key]?.label ??
-                      CustomRuleSet.parse(key)?.name ??
+                      (CustomRuleSet.parse(key) ??
+                              CustomRuleSet.parseImported(key))
+                          ?.name ??
                       key.split(':').last,
               }.join('、'),
               maxLines: 1,
@@ -1373,6 +1377,93 @@ class _RouteSheetState extends State<_RouteSheet> {
     });
   }
 
+  Future<void> _handleImportRuleFile() async {
+    final file = await picker.pickerFile(
+      allowedExtensions: ['yaml', 'yml', 'txt', 'list', 'mrs'],
+    );
+    if (file?.path == null || !mounted) return;
+    final source = File(file!.path!);
+    final sourceExists = await source.exists();
+    if (!mounted) return;
+    if (!sourceExists) {
+      unawaited(context.showNotifier(appLocalizations.fileNotFound));
+      return;
+    }
+    final ext = p.extension(file.name).toLowerCase();
+    final format = switch (ext) {
+      '.mrs' => 'mrs',
+      '.txt' || '.list' => 'text',
+      _ => 'yaml',
+    };
+    final behavior = await globalState.showCommonDialog<String>(
+      child: _RuleSetBehaviorDialog(
+        title: appLocalizations.importFile,
+        initial: CustomRuleSet.domain,
+      ),
+    );
+    if (behavior == null || !mounted) return;
+    final filename = '${utils.uuidV4}$ext';
+    final relativePath = './ruleset/custom/$filename';
+    final destination = File(
+      p.join(await appPath.homeDirPath, 'ruleset', 'custom', filename),
+    );
+    await destination.parent.create(recursive: true);
+    await source.copy(destination.path);
+    if (!mounted) return;
+    _addCustomSet(
+      CustomRuleSet.importedKey(
+        type: 'file',
+        behavior: behavior,
+        format: format,
+        value: relativePath,
+        name: file.name,
+      ),
+      file.name,
+    );
+  }
+
+  Future<void> _handleCustomRuleSet() async {
+    final option = await showExtend<int>(
+      context,
+      builder: (_, type) => _CustomRuleSetOptionsSheet(type: type),
+    );
+    if (!mounted) return;
+    switch (option) {
+      case 0:
+        await _handleImportRuleFile();
+      case 1:
+        await _handleAddUrl();
+      case 2:
+        await _handleInputRuleSet();
+    }
+  }
+
+  Future<void> _handleInputRuleSet() async {
+    final key = await globalState.showCommonDialog<String>(
+      child: _InlineRuleSetDialog(existing: _sets.toSet()),
+    );
+    if (key == null || !mounted) return;
+    _addCustomSet(key, CustomRuleSet.parseImported(key)?.name ?? key);
+  }
+
+  void _addCustomSet(String key, String name) {
+    if (_sets.contains(key)) {
+      unawaited(
+        context.showNotifier(
+          appLocalizations.existsTip(appLocalizations.ruleSets),
+        ),
+      );
+      return;
+    }
+    _change(() {
+      _sets = [..._sets, key];
+      if (_nameController.text.trim().isEmpty) {
+        _nameController.text = name;
+        _error = null;
+      }
+    });
+  }
+
   Future<void> _handlePickIcon() async {
     final draft = _draft;
     final icon = _icon;
@@ -1665,7 +1756,8 @@ class _RouteSheetState extends State<_RouteSheet> {
       for (final key in _sets)
         key:
             catalog.sets[key]?.label ??
-            CustomRuleSet.parse(key)?.name ??
+            (CustomRuleSet.parse(key) ?? CustomRuleSet.parseImported(key))
+                ?.name ??
             key.split(':').last,
     };
     final labels = {
@@ -1728,11 +1820,13 @@ class _RouteSheetState extends State<_RouteSheet> {
                 children: [
                   for (final key in _sets)
                     InputChip(
-                      avatar: switch (CustomRuleSet.parse(key)) {
-                        final custom? => AppIcon(
-                          custom.ip ? Icons.lan_outlined : Icons.link,
-                          size: 18,
-                        ),
+                      avatar: switch (CustomRuleSet.parse(key) ??
+                          CustomRuleSet.parseImported(key)) {
+                        final custom? => AppIcon(switch (custom.sourceType) {
+                          'file' => Icons.upload_file,
+                          'inline' => Icons.edit_note,
+                          _ => Icons.link,
+                        }, size: 18),
                         null => _RouteIcon(
                           url: routeIconUrl(catalog.sets[key]?.icon),
                           size: 18,
@@ -1748,9 +1842,9 @@ class _RouteSheetState extends State<_RouteSheet> {
                     onPressed: _handlePickSets,
                   ),
                   ActionChip(
-                    avatar: const AppIcon(Icons.link),
-                    label: Text(appLocalizations.customRuleSetUrl),
-                    onPressed: _handleAddUrl,
+                    avatar: const AppIcon(Icons.playlist_add),
+                    label: Text(appLocalizations.customRuleSet),
+                    onPressed: _handleCustomRuleSet,
                   ),
                 ],
               ),
@@ -1803,6 +1897,216 @@ class _RouteSheetState extends State<_RouteSheet> {
       ),
     );
   }
+}
+
+class _CustomRuleSetOptionsSheet extends StatelessWidget {
+  final SheetType type;
+
+  const _CustomRuleSetOptionsSheet({required this.type});
+
+  @override
+  Widget build(BuildContext context) => AdaptiveSheetScaffold(
+    type: type,
+    title: appLocalizations.customRuleSet,
+    body: ListView(
+      padding: const EdgeInsets.all(12),
+      children: [
+        CommonCard(
+          type: CommonCardType.filled,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ...[
+                for (final (index, item) in [
+                  (Icons.upload_file, appLocalizations.importFile),
+                  (Icons.link, appLocalizations.importUrl),
+                  (Icons.edit_note, appLocalizations.inputRules),
+                ].indexed) ...[
+                  ListItem(
+                    leading: AppIcon(item.$1),
+                    title: Text(item.$2),
+                    onTap: () => Navigator.of(context).pop(index),
+                  ),
+                  if (index < 2)
+                    Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: context.colorScheme.outlineVariant.withValues(
+                        alpha:
+                            context.colorScheme.brightness == Brightness.light
+                            ? 0.6
+                            : 0.45,
+                      ),
+                      indent: 16,
+                      endIndent: 16,
+                    ),
+                ],
+              ],
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _RuleSetBehaviorDialog extends StatefulWidget {
+  final String title;
+  final String initial;
+
+  const _RuleSetBehaviorDialog({required this.title, required this.initial});
+
+  @override
+  State<_RuleSetBehaviorDialog> createState() => _RuleSetBehaviorDialogState();
+}
+
+class _RuleSetBehaviorDialogState extends State<_RuleSetBehaviorDialog> {
+  late String _behavior = widget.initial;
+
+  @override
+  Widget build(BuildContext context) => CommonDialog(
+    title: widget.title,
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(_behavior),
+        child: Text(appLocalizations.confirm),
+      ),
+    ],
+    child: Wrap(
+      spacing: 8,
+      children: [
+        for (final behavior in CustomRuleSet.behaviors)
+          ChoiceChip(
+            label: Text(
+              behavior == CustomRuleSet.ipcidr
+                  ? appLocalizations.ipcidr
+                  : appLocalizations.domain,
+            ),
+            selected: behavior == _behavior,
+            onSelected: (_) => setState(() => _behavior = behavior),
+          ),
+      ],
+    ),
+  );
+}
+
+class _InlineRuleSetDialog extends StatefulWidget {
+  final Set<String> existing;
+
+  const _InlineRuleSetDialog({required this.existing});
+
+  @override
+  State<_InlineRuleSetDialog> createState() => _InlineRuleSetDialogState();
+}
+
+class _InlineRuleSetDialogState extends State<_InlineRuleSetDialog>
+    with IdleAutofocusMixin {
+  final _nameController = TextEditingController();
+  final _controller = TextEditingController();
+  late final String _defaultName = 'inline_${utils.uuidV4.split('-').first}';
+  String _behavior = CustomRuleSet.domain;
+  String? _error;
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final lines = _controller.text
+        .split(RegExp(r'\r?\n'))
+        .map((line) => line.trim())
+        .where((line) => line.isNotEmpty)
+        .toList();
+    if (lines.isEmpty) {
+      setState(
+        () => _error = appLocalizations.emptyTip(appLocalizations.ruleSets),
+      );
+      return;
+    }
+    final key = CustomRuleSet.importedKey(
+      type: 'inline',
+      behavior: _behavior,
+      format: 'yaml',
+      value: lines.join('\n'),
+      name: _nameController.text.trim().isEmpty
+          ? _defaultName
+          : _nameController.text.trim(),
+    );
+    if (widget.existing.contains(key)) {
+      setState(
+        () => _error = appLocalizations.existsTip(appLocalizations.ruleSets),
+      );
+      return;
+    }
+    Navigator.of(context).pop(key);
+  }
+
+  @override
+  Widget build(BuildContext context) => CommonDialog(
+    title: appLocalizations.inputRules,
+    actions: [
+      TextButton(onPressed: _submit, child: Text(appLocalizations.confirm)),
+    ],
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TvTextField(
+          builder: (tv) => TextField(
+            focusNode: tv.focusNode,
+            readOnly: tv.readOnly,
+            showCursor: tv.showCursor,
+            controller: _nameController,
+            textInputAction: TextInputAction.next,
+            decoration: InputDecoration(
+              border: const OutlineInputBorder(),
+              labelText: appLocalizations.name,
+              hintText: _defaultName,
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        TvTextField(
+          focusNode: autofocusNode,
+          builder: (tv) => TextField(
+            focusNode: tv.focusNode,
+            readOnly: tv.readOnly,
+            showCursor: tv.showCursor,
+            controller: _controller,
+            keyboardType: TextInputType.multiline,
+            minLines: 5,
+            maxLines: 10,
+            onChanged: (_) => setState(() => _error = null),
+            decoration: InputDecoration(
+              border: const OutlineInputBorder(),
+              labelText: appLocalizations.ruleSets,
+              hintText: appLocalizations.inlineRuleSetHint,
+              errorText: _error,
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final behavior in CustomRuleSet.behaviors)
+              ChoiceChip(
+                label: Text(
+                  behavior == CustomRuleSet.ipcidr
+                      ? appLocalizations.ipcidr
+                      : appLocalizations.domain,
+                ),
+                selected: behavior == _behavior,
+                onSelected: (_) => setState(() => _behavior = behavior),
+              ),
+          ],
+        ),
+      ],
+    ),
+  );
 }
 
 class _MrsUrlDialog extends StatefulWidget {

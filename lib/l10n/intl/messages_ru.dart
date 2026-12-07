@@ -701,6 +701,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "customDashboardTitle": MessageLookupByLibrary.simpleMessage(
       "Пользовательский заголовок",
     ),
+    "customRuleSet": MessageLookupByLibrary.simpleMessage(
+      "Пользовательский набор правил",
+    ),
     "customRuleSetUrl": MessageLookupByLibrary.simpleMessage(
       "Пользовательский URL набора правил",
     ),
@@ -1162,9 +1165,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "injectNodeEmpty": MessageLookupByLibrary.simpleMessage(
       "Группы прокси можно выбрать после загрузки текущего профиля",
     ),
+    "inlineRuleSetHint": MessageLookupByLibrary.simpleMessage(
+      "По одному правилу на строку; classical не поддерживается",
+    ),
     "inputCorrectHotkey": MessageLookupByLibrary.simpleMessage(
       "Введите корректное сочетание клавиш",
     ),
+    "inputRules": MessageLookupByLibrary.simpleMessage("Ввести правила"),
     "install": MessageLookupByLibrary.simpleMessage("Установить"),
     "installTime": MessageLookupByLibrary.simpleMessage("Время установки"),
     "intelligentSelected": MessageLookupByLibrary.simpleMessage("Умный выбор"),

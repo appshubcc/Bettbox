@@ -679,6 +679,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "customDashboardTitle": MessageLookupByLibrary.simpleMessage(
       "عنوان سفارشی",
     ),
+    "customRuleSet": MessageLookupByLibrary.simpleMessage(
+      "مجموعه قوانین سفارشی",
+    ),
     "customRuleSetUrl": MessageLookupByLibrary.simpleMessage(
       "نشانی مجموعه قوانین سفارشی",
     ),
@@ -1126,9 +1129,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "injectNodeEmpty": MessageLookupByLibrary.simpleMessage(
       "پس از بارگذاری پیکربندی فعلی می‌توانید گروه‌های پراکسی را انتخاب کنید",
     ),
+    "inlineRuleSetHint": MessageLookupByLibrary.simpleMessage(
+      "هر خط یک قانون؛ قوانین classical پشتیبانی نمی‌شوند",
+    ),
     "inputCorrectHotkey": MessageLookupByLibrary.simpleMessage(
       "لطفاً کلید میانبر معتبری وارد کنید",
     ),
+    "inputRules": MessageLookupByLibrary.simpleMessage("ورود قوانین"),
     "install": MessageLookupByLibrary.simpleMessage("نصب"),
     "installTime": MessageLookupByLibrary.simpleMessage("زمان نصب"),
     "intelligentSelected": MessageLookupByLibrary.simpleMessage(

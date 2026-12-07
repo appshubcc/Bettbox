@@ -576,6 +576,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "currentSelection": MessageLookupByLibrary.simpleMessage("현재 선택"),
     "custom": MessageLookupByLibrary.simpleMessage("사용자 지정"),
     "customDashboardTitle": MessageLookupByLibrary.simpleMessage("사용자 지정 제목"),
+    "customRuleSet": MessageLookupByLibrary.simpleMessage("사용자 지정 규칙 세트"),
     "customRuleSetUrl": MessageLookupByLibrary.simpleMessage("사용자 지정 규칙 세트 주소"),
     "customScriptOptions": MessageLookupByLibrary.simpleMessage("커스텀 규칙"),
     "customUrl": MessageLookupByLibrary.simpleMessage("사용자 지정 URL"),
@@ -951,9 +952,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "injectNodeEmpty": MessageLookupByLibrary.simpleMessage(
       "현재 구성이 로드된 후 프록시 그룹을 선택할 수 있습니다",
     ),
+    "inlineRuleSetHint": MessageLookupByLibrary.simpleMessage(
+      "한 줄에 하나씩 입력하세요. classical 규칙은 지원하지 않습니다",
+    ),
     "inputCorrectHotkey": MessageLookupByLibrary.simpleMessage(
       "올바른 단축키를 입력하세요",
     ),
+    "inputRules": MessageLookupByLibrary.simpleMessage("규칙 입력"),
     "install": MessageLookupByLibrary.simpleMessage("설치"),
     "installTime": MessageLookupByLibrary.simpleMessage("설치 시간"),
     "intelligentSelected": MessageLookupByLibrary.simpleMessage("스마트 선택"),

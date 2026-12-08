@@ -13,12 +13,27 @@ const actionGroupHeight = 40.0;
 const actionIconSize = 22.0;
 const _edgeSpacing = 16.0;
 const _touchHeight = kMinInteractiveDimension;
+const _innerRadius = Radius.circular(10);
+const _outerRadius = Radius.circular(actionGroupHeight / 2);
 
 class ActionGroup extends ConsumerWidget {
   final ActionStyle style;
   final List<Widget> children;
 
   const ActionGroup({super.key, required this.style, required this.children});
+
+  static OutlinedBorder? shapeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_ActionGroupScope>()?.shape;
+
+  OutlinedBorder _shapeFor({required bool isFirst, required bool isLast}) =>
+      RoundedSuperellipseBorder(
+        borderRadius: style == ActionStyle.group
+            ? BorderRadiusDirectional.horizontal(
+                start: isFirst ? _outerRadius : _innerRadius,
+                end: isLast ? _outerRadius : _innerRadius,
+              )
+            : const BorderRadius.all(_outerRadius),
+      );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -33,20 +48,59 @@ class ActionGroup extends ConsumerWidget {
       null when isMobileView => (colorScheme.cardColor, BorderSide.none),
       null => (colorScheme.surfaceContainer, BorderSide.none),
     };
-    return IconButtonTheme(
-      data: IconButtonThemeData(
-        style: IconButton.styleFrom(iconSize: actionIconSize)
-            .merge(IconButtonTheme.of(context).style),
-      ),
-      child: _ActionGroupLayout(
-        style: style,
-        color: color,
-        side: side,
-        textDirection: Directionality.of(context),
-        children: children,
-      ),
+    final baseStyle = IconButtonTheme.of(context).style;
+    final extent = style == ActionStyle.circle || children.length <= 1
+        ? actionGroupHeight
+        : actionGroupHeight + 4;
+    return _ActionGroupLayout(
+      style: style,
+      color: color,
+      side: side,
+      textDirection: Directionality.of(context),
+      children: [
+        for (final (index, child) in children.indexed)
+          _buildSlot(
+            child,
+            _shapeFor(
+              isFirst: index == 0,
+              isLast: index == children.length - 1,
+            ),
+            extent,
+            baseStyle,
+          ),
+      ],
     );
   }
+
+  Widget _buildSlot(
+    Widget child,
+    OutlinedBorder shape,
+    double extent,
+    ButtonStyle? baseStyle,
+  ) => _ActionGroupScope(
+    shape: shape,
+    child: IconButtonTheme(
+      data: IconButtonThemeData(
+        style: ButtonStyle(
+          iconSize: const WidgetStatePropertyAll(actionIconSize),
+          visualDensity: VisualDensity.standard,
+          minimumSize: WidgetStatePropertyAll(Size(extent, actionGroupHeight)),
+          shape: WidgetStatePropertyAll(shape),
+        ).merge(baseStyle),
+      ),
+      child: child,
+    ),
+  );
+}
+
+class _ActionGroupScope extends InheritedWidget {
+  final OutlinedBorder shape;
+
+  const _ActionGroupScope({required this.shape, required super.child});
+
+  @override
+  bool updateShouldNotify(_ActionGroupScope oldWidget) =>
+      shape != oldWidget.shape;
 }
 
 class _ActionGroupLayout extends MultiChildRenderObjectWidget {
@@ -85,16 +139,13 @@ class _ActionGroupLayout extends MultiChildRenderObjectWidget {
 }
 
 class _ActionGroupParentData extends ContainerBoxParentData<RenderBox> {
-  Rect? segment;
+  RSuperellipse? shape;
 }
 
 class _RenderActionGroup extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _ActionGroupParentData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _ActionGroupParentData> {
-  static const _innerRadius = Radius.circular(10);
-  static const _outerRadius = Radius.circular(actionGroupHeight / 2);
-
   _RenderActionGroup({
     required this._style,
     required this._color,
@@ -130,6 +181,8 @@ class _RenderActionGroup extends RenderBox
     markNeedsLayout();
   }
 
+  final _clipLayers = <LayerHandle<ClipRSuperellipseLayer>>[];
+
   double get _extent =>
       _style == ActionStyle.circle ? actionGroupHeight : actionGroupHeight + 4;
 
@@ -160,7 +213,7 @@ class _RenderActionGroup extends RenderBox
       ? 0
       : size.width <= 48
       ? extent
-      : size.width + 16;
+      : size.width;
 
   double _extentOf(Iterable<Size> sizes) =>
       sizes.where((size) => size.width > 0).length == 1
@@ -193,7 +246,7 @@ class _RenderActionGroup extends RenderBox
     final children = _children;
     for (final child in children) {
       child.layout(_childConstraints, parentUsesSize: true);
-      (child.parentData! as _ActionGroupParentData).segment = null;
+      (child.parentData! as _ActionGroupParentData).shape = null;
     }
     final sizes = [for (final child in children) child.size];
     size = _sizeOf(constraints, sizes);
@@ -207,11 +260,11 @@ class _RenderActionGroup extends RenderBox
         : visible;
     var x = 0.0;
     const top = (_touchHeight - actionGroupHeight) / 2;
-    for (final child in ordered) {
+    for (final (index, child) in ordered.indexed) {
       final width = _widthOf(child.size, extent);
       final segment = Rect.fromLTWH(x, top, width, actionGroupHeight);
       (child.parentData! as _ActionGroupParentData)
-        ..segment = segment
+        ..shape = _shapeOf(segment, index == 0, index == visible.length - 1)
         ..offset = Offset(
           segment.left + (width - child.size.width) / 2,
           (_touchHeight - child.size.height) / 2,
@@ -237,44 +290,65 @@ class _RenderActionGroup extends RenderBox
 
   @override
   void paint(PaintingContext context, Offset offset) {
-    final segments = [
+    final slots = [
       for (final child in _children)
-        ?(child.parentData! as _ActionGroupParentData).segment,
-    ]..sort((a, b) => a.left.compareTo(b.left));
-    if (segments.isNotEmpty) {
-      final shapes = _style == ActionStyle.capsule
+        if ((child.parentData! as _ActionGroupParentData).shape
+            case final shape?)
+          (child, shape),
+    ];
+    final shapes = [for (final (_, shape) in slots) shape]
+      ..sort((a, b) => a.left.compareTo(b.left));
+    if (shapes.isNotEmpty) {
+      final backgrounds = _style == ActionStyle.capsule
           ? [
               RSuperellipse.fromRectAndRadius(
                 Rect.fromLTRB(
-                  segments.first.left,
-                  segments.first.top,
-                  segments.last.right,
-                  segments.first.bottom,
-                ).shift(offset),
+                  shapes.first.left,
+                  shapes.first.top,
+                  shapes.last.right,
+                  shapes.first.bottom,
+                ),
                 _outerRadius,
               ),
             ]
-          : [
-              for (final (index, segment) in segments.indexed)
-                _shapeOf(
-                  segment.shift(offset),
-                  index == 0,
-                  index == segments.length - 1,
-                ),
-            ];
+          : shapes;
       final canvas = context.canvas;
       final fill = Paint()..color = _color;
       final stroke = _side == BorderSide.none
           ? null
           : (_side.toPaint()..strokeWidth = math.max(_side.width, 0.5));
-      for (final shape in shapes) {
+      for (final shape in backgrounds.map((shape) => shape.shift(offset))) {
         canvas.drawRSuperellipse(shape, fill);
         if (stroke != null) {
           canvas.drawRSuperellipse(shape.deflate(_side.width / 2), stroke);
         }
       }
     }
-    defaultPaint(context, offset);
+    while (_clipLayers.length < slots.length) {
+      _clipLayers.add(LayerHandle());
+    }
+    for (final (index, (child, shape)) in slots.indexed) {
+      final childOffset = (child.parentData! as BoxParentData).offset;
+      _clipLayers[index].layer = context.pushClipRSuperellipse(
+        needsCompositing,
+        offset,
+        shape.outerRect,
+        shape,
+        (context, offset) => context.paintChild(child, offset + childOffset),
+        oldLayer: _clipLayers[index].layer,
+      );
+    }
+    for (final handle in _clipLayers.skip(slots.length)) {
+      handle.layer = null;
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final handle in _clipLayers) {
+      handle.layer = null;
+    }
+    super.dispose();
   }
 
   @override

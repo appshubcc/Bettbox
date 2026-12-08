@@ -704,37 +704,49 @@ class BuildCommand extends Command<void> {
   Future<void> _buildDistributor({
     required Target target,
     required String targets,
-    String args = '',
     required String env,
     required String suffix,
+    String? targetPlatform,
+    List<String>? extraBuildArgs,
+    String description = '',
+    List<String>? extraDartDefines,
     bool standard = false,
     Map<String, String>? environment,
   }) async {
+    final buildArgs = [
+      '--skip-clean',
+      '--platform ${target.name}',
+      '--targets $targets',
+      '--flutter-build-args=${['verbose', ...?extraBuildArgs].join(',')}',
+      if (targetPlatform != null && targetPlatform.isNotEmpty)
+        '--build-target-platform $targetPlatform',
+      if (description.isNotEmpty) '--description $description',
+    ].join(' ');
+
+    final dartDefines = [...?extraDartDefines];
+    dartDefines.add('APP_ENV=$env');
+
     final sentryDsn = Platform.environment['SENTRY_DSN'] ?? '';
-    final sentryArg = sentryDsn.isNotEmpty
-        ? ' --build-dart-define=SENTRY_DSN=$sentryDsn'
-        : '';
-    final suffixArg = suffix.isNotEmpty
-        ? ' --build-dart-define=APP_ASSET_SUFFIX=$suffix'
-        : '';
-
     final ipinfoToken = Platform.environment['IPINFO_TOKEN'] ?? '';
-    final ipinfoArg = ipinfoToken.isNotEmpty
-        ? ' --build-dart-define=IPINFO_TOKEN=$ipinfoToken'
-        : '';
 
-    final appDevArg = Build.isDev ? ' --build-dart-define=APP_DEV=true' : '';
-    final appStandardArg = standard
-        ? ' --build-dart-define=APP_STANDARD=true'
-        : '';
+    if (sentryDsn.isNotEmpty) dartDefines.add('SENTRY_DSN=$sentryDsn');
+    if (suffix.isNotEmpty) dartDefines.add('APP_ASSET_SUFFIX=$suffix');
+    if (ipinfoToken.isNotEmpty) dartDefines.add('IPINFO_TOKEN=$ipinfoToken');
+
+    if (Build.isDev) dartDefines.add('APP_DEV=true');
+    if (standard) dartDefines.add('APP_STANDARD=true');
+
+    final dartDefineArgs = dartDefines
+        .map((e) => '--build-dart-define=$e')
+        .join(' ');
 
     await Build.getDistributor();
     await Build.exec(
+      Build.getExecutable(
+        'flutter_distributor package $buildArgs $dartDefineArgs',
+      ),
       name: name,
       environment: environment,
-      Build.getExecutable(
-        'flutter_distributor package --skip-clean --platform ${target.name} --targets $targets --flutter-build-args=verbose$args$sentryArg$suffixArg$ipinfoArg --build-dart-define=APP_ENV=$env$appDevArg$appStandardArg',
-      ),
     );
   }
 
@@ -986,7 +998,8 @@ class BuildCommand extends Command<void> {
         await _buildDistributor(
           target: target,
           targets: 'exe',
-          args: ' --description $desc --build-dart-define=CORE_SHA256=$token',
+          description: desc,
+          extraDartDefines: ['CORE_SHA256=$token'],
           env: env,
           suffix: appAssetSuffix,
           standard: standard,
@@ -1008,7 +1021,8 @@ class BuildCommand extends Command<void> {
           await _buildDistributor(
             target: target,
             targets: t,
-            args: ' --description $desc --build-target-platform $defaultTarget',
+            targetPlatform: defaultTarget,
+            description: desc,
             env: env,
             suffix: currentSuffix,
             standard: standard,
@@ -1027,15 +1041,21 @@ class BuildCommand extends Command<void> {
             .map((e) => targetMap[e])
             .toList();
 
-        final buildArgs = archName == 'universal'
-            ? ' --build-target-platform ${defaultTargets.join(",")} --description ${standard ? 'standard-universal' : 'universal'}'
-            : ',split-per-abi --build-target-platform ${defaultTargets.join(",")}${standard ? ' --description standard' : ''}';
+        final extraBuildArgs = archName == 'universal'
+            ? null
+            : ['split-per-abi'];
+        final description = [
+          if (standard) 'standard',
+          if (archName == 'universal') 'universal',
+        ].join('-');
 
         unawaited(
           _buildDistributor(
             target: target,
             targets: 'apk',
-            args: buildArgs,
+            extraBuildArgs: extraBuildArgs,
+            targetPlatform: defaultTargets.join(','),
+            description: description,
             env: env,
             suffix: appAssetSuffix,
             standard: standard,
@@ -1067,7 +1087,7 @@ class BuildCommand extends Command<void> {
           await _buildDistributor(
             target: target,
             targets: 'dmg',
-            args: ' --description $desc',
+            description: desc,
             env: env,
             suffix: appAssetSuffix,
             standard: standard,

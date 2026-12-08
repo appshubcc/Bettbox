@@ -607,8 +607,9 @@ function buildCustomServices(reservedNames) {
 
       const ipcidr = set.type === 'geoip';
       const kind = ipcidr ? 'geoip' : 'geosite';
-      const bundled = typeof set.url !== 'string';
-      const url = bundled ? `${ruleSetBaseUrl}${kind}/${set.tag}.mrs` : set.url;
+      const local = typeof set.path === 'string';
+      const bundled = !local && typeof set.url !== 'string';
+      const url = local ? set.path : bundled ? `${ruleSetBaseUrl}${kind}/${set.tag}.mrs` : set.url;
       const format = !bundled && ['yaml', 'text'].includes(set.format) ? set.format : 'mrs';
       const ext = format === 'text' ? 'list' : format;
       let providerName = providerByUrl.get(url);
@@ -617,9 +618,9 @@ function buildCustomServices(reservedNames) {
         while (knownProviders[providerName]) providerName = `${providerName}_`;
         knownProviders[providerName] = {
           ...(ipcidr ? ruleProviderCommonIpcidr : ruleProviderCommonDomain),
-          url,
+          ...(local ? { type: 'file' } : { url }),
           format,
-          path: `./ruleset/${kind}/${set.tag}.${ext}`,
+          path: local ? set.path : `./ruleset/${kind}/${set.tag}.${ext}`,
           ...(bundled && { 'path-in-bundle': `geo/${kind}/${set.tag}.mrs` }),
         };
         providerByUrl.set(url, providerName);

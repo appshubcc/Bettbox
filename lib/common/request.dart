@@ -153,6 +153,11 @@ class Request {
     return (file: file, fileName: segments.lastOrNull);
   }
 
+  Future<void> copyFileUrl(String url, String targetPath) async {
+    final local = await _localFileForUrl(url);
+    await local.file.copy(targetPath);
+  }
+
   Headers? _fileHeaders(String? fileName) {
     if (fileName == null) return null;
     return Headers.fromMap({

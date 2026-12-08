@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 
 import 'path.dart';
+import 'request.dart';
 import 'route_icon.dart';
 import 'string.dart';
 
@@ -235,6 +236,7 @@ class CustomRuleSet {
   }
 
   static bool isValidUrl(String value) {
+    if (value.trim().isFileUrl) return true;
     final uri = Uri.tryParse(value.trim());
     return uri != null &&
         (uri.scheme == 'http' || uri.scheme == 'https') &&
@@ -479,6 +481,15 @@ class ManagedScript {
     return index;
   }
 
+  static Future<String> _localRuleSetPath(CustomRuleSet custom) async {
+    final ext = custom.format == 'text' ? 'list' : custom.format;
+    final path = 'ruleset/custom/${custom.url.toMd5()}.$ext';
+    final target = File(p.join(await appPath.homeDirPath, path));
+    await target.parent.create(recursive: true);
+    await request.copyFileUrl(custom.url, target.path);
+    return './$path';
+  }
+
   static Future<({List<Map<String, Object?>> routes, List<List<String>> deps})>
   _routesAndDeps(ManagedProps props) async {
     final enabled = [
@@ -511,7 +522,10 @@ class ManagedScript {
                 {
                   'type': custom.ip ? 'geoip' : 'geosite',
                   'tag': custom.tag,
-                  'url': mirrorUrl(custom.url),
+                  if (custom.url.isFileUrl)
+                    'path': await _localRuleSetPath(custom)
+                  else
+                    'url': mirrorUrl(custom.url),
                   'format': custom.format,
                 },
           ],

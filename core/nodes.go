@@ -10,9 +10,7 @@ import (
 	"github.com/dlclark/regexp2"
 	"github.com/metacubex/mihomo/adapter"
 	"github.com/metacubex/mihomo/adapter/outbound"
-	"github.com/metacubex/mihomo/common/convert"
 	"github.com/metacubex/mihomo/common/utils"
-	"github.com/metacubex/mihomo/common/yaml"
 	"github.com/metacubex/mihomo/config"
 )
 
@@ -75,18 +73,17 @@ func nodeMappings(value any) []map[string]any {
 }
 
 func parseNodes(text string) ([]map[string]any, int, error) {
-	text = strings.TrimSpace(text)
-	if text == "" {
+	text = invisibleChars.Replace(text)
+	if strings.TrimSpace(text) == "" {
 		return nil, 0, errors.New("empty content")
 	}
-	var mappings []map[string]any
-	var decoded any
-	if err := yaml.Unmarshal([]byte(text), &decoded); err == nil {
-		mappings = nodeMappings(decoded)
-	}
+	mappings, yamlErr := yamlNodeMappings(text)
 	if len(mappings) == 0 {
-		converted, err := convert.ConvertsV2Ray([]byte(text))
+		converted, err := convertShareLinks(text)
 		if err != nil {
+			if yamlErr != nil && !strings.Contains(text, "://") {
+				return nil, 0, yamlErr
+			}
 			return nil, 0, err
 		}
 		mappings = converted
@@ -94,8 +91,7 @@ func parseNodes(text string) ([]map[string]any, int, error) {
 	valid := make([]map[string]any, 0, len(mappings))
 	var lastErr error
 	for _, mapping := range mappings {
-		name, _ := mapping["name"].(string)
-		if strings.TrimSpace(name) == "" {
+		if !ensureNodeName(mapping) {
 			lastErr = errors.New("missing name")
 			continue
 		}

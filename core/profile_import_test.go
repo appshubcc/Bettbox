@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/metacubex/mihomo/component/age"
+	"github.com/metacubex/mihomo/constant"
 )
 
 func TestPatchYamlTabs(t *testing.T) {
@@ -166,6 +167,31 @@ func TestImportProfileRejectsInvalidInput(t *testing.T) {
 	}
 	if message := handleImportProfile(&ImportProfileParams{Source: filepath.Join(t.TempDir(), "missing"), Output: output}); message == "" {
 		t.Fatal("missing source accepted")
+	}
+}
+
+func TestImportProfileWithExternalUIFromAnotherInstance(t *testing.T) {
+	home := constant.Path.HomeDir()
+	constant.SetHomeDir(t.TempDir())
+	t.Cleanup(func() { constant.SetHomeDir(home) })
+	uiPath := filepath.Join(t.TempDir(), "com.appshub.bettbox", "ui")
+	if constant.Path.IsSafePath(uiPath) {
+		t.Fatal("test requires an external UI outside the allowed paths")
+	}
+	content := []byte("external-ui: " + filepath.ToSlash(uiPath) + "\nproxies: []\nrules: []\n")
+	output := filepath.Join(t.TempDir(), "profiles", "p.yaml")
+	params := ImportProfileParams{Output: output, Validate: true}
+	if message := importProfileForTest(t, params, content); message != "" {
+		t.Fatal(message)
+	}
+	if data, err := os.ReadFile(output); err != nil || !bytes.Equal(data, content) {
+		t.Fatalf("import changed the source config: %q, %v", data, err)
+	}
+	if message := importProfileForTest(t, params, append(content, []byte("proxy-groups: [{name: invalid, type: unknown}]\n")...)); message == "" {
+		t.Fatal("invalid proxy group passed validation")
+	}
+	if data, err := os.ReadFile(output); err != nil || !bytes.Equal(data, content) {
+		t.Fatalf("rejected import replaced the existing profile: %q, %v", data, err)
 	}
 }
 

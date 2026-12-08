@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/providers/providers.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,15 +14,67 @@ const actionGroupHeight = 40.0;
 const actionIconSize = 22.0;
 const _edgeSpacing = 16.0;
 const _touchHeight = kMinInteractiveDimension;
+const _innerRadius = Radius.circular(10);
+const _outerRadius = Radius.circular(actionGroupHeight / 2);
 
-class ActionGroup extends ConsumerWidget {
+class ActionGroup extends ConsumerStatefulWidget {
   final ActionStyle style;
   final List<Widget> children;
 
   const ActionGroup({super.key, required this.style, required this.children});
 
+  static OutlinedBorder? shapeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_ActionGroupScope>()?.shape;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ActionGroup> createState() => _ActionGroupState();
+}
+
+class _ActionGroupState extends ConsumerState<ActionGroup> {
+  late List<bool> _visible;
+
+  @override
+  void initState() {
+    super.initState();
+    _visible = _initialVisible(widget.children);
+  }
+
+  @override
+  void didUpdateWidget(covariant ActionGroup oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.children.length != _visible.length) {
+      _visible = _initialVisible(widget.children);
+    }
+  }
+
+  static List<bool> _initialVisible(List<Widget> children) => [
+    for (final child in children)
+      !(child is SizedBox && child.width == 0 && child.child == null),
+  ];
+
+  void _handleVisibilityChanged(List<bool> visible) {
+    if (!mounted ||
+        visible.length != widget.children.length ||
+        listEquals(_visible, visible)) {
+      return;
+    }
+    setState(() {
+      _visible = visible;
+    });
+  }
+
+  OutlinedBorder _shapeFor({required bool isFirst, required bool isLast}) {
+    final borderRadius = widget.style == ActionStyle.group
+        ? BorderRadiusDirectional.horizontal(
+            start: isFirst ? _outerRadius : _innerRadius,
+            end: isLast ? _outerRadius : _innerRadius,
+          )
+        : const BorderRadius.all(_outerRadius);
+    return RoundedSuperellipseBorder(borderRadius: borderRadius);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
     final opacity = WallpaperScope.opacityOf(context);
     final isMobileView = ref.watch(isMobileViewProvider);
@@ -33,20 +86,68 @@ class ActionGroup extends ConsumerWidget {
       null when isMobileView => (colorScheme.cardColor, BorderSide.none),
       null => (colorScheme.surfaceContainer, BorderSide.none),
     };
-    return IconButtonTheme(
-      data: IconButtonThemeData(
-        style: IconButton.styleFrom(iconSize: actionIconSize)
-            .merge(IconButtonTheme.of(context).style),
-      ),
-      child: _ActionGroupLayout(
-        style: style,
-        color: color,
-        side: side,
-        textDirection: Directionality.of(context),
-        children: children,
+    final baseIconButtonStyle = IconButtonTheme.of(context).style;
+    final visibleCount = _visible.where((visible) => visible).length;
+    final firstVisible = _visible.indexOf(true);
+    final lastVisible = _visible.lastIndexOf(true);
+    final extent = widget.style == ActionStyle.circle || visibleCount <= 1
+        ? actionGroupHeight
+        : actionGroupHeight + 4;
+
+    return _ActionGroupLayout(
+      style: widget.style,
+      color: color,
+      side: side,
+      textDirection: Directionality.of(context),
+      onVisibilityChanged: _handleVisibilityChanged,
+      children: [
+        for (final (index, child) in widget.children.indexed)
+          _buildSlot(
+            child: child,
+            shape: _shapeFor(
+              isFirst: index == firstVisible,
+              isLast: index == lastVisible,
+            ),
+            extent: extent,
+            baseIconButtonStyle: baseIconButtonStyle,
+          ),
+      ],
+    );
+  }
+
+  Widget _buildSlot({
+    required Widget child,
+    required OutlinedBorder shape,
+    required double extent,
+    required ButtonStyle? baseIconButtonStyle,
+  }) {
+    return _ActionGroupScope(
+      shape: shape,
+      child: IconButtonTheme(
+        data: IconButtonThemeData(
+          style: ButtonStyle(
+            iconSize: const WidgetStatePropertyAll(actionIconSize),
+            visualDensity: VisualDensity.standard,
+            minimumSize: WidgetStatePropertyAll(
+              Size(extent, actionGroupHeight),
+            ),
+            shape: WidgetStatePropertyAll(shape),
+          ).merge(baseIconButtonStyle),
+        ),
+        child: child,
       ),
     );
   }
+}
+
+class _ActionGroupScope extends InheritedWidget {
+  final OutlinedBorder shape;
+
+  const _ActionGroupScope({required this.shape, required super.child});
+
+  @override
+  bool updateShouldNotify(_ActionGroupScope oldWidget) =>
+      shape != oldWidget.shape;
 }
 
 class _ActionGroupLayout extends MultiChildRenderObjectWidget {
@@ -54,12 +155,14 @@ class _ActionGroupLayout extends MultiChildRenderObjectWidget {
   final Color color;
   final BorderSide side;
   final TextDirection textDirection;
+  final ValueChanged<List<bool>> onVisibilityChanged;
 
   const _ActionGroupLayout({
     required this.style,
     required this.color,
     required this.side,
     required this.textDirection,
+    required this.onVisibilityChanged,
     required super.children,
   });
 
@@ -69,6 +172,7 @@ class _ActionGroupLayout extends MultiChildRenderObjectWidget {
     color: color,
     side: side,
     textDirection: textDirection,
+    onVisibilityChanged: onVisibilityChanged,
   );
 
   @override
@@ -80,7 +184,8 @@ class _ActionGroupLayout extends MultiChildRenderObjectWidget {
       ..style = style
       ..color = color
       ..side = side
-      ..textDirection = textDirection;
+      ..textDirection = textDirection
+      ..onVisibilityChanged = onVisibilityChanged;
   }
 }
 
@@ -92,14 +197,12 @@ class _RenderActionGroup extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _ActionGroupParentData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _ActionGroupParentData> {
-  static const _innerRadius = Radius.circular(10);
-  static const _outerRadius = Radius.circular(actionGroupHeight / 2);
-
   _RenderActionGroup({
     required this._style,
     required this._color,
     required this._side,
     required this._textDirection,
+    required this._onVisibilityChanged,
   });
 
   ActionStyle _style;
@@ -129,6 +232,13 @@ class _RenderActionGroup extends RenderBox
     _textDirection = value;
     markNeedsLayout();
   }
+
+  ValueChanged<List<bool>> _onVisibilityChanged;
+  set onVisibilityChanged(ValueChanged<List<bool>> value) {
+    _onVisibilityChanged = value;
+  }
+
+  List<bool>? _reportedVisible;
 
   double get _extent =>
       _style == ActionStyle.circle ? actionGroupHeight : actionGroupHeight + 4;
@@ -160,7 +270,7 @@ class _RenderActionGroup extends RenderBox
       ? 0
       : size.width <= 48
       ? extent
-      : size.width + 16;
+      : size.width;
 
   double _extentOf(Iterable<Size> sizes) =>
       sizes.where((size) => size.width > 0).length == 1
@@ -194,6 +304,14 @@ class _RenderActionGroup extends RenderBox
     for (final child in children) {
       child.layout(_childConstraints, parentUsesSize: true);
       (child.parentData! as _ActionGroupParentData).segment = null;
+    }
+    final nextVisible = [for (final child in children) child.size.width > 0];
+    if (!listEquals(_reportedVisible, nextVisible)) {
+      _reportedVisible = nextVisible;
+      final callback = _onVisibilityChanged;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        callback(nextVisible);
+      });
     }
     final sizes = [for (final child in children) child.size];
     size = _sizeOf(constraints, sizes);

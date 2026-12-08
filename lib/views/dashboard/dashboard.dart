@@ -817,11 +817,8 @@ class _DashboardStartSwitchState extends ConsumerState<_DashboardStartSwitch> {
     final tint = displayStart
         ? colorScheme.primary.withValues(alpha: isLight ? 0.12 : 0.2)
         : colorScheme.onSurface.withValues(alpha: 0.06);
-    final isGrouped = ref.watch(
-      themeSettingProvider.select(
-        (state) => state.actionStyle != ActionStyle.plain,
-      ),
-    );
+    final groupShape = ActionGroup.shapeOf(context);
+    final isGrouped = groupShape != null;
     final trackColor = isGrouped
         ? Colors.transparent
         : switch (opacity) {
@@ -866,16 +863,20 @@ class _DashboardStartSwitchState extends ConsumerState<_DashboardStartSwitch> {
             visualDensity: VisualDensity.standard,
             padding: WidgetStatePropertyAll(
               EdgeInsetsDirectional.fromSTEB(
-                isGrouped ? 0 : 8,
-                4,
-                isGrouped ? 4 : 8,
-                4,
+                8,
+                isGrouped ? 8 : 4,
+                isGrouped ? 12 : 8,
+                isGrouped ? 8 : 4,
               ),
             ),
-            minimumSize: const WidgetStatePropertyAll(Size.zero),
+            minimumSize: WidgetStatePropertyAll(
+              isGrouped
+                  ? const Size(actionGroupHeight, actionGroupHeight)
+                  : Size.zero,
+            ),
             backgroundColor: WidgetStatePropertyAll(trackColor),
             shape: WidgetStateProperty.resolveWith(
-              (states) => StadiumBorder(
+              (states) => (groupShape ?? const StadiumBorder()).copyWith(
                 side: states.contains(WidgetState.focused)
                     ? BorderSide(color: colorScheme.primary, width: 2)
                     : borderSide,

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:isolate';
 
 import 'package:bett_box/common/common.dart';
@@ -6,8 +7,10 @@ import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/models/models.dart';
 import 'package:bett_box/state.dart';
 import 'package:collection/collection.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' show join;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'generated/app.g.dart';
@@ -703,6 +706,102 @@ final filteredAllConnectionsProvider =
         for (final info in closed) (info: info, closed: true),
       ]..sort((a, b) => _compareTrackerInfo(sortType, a.info, b.info));
     });
+
+@Riverpod(keepAlive: true)
+class Wallpaper extends _$Wallpaper {
+  static const _retryDelay = Duration(milliseconds: 500);
+  static const _reducedScale = 0.1;
+
+  WallpaperRequest? _request;
+  bool _reduced = false;
+  (WallpaperRequest?, bool)? _applied;
+  Future<void>? _applying;
+  WallpaperSpec? _spec;
+  WallpaperPicture? _picture;
+
+  @override
+  WallpaperFrame? build() {
+    ref.onDispose(() => _picture?.image.dispose());
+    return null;
+  }
+
+  Future<void> update(WallpaperRequest? request) {
+    _request = request;
+    return _apply();
+  }
+
+  Future<void> setReduced(bool reduced) {
+    _reduced = reduced;
+    return _apply();
+  }
+
+  Future<void> settle() async {
+    await Future<void>.delayed(Duration.zero);
+    await _apply();
+  }
+
+  Future<void> _apply() async {
+    while (_applied != (_request, _reduced)) {
+      await (_applying ??= _renderLatest());
+    }
+  }
+
+  Future<void> _renderLatest() async {
+    final current = (_request, _reduced);
+    try {
+      await _render(current);
+      _applied = current;
+    } finally {
+      _applying = null;
+    }
+  }
+
+  Future<void> _render((WallpaperRequest?, bool) current) async {
+    final (request, reduced) = current;
+    final file = request?.props.file;
+    if (request == null || file == null) {
+      _replace(null, null);
+      state = null;
+      return;
+    }
+    final spec = wallpaperSpecOf(
+      join(await appPath.wallpaperPath, file),
+      request,
+      scale: reduced ? _reducedScale : 1,
+    );
+    final isChanged = spec != _spec;
+    if (isChanged) _replace(spec, await _prepare(spec));
+    final picture = _picture;
+    state = picture == null ? null : layoutWallpaper(picture, request);
+    if (reduced && isChanged) SchedulerBinding.instance.scheduleForcedFrame();
+  }
+
+  void _replace(WallpaperSpec? spec, WallpaperPicture? picture) {
+    final previous = _picture;
+    _spec = spec;
+    _picture = picture;
+    if (previous == null) return;
+    SchedulerBinding.instance.addPostFrameCallback(
+      (_) => previous.image.dispose(),
+    );
+  }
+
+  Future<WallpaperPicture?> _prepare(WallpaperSpec spec) async {
+    if (!await File(spec.path).exists()) return null;
+    try {
+      return await prepareWallpaper(spec);
+    } catch (e) {
+      commonPrint.warn('Render wallpaper failed: $e');
+    }
+    await Future.delayed(_retryDelay);
+    try {
+      return await prepareWallpaper(spec);
+    } catch (e) {
+      commonPrint.error('Render wallpaper retry failed: $e');
+      return null;
+    }
+  }
+}
 
 @riverpod
 Future<IconSet> builtInIconSet(Ref ref) async {

@@ -387,6 +387,9 @@ class _ProxyGroupsListState extends ConsumerState<_ProxyGroupsList>
           blurRadius: 14,
           offset: const Offset(0, 4),
         ),
+        pinnedFill: WallpaperScope.translucencyOf(context) == null
+            ? null
+            : (color: context.colorScheme.cardColor, radius: 20),
         header: SizedBox(
           height: headerHeight,
           child: _GroupHeader(

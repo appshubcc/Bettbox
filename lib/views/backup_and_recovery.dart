@@ -18,7 +18,6 @@ import 'package:bett_box/widgets/delay_animation_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:webdav_client/webdav_client.dart' as webdav;
 
 class BackupAndRecovery extends ConsumerStatefulWidget {
   const BackupAndRecovery({super.key});
@@ -118,7 +117,7 @@ class _BackupAndRecoveryState extends ConsumerState<BackupAndRecovery> {
     BuildContext context,
     DAVClient client,
   ) async {
-    final files = await globalState.appController.safeRun<List<webdav.File>>(
+    final files = await globalState.appController.safeRun<List<DAVFile>>(
       () => client.getBackupFiles(),
       needLoading: true,
       title: appLocalizations.recovery,
@@ -129,7 +128,7 @@ class _BackupAndRecoveryState extends ConsumerState<BackupAndRecovery> {
       return;
     }
 
-    final selectedFile = await globalState.showAdaptiveSheet<webdav.File>(
+    final selectedFile = await globalState.showAdaptiveSheet<DAVFile>(
       child: BackupVersionsDialog(files: files),
     );
     if (selectedFile == null || !context.mounted) return;
@@ -139,7 +138,7 @@ class _BackupAndRecoveryState extends ConsumerState<BackupAndRecovery> {
     );
     if (recoveryOption == null || !context.mounted) return;
 
-    final fileName = selectedFile.name ?? client.fileName;
+    final fileName = selectedFile.name;
     unawaited(_recoveryOnWebDAV(context, client, fileName, recoveryOption));
   }
 
@@ -308,7 +307,7 @@ class _BackupAndRecoveryState extends ConsumerState<BackupAndRecovery> {
                   children: [
                     Text(appLocalizations.connectivity),
                     FutureBuilder<bool>(
-                      future: client!.pingCompleter.future,
+                      future: client!.ping,
                       builder: (_, snapshot) {
                         return Center(
                           child: FadeThroughBox(
@@ -453,7 +452,7 @@ class _BackupAndRecoveryState extends ConsumerState<BackupAndRecovery> {
 }
 
 class BackupVersionsDialog extends StatefulWidget {
-  final List<webdav.File> files;
+  final List<DAVFile> files;
 
   const BackupVersionsDialog({super.key, required this.files});
 
@@ -462,7 +461,7 @@ class BackupVersionsDialog extends StatefulWidget {
 }
 
 class _BackupVersionsDialogState extends State<BackupVersionsDialog> {
-  late webdav.File _selectedFile;
+  late DAVFile _selectedFile;
 
   @override
   void initState() {
@@ -470,8 +469,8 @@ class _BackupVersionsDialogState extends State<BackupVersionsDialog> {
     _selectedFile = widget.files.first;
   }
 
-  String? _subtitle(webdav.File file) {
-    final sizeText = TrafficValue(value: file.size ?? 0).show;
+  String? _subtitle(DAVFile file) {
+    final sizeText = TrafficValue(value: file.size).show;
     final timeText = file.mTime?.lastUpdateTimeDesc ?? '';
     final subtitle = [
       if (sizeText.isNotEmpty) sizeText,
@@ -500,7 +499,7 @@ class _BackupVersionsDialogState extends State<BackupVersionsDialog> {
             children: [
               for (final file in displayFiles)
                 OptionItem(
-                  text: file.name ?? '',
+                  text: file.name,
                   subtitle: _subtitle(file),
                   selected: file == _selectedFile,
                   onTap: () => setState(() => _selectedFile = file),

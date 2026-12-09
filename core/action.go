@@ -406,10 +406,6 @@ func handleAction(action *Action, result ActionResult) {
 		name := action.Data.(string)
 		result.success(handleCheckDialerUDP(name))
 		return
-	case getDialerDependentsMethod:
-		groupName := action.Data.(string)
-		result.success(handleGetDialerDependents(groupName))
-		return
 	case getExternalProvidersMethod:
 		result.success(handleGetExternalProviders())
 		return

@@ -16,10 +16,14 @@ import 'item.dart';
 
 enum _ConnectionsTab { active, closed, all }
 
-class ConnectionsView extends ConsumerStatefulWidget {
+class ConnectionsView extends ConsumerStatefulWidget
+    implements WallpaperTarget {
   final bool respectCurrentPage;
 
   const ConnectionsView({super.key, this.respectCurrentPage = true});
+
+  @override
+  WallpaperPage get wallpaperPage => WallpaperPage.connections;
 
   @override
   ConsumerState<ConnectionsView> createState() => _ConnectionsViewState();
@@ -36,13 +40,15 @@ class _ConnectionsViewState extends ConsumerState<ConnectionsView>
   var _needsUpdate = false;
   var _autoScrollToEnd = false;
   var _tab = _ConnectionsTab.active;
+  var _searchQuery = '';
+  var _keywords = const <String>[];
   List<TrackerInfo>? _pendingConnections;
 
   bool get _isForeground {
     final lifecycleState = WidgetsBinding.instance.lifecycleState;
     return lifecycleState == null ||
         lifecycleState == AppLifecycleState.resumed ||
-        (system.isAndroid && lifecycleState == AppLifecycleState.inactive);
+        lifecycleState == AppLifecycleState.inactive;
   }
 
   @override
@@ -59,11 +65,15 @@ class _ConnectionsViewState extends ConsumerState<ConnectionsView>
       next,
     ) {
       if (prev != next) {
+        if (widget.respectCurrentPage && next == PageLabel.connections) {
+          _syncFilters();
+        }
         unawaited(_syncUpdateTimer());
       }
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      _syncFilters();
       context.afterRouteTransition(() => unawaited(_syncUpdateTimer()));
     });
   }
@@ -192,6 +202,11 @@ class _ConnectionsViewState extends ConsumerState<ConnectionsView>
       _stopUpdate();
       return;
     }
+    if (connections == null) return;
+    if (!_scrollController.hasClients) {
+      _isScrolling = false;
+      _pendingConnections = null;
+    }
     final oldConnections = ref.read(connectionsProvider);
     final oldMap = {for (final e in oldConnections) e.id: e};
     var hasChanges = oldConnections.length != connections.length;
@@ -225,6 +240,11 @@ class _ConnectionsViewState extends ConsumerState<ConnectionsView>
 
   @override
   void onWindowMinimize() {
+    unawaited(_syncUpdateTimer());
+  }
+
+  @override
+  void onWindowFocus() {
     unawaited(_syncUpdateTimer());
   }
 
@@ -290,12 +310,21 @@ class _ConnectionsViewState extends ConsumerState<ConnectionsView>
   }
 
   void _onSearch(String value) {
+    _searchQuery = value;
     ref.read(connectionsSearchProvider.notifier).value = value;
   }
 
   void _onKeywordsUpdate(List<String> keywords) {
+    _keywords = keywords;
     if (listEquals(ref.read(connectionsKeywordsProvider), keywords)) return;
     ref.read(connectionsKeywordsProvider.notifier).value = keywords;
+  }
+
+  void _syncFilters() {
+    if (ref.read(connectionsSearchProvider) != _searchQuery) {
+      _onSearch(_searchQuery);
+    }
+    _onKeywordsUpdate(_keywords);
   }
 
   void _handleTabChanged(_ConnectionsTab tab) {

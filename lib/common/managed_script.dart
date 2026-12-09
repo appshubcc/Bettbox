@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 
 import 'path.dart';
+import 'request.dart';
 import 'route_icon.dart';
 import 'string.dart';
 
@@ -44,6 +45,24 @@ const managedBuiltinRuleSets = <String, List<String>>{
   'Spotify': ['geosite:spotify', 'geoip:spotify'],
   'Crypto': ['geosite:category-cryptocurrency'],
   'AdBlock': ['geosite:category-ads'],
+};
+const managedDirectRuleSets = <String, List<String>>{
+  'RULE-SET,geolocation-cn,直连': ['geosite:geolocation-cn'],
+  'RULE-SET,microsoft_cn,直连': ['geosite:microsoft@cn'],
+  'RULE-SET,games_cn,直连': ['geosite:category-games@cn'],
+  'RULE-SET,games_download_cn,直连': [
+    'geosite:category-game-platforms-download@cn',
+  ],
+  'RULE-SET,apple_cn,直连': ['geosite:apple@cn'],
+  'RULE-SET,nvidia_cn,直连': ['geosite:nvidia@cn'],
+  'RULE-SET,synology,直连': ['geosite:synology'],
+  'RULE-SET,cn_ip,直连': ['geoip:cn'],
+};
+final _managedChinaDnsSets = {
+  'geosite:cn',
+  for (final sets in managedDirectRuleSets.values)
+    for (final key in sets)
+      if (key.startsWith('geosite:')) key,
 };
 const _managedScriptAsset = 'assets/scripts/managed.js';
 const _routeCatalogAsset = 'assets/scripts/routing.json';
@@ -235,6 +254,7 @@ class CustomRuleSet {
   }
 
   static bool isValidUrl(String value) {
+    if (value.trim().isFileUrl) return true;
     final uri = Uri.tryParse(value.trim());
     return uri != null &&
         (uri.scheme == 'http' || uri.scheme == 'https') &&
@@ -312,7 +332,7 @@ class RouteCatalogIndex {
     return _ancestorsCache[index] = result;
   }
 
-  bool _setBefore(int aIndex, int bIndex) {
+  bool _setBefore(int aIndex, int bIndex, {bool broad = true}) {
     if (aIndex == bIndex) return false;
     final a = catalog.sets[aIndex];
     final b = catalog.sets[bIndex];
@@ -320,7 +340,7 @@ class RouteCatalogIndex {
     if (a.type == 'geoip') {
       return a.tag.length > 2 && b.tag.length == 2;
     }
-    if (!a.broad && b.broad) return true;
+    if (broad && !a.broad && b.broad) return true;
     if (_ancestors(aIndex).contains(bIndex)) return true;
     for (final mid in a.under) {
       if (mid == bIndex || _ancestors(mid).contains(bIndex)) return true;
@@ -328,16 +348,41 @@ class RouteCatalogIndex {
     return false;
   }
 
+  List<({String name, List<int> sets})> _ruleEntries(
+    Map<String, List<String>> groupSets,
+  ) => [
+    for (final MapEntry(:key, :value) in groupSets.entries)
+      if ([for (final setKey in value) ?_setIndices[setKey]] case final indices
+          when indices.isNotEmpty)
+        (name: key, sets: indices),
+  ];
+
+  List<String>? _ruleDependency(
+    ({String name, List<int> sets}) a,
+    ({String name, List<int> sets}) b, {
+    bool broad = true,
+  }) {
+    var aBeforeB = false;
+    var bBeforeA = false;
+    for (final ai in a.sets) {
+      for (final bi in b.sets) {
+        if (!aBeforeB && _setBefore(ai, bi, broad: broad)) aBeforeB = true;
+        if (!bBeforeA && _setBefore(bi, ai, broad: broad)) bBeforeA = true;
+        if (aBeforeB && bBeforeA) return null;
+      }
+    }
+    if (aBeforeB && !bBeforeA) return [a.name, b.name];
+    if (bBeforeA && !aBeforeB) return [b.name, a.name];
+    return null;
+  }
+
   List<List<String>> ruleDependencies(
     Map<String, List<String>> groupSets, {
     Set<String> builtinNames = const {},
+    Map<String, List<String>> fixedSets = const {},
   }) {
-    final entries = [
-      for (final MapEntry(:key, :value) in groupSets.entries)
-        if ([for (final setKey in value) ?_setIndices[setKey]]
-            case final indices when indices.isNotEmpty)
-          (name: key, sets: indices),
-    ];
+    final entries = _ruleEntries(groupSets);
+    final fixed = _ruleEntries(fixedSets);
     final deps = <List<String>>[];
     for (var i = 0; i < entries.length; i++) {
       final a = entries[i];
@@ -346,20 +391,14 @@ class RouteCatalogIndex {
         if (builtinNames.contains(a.name) && builtinNames.contains(b.name)) {
           continue;
         }
-        var aBeforeB = false;
-        var bBeforeA = false;
-        for (final ai in a.sets) {
-          for (final bi in b.sets) {
-            if (!aBeforeB && _setBefore(ai, bi)) aBeforeB = true;
-            if (!bBeforeA && _setBefore(bi, ai)) bBeforeA = true;
-            if (aBeforeB && bBeforeA) break;
-          }
-          if (aBeforeB && bBeforeA) break;
-        }
-        if (aBeforeB && !bBeforeA) {
+        if (_ruleDependency(a, b) case final dep?) deps.add(dep);
+      }
+      if (builtinNames.contains(a.name)) continue;
+      for (final b in fixed) {
+        if (a.sets.any(b.sets.contains)) {
           deps.add([a.name, b.name]);
-        } else if (bBeforeA && !aBeforeB) {
-          deps.add([b.name, a.name]);
+        } else if (_ruleDependency(a, b, broad: false) case final dep?) {
+          deps.add(dep);
         }
       }
     }
@@ -453,6 +492,15 @@ class RouteCatalogIndex {
   }
 
   String? iconUrlOf(CustomRoute route) => routeIconUrl(iconOf(route));
+
+  bool chinaDns(String key) {
+    final index = _setIndices[key];
+    if (index == null || !key.startsWith('geosite:')) return false;
+    return _managedChinaDnsSets.any((scope) {
+      final scopeIndex = _setIndices[scope];
+      return scopeIndex == index || _ancestors(index).contains(scopeIndex);
+    });
+  }
 }
 
 class ManagedScript {
@@ -477,6 +525,15 @@ class ManagedScript {
       loadBundledRouteIcons(),
     ).wait;
     return index;
+  }
+
+  static Future<String> _localRuleSetPath(CustomRuleSet custom) async {
+    final ext = custom.format == 'text' ? 'list' : custom.format;
+    final path = 'ruleset/custom/${custom.url.toMd5()}.$ext';
+    final target = File(p.join(await appPath.homeDirPath, path));
+    await target.parent.create(recursive: true);
+    await request.copyFileUrl(custom.url, target.path);
+    return './$path';
   }
 
   static Future<({List<Map<String, Object?>> routes, List<List<String>> deps})>
@@ -506,12 +563,19 @@ class ManagedScript {
           'sets': [
             for (final key in route.sets)
               if (_catalogSetPattern.firstMatch(key) case final match?)
-                {'type': match.group(1), 'tag': match.group(2)}
+                {
+                  'type': match.group(1),
+                  'tag': match.group(2),
+                  if (index?.chinaDns(key) == true) 'cn': true,
+                }
               else if (CustomRuleSet.parse(key) case final custom?)
                 {
                   'type': custom.ip ? 'geoip' : 'geosite',
                   'tag': custom.tag,
-                  'url': mirrorUrl(custom.url),
+                  if (custom.url.isFileUrl)
+                    'path': await _localRuleSetPath(custom)
+                  else
+                    'url': mirrorUrl(custom.url),
                   'format': custom.format,
                 },
           ],
@@ -519,14 +583,19 @@ class ManagedScript {
     ];
     final deps = index == null
         ? const <List<String>>[]
-        : index.ruleDependencies({
-            for (final MapEntry(:key, :value) in managedBuiltinRuleSets.entries)
-              if (props.options[key] != false && !props.removed.contains(key))
-                key: value,
-            for (final route in enabled)
-              if (!managedBuiltinRuleSets.containsKey(route.name))
-                route.name: route.sets,
-          }, builtinNames: managedBuiltinRuleSets.keys.toSet());
+        : index.ruleDependencies(
+            {
+              for (final MapEntry(:key, :value)
+                  in managedBuiltinRuleSets.entries)
+                if (props.options[key] != false && !props.removed.contains(key))
+                  key: value,
+              for (final route in enabled)
+                if (!managedBuiltinRuleSets.containsKey(route.name))
+                  route.name: route.sets,
+            },
+            builtinNames: managedBuiltinRuleSets.keys.toSet(),
+            fixedSets: managedDirectRuleSets,
+          );
     return (routes: routes, deps: deps);
   }
 

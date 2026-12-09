@@ -65,7 +65,7 @@ Future<List<String>> toolResolveHost(String host, {bool ipv6 = true}) async {
   }
 }
 
-class IpLookupPage extends ConsumerStatefulWidget {
+class IpLookupPage extends ConsumerStatefulWidget with WallpaperToolsTarget {
   final String? initialQuery;
 
   const IpLookupPage({super.key, this.initialQuery});

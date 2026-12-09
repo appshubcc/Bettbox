@@ -5,12 +5,15 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:bett_box/clash/clash.dart';
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/common/external_control.dart';
+import 'package:bett_box/common/theme.dart';
 import 'package:bett_box/l10n/l10n.dart';
 import 'package:bett_box/manager/hotkey_manager.dart';
 import 'package:bett_box/manager/manager.dart';
+import 'package:bett_box/models/models.dart';
 import 'package:bett_box/plugins/app.dart';
 import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/state.dart';
+import 'package:bett_box/widgets/wallpaper.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,7 +30,6 @@ class Application extends ConsumerStatefulWidget {
 
 class ApplicationState extends ConsumerState<Application>
     with WidgetsBindingObserver {
-  Timer? _autoUpdateGroupTaskTimer;
   Timer? _autoUpdateProfilesTaskTimer;
 
   final _pageTransitionsTheme = const PageTransitionsTheme(
@@ -88,13 +90,8 @@ class ApplicationState extends ConsumerState<Application>
       appBarTheme: isLight ? _lightAppBarTheme : _darkAppBarTheme,
       colorScheme: colorScheme,
       fontFamily: fontFamily,
-      floatingActionButtonTheme: const FloatingActionButtonThemeData(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(20)),
-        ),
-        elevation: 3,
-        hoverElevation: 5,
-      ),
+      iconButtonTheme: tvIconButtonTheme(colorScheme),
+      floatingActionButtonTheme: tvFloatingActionButtonTheme(colorScheme),
       dialogTheme: DialogThemeData(
         backgroundColor: isLight
             ? colorScheme.surfaceContainerLowest
@@ -244,6 +241,7 @@ class ApplicationState extends ConsumerState<Application>
       globalState.appController = AppController(currentContext, ref);
     }
     await globalState.appController.init();
+    if (globalState.isExiting) return;
     if (!appPath.isPortable) {
       try {
         await ExternalControl.start();
@@ -280,27 +278,15 @@ class ApplicationState extends ConsumerState<Application>
   void _syncAutoUpdateTasks() {
     final shouldRun = _isForeground && !globalState.backgroundMode.value;
     if (!shouldRun) {
-      _autoUpdateGroupTaskTimer?.cancel();
-      _autoUpdateGroupTaskTimer = null;
       if (!system.isDesktop) {
         _autoUpdateProfilesTaskTimer?.cancel();
         _autoUpdateProfilesTaskTimer = null;
       }
       return;
     }
-    if (_autoUpdateGroupTaskTimer == null) {
-      _autoUpdateGroupTask();
-    }
     if (_autoUpdateProfilesTaskTimer == null) {
       _autoUpdateProfilesTask();
     }
-  }
-
-  void _autoUpdateGroupTask() {
-    _autoUpdateGroupTaskTimer = Timer.periodic(
-      const Duration(seconds: 60),
-      (_) => globalState.appController.updateGroupsDebounce(),
-    );
   }
 
   void _autoUpdateProfilesTask() {
@@ -375,7 +361,11 @@ class ApplicationState extends ConsumerState<Application>
             final locale = ref.watch(
               appSettingProvider.select((state) => state.locale),
             );
-            final themeProps = ref.watch(themeSettingProvider);
+            final themeProps = ref.watch(
+              themeSettingProvider.select(
+                (state) => state.copyWith(wallpaper: const WallpaperProps()),
+              ),
+            );
             final fontFamily = themeProps.useHarmonyFont
                 ? 'HarmonyOS_Sans'
                 : null;
@@ -405,8 +395,10 @@ class ApplicationState extends ConsumerState<Application>
                         return TickerMode(
                           enabled: enabled,
                           child: _buildApp(
-                            AppSidebarContainer(
-                              child: _buildPlatformApp(child!),
+                            WallpaperHost(
+                              child: AppSidebarContainer(
+                                child: _buildPlatformApp(child!),
+                              ),
                             ),
                           ),
                         );
@@ -443,7 +435,6 @@ class ApplicationState extends ConsumerState<Application>
     globalState.backgroundMode.removeListener(_syncAutoUpdateTasks);
     WidgetsBinding.instance.removeObserver(this);
     linkManager.destroy();
-    _autoUpdateGroupTaskTimer?.cancel();
     _autoUpdateProfilesTaskTimer?.cancel();
     ExternalControl.stop();
     if (!system.isAndroid && !globalState.isExiting) {

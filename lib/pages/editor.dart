@@ -56,7 +56,7 @@ Map<int, FoldRange?> foldTopLevelExcept(String content, String key) {
   return folds;
 }
 
-class EditorPage extends ConsumerStatefulWidget {
+class EditorPage extends ConsumerStatefulWidget with WallpaperEditorTarget {
   final String title;
   final String content;
   final String? contentPath;
@@ -724,7 +724,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
           contentPadding: EdgeInsets.zero,
           hintText: appLocalizations.unnamed,
         ),
-        style: context.textTheme.titleLarge,
+        style: pageTitleStyle(context),
         autofocus: false,
       ),
     );
@@ -733,6 +733,9 @@ class _EditorPageState extends ConsumerState<EditorPage> {
   @override
   Widget build(BuildContext context) {
     final isMobileView = ref.watch(isMobileViewProvider);
+    final actionStyle = ref.watch(
+      themeSettingProvider.select((state) => state.actionStyle),
+    );
     _updateStyles(context);
     final readOnly = widget.readOnly || widget.simple;
     final canReplace =
@@ -796,6 +799,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
           child: CommonScaffold(
             scrollEdgeFade: false,
             appBar: AppBar(
+              leading: genStyledLeading(context, null, actionStyle),
               title: switch (widget.onHelp) {
                 null => _buildTitleField(context, readOnly),
                 final onHelp => Row(
@@ -811,7 +815,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
                           widget.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: context.textTheme.titleLarge,
+                          style: pageTitleStyle(context),
                         ),
                       ),
                     const SizedBox(width: 4),
@@ -828,7 +832,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
                   ],
                 ),
               },
-              actions: genActions(context, [
+              actions: genStyledActions(context, [
                 if (widget.onSave != null && !readOnly)
                   _wrapTitleController(() {
                     final isNewScript =
@@ -908,7 +912,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
                     ),
                   ),
                 ),
-              ]),
+              ], actionStyle),
             ),
             body: Stack(
               children: [

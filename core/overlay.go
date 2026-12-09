@@ -8,6 +8,7 @@ import (
 	"path"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/metacubex/mihomo/adapter"
@@ -29,6 +30,8 @@ const (
 var overlayTypes = map[string]bool{"tailscale": true, "zerotier": true, "easytier": true}
 
 var errOverlayUnsupported = errors.New("overlay node is not supported by this build")
+
+var autoOverlayIDs atomic.Pointer[[]string]
 
 type overlayStatusParams struct {
 	ID       string `json:"id"`
@@ -108,6 +111,37 @@ func findOverlayProxy(id string) (constant.Proxy, bool) {
 		}
 	}
 	return nil, false
+}
+
+func storeAutoOverlays(patch *PatchParams) {
+	var ids []string
+	if patch != nil {
+		for _, node := range patch.Nodes {
+			if node.AutoConnect && isOverlayProxy(node.Proxy) {
+				ids = append(ids, node.ID)
+			}
+		}
+	}
+	autoOverlayIDs.Store(&ids)
+}
+
+func activateAutoOverlays() {
+	ids := autoOverlayIDs.Load()
+	if ids == nil {
+		return
+	}
+	for _, id := range *ids {
+		proxy, ok := findOverlayProxy(id)
+		if !ok {
+			continue
+		}
+		go func() {
+			ctx, cancel := context.WithTimeout(context.Background(), overlayTimeout)
+			defer cancel()
+			status, _ := outbound.ActivateOverlay(ctx, proxy.Adapter())
+			log.Infoln("[APP] auto connect overlay %s: %s", proxy.Name(), status.State)
+		}()
+	}
 }
 
 func handleGetOverlayStatus(data string) string {

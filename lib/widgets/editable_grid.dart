@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:bett_box/common/common.dart';
+import 'package:bett_box/models/common.dart';
 import 'package:bett_box/state.dart';
 import 'package:defer_pointer/defer_pointer.dart';
 import 'package:flutter/services.dart';
@@ -8,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'builder.dart';
 import 'grid.dart';
+import 'popup.dart';
 
 typedef EditableGridWrapper = Widget Function(Widget child);
 
@@ -271,6 +273,58 @@ class _EditTile<T extends Object> extends StatelessWidget {
     );
   }
 
+  Widget _buildTvTarget(
+    ColorScheme colorScheme,
+    Widget content,
+    VoidCallback? onTap,
+  ) {
+    return FocusStateBuilder(
+      builder: (context, focused) => DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          border: focused
+              ? Border.all(color: colorScheme.primary, width: 2.5)
+              : null,
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: ExcludeFocus(child: content),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTvTile(BuildContext context, Widget content) {
+    final colorScheme = context.colorScheme;
+    final onResize = this.onResize;
+    final onDelete = this.onDelete;
+    final items = [
+      if (onResize != null)
+        PopupMenuItemData(
+          icon: Icons.open_in_full_rounded,
+          label: appLocalizations.size,
+          onPressed: onResize,
+        ),
+      if (onDelete != null)
+        PopupMenuItemData(
+          icon: Icons.close_rounded,
+          label: appLocalizations.delete,
+          onPressed: onDelete,
+        ),
+    ];
+    if (items.isEmpty) return _buildTvTarget(colorScheme, content, null);
+    return CommonPopupBox(
+      targetBuilder: (open) => _buildTvTarget(
+        colorScheme,
+        content,
+        () => open(offset: const Offset(0, 20)),
+      ),
+      popup: CommonPopupMenu(items: items),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
@@ -279,22 +333,7 @@ class _EditTile<T extends Object> extends StatelessWidget {
     final onDelete = this.onDelete;
     final content = AbsorbPointer(child: child);
     final tappable = isTv
-        ? FocusStateBuilder(
-            builder: (context, focused) => DecoratedBox(
-              position: DecorationPosition.foreground,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                border: focused
-                    ? Border.all(color: colorScheme.primary, width: 2.5)
-                    : null,
-              ),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(20),
-                onTap: onDelete ?? onResize,
-                child: ExcludeFocus(child: content),
-              ),
-            ),
-          )
+        ? _buildTvTile(context, content)
         : GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: onResize,
@@ -304,19 +343,6 @@ class _EditTile<T extends Object> extends StatelessWidget {
       clipBehavior: Clip.none,
       children: [
         tappable,
-        if (onResize != null)
-          PositionedDirectional(
-            top: 6,
-            end: 6,
-            child: IgnorePointer(
-              child: _badge(
-                context,
-                Icons.open_in_full_rounded,
-                colorScheme.primary,
-                colorScheme.onPrimary,
-              ),
-            ),
-          ),
         if (onDelete != null)
           PositionedDirectional(
             top: -8,

@@ -16,7 +16,6 @@ import (
 	"github.com/metacubex/mihomo/component/ca"
 	"github.com/metacubex/mihomo/component/dialer"
 	"github.com/metacubex/mihomo/component/iface/anet"
-	"github.com/metacubex/mihomo/component/resolver"
 	C "github.com/metacubex/mihomo/constant"
 	"github.com/metacubex/mihomo/dns"
 	"github.com/metacubex/mihomo/log"
@@ -145,6 +144,7 @@ func NewTailscale(option TailscaleOption) (*Tailscale, error) {
 		backendInitCh: make(chan struct{}),
 	}
 	outbound.dialer = option.NewDialer(outbound.DialOptions())
+	dialPrefer := tailscaleDialPrefer(option.DialerProxy, option.IPVersion)
 	outbound.server = &tsnet.Server{
 		Dir:        option.StateDir,
 		Hostname:   option.Hostname,
@@ -152,12 +152,18 @@ func NewTailscale(option TailscaleOption) (*Tailscale, error) {
 		ControlURL: option.ControlURL,
 		Ephemeral:  option.Ephemeral,
 		SystemDialer: func(ctx context.Context, network, address string) (net.Conn, error) {
+			if err := tailscaleCheckIPVersion(network, address, dialPrefer, false); err != nil {
+				return nil, err
+			}
 			log.Debugln("[Tailscale](%s) SystemDialer: start dial %s %s", option.Name, network, address)
 			conn, err := outbound.dialer.DialContext(ctx, network, address)
 			log.Debugln("[Tailscale](%s) SystemDialer: finish dial %s %s, err: %v", option.Name, network, address, err)
 			return conn, err
 		},
 		SystemPacketListener: func(ctx context.Context, network, address string) (net.PacketConn, error) {
+			if err := tailscaleCheckIPVersion(network, address, option.IPVersion, true); err != nil {
+				return nil, err
+			}
 			log.Debugln("[Tailscale](%s) SystemPacketListener: start listen %s %s", option.Name, network, address)
 			var rAddrPort netip.AddrPort
 			if strings.HasSuffix(network, "6") {
@@ -165,14 +171,14 @@ func NewTailscale(option TailscaleOption) (*Tailscale, error) {
 			} else {
 				rAddrPort = netip.AddrPortFrom(netip.IPv4Unspecified(), 0)
 			}
-			pc, err := outbound.dialer.ListenPacket(ctx, network, address, rAddrPort)
+			pc, err := tailscaleListenPacket(ctx, outbound.dialer, option.Name, option.DialerProxy, network, address, rAddrPort)
 			log.Debugln("[Tailscale](%s) SystemPacketListener: finish listen %s %s, err: %v", option.Name, network, address, err)
 			return pc, err
 		},
 		ExtraRootCAs: ca.GetCertPool(),
 		LookupHook: func(ctx context.Context, host string) ([]netip.Addr, error) {
 			log.Debugln("[Tailscale](%s) LookupHook: start lookup %s", option.Name, host)
-			ips, err := resolver.LookupIPWithResolver(ctx, host, resolver.ProxyServerHostResolver)
+			ips, err := tailscaleLookup(ctx, host, dialPrefer)
 			log.Debugln("[Tailscale](%s) LookupHook: finish lookup %s, ips: %v, err: %v", option.Name, host, ips, err)
 			return ips, err
 		},
@@ -222,7 +228,12 @@ func (t *Tailscale) watchBackendState() {
 		t.setBackendInitialized(err)
 		return
 	}
-	watcher, err := lc.WatchIPNBus(t.ctx, ipn.NotifyInitialState)
+	exitNodeNeedsStatus := tailscaleExitNodeNeedsStatus(t.option)
+	mask := ipn.NotifyInitialState
+	if exitNodeNeedsStatus {
+		mask |= ipn.NotifyPeerPatches | ipn.NotifyNoNetMap
+	}
+	watcher, err := lc.WatchIPNBus(t.ctx, mask)
 	if err != nil {
 		t.setBackendInitialized(err)
 		return
@@ -230,30 +241,37 @@ func (t *Tailscale) watchBackendState() {
 	defer watcher.Close()
 
 	backendInitialized := false
-	exitNodeNeedsStatus := tailscaleExitNodeNeedsStatus(t.option)
+	state := ipn.NoState
+	lastExitNodeErr := ""
 	for {
 		n, err := watcher.Next()
 		if err != nil {
 			t.setBackendInitialized(err)
 			return
 		}
-		if n.State == nil {
+		if n.State != nil {
+			state = *n.State
+			if state != ipn.NoState && !backendInitialized {
+				t.setBackendInitialized(nil)
+				backendInitialized = true
+				if !exitNodeNeedsStatus {
+					return
+				}
+			}
+		} else if !tailscaleExitNodeRetry(&n) {
 			continue
 		}
-
-		if *n.State != ipn.NoState && !backendInitialized {
-			t.setBackendInitialized(nil)
-			backendInitialized = true
-			if !exitNodeNeedsStatus {
-				return
-			}
+		if !exitNodeNeedsStatus || state != ipn.Running {
+			continue
 		}
-		if exitNodeNeedsStatus && *n.State == ipn.Running {
-			if err := t.applyExitNodePrefs(t.ctx); err != nil {
+		if err := t.applyExitNodePrefs(t.ctx); err != nil {
+			if msg := err.Error(); msg != lastExitNodeErr {
+				lastExitNodeErr = msg
 				log.Warnln("[Tailscale](%s) set exit node failed: %v", t.Name(), err)
 			}
-			return
+			continue
 		}
+		return
 	}
 }
 

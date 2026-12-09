@@ -24,7 +24,7 @@ enum _AgeKeyType {
 
 const _maxAgeFileSize = 8 * 1024 * 1024;
 
-class AgeToolPage extends ConsumerStatefulWidget {
+class AgeToolPage extends ConsumerStatefulWidget with WallpaperToolsTarget {
   const AgeToolPage({super.key});
 
   @override

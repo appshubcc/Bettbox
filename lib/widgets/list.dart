@@ -12,6 +12,7 @@ import 'card.dart';
 import 'input.dart';
 import 'scaffold.dart';
 import 'sheet.dart';
+import 'wallpaper.dart';
 
 class Delegate {
   const Delegate();
@@ -614,23 +615,32 @@ class ListHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .onSurfaceVariant
-                        .opacity80,
-                    fontWeight: FontWeight.w600,
+                WallpaperLabel(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSurfaceVariant
+                              .opacity80,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      if (subTitle != null)
+                        Text(
+                          subTitle!,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: Theme.of(context).colorScheme.outline,
+                              ),
+                        ),
+                    ],
                   ),
                 ),
-                if (subTitle != null)
-                  Text(
-                    subTitle!,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.outline,
-                    ),
-                  ),
               ],
             ),
           ),
@@ -747,13 +757,9 @@ class ContinuousListItem extends StatelessWidget {
     );
 
     return _ContinuousItemFrame(
-      color: isLight
-          ? Color.lerp(
-              context.colorScheme.surface,
-              context.colorScheme.surfaceContainerLowest,
-              0.5,
-            )!
-          : context.colorScheme.surfaceContainerHigh,
+      color: context.colorScheme.cardColor.withValues(
+        alpha: WallpaperScope.translucencyOf(context),
+      ),
       borderRadius: BorderRadius.vertical(
         top: isFirst ? const Radius.circular(20) : Radius.zero,
         bottom: isLast ? const Radius.circular(20) : Radius.zero,

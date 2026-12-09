@@ -55,7 +55,7 @@ void main() {
         ),
       );
 
-      expect(await client.pingCompleter.future, isTrue);
+      expect(await client.ping, isTrue);
       expect(await client.backup(backupBytes), isTrue);
       expect(storedBytes, backupBytes);
       expect(await client.recovery(), backupBytes);
@@ -121,7 +121,7 @@ void main() {
         ),
       );
 
-      expect(await client.pingCompleter.future, isTrue);
+      expect(await client.ping, isTrue);
       expect(await client.recovery(), downloadedBytes);
       expect(storageReceivedAuthorization, isFalse);
     } finally {

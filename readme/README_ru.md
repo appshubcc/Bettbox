@@ -1,157 +1,275 @@
-<h4 align="right">
-  <a href="../README.md">简体中文</a> | <a href="README_en.md">English</a> | <strong>Русский</strong> | <a href="README_fa.md">فارسی</a> | <a href="README_ja.md">日本語</a> | <a href="README_ko.md">한국어</a>
-</h4>
+<div align="center">
 
-<h1 align="center">⚡ Bettbox</h1>
-<p align="center">
-  <strong>Another Better Network Toolbox</strong>
+<h1>Bettbox</h1>
+
+<p><strong>Another Better Network Toolbox</strong> — лёгкий и высокопроизводительный кроссплатформенный инструмент маршрутизации и отладки DNS на базе Mihomo</p>
+
+<p>
+  <a href="https://github.com/appshubcc/Bettbox/releases/latest"><img src="https://img.shields.io/github/v/release/appshubcc/Bettbox?style=flat-square&label=Release&labelColor=1f2328&color=238636" alt="Latest Release" /></a>
+  <a href="https://github.com/MetaCubeX/mihomo/releases/latest"><img src="https://img.shields.io/github/v/release/MetaCubeX/mihomo?style=flat-square&label=Mihomo&labelColor=1f2328&color=6e40c9" alt="Mihomo Core" /></a>
+  <a href="https://signpath.org/projects/bettbox/"><img src="https://img.shields.io/badge/Signing-SignPath-0969da?style=flat-square&labelColor=1f2328" alt="SignPath Code Signing" /></a>
+  <a href="https://t.me/bettbox_chat"><img src="https://img.shields.io/badge/Telegram-Chat-26A5E4?style=flat-square&labelColor=1f2328&logo=telegram&logoColor=white" alt="Telegram Chat" /></a>
+  <a href="https://t.me/appshub_channel"><img src="https://img.shields.io/badge/Telegram-Channel-26A5E4?style=flat-square&labelColor=1f2328&logo=telegram&logoColor=white" alt="Telegram Channel" /></a>
 </p>
 
-**Bettbox — это кроссплатформенный инструмент для маршрутизации сетевого трафика и отладки DNS на базе ядра Mihomo. Главный акцент — на превосходном пользовательском опыте: приложение создано для долгой стабильной работы, лёгкое, экономное к ресурсам и не собирает никаких данных.**
-
-Bettbox означает Better Network Toolbox. Проект прошёл ручной аудит безопасности SignPath Foundation, а сборка для Windows подписана сертификатом подписи кода OV.
-
-[![Latest Release](https://img.shields.io/github/v/release/appshubcc/Bettbox?style=for-the-badge&logo=github&color=238636&label=Release)](https://github.com/appshubcc/Bettbox/releases/latest) [![Core](https://img.shields.io/github/v/release/MetaCubeX/mihomo?style=for-the-badge&logo=go&logoColor=white&color=8A2BE2&label=Mihomo)](https://github.com/MetaCubeX/mihomo/releases/latest)
-
-<p align="center">
-  <img src="../snapshots/home.jpg" alt="Bettbox" />
+<p>
+  <a href="#features">Возможности</a> &nbsp;·&nbsp;
+  <a href="#download">Скачать</a> &nbsp;·&nbsp;
+  <a href="#faq">FAQ</a> &nbsp;·&nbsp;
+  <a href="#developer-guide">Для разработчиков</a> &nbsp;·&nbsp;
+  <a href="#support-and-recommendations">Поддержка</a> &nbsp;·&nbsp;
+  <a href="#acknowledgments">Благодарности</a>
 </p>
 
----
-### ✈️ Сообщество в Telegram
+<p>
+  <sub>
+    <a href="../README.md">简体中文</a> &nbsp;/&nbsp;
+    <a href="README_en.md">English</a> &nbsp;/&nbsp;
+    <strong>Русский</strong> &nbsp;/&nbsp;
+    <a href="README_fa.md">فارسی</a> &nbsp;/&nbsp;
+    <a href="README_ja.md">日本語</a> &nbsp;/&nbsp;
+    <a href="README_ko.md">한국어</a>
+  </sub>
+</p>
 
-[![Telegram Group](https://img.shields.io/badge/Bettbox-Chat-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/bettbox_chat) [![Telegram Channel](https://img.shields.io/badge/Bettbox-Channel-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/appshub_channel)
+<br />
 
----
-## 🚀 Основные особенности
+<img src="../snapshots/home.jpg" alt="Интерфейс Bettbox на ПК и мобильных устройствах" width="100%" />
 
-* **Готово к работе**: Подсказки по разрешениям, TUN и управляемый режим маршрутизации предустановлены — готово к использованию сразу после установки.
-* **Лёгкость и плавность**: Низкое энергопотребление на мобильных устройствах, малая фоновая нагрузка на ПК и плавные анимации интерфейса.
-* **Безопасность и доверие**: Ядро следует основной ветке Mihomo, на каждой платформе запрашиваются только минимально необходимые разрешения.
-* **Отказоустойчивость и стабильность**: Оптимизированы граничные сценарии в экстремальных сетевых условиях на разных платформах; двойная проверка конфигурации подходит для длительной работы.
-* **Архитектурная оптимизация**: Нативная поддержка ARM64 на ПК и постоянная поддержка совместимой (Compatible) версии для старых устройств.
-* **Умный демон**: Умный автозапуск и остановка на разных платформах, адаптация к режиму сна Doze на мобильных устройствах и быстрое управление из системного трея на ПК.
-* **Визуальные настройки**: Визуальная настройка параметров с мгновенным применением — даже новичкам не нужно вручную править конфигурацию.
-* **Виджеты на главном экране**: Несколько продуманных встроенных виджетов позволяют следить за общим состоянием работы прямо с главного экрана.
-* **Универсальный инструментарий**: Встроенные профессиональные инструменты отладки сети и DNS-маршрутизации — состояние сети видно с первого взгляда.
-* **Персонализация**: Цветовые темы в стиле Material Design, настраиваемые значки и заголовки, а также 30 анимаций теста скорости.
-* **Экосистема и расширения**: Внешние JS-скрипты переопределения получают графический интерфейс; встроен высокопроизводительный редактор Code-forge.
-* **Нулевой риск приватности**: Открытый исходный код, без рекламы, полностью автоматизированный и публично проверяемый CI/CD, никакого сбора данных в фоне.
-* **Ориентация на сообщество**: Мы внимательно относимся к отзывам сообщества, развиваемся вместе с активными пользователями и оперативно отвечаем на качественные Issue.
+</div>
 
----
-## 🛠️ Установка и загрузка
+<br />
 
-Перейдите на страницу **[[Releases]](https://github.com/appshubcc/Bettbox/releases)**, чтобы скачать актуальный установочный пакет для вашей платформы и системы:
-
-* **Поддержка настольных ПК**: 
-  * **Windows 8.1+:** (x64 / arm64)
-  * **Linux Kernel 5.4+:** (x64 / arm64)
-  * **macOS 12.0+:** (Intel / Apple Silicon)
-* **Мобильные устройства и другие**: 
-  * **Android 8.0+:** (ARMv8 / ARMv7 / x86_64 / Universal) 
-  * **Android TV:** Полная адаптация под большие экраны, доступна 32-битная версия ARMv7
-  * **HarmonyOS NEXT:** Стабильно работает в связке с [[ZhuoYiTong]](https://harmonyos.cool/android-app)
-
-**Пакеты от сообщества Linux:**<br>
-* **ArchLinux:** <code>yay -S bettbox-bin</code> или <code>paru -S bettbox-bin</code> (поддерживается [lyj404](https://github.com/lyj404/bettbox-aur))<br>
-* **AMD64=v1 (Совместимая версия):** <code>yay -S bettbox-compatible-bin</code> или <code>paru -S bettbox-compatible-bin</code> (поддерживается [VillagerTom](https://github.com/VillagerTom))
-
----
-## 💡 Часто задаваемые вопросы
-
-1. **Системные требования и совместимость**:
-   - На устройствах Android убедитесь, что приложению предоставлены достаточные разрешения для работы в фоновом режиме; система должна быть не ниже Android 8.0+.
-   - Для старых ПК выбирайте соответствующую версию Compatible в зависимости от набора инструкций процессора.
-   - Безопасность: Bettbox полностью прозрачен и открыт, код прошёл авторитетный аудит безопасности SignPath, сбор персональных данных отсутствует.
-
-2. **Права администратора на ПК и режим TUN**:
-   - В установщике Windows права администратора преднастроены заранее — в повседневном использовании повторная авторизация вручную не требуется.
-   - При включении виртуального адаптера TUN на macOS / Linux введите правильный системный пароль по запросу для подтверждения прав.
-   - При возникновении других ошибок убедитесь, что порты не заняты другими прокси-программами, и приложите логи Debug при отправке отзыва.
-
-3. **Руководство по первой установке на macOS**:
-   - Скачайте пакет `.dmg` в соответствии с вашей платформой (Intel / Apple Silicon), откройте его и перетащите значок Bettbox в папку Программы (Applications).
-   - **Обход системной защиты Gatekeeper** ([сертификат Apple Developer в настоящее время не приобретён](https://support.apple.com/en-us/102445)):
-     - **Рекомендуется**: В папке «Программы» **нажмите правой кнопкой мыши на значок Bettbox и выберите «Открыть»**, затем подтвердите нажатием «Открыть» в системном диалоговом окне.
-     - **Альтернатива**: Если запуск заблокирован, откройте «Системные настройки -> Конфиденциальность и безопасность», найдите Bettbox и нажмите «Подтвердить вход».
-   - При первом включении режима TUN система запросит пароль; введите его, чтобы разрешить создание виртуального сетевого интерфейса.
-
-4. **Импорт подписок и устранение неполадок**:
-   - Если импорт не удался, сначала сбросьте ссылку на подписку в личном кабинете провайдера и повторите попытку.
-   - Если проблема не устранена, сверьте формат узлов с поставщиком услуг; если подтвердится ошибка клиента, создайте Issue на GitHub.
-
----
-## 💻 Разработка, сборка и адаптация UI
-
-Пример сборки для платформы Windows:
-
-* Системные требования: Windows 10 или новее
-* Зависимости: Git, Visual Studio, Flutter 3.47.x, Golang, Inno Setup, Rust
-```bash
-* flutter pub get (получение зависимостей)
-* dart .\setup.dart windows --arch amd64 --out core (сборка только ядра Core)
-* dart .\setup.dart windows --arch amd64 --out app --compatible (опциональная сборка Compatible)
-* После завершения сборки готовые файлы будут находиться в папке `dist/`
-```
-
-Адаптация пользовательских скриптов под графический интерфейс:
-
-* Bettbox поддерживает визуальную адаптацию UI для внешних скриптов переопределения (override). Например, для **[скрипта/конфигурации](https://github.com/AIsouler/MyClash)** от AIsouler достаточно добавить в первую строку скрипта следующее объявление для прямой связи со встроенными переключателями:
-* <code>const Compatible_With_Bettbox = { ruleOptionsEnable: true };</code>
-* Если переключатели скрипта содержат группы политик и другие функции, имена переключателей групп политик можно объявить через `policyGroupOptions`; необъявленные переключатели будут автоматически помещены в подменю «⚙️ Другие настройки»:
-
-```js
-const Compatible_With_Bettbox = {
-  ruleOptionsEnable: true,
-  // Объявление имен переключателей групп политик; должны точно совпадать с ключами в ruleOptionsEnable
-  policyGroupOptions: ['🚀 节点选择', '🛑 广告拦截'],
-};
-```
-* Если `policyGroupOptions` не объявлен или имена не совпадают, все переключатели будут отображаться на одном уровне.
-
----
-### 🛩️ Рекомендуемые сервисы
-#### Выделенные линии IEPL  〢  [百变小樱 (BBXY)](https://www.bbxy01.com/v2/register?code=c09R)  〢  [白月光 (BaiYueGuang)](https://www.sibker.com/register?invite_code=YZq6L5zd)  〢  [Ytoo](https://y-too.net/aff.php?aff=10354)
---------------------------------
-#### Бюджетные прямые линии  〢  [良心云 (Liangxin Cloud)](https://xn--9kqz23b19z.com/#/register?code=VTnrQYAj)  〢  [吹雪云 (Chuixue Cloud)](https://xn--9kqs1lo79d.com/#/register?code=skKMTab7)  〢  [一分 (YiFen)](https://xn--4gqx1hgtfdmt.com/#/register?code=AuCiXprV) 
---------------------------------
-#### Эксклюзивный промокод со скидкой 32% для 百变小樱: bettbox68 , подробнее: [Описание](https://t.me/appshub_channel/381)
---------------------------------
-
-**Краткий обзор** : ❚ ❚ Приведенные выше ссылки в основном используются лично или обсуждаются и рекомендуются в сообществе TG. Они представлены здесь исключительно в качестве партнерских (AFF) ссылок (Примечание: при покупке сторонних сервисов по ссылкам разработчик получает небольшую комиссию в поддержку проекта), что не является гарантией качества услуг. Пожалуйста, оценивайте риски и выбирайте осознанно.
-
----
-### ☕ Поддержка и донаты
-
-**Если проект оказался полезным, вы можете поддержать разработку одним из следующих способов или воспользоваться [реферальными ссылками](../README.md#%EF%B8%8F-%E6%8E%A8%E8%8D%90%E6%9C%8D%E5%8A%A1):**
-
-* TRON (TRC-20)： <code>TCkTtZfF2WrciZLaJj3e1aqrh3zdTnCkDa</code>
-* Bitcoin： <code>bc1qu950cl6035qvllmzk6cfw3l30j2lg3cq9n6g6h</code>
-
----
-## ❤️ Благодарности
+<a id="features"></a>
+## Основные возможности
 
 <table>
   <tr>
-    <td>
-      <img alt="SignPath" src="https://signpath.org/assets/favicon-50x50.png" />
+    <td width="50%" valign="top">
+      <p><strong>Стабильная производительность и готовность из коробки</strong></p>
+      <ul>
+        <li>Продуманная предустановленная обработка разрешений, режим TUN и управляемая маршрутизация — готово к работе сразу после установки</li>
+        <li>Глубокая оптимизация памяти и энергопотребления: нативный холодный запуск, Doze и умный автозапуск/остановка на мобильных; низкое потребление ресурсов в фоне на ПК</li>
+        <li>Парсинг и проверка конфигураций на стороне ядра не блокируют интерфейс; устойчивость к сложным сетевым условиям и двойная проверка для длительной стабильной работы</li>
+      </ul>
     </td>
-    <td>
-    Free code signing on Windows provided by <a href="https://signpath.io">SignPath.io</a>, certificate by <a href="https://signpath.org/">SignPath Foundation</a>
+    <td width="50%" valign="top">
+      <p><strong>Синхронизация и гибкая настройка</strong></p>
+      <ul>
+        <li>Зашифрованное резервное копирование и синхронизация через WebDAV, объединение профилей и визуальное редактирование параметров, узлов и правил с мгновенным применением</li>
+        <li>Динамически компонуемые модульные виджеты главной страницы, управление группами прокси из системного трея на всех платформах и глобальные горячие клавиши</li>
+        <li>Динамические цвета Material 3, чисто-чёрная тема, пользовательские обои, иконки и заголовки, а также множество анимаций теста скорости</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <p><strong>Универсальные инструменты и скрипты</strong></p>
+      <ul>
+        <li>Впервые встроенный эксклюзивный поиск правил, а также проверка разблокировки стримингов, спидтест, трассировка DNS, диагностика маршрутов, проверка STUN/NAT, iPerf3 и другое</li>
+        <li>Высокопроизводительный редактор <code>Code_forge</code> и высокопроизводительный движок скриптов на Rust для комфортной работы с крупными конфигурациями</li>
+        <li>Внешние JavaScript-скрипты переопределения могут автоматически <a href="#script-ui">привязываться к графическим переключателям</a> — гибкая настройка без потери удобства</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <p><strong>Экосистема платформ и проверяемая безопасность</strong></p>
+      <ul>
+        <li>Нативная поддержка ARM64 на ПК, сборки <code>Compatible</code> для старых процессоров, полная адаптация под Android TV с импортом по QR-коду</li>
+        <li>Актуальная ветка ядра Mihomo, поддержка Age-шифрования конфигураций; минимальные разрешения на всех платформах, без рекламы и без фонового сбора данных</li>
+        <li>Открытые проверяемые CI/CD-сборки, аудит безопасности <a href="https://signpath.org/projects/bettbox/">SignPath</a> и цифровая подпись для Windows</li>
+      </ul>
     </td>
   </tr>
 </table>
 
-* **[FlClash GUI](https://github.com/chen08209/FlClash)** (Проект берет свое начало от превосходного открытого проекта FlClash; отдаем дань уважения новаторским исследованиям и вкладу автора)
-* **[Mihomo Core](https://github.com/MetaCubeX/mihomo)** (Мощное и гибкое ядро)
+<br />
 
-Благодарим всех [Участников](https://github.com/appshubcc/Bettbox/graphs/contributors), внесших вклад в проект, а также следующие открытые проекты за вдохновение и практические решения:
+<a id="download"></a>
+## Установка и загрузка
 
-[Zashboard](https://github.com/Zephyruso/zashboard), [CMFA](https://github.com/MetaCubeX/ClashMetaForAndroid), [Sparkle](https://github.com/xishang0128/sparkle), [SFA](https://github.com/SagerNet/sing-box-for-android), [HUSI](https://github.com/xchacha20-poly1305/husi), [V2rayN](https://github.com/2dust/v2rayN), [Bett-rules](https://github.com/appshubcc/bett-rules)
+Скачайте актуальный установочный пакет для вашей платформы на странице **[GitHub Releases](https://github.com/appshubcc/Bettbox/releases/latest)**:
 
----
-## 📈 Популярность проекта
+| Платформа | Минимальные требования | Архитектуры / Версии | Примечание |
+| :--- | :--- | :--- | :--- |
+| **Windows** | Windows 8.1+ | `x64` / `arm64` | OV-подпись SignPath, встроенная настройка прав |
+| **macOS** | macOS 12.0+ | `Apple Silicon` / `Intel` | Установочный образ `.dmg` |
+| **Linux** | Kernel 5.4+ | `x64` / `arm64` | Стандартная сборка и `Compatible` для старых CPU |
+| **Android** | Android 7.0+ | `ARMv8` / `ARMv7` / `x86_64` / `Universal` | Для современных устройств рекомендуется `ARMv8` |
+| **Android TV** | Android 7.0+ | `ARMv8` / `ARMv7` (32-bit) | Полная адаптация под пульт и большой экран |
+| **HarmonyOS NEXT** | — | Android APK | Стабильно работает через [Droiton](https://harmonyos.cool/android-app) |
+
+**Arch Linux (AUR от сообщества)**
+
+```bash
+# Стандартная версия (мейнтейнер lyj404: https://github.com/lyj404/bettbox-aur)
+yay -S bettbox-bin              # или paru -S bettbox-bin
+
+# Версия AMD64-v1 Compatible (мейнтейнер VillagerTom: https://github.com/VillagerTom)
+yay -S bettbox-compatible-bin   # или paru -S bettbox-compatible-bin
+```
+
+<br />
+
+<a id="faq"></a>
+## Часто задаваемые вопросы
+
+<details>
+<summary><strong>Сборки для старого оборудования и требования Android</strong></summary>
+<br />
+
+- **Android**: требуется Android 7.0+ — убедитесь, что приложению выданы необходимые права на работу в фоне
+- **Старые ПК**: если процессор не поддерживает современные наборы инструкций, выберите соответствующую сборку `Compatible`
+- **Безопасность и приватность**: исходный код полностью открыт, сборки выполняются автоматически в CI/CD, проверены и подписаны SignPath Foundation, телеметрия отсутствует
+
+</details>
+
+<details>
+<summary><strong>Права на ПК и виртуальный интерфейс TUN</strong></summary>
+<br />
+
+- **Windows**: установщик автоматически настраивает права администратора — повторная авторизация при обычной работе не требуется
+- **macOS / Linux**: при включении режима TUN введите системный пароль в диалоговом окне для выдачи прав
+- **Диагностика**: при ошибках убедитесь, что другие прокси-клиенты не занимают те же порты, и приложите Debug-логи при создании Issue
+
+</details>
+
+<details>
+<summary><strong>Предупреждение безопасности при первом запуске на macOS</strong></summary>
+<br />
+
+Скачайте `.dmg` для вашей архитектуры (Intel / Apple Silicon) и перетащите Bettbox в папку `Программы (Applications)`
+
+Поскольку [коммерческий сертификат Apple Developer пока не приобретён](https://support.apple.com/en-us/102445), для первого запуска используйте один из способов:
+
+1. **Рекомендуется**: откройте `Finder → Программы`, нажмите **правой кнопкой мыши по Bettbox → Открыть** и подтвердите запуск в окне
+2. **Альтернатива**: при блокировке перейдите в `Системные настройки → Конфиденциальность и безопасность`, найдите Bettbox и нажмите **Открыть всё равно**
+
+При первом включении TUN введите пароль системы для создания виртуального сетевого интерфейса
+
+</details>
+
+<details>
+<summary><strong>Ошибки импорта подписки и диагностика узлов</strong></summary>
+<br />
+
+- При сбое импорта сначала попробуйте сбросить ссылку подписки в личном кабинете провайдера
+- Если проблема сохраняется, проверьте формат конфигурации у провайдера; если это ошибка клиента — смело открывайте Issue
+
+</details>
+
+<br />
+
+<a id="developer-guide"></a>
+## Для разработчиков
+
+<details>
+<summary><strong>Сборка из исходного кода (на примере Windows)</strong></summary>
+<br />
+
+- **ОС**: Windows 10 и выше
+- **Зависимости**: `Git`, `Visual Studio`, `Flutter 3.47.x`, `Golang`, `Inno Setup`, `Rust`
+
+```bash
+# Установка зависимостей
+flutter pub get
+
+# Сборка только ядра Core
+dart .\setup.dart windows --arch amd64 --out core
+
+# Полная сборка приложения (--compatible для старых CPU)
+dart .\setup.dart windows --arch amd64 --out app --compatible
+```
+
+Готовые артефакты сборки сохраняются в каталоге `dist/`
+
+</details>
+
+<a id="script-ui"></a>
+<details>
+<summary><strong>Интеграция пользовательских скриптов переопределения с UI</strong></summary>
+<br />
+
+Bettbox позволяет автоматически связывать внешние JavaScript-скрипты с графическими переключателями. На примере [MyClash](https://github.com/AIsouler/MyClash) от AIsouler добавьте в первую строку скрипта:
+
+```js
+const Compatible_With_Bettbox = { ruleOptionsEnable: true };
+```
+
+Если скрипт содержит переключатели как для политик/групп, так и для прочих опций, укажите имена групп в `policyGroupOptions`; остальные переключатели будут автоматически вынесены в подменю «Другие настройки» (если поле не задано или имена не совпадают, все переключатели отображаются общим списком):
+
+```js
+const Compatible_With_Bettbox = {
+  ruleOptionsEnable: true,
+  // Имена должны точно совпадать с ключами в ruleOptionsEnable
+  policyGroupOptions: ['🚀 节点选择', '🛑 广告拦截'],
+};
+```
+
+</details>
+
+<br />
+
+<a id="support-and-recommendations"></a>
+## Поддержка и рекомендации
+
+### Рекомендуемые сервисы
+
+<table>
+  <tbody>
+    <tr>
+      <td width="170" align="center" valign="middle">
+        <a href="https://api.muteki.site/register?aff=BETTBOX">
+          <img src="https://raw.githubusercontent.com/sub-store-org/Sub-Store/master/assets/banners/MaruCode.jpg" alt="MaruCode" width="150" />
+        </a>
+      </td>
+      <td valign="middle">
+        <a href="https://api.muteki.site/register?aff=BETTBOX"><strong>MaruCode</strong></a> — собственный пул API без маркетинговых схем пополнения (оплата по факту использования). <strong>Сообщество 3K+ пользователей, доступ к Codex (6.2 Astra Sol), Claude (Fable 5.2 Opus5.5), GPT Image 2.6 и другим моделям</strong>, поддержка WebSocket и прозрачные тарифы (Codex 0.04x, Claude 0.25x). <a href="https://api.muteki.site/register?aff=BETTBOX">Регистрация</a>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+| Тип | Сервис | Особенности / Бонусы |
+| :--- | :--- | :--- |
+| **IEPL** | [BBXY](https://www.bbxy01.com/v2/register?code=c09R) | Промокод на скидку 32%: `bettbox68` ([подробнее](https://t.me/appshub_channel/381)) |
+| **Зарубежный транзит** | [Baoyun](https://xn--9kqw13a.com) | От ¥4 за 200 ГБ · квартал ¥19 за 500 ГБ · разовые пакеты трафика |
+| **Зарубежный транзит** | [Jiuyun](https://xn--sjque.com) | От ¥6 за 150 ГБ · ¥9 за 300 ГБ · квартал ¥18 за 200 ГБ |
+| **Бюджетный прямой** | [Liangxinyun](https://xn--9kqz23b19z.com/#/register?code=VTnrQYAj) · [Chuixueyun](https://xn--9kqs1lo79d.com/#/register?code=skKMTab7) · [Yifen](https://xn--4gqx1hgtfdmt.com/#/register?code=AuCiXprV) | От ¥2 за 100 ГБ, удобно в качестве резервного канала |
+
+> [!NOTE]
+> Ссылки выше основаны на личном опыте и обсуждениях в Telegram-сообществе и являются партнёрскими (разработчик может получить небольшую комиссию). Они не являются гарантией качества услуг — выбирайте осознанно
+
+### Спонсорская поддержка
+
+Если проект оказался вам полезен, вы можете поддержать разработку по ссылкам выше или криптовалютой:
+
+| Сеть | Адрес |
+| :--- | :--- |
+| **BNB Chain (BEP-20) / ETH (ERC-20) / Polygon** | `0xF8B1B39431013359D83F38a4e403087624618E67` |
+| **TRON (TRC-20)** | `TCkTtZfF2WrciZLaJj3e1aqrh3zdTnCkDa` |
+| **Bitcoin** | `bc1qu950cl6035qvllmzk6cfw3l30j2lg3cq9n6g6h` |
+
+<br />
+
+<a id="acknowledgments"></a>
+## Благодарности
+
+<table>
+  <tr>
+    <td valign="middle"><img alt="SignPath" src="https://signpath.org/assets/favicon-50x50.png" width="32" /></td>
+    <td valign="middle">Free code signing on Windows provided by <a href="https://signpath.io">SignPath.io</a>, certificate by <a href="https://signpath.org/">SignPath Foundation</a>.</td>
+  </tr>
+</table>
+
+- **[FlClash](https://github.com/chen08209/FlClash)**: проект вырос из замечательного FlClash — искренняя благодарность автору за новаторскую работу
+- **[Mihomo](https://github.com/MetaCubeX/mihomo)**: мощное и гибкое ядро
+- **[Contributors](https://github.com/appshubcc/Bettbox/graphs/contributors)**: спасибо всем, кто вносит вклад в код, сообщает об ошибках и развивает сообщество
+
+Также благодарим за вдохновение следующие проекты с открытым исходным кодом: [Zashboard](https://github.com/Zephyruso/zashboard), [CMFA](https://github.com/MetaCubeX/ClashMetaForAndroid), [Sparkle](https://github.com/xishang0128/sparkle), [SFA](https://github.com/SagerNet/sing-box-for-android), [HUSI](https://github.com/xchacha20-poly1305/husi), [V2rayN](https://github.com/2dust/v2rayN), [Bett-rules](https://github.com/appshubcc/bett-rules)
+
+<br />
+
+## Star History
 
 <p align="center">
   <a href="https://www.star-history.com/?repos=appshubcc%2FBettbox&type=timeline&legend=top-left">
@@ -163,7 +281,6 @@ const Compatible_With_Bettbox = {
   </a>
 </p>
 
----
-## 📄 Лицензия
+## Лицензия
 
-Этот проект распространяется под лицензией [GPL-3.0 License](../LICENSE).
+Проект распространяется под лицензией [GPL-3.0 License](../LICENSE)

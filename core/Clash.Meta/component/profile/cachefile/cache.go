@@ -28,6 +28,7 @@ var (
 // CacheFile store and update the cache file
 type CacheFile struct {
 	DB *bbolt.DB
+	fakeipStores
 }
 
 func (c *CacheFile) SetSelected(group, selected string) {
@@ -74,7 +75,14 @@ func (c *CacheFile) SelectedMap() map[string]string {
 }
 
 func (c *CacheFile) Close() error {
-	return c.DB.Close()
+	flushErr := c.closeFakeipStores()
+	if c.DB == nil {
+		return flushErr
+	}
+	if err := c.DB.Close(); err != nil {
+		return err
+	}
+	return flushErr
 }
 
 func initCache() {
@@ -96,6 +104,7 @@ func initCache() {
 	defaultCache = &CacheFile{
 		DB: db,
 	}
+	cacheReady.Store(true)
 }
 
 // Cache return singleton of CacheFile

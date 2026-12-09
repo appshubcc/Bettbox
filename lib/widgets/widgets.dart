@@ -1,3 +1,4 @@
+export 'action_group.dart';
 export 'animate_grid.dart';
 export 'google_bottom_nav_bar.dart';
 export 'pop_scope.dart';
@@ -24,11 +25,13 @@ export 'scaffold.dart';
 export 'setting.dart';
 export 'sheet.dart';
 export 'slide_pages.dart';
+export 'slider.dart';
 export 'side_sheet.dart';
 export 'subscription_info_view.dart';
 export 'text.dart';
 export 'donut_chart.dart';
 export 'activate_box.dart';
+export 'wallpaper.dart';
 export 'wave.dart';
 export 'scroll.dart';
 export 'sliver_sticky_header.dart';

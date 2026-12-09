@@ -146,3 +146,5 @@ require (
 	golang.org/x/tools v0.24.0 // indirect
 	google.golang.org/protobuf v1.34.2 // indirect
 )
+
+replace github.com/metacubex/wazero => github.com/appshubcc/wazero v0.0.0-20261209034445-993df25efca8

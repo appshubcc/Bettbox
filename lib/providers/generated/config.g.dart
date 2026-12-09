@@ -424,6 +424,108 @@ abstract class _$AppDAVSetting extends $Notifier<DAV?> {
   }
 }
 
+@ProviderFor(OverrideDns)
+final overrideDnsProvider = OverrideDnsProvider._();
+
+final class OverrideDnsProvider extends $NotifierProvider<OverrideDns, bool> {
+  OverrideDnsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'overrideDnsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$overrideDnsHash();
+
+  @$internal
+  @override
+  OverrideDns create() => OverrideDns();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$overrideDnsHash() => r'1fc914de471319bf1e003edf9627b8c646b641bf';
+
+abstract class _$OverrideDns extends $Notifier<bool> {
+  bool build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<bool, bool>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<bool, bool>,
+              bool,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+@ProviderFor(NodeDns)
+final nodeDnsProvider = NodeDnsProvider._();
+
+final class NodeDnsProvider extends $NotifierProvider<NodeDns, bool> {
+  NodeDnsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'nodeDnsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$nodeDnsHash();
+
+  @$internal
+  @override
+  NodeDns create() => NodeDns();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$nodeDnsHash() => r'480e1cd3e78eb4f071d8d6531fa503e4e11b46b6';
+
+abstract class _$NodeDns extends $Notifier<bool> {
+  bool build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<bool, bool>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<bool, bool>,
+              bool,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 @ProviderFor(OverrideNtp)
 final overrideNtpProvider = OverrideNtpProvider._();
 
@@ -1095,6 +1197,109 @@ abstract class _$HealthCheckTimeout extends $Notifier<int> {
             as $ClassProviderElement<
               AnyNotifier<int, int>,
               int,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+@ProviderFor(TestInterval)
+final testIntervalProvider = TestIntervalProvider._();
+
+final class TestIntervalProvider extends $NotifierProvider<TestInterval, int?> {
+  TestIntervalProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'testIntervalProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$testIntervalHash();
+
+  @$internal
+  @override
+  TestInterval create() => TestInterval();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(int? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<int?>(value),
+    );
+  }
+}
+
+String _$testIntervalHash() => r'0b0af776fcfe01e3d63bbcb4ef6960a92b0f8298';
+
+abstract class _$TestInterval extends $Notifier<int?> {
+  int? build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<int?, int?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<int?, int?>,
+              int?,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+@ProviderFor(TestTolerance)
+final testToleranceProvider = TestToleranceProvider._();
+
+final class TestToleranceProvider
+    extends $NotifierProvider<TestTolerance, int?> {
+  TestToleranceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'testToleranceProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$testToleranceHash();
+
+  @$internal
+  @override
+  TestTolerance create() => TestTolerance();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(int? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<int?>(value),
+    );
+  }
+}
+
+String _$testToleranceHash() => r'f39c9c2b414e4fa39645238cefc643e1114a02a9';
+
+abstract class _$TestTolerance extends $Notifier<int?> {
+  int? build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<int?, int?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<int?, int?>,
+              int?,
               Object?,
               Object?
             >;

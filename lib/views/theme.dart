@@ -6,6 +6,7 @@ import 'package:bett_box/common/common.dart';
 import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/providers/config.dart';
 import 'package:bett_box/state.dart';
+import 'package:bett_box/views/wallpaper.dart';
 import 'package:bett_box/widgets/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -45,6 +46,7 @@ class ThemeView extends ConsumerWidget {
     );
 
     final toggleItems = <Widget>[
+      if (isWallpaperSupported) const _WallpaperItem(),
       if (shouldShowHarmonyFont) const _HarmonyFontItem(),
       const _PhosphorIconsItem(),
       if (system.isWindows) const _TrayIconInvertItem(),
@@ -55,6 +57,10 @@ class ThemeView extends ConsumerWidget {
       ...generateSection(
         title: appLocalizations.themeMode,
         items: [const _ThemeModeItem()],
+      ),
+      ...generateSection(
+        title: appLocalizations.actionStyle,
+        items: [const _ActionStyleItem()],
       ),
       const SizedBox(child: _PrimaryColorItem()),
       if (toggleItems.isNotEmpty) ...generateSection(items: toggleItems),
@@ -105,6 +111,40 @@ class _ThemeModeItem extends ConsumerWidget {
           ref
               .read(themeSettingProvider.notifier)
               .updateState((state) => state.copyWith(themeMode: mode));
+        },
+      ),
+    );
+  }
+}
+
+class _ActionStyleItem extends ConsumerWidget {
+  const _ActionStyleItem();
+
+  String _labelOf(ActionStyle style) => switch (style) {
+    ActionStyle.plain => appLocalizations.defaultText,
+    ActionStyle.circle => appLocalizations.actionStyleCircle,
+    ActionStyle.group => appLocalizations.actionStyleGroup,
+    ActionStyle.capsule => appLocalizations.actionStyleCapsule,
+  };
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final actionStyle = ref.watch(
+      themeSettingProvider.select((state) => state.actionStyle),
+    );
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: SegmentButtonGroup<ActionStyle>(
+        maxWidth: 480,
+        options: [
+          for (final style in ActionStyle.values)
+            SegmentOption(value: style, label: _labelOf(style)),
+        ],
+        selected: actionStyle,
+        onSelected: (style) {
+          ref
+              .read(themeSettingProvider.notifier)
+              .updateState((state) => state.copyWith(actionStyle: style));
         },
       ),
     );
@@ -316,6 +356,37 @@ class _PrimaryColorItemState extends ConsumerState<_PrimaryColorItem> {
   }
 }
 
+class _WallpaperItem extends StatelessWidget {
+  const _WallpaperItem();
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final onSurfaceVariant = context.colorScheme.onSurfaceVariant;
+    return ListItem(
+      leading: const AppIcon(Icons.image_outlined),
+      horizontalTitleGap: 12,
+      trailing: AppIcon(
+        Icons.chevron_right_rounded,
+        size: 20,
+        color: onSurfaceVariant.opacity60,
+      ),
+      title: Text(
+        appLocalizations.wallpaper,
+        style: textTheme.titleSmall?.copyWith(color: onSurfaceVariant),
+      ),
+      subtitle: Text(
+        appLocalizations.wallpaperDesc,
+        style: textTheme.bodySmall?.copyWith(
+          color: onSurfaceVariant.withValues(alpha: 0.7),
+        ),
+      ),
+      onTap: () =>
+          BaseNavigator.push(context, const WallpaperView(), isSolid: false),
+    );
+  }
+}
+
 class _HarmonyFontItem extends ConsumerWidget {
   const _HarmonyFontItem();
 
@@ -476,39 +547,18 @@ class _TextScaleFactorItem extends ConsumerWidget {
                   status: !enable,
                   child: ActivateBox(
                     active: enable,
-                    child: SliderTheme(
-                      data: SliderThemeData(
-                        trackHeight: 4,
-                        activeTrackColor: colorScheme.primary,
-                        inactiveTrackColor: colorScheme.primary.withValues(
-                          alpha: 0.2,
-                        ),
-                        thumbColor: colorScheme.primary,
-                        overlayShape: SliderComponentShape.noOverlay,
-                        thumbShape: const RoundSliderThumbShape(
-                          enabledThumbRadius: 10,
-                          elevation: 0,
-                          pressedElevation: 0,
-                        ),
-                        tickMarkShape: SliderTickMarkShape.noTickMark,
-                        trackShape: const RoundedRectSliderTrackShape(),
-                      ),
-                      child: Slider(
-                        padding: EdgeInsets.zero,
-                        min: minTextScale,
-                        max: maxTextScale,
-                        divisions: ((maxTextScale - minTextScale) / 0.05)
-                            .round(),
-                        value: scale,
-                        onChanged: (value) {
-                          ref
-                              .read(themeSettingProvider.notifier)
-                              .updateState(
-                                (state) =>
-                                    state.copyWith.textScale(scale: value),
-                              );
-                        },
-                      ),
+                    child: CommonSlider(
+                      min: minTextScale,
+                      max: maxTextScale,
+                      divisions: ((maxTextScale - minTextScale) / 0.05).round(),
+                      value: scale,
+                      onChanged: (value) {
+                        ref
+                            .read(themeSettingProvider.notifier)
+                            .updateState(
+                              (state) => state.copyWith.textScale(scale: value),
+                            );
+                      },
                     ),
                   ),
                 ),

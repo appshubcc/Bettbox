@@ -32,6 +32,7 @@ import 'package:path/path.dart' show dirname, join;
 import 'backup_and_recovery.dart';
 import 'developer.dart';
 import 'theme.dart';
+import 'wallpaper.dart';
 
 class _SearchItem {
   final String title;
@@ -422,12 +423,8 @@ class _ToolViewState extends ConsumerState<ToolsView> {
         title: appLocalizations.disclaimer,
         category: otherCategory,
         leading: const AppIcon(Icons.gavel_outlined),
-        onTap: (context, _) async {
-          final accepted = await globalState.appController.showDisclaimer();
-          if (!accepted) {
-            unawaited(globalState.appController.handleExit());
-          }
-        },
+        onTap: (context, _) =>
+            unawaited(globalState.appController.openDisclaimer()),
       ),
       _SearchItem(
         title: appLocalizations.about,
@@ -468,6 +465,17 @@ class _ToolViewState extends ConsumerState<ToolsView> {
         onTap: (context, _) =>
             _pushPage(context, appLocalizations.theme, const ThemeView()),
       ),
+      if (isWallpaperSupported)
+        _SearchItem(
+          title: appLocalizations.wallpaper,
+          subtitle: appLocalizations.wallpaperDesc,
+          category: themeCategory,
+          onTap: (context, _) => BaseNavigator.push(
+            context,
+            const WallpaperView(),
+            isSolid: false,
+          ),
+        ),
       if (system.isWindows)
         _SearchItem(
           title: appLocalizations.trayIconInvert,
@@ -722,6 +730,16 @@ class _ToolViewState extends ConsumerState<ToolsView> {
       _SearchItem(
         title: appLocalizations.disableQuic,
         subtitle: appLocalizations.disableQuicDesc,
+        category: otherSettingsCategory,
+        onTap: (context, _) => _pushPage(
+          context,
+          appLocalizations.otherSettings,
+          const OtherSettingView(),
+        ),
+      ),
+      _SearchItem(
+        title: appLocalizations.disableQuicBypassDirect,
+        subtitle: appLocalizations.disableQuicBypassDirectDesc,
         category: otherSettingsCategory,
         onTap: (context, _) => _pushPage(
           context,
@@ -1066,14 +1084,65 @@ class _ToolViewState extends ConsumerState<ToolsView> {
       ),
     ]);
 
-    items.add(
+    final dnsCategory = '$configCategory/DNS';
+    items.addAll([
       _SearchItem(
-        title: 'DNS',
-        subtitle: appLocalizations.dnsDesc,
-        category: configCategory,
-        onTap: (context, _) => showDnsConfig(context),
+        title: appLocalizations.dnsTrace,
+        subtitle: appLocalizations.dnsTraceDesc,
+        category: dnsCategory,
+        onTap: (context, _) => showDnsTrace(context),
       ),
-    );
+      for (final (title, subtitle) in <(String, String?)>[
+        (appLocalizations.overrideDns, appLocalizations.overrideDnsDesc),
+        (appLocalizations.nodeDns, appLocalizations.nodeDnsDesc),
+        (appLocalizations.status, appLocalizations.statusDesc),
+        (appLocalizations.listen, null),
+        (appLocalizations.cacheAlgorithm, null),
+        (appLocalizations.useHosts, null),
+        (appLocalizations.useSystemHosts, null),
+        ('IPv6', null),
+        (appLocalizations.respectRules, appLocalizations.respectRulesDesc),
+        ('PreferH3', appLocalizations.preferH3Desc),
+        (appLocalizations.dnsMode, null),
+        (appLocalizations.fakeipRange, null),
+        (appLocalizations.fakeipRangeV6, null),
+        (appLocalizations.fakeIpFilterMode, null),
+        (appLocalizations.fakeipFilter, null),
+        (appLocalizations.fakeipTtl, null),
+        (
+          appLocalizations.defaultNameserver,
+          appLocalizations.defaultNameserverDesc,
+        ),
+        (
+          appLocalizations.nameserverPolicy,
+          appLocalizations.nameserverPolicyDesc,
+        ),
+        (appLocalizations.nameserver, appLocalizations.nameserverDesc),
+        (appLocalizations.fallback, appLocalizations.fallbackDesc),
+        (
+          appLocalizations.proxyNameserver,
+          appLocalizations.proxyNameserverDesc,
+        ),
+        (
+          appLocalizations.directNameserver,
+          appLocalizations.directNameserverDesc,
+        ),
+        (appLocalizations.directNameserverFollowPolicy, null),
+        ('Geoip', null),
+        (appLocalizations.geoipCode, null),
+        (
+          appLocalizations.fallbackConcurrent,
+          appLocalizations.fallbackConcurrentDesc,
+        ),
+        (appLocalizations.ipcidr, null),
+      ])
+        _SearchItem(
+          title: title,
+          subtitle: subtitle,
+          category: dnsCategory,
+          onTap: (context, _) => _pushPage(context, 'DNS', const DnsListView()),
+        ),
+    ]);
 
     final ntpCategory = '$configCategory/NTP';
     items.addAll([
@@ -1649,13 +1718,7 @@ class _DisclaimerItem extends _ToolsItem {
     return ListItem(
       leading: const AppIcon(Icons.gavel_outlined),
       title: Text(appLocalizations.disclaimer),
-      onTap: () async {
-        final isDisclaimerAccepted = await globalState.appController
-            .showDisclaimer();
-        if (!isDisclaimerAccepted) {
-          unawaited(globalState.appController.handleExit());
-        }
-      },
+      onTap: () => unawaited(globalState.appController.openDisclaimer()),
     );
   }
 }

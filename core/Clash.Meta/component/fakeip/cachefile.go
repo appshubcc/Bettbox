@@ -43,7 +43,9 @@ func (c *cachefileStore) Exist(ip netip.Addr) bool {
 
 // CloneTo implements store.CloneTo
 // already persistence
-func (c *cachefileStore) CloneTo(store store) {}
+func (c *cachefileStore) CloneTo(store store) {
+	_ = c.cache.Flush()
+}
 
 // FlushFakeIP implements store.FlushFakeIP
 func (c *cachefileStore) FlushFakeIP() error {

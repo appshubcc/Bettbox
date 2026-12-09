@@ -1048,7 +1048,8 @@ class GlobalState {
         await _exportProfileConfig(
           profile,
           exported.path,
-          managed: expand,
+          expand: expand,
+          nodeDns: managed,
           refresh: refresh,
         );
         await JavaScriptRuntimeManager.evaluateScriptFile(
@@ -1089,7 +1090,8 @@ class GlobalState {
       () => _exportProfileConfig(
         profile,
         file.path,
-        managed: true,
+        expand: true,
+        nodeDns: false,
         refresh: refresh,
       ),
     );
@@ -1151,15 +1153,17 @@ class GlobalState {
   Future<void> _exportProfileConfig(
     Profile profile,
     String output, {
-    required bool managed,
+    required bool expand,
+    required bool nodeDns,
     required bool refresh,
   }) {
     return clashCore.exportConfig(
       profile.id,
       output,
       ageSecretKey: profile.ageSecretKey,
-      expandProviders: managed,
+      expandProviders: expand,
       refresh: refresh,
+      nodeDns: nodeDns,
     );
   }
 
@@ -1189,7 +1193,7 @@ class GlobalState {
       if (externalController == ExternalControllerStatus.open && hasSecret)
         'secret': secret,
       'external-ui': await appPath.uiPath,
-      'external-ui-url': 'https://github.com/Zephyruso/zashboard/releases/latest/download/dist.zip',
+      'external-ui-url': '',
       'external-ui-name': '',
       'tcp-concurrent': patchConfig.tcpConcurrent,
       if (!system.isAndroid && patchConfig.interfaceName.isNotEmpty)
@@ -1230,12 +1234,17 @@ class GlobalState {
       },
       'geodata-loader': 'memconservative',
       'geodata-mode': false,
-      'global-ua': patchConfig.globalUa,
+      'global-ua': patchConfig.globalUa ?? packageInfo.ua,
     };
 
     final scriptActive = _groupSwitchesIgnored(profile);
     final overrideData = profile.overrideData;
     final listenPorts = patchConfig.listenPorts;
+    final dns = patchConfig.dns.copyWith(
+      fakeIpRangeV6: patchConfig.dns.effectiveFakeIpRangeV6(
+        ipv6Enabled: patchConfig.ipv6,
+      ),
+    );
 
     return {
       'general': general,
@@ -1250,6 +1259,21 @@ class GlobalState {
             'value': ['131.107.255.255', 'fd3e:4f5a:5b81::1'],
           },
       ],
+      'override-dns':
+          config.overrideDns &&
+          !profile.isManaged &&
+          config.scriptProps.findScript(profile.scriptId) == null,
+      'node-dns': config.nodeDns,
+      'dns': {
+        ...dns.toJson(),
+        'nameserver-policy': {
+          for (final entry in dns.nameserverPolicy.entries)
+            entry.key: [
+              for (final server in entry.value.split(RegExp('[,;]')))
+                if (server.trim() case final value when value.isNotEmpty) value,
+            ],
+        },
+      },
       'ntp': config.overrideNtp ? patchConfig.ntp.toJson() : null,
       'sniffer': config.overrideSniffer ? patchConfig.sniffer.toJson() : null,
       'experimental': config.overrideExperimental
@@ -1262,6 +1286,8 @@ class GlobalState {
       'nodes': config.nodes.patchOf(profile.id, managed: profile.isManaged),
       'node-exclude-filter': config.nodeExcludeFilter,
       'health-check-timeout': config.healthCheckTimeout,
+      'test-interval': config.testInterval,
+      'test-tolerance': config.testTolerance,
       'override-rules': overrideData.enable
           ? {'rules': overrideData.runningRule}
           : null,
@@ -1282,8 +1308,6 @@ class GlobalState {
           if (system.isAndroid)
             'AND,((DST-PORT,853),(IP-CIDR,198.51.100.0/30,no-resolve)),REJECT',
         ],
-        if (config.vpnProps.disableQuic && !profile.isManaged)
-          'AND,((NETWORK,UDP),(DST-PORT,443)),REJECT',
       ],
       'disabled-groups': scriptActive
           ? const []

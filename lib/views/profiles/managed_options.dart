@@ -230,7 +230,8 @@ class _SearchField extends StatelessWidget {
   }
 }
 
-class ManagedOptionsSheet extends ConsumerStatefulWidget {
+class ManagedOptionsSheet extends ConsumerStatefulWidget
+    with WallpaperProfilesTarget {
   final SheetType type;
 
   const ManagedOptionsSheet({super.key, required this.type});
@@ -476,19 +477,8 @@ class _ManagedOptionsSheetState extends ConsumerState<ManagedOptionsSheet> {
       icons: _icons,
       onSave: (values) async {
         if (!mounted) return;
-        if (values.containsKey('禁用内核QUIC流量') ||
-            values.containsKey('屏蔽内核QUIC流量')) {
-          final quic = values['禁用内核QUIC流量'] ?? values['屏蔽内核QUIC流量'] ?? true;
-          ref
-              .read(vpnSettingProvider.notifier)
-              .updateState((state) => state.copyWith(disableQuic: quic));
-        }
         setState(() {
           _options.addAll(values);
-          if (_options.containsKey('屏蔽内核QUIC流量')) {
-            _options['禁用内核QUIC流量'] ??= _options['屏蔽内核QUIC流量']!;
-            _options.remove('屏蔽内核QUIC流量');
-          }
           _order = _arrange(_order);
           _persist();
         });
@@ -1094,7 +1084,7 @@ class _RegionsSheetState extends State<_RegionsSheet> {
   }
 }
 
-class _RouteSheet extends StatefulWidget {
+class _RouteSheet extends StatefulWidget with WallpaperProfilesTarget {
   final SheetType type;
   final RouteCatalogIndex catalog;
   final CustomRoute? route;
@@ -1406,7 +1396,7 @@ class _RouteSheetState extends State<_RouteSheet> {
   }
 
   Widget _header(String title) =>
-      ListHeader(title: title, padding: const EdgeInsets.fromLTRB(4, 20, 4, 8));
+      ListHeader(title: title, padding: const EdgeInsets.fromLTRB(8, 20, 8, 8));
 
   Widget _largeTip(BuildContext context, List<String> sets) {
     final large = sets.any(
@@ -1543,7 +1533,7 @@ class _RouteSheetState extends State<_RouteSheet> {
     children: [
       ListHeader(
         title: title,
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+        padding: const EdgeInsets.fromLTRB(24, 16, 16, 8),
       ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -1899,7 +1889,7 @@ class _MrsUrlDialogState extends State<_MrsUrlDialog> with IdleAutofocusMixin {
   }
 }
 
-class _RuleSetPickerSheet extends StatefulWidget {
+class _RuleSetPickerSheet extends StatefulWidget with WallpaperProfilesTarget {
   final SheetType type;
   final RouteCatalogIndex catalog;
   final List<String> selected;

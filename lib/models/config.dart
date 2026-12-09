@@ -237,6 +237,10 @@ abstract class AppSettingProps with _$AppSettingProps {
     List<SidebarFlyoutEntry> sidebarFlyoutEntries,
     String? dashboardTitle,
     @Default(false) bool dashboardWatermark,
+    @JsonKey(unknownEnumValue: DashboardPanel.zashboard)
+    @Default(DashboardPanel.zashboard)
+    DashboardPanel dashboardPanel,
+    @Default(true) bool dashboardPanelHttps,
     @Default(<String>[]) List<String> toolboxTiles,
     @JsonKey(unknownEnumValue: MrsTapAction.viewRules)
     @Default(MrsTapAction.viewRules)
@@ -335,7 +339,8 @@ abstract class VpnProps with _$VpnProps {
     @Default(false) bool storeFix,
     @Default(false) bool networkFix,
     @Default(false) bool loopbackProtection,
-    @Default(false) bool disableQuic,
+    @Default(true) bool disableQuic,
+    @Default(false) bool disableQuicBypassDirect,
     @Default(false) bool highPriorityNotification,
     @Default(false) bool networkSpeedNotification,
     @Default(false) bool trayEnhancement,
@@ -445,6 +450,37 @@ abstract class TextScale with _$TextScale {
 }
 
 @freezed
+abstract class WallpaperProps with _$WallpaperProps {
+  const factory WallpaperProps({
+    String? file,
+    @Default(WallpaperEffect.top)
+    @JsonKey(unknownEnumValue: WallpaperEffect.top)
+    WallpaperEffect effect,
+    double? fade,
+    double? blur,
+    double? title,
+    double? opacity,
+    double? sidebar,
+    @Default(WallpaperSidebar.card)
+    @JsonKey(unknownEnumValue: WallpaperSidebar.card)
+    WallpaperSidebar sidebarStyle,
+    double? navBar,
+    double? veil,
+    @Default(true) bool legible,
+    @Default({WallpaperPage.editor})
+    @JsonKey(unknownEnumValue: WallpaperPage.editor)
+    Set<WallpaperPage> hiddenPages,
+    @Default(0.5) double focusX,
+    @Default(0.5) double focusY,
+    @Default(false) bool separate,
+    @Default([]) List<WallpaperProps> history,
+  }) = _WallpaperProps;
+
+  factory WallpaperProps.fromJson(Map<String, Object?> json) =>
+      _$WallpaperPropsFromJson(json);
+}
+
+@freezed
 abstract class ThemeProps with _$ThemeProps {
   const factory ThemeProps({
     int? primaryColor,
@@ -455,6 +491,10 @@ abstract class ThemeProps with _$ThemeProps {
     @Default(false) bool useHarmonyFont,
     @Default(true) bool usePhosphorIcons,
     @Default(false) bool invertTrayIcon,
+    @Default(WallpaperProps()) WallpaperProps wallpaper,
+    @JsonKey(unknownEnumValue: ActionStyle.plain)
+    @Default(ActionStyle.plain)
+    ActionStyle actionStyle,
   }) = _ThemeProps;
 
   factory ThemeProps.fromJson(Map<String, Object?> json) =>
@@ -561,6 +601,8 @@ abstract class Config with _$Config {
     @Default([]) List<Profile> profiles,
     @Default([]) List<HotKeyAction> hotKeyActions,
     String? currentProfileId,
+    @Default(false) bool overrideDns,
+    @Default(true) bool nodeDns,
     @Default(false) bool overrideNtp,
     @Default(false) bool overrideSniffer,
     @Default(false) bool overrideTunnel,
@@ -582,6 +624,8 @@ abstract class Config with _$Config {
     @Default([]) List<ProxyNode> nodes,
     @Default('') String nodeExcludeFilter,
     @Default(5000) int healthCheckTimeout,
+    int? testInterval,
+    int? testTolerance,
   }) = _Config;
 
   factory Config.fromJson(Map<String, Object?> json) => _$ConfigFromJson(json);

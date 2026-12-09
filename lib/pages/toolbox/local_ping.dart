@@ -99,7 +99,7 @@ String localPingReport(LocalPingState state, List<LocalPingReply> replies) {
   return lines.join('\n');
 }
 
-class LocalPingPage extends ConsumerStatefulWidget {
+class LocalPingPage extends ConsumerStatefulWidget with WallpaperToolsTarget {
   const LocalPingPage({super.key});
 
   @override

@@ -73,7 +73,7 @@ String _tracerouteReport(TracerouteState state) {
   return lines.join('\n');
 }
 
-class TraceroutePage extends ConsumerStatefulWidget {
+class TraceroutePage extends ConsumerStatefulWidget with WallpaperToolsTarget {
   const TraceroutePage({super.key});
 
   @override

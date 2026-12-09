@@ -113,6 +113,14 @@ extension ColorExtension on Color {
   }
 }
 
+extension ColorToneExtension on Color {
+  Color mistOn(Color page) {
+    final hct = Hct.fromInt(toARGB32());
+    final tone = Hct.fromInt(page.toARGB32()).tone;
+    return Color(Hct.from(hct.hue, min(hct.chroma * 0.6, 22), tone).toInt());
+  }
+}
+
 Color _capChroma(Color color, double maxChroma) {
   final hct = Hct.fromInt(color.toARGB32());
   if (hct.chroma <= maxChroma) return color;
@@ -122,6 +130,10 @@ Color _capChroma(Color color, double maxChroma) {
 extension ColorSchemeExtension on ColorScheme {
   Color get pageColor =>
       brightness == Brightness.dark ? surface : surfaceContainer;
+
+  Color get cardColor => brightness == Brightness.dark
+      ? surfaceContainerHigh
+      : Color.lerp(surface, surfaceContainerLowest, 0.5) ?? surface;
 
   ColorScheme toNeutralSurfaces() {
     final paper = brightness == Brightness.light ? 1.5 : 3.0;

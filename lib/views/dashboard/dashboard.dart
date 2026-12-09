@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/models/models.dart';
+import 'package:bett_box/pages/toolbox/common.dart';
 import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/state.dart';
 import 'package:bett_box/widgets/widgets.dart';
@@ -137,6 +138,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
     bool showStartSwitch,
     bool isDark,
     bool watermark,
+    bool isPlain,
   ) {
     return [
       _buildIsEdit((isEdit) {
@@ -182,7 +184,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
                     )
                   : const AppIcon(Icons.more_vert),
             );
-            if (!showStartSwitch) return button;
+            if (!showStartSwitch || !isPlain) return button;
             return Transform.translate(
               offset: const Offset(4, 0),
               child: button,
@@ -329,7 +331,11 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
     final watermark = ref.watch(
       appSettingProvider.select((state) => state.dashboardWatermark),
     );
-    ref.watch(themeSettingProvider.select((state) => state.textScale));
+    final (_, isPlain) = ref.watch(
+      themeSettingProvider.select(
+        (state) => (state.textScale, state.actionStyle == ActionStyle.plain),
+      ),
+    );
 
     final spacing = 12.mAp;
     final sizes = ref.watch(
@@ -354,6 +360,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
         showStartSwitch: showStartSwitch,
         isDark: isDark,
         watermark: watermark,
+        isPlain: isPlain,
         spacing: spacing,
         children: children,
       ),
@@ -367,6 +374,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
     required bool showStartSwitch,
     required bool isDark,
     required bool watermark,
+    required bool isPlain,
     required double spacing,
     required List<DashboardTile> children,
   }) {
@@ -391,8 +399,8 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
         ),
       ),
       actions: [
-        ..._buildActions(showStartSwitch, isDark, watermark),
-        if (inset > 4) SizedBox(width: inset - 4),
+        ..._buildActions(showStartSwitch, isDark, watermark, isPlain),
+        if (inset > 4) SizedBox(width: isPlain ? inset - 4 : inset),
       ],
       body: ScrollEdgeRise(
         builder: (_, rise) => Align(
@@ -445,6 +453,19 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
                                 ),
                               )
                             : const SizedBox.shrink(),
+                      ),
+                      _buildIsEdit(
+                        (isEdit) => AnimatedSize(
+                          duration: const Duration(milliseconds: 240),
+                          curve: Curves.easeOutCubic,
+                          alignment: Alignment.topCenter,
+                          child: isEdit
+                              ? const Padding(
+                                  padding: EdgeInsets.only(bottom: 12),
+                                  child: EditableGridTip(),
+                                )
+                              : const SizedBox(width: double.infinity),
+                        ),
                       ),
                       _buildIsEdit(
                         (isEdit) => EditableGrid<DashboardTile>(
@@ -519,6 +540,14 @@ List<GridItem> packGridItems(List<GridItem> items, int totalColumns) {
   return packed;
 }
 
+@visibleForTesting
+Widget buildAddDashboardWidgetModal({
+  required List<GridItem> items,
+  required void Function(GridItem item) onAdd,
+}) {
+  return _AddDashboardWidgetModal(items: items, onAdd: onAdd);
+}
+
 class _AddDashboardWidgetModal extends StatelessWidget {
   final List<GridItem> items;
   final void Function(GridItem item) onAdd;
@@ -572,24 +601,45 @@ class _AddedContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTv = globalState.isAndroidTV;
+    final colorScheme = context.colorScheme;
+    final preview = ExcludeFocus(child: ActivateBox(child: child));
+    final addButton = SizedBox(
+      width: 24,
+      height: 24,
+      child: IconButton.filled(
+        iconSize: 20,
+        padding: const EdgeInsets.all(2),
+        onPressed: onAdd,
+        icon: const AppIcon(Icons.add),
+      ),
+    );
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        ActivateBox(child: child),
+        isTv
+            ? FocusStateBuilder(
+                builder: (context, focused) => DecoratedBox(
+                  position: DecorationPosition.foreground,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(20),
+                    border: focused
+                        ? Border.all(color: colorScheme.primary, width: 2.5)
+                        : null,
+                  ),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(20),
+                    onTap: onAdd,
+                    child: preview,
+                  ),
+                ),
+              )
+            : preview,
         Positioned(
           top: -8,
           right: -8,
           child: DeferPointer(
-            child: SizedBox(
-              width: 24,
-              height: 24,
-              child: IconButton.filled(
-                iconSize: 20,
-                padding: const EdgeInsets.all(2),
-                onPressed: onAdd,
-                icon: const AppIcon(Icons.add),
-              ),
-            ),
+            child: isTv ? ExcludeFocus(child: addButton) : addButton,
           ),
         ),
       ],
@@ -763,18 +813,23 @@ class _DashboardStartSwitchState extends ConsumerState<_DashboardStartSwitch> {
       ),
     );
     final isOutlined = style == StartSwitchStyle.outlined;
-    final trackColor = isOutlined
-        ? isLight
-              ? Color.lerp(
-                  colorScheme.surface,
-                  colorScheme.surfaceContainerLowest,
-                  0.5,
-                )
-              : colorScheme.surfaceContainerHigh
-        : displayStart
+    final opacity = WallpaperScope.translucencyOf(context);
+    final tint = displayStart
         ? colorScheme.primary.withValues(alpha: isLight ? 0.12 : 0.2)
         : colorScheme.onSurface.withValues(alpha: 0.06);
-    final borderSide = isOutlined
+    final groupShape = ActionGroup.shapeOf(context);
+    final isGrouped = groupShape != null;
+    final trackColor = isGrouped
+        ? Colors.transparent
+        : switch (opacity) {
+            null => isOutlined ? colorScheme.cardColor : tint,
+            _ =>
+              (isOutlined
+                      ? colorScheme.cardColor
+                      : Color.alphaBlend(tint, colorScheme.cardColor))
+                  .withValues(alpha: opacity),
+          };
+    final borderSide = isOutlined && !isGrouped
         ? BorderSide(
             color: displayStart
                 ? colorScheme.primary.withValues(alpha: 0.45)
@@ -797,7 +852,7 @@ class _DashboardStartSwitchState extends ConsumerState<_DashboardStartSwitch> {
     ];
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+      padding: EdgeInsets.symmetric(horizontal: isGrouped ? 0 : 8),
       child: AnimatedOpacity(
         opacity: isAvailable ? 1 : 0.38,
         duration: midDuration,
@@ -806,13 +861,22 @@ class _DashboardStartSwitchState extends ConsumerState<_DashboardStartSwitch> {
           onPressed: canPress ? _handleStart : null,
           style: ButtonStyle(
             visualDensity: VisualDensity.standard,
-            padding: const WidgetStatePropertyAll(
-              EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            padding: WidgetStatePropertyAll(
+              EdgeInsetsDirectional.fromSTEB(
+                8,
+                isGrouped ? 8 : 4,
+                isGrouped ? 12 : 8,
+                isGrouped ? 8 : 4,
+              ),
             ),
-            minimumSize: const WidgetStatePropertyAll(Size.zero),
+            minimumSize: WidgetStatePropertyAll(
+              isGrouped
+                  ? const Size(actionGroupHeight, actionGroupHeight)
+                  : Size.zero,
+            ),
             backgroundColor: WidgetStatePropertyAll(trackColor),
             shape: WidgetStateProperty.resolveWith(
-              (states) => StadiumBorder(
+              (states) => (groupShape ?? const StadiumBorder()).copyWith(
                 side: states.contains(WidgetState.focused)
                     ? BorderSide(color: colorScheme.primary, width: 2)
                     : borderSide,

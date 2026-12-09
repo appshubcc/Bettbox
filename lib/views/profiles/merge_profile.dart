@@ -15,7 +15,8 @@ import 'package:material_ui/material_ui.dart';
 
 const _maxBundleMembers = 10;
 
-class MergeProfileView extends ConsumerStatefulWidget {
+class MergeProfileView extends ConsumerStatefulWidget
+    with WallpaperProfilesTarget {
   final Profile? profile;
   final BuildContext context;
 
@@ -396,7 +397,7 @@ class _MergeProfileViewState extends ConsumerState<MergeProfileView> {
         title: title,
         subTitle: subTitle,
         actions: actions,
-        padding: EdgeInsets.fromLTRB(20, 0, actions == null ? 16 : 8, 6),
+        padding: EdgeInsets.fromLTRB(24, 0, actions == null ? 16 : 8, 6),
       );
 
   Widget _buildReport(BuildContext context, Profile profile) {

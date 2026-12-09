@@ -174,6 +174,10 @@ enum DnsMode {
   hosts,
 }
 
+enum CacheAlgorithm { arc, lru }
+
+enum FilterMode { blacklist, whitelist, rule }
+
 enum ExternalControllerStatus {
   @JsonValue('')
   close(''),
@@ -256,7 +260,6 @@ enum ActionMethod {
   resetConnections,
   closeConnection,
   closeGroupConnections,
-  getDialerDependents,
   checkDialerUdp,
   getExternalProviders,
   getExternalProvider,
@@ -701,6 +704,16 @@ enum AppUpdateStatus { available, downloading, ready }
 
 enum StartSwitchStyle { tonal, outlined }
 
+enum DashboardPanel {
+  zashboard('Zashboard'),
+  metacubexd('MetaCubeXD'),
+  yacd('Yacd');
+
+  const DashboardPanel(this.label);
+
+  final String label;
+}
+
 enum ProfileUsageStyle { bar, ring, concentric }
 
 extension ProfileUsageStyleExt on ProfileUsageStyle {
@@ -834,3 +847,26 @@ enum RouteCategory {
   tech,
   other,
 }
+
+enum WallpaperEffect { top, clear, muted, blur, fade, original }
+
+enum WallpaperPage {
+  dashboard,
+  proxyTab,
+  profileTab,
+  toolTab,
+  connections,
+  logs,
+  toolbox,
+  tools,
+  proxies,
+  profiles,
+  settings,
+  editor;
+
+  static const tabs = {dashboard, proxyTab, profileTab, toolTab};
+}
+
+enum WallpaperSidebar { card, fade, none }
+
+enum ActionStyle { plain, circle, group, capsule }

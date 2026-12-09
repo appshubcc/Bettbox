@@ -1,7 +1,7 @@
 name: bett_box
 description: A multi-platform proxy client based on Mihomo, simple and easy to use, open-source and ad-free.
 publish_to: 'none'
-version: 1.20.4+2026120101
+version: 1.20.4+2026120901
 environment:
   sdk: '>=3.13.0 <4.0.0'
 
@@ -40,7 +40,6 @@ dependencies:
   url_launcher: ^6.3.2
   freezed_annotation: ^3.1.0
   image_picker: ^1.2.3
-  webdav_client: ^1.2.2
   dio: ^5.10.0
   win32: ^6.0.0
   ffi: ^2.2.0

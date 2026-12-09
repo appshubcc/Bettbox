@@ -331,13 +331,99 @@ dns: {enable: true, listen: 0.0.0.0:1053, nameserver: [223.5.5.5]}
 	}
 }
 
-func TestApplyPatchDnsDisabledKept(t *testing.T) {
+func TestApplyPatchDnsInjection(t *testing.T) {
 	rawCfg := parsePatchProfile(t, "dns: {enable: false, nameserver: ['10.0.0.1']}\n")
-	if _, err := applyPatch(rawCfg, patchParams(t, `{}`)); err != nil {
+	dns, _ := json.Marshal(map[string]any{
+		"enable":            false,
+		"nameserver":        []string{"1.1.1.1"},
+		"nameserver-policy": map[string]any{"+.a.com": []string{"8.8.8.8", "8.8.4.4"}},
+	})
+	params := patchParams(t, `{}`)
+	params.Dns = dns
+	if _, err := applyPatch(rawCfg, params); err != nil {
 		t.Fatal(err)
 	}
-	if rawCfg.DNS.Enable || !reflect.DeepEqual(rawCfg.DNS.NameServer, []string{"10.0.0.1"}) {
-		t.Errorf("disabled dns should be kept: enable = %t, nameserver = %v", rawCfg.DNS.Enable, rawCfg.DNS.NameServer)
+	if !rawCfg.DNS.Enable || !reflect.DeepEqual(rawCfg.DNS.NameServer, []string{"1.1.1.1"}) {
+		t.Errorf("dns = %+v", rawCfg.DNS.NameServer)
+	}
+
+	enabled := parsePatchProfile(t, "dns: {enable: true, nameserver: ['10.0.0.1']}\n")
+	if _, err := applyPatch(enabled, params); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(enabled.DNS.NameServer, []string{"10.0.0.1"}) {
+		t.Errorf("enabled dns without override should be kept: %v", enabled.DNS.NameServer)
+	}
+
+	params.OverrideDns = true
+	overridden := parsePatchProfile(t, "dns: {enable: true, nameserver: ['10.0.0.1']}\n")
+	if _, err := applyPatch(overridden, params); err != nil {
+		t.Fatal(err)
+	}
+	if overridden.DNS.Enable || !reflect.DeepEqual(overridden.DNS.NameServer, []string{"1.1.1.1"}) {
+		t.Errorf("overridden dns = %t %v", overridden.DNS.Enable, overridden.DNS.NameServer)
+	}
+
+	overriddenDisabled := parsePatchProfile(t, "dns: {enable: false, nameserver: ['10.0.0.1']}\n")
+	if _, err := applyPatch(overriddenDisabled, params); err != nil {
+		t.Fatal(err)
+	}
+	if overriddenDisabled.DNS.Enable || !reflect.DeepEqual(overriddenDisabled.DNS.NameServer, []string{"1.1.1.1"}) {
+		t.Errorf("overridden disabled dns = %t %v", overriddenDisabled.DNS.Enable, overriddenDisabled.DNS.NameServer)
+	}
+}
+
+func TestApplyPatchNodeDnsSkippedWhenDnsDisabled(t *testing.T) {
+	rawCfg := parsePatchProfile(t, `
+proxies:
+  - {name: a, type: ss, server: n1.air.com, port: 1, cipher: aes-128-gcm, password: x}
+hosts:
+  n1.air.com: 10.0.0.9
+dns:
+  enable: true
+  listen: 0.0.0.0:1053
+  nameserver: ['https://dns.air-private.com/dns-query']
+  proxy-server-nameserver: ['127.0.0.1:1053']
+`)
+	params := patchParams(t, `{"override-dns": true, "node-dns": true}`)
+	params.Dns, _ = json.Marshal(map[string]any{"enable": false, "nameserver": []string{"1.1.1.1"}})
+	if _, err := applyPatch(rawCfg, params); err != nil {
+		t.Fatal(err)
+	}
+	if server := rawCfg.Proxy[0]["server"]; server != "n1.air.com" {
+		t.Errorf("node rewritten while dns is disabled: %v", server)
+	}
+	if policy := rawCfg.DNS.ProxyServerNameserverPolicy; policy != nil && policy.Len() > 0 {
+		t.Errorf("node policy applied while dns is disabled: %v", policy)
+	}
+}
+
+func TestApplyPatchNodeDnsWithEmptyProxyNameserver(t *testing.T) {
+	rawCfg := parsePatchProfile(t, `
+proxies:
+  - {name: a, type: ss, server: n1.air.com, port: 1, cipher: aes-128-gcm, password: x}
+dns:
+  enable: true
+  nameserver: ['https://dns.air-private.com/dns-query']
+rules:
+  - MATCH,DIRECT
+`)
+	params := patchParams(t, `{"override-dns": true, "node-dns": true}`)
+	params.Dns, _ = json.Marshal(map[string]any{
+		"enable":                  true,
+		"nameserver":              []string{"1.1.1.1"},
+		"proxy-server-nameserver": []string{},
+		"nameserver-policy":       map[string]any{},
+		"fake-ip-filter":          []string{},
+	})
+	if _, err := applyPatch(rawCfg, params); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(rawCfg.DNS.ProxyServerNameserver, []string{"1.1.1.1"}) {
+		t.Errorf("proxy-server-nameserver = %v", rawCfg.DNS.ProxyServerNameserver)
+	}
+	if _, err := config.ParseRawConfig(rawCfg); err != nil {
+		t.Fatal(err)
 	}
 }
 
@@ -803,7 +889,13 @@ rules:
 	params := patchParams(t, `{
 		"general": {"mode": "rule"},
 		"prepend-rules": ["DOMAIN,first.com,DIRECT"],
-		"override-rules": {"rules": ["DOMAIN,own.com,香港"]},
+		"override-rules": {"rules": [
+			"DOMAIN,own.com,香港",
+			"IP-CIDR,10.0.0.0/24,EasyTier,no-resolve",
+			"DOMAIN,g.com,GLOBAL",
+			"DOMAIN,p.com,PASS-RULE",
+			"RULE-SET,missing,DIRECT"
+		]},
 		"shared-rules": {"fallback": "默认代理", "rules": [
 			"PROCESS-NAME,com.twitter.android,香港",
 			"DOMAIN-SUFFIX,jp.com,日本",
@@ -820,6 +912,8 @@ rules:
 	want := []string{
 		"DOMAIN,first.com,DIRECT",
 		"DOMAIN,own.com,香港",
+		"DOMAIN,g.com,GLOBAL",
+		"DOMAIN,p.com,PASS-RULE",
 		"PROCESS-NAME,com.twitter.android,香港",
 		"DOMAIN-SUFFIX,jp.com,默认代理",
 		"IP-CIDR,1.1.1.1/32,默认代理,no-resolve",
@@ -842,7 +936,8 @@ rules:
 	}
 	want = []string{
 		"DOMAIN,first.com,DIRECT",
-		"DOMAIN,own.com,香港",
+		"DOMAIN,g.com,GLOBAL",
+		"DOMAIN,p.com,PASS-RULE",
 		"DOMAIN,direct.com,DIRECT",
 		"MATCH,DIRECT",
 	}

@@ -12,6 +12,7 @@ class SliverStickyHeader extends MultiChildRenderObjectWidget {
     this.pinned = true,
     this.pinnedInset = 0.0,
     this.pinnedShadow,
+    this.pinnedFill,
     this.headerRadius = 0.0,
   }) : super(children: [header, sliver]);
 
@@ -19,6 +20,7 @@ class SliverStickyHeader extends MultiChildRenderObjectWidget {
   final bool pinned;
   final double pinnedInset;
   final BoxShadow? pinnedShadow;
+  final ({Color color, double radius})? pinnedFill;
   final double headerRadius;
 
   @override
@@ -28,6 +30,7 @@ class SliverStickyHeader extends MultiChildRenderObjectWidget {
       pinned: pinned,
       pinnedInset: pinnedInset,
       pinnedShadow: pinnedShadow,
+      pinnedFill: pinnedFill,
       headerRadius: headerRadius,
     );
   }
@@ -42,6 +45,7 @@ class SliverStickyHeader extends MultiChildRenderObjectWidget {
       ..pinned = pinned
       ..pinnedInset = pinnedInset
       ..pinnedShadow = pinnedShadow
+      ..pinnedFill = pinnedFill
       ..headerRadius = headerRadius;
   }
 }
@@ -60,6 +64,7 @@ class RenderSliverStickyHeader extends RenderSliver
     this._pinned = true,
     this._pinnedInset = 0.0,
     this._pinnedShadow,
+    this._pinnedFill,
     this._headerRadius = 0.0,
   });
 
@@ -92,6 +97,14 @@ class RenderSliverStickyHeader extends RenderSliver
   set pinnedShadow(BoxShadow? value) {
     if (_pinnedShadow == value) return;
     _pinnedShadow = value;
+    markNeedsPaint();
+  }
+
+  ({Color color, double radius})? _pinnedFill;
+  ({Color color, double radius})? get pinnedFill => _pinnedFill;
+  set pinnedFill(({Color color, double radius})? value) {
+    if (_pinnedFill == value) return;
+    _pinnedFill = value;
     markNeedsPaint();
   }
 
@@ -250,6 +263,15 @@ class RenderSliverStickyHeader extends RenderSliver
               color: shadow.color.withValues(alpha: shadow.color.a * strength),
             )
             .toPaint(),
+      );
+    }
+    if (_pinnedFill case (:final color, :final radius) when strength > 0.0) {
+      context.canvas.drawRSuperellipse(
+        RSuperellipse.fromRectAndRadius(
+          headerOffset & header.size,
+          Radius.circular(radius),
+        ),
+        Paint()..color = color.withValues(alpha: color.a * strength),
       );
     }
     context.paintChild(header, headerOffset);

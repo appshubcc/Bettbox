@@ -4,16 +4,19 @@ import 'dart:math' as math;
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/models/models.dart';
+import 'package:bett_box/providers/config.dart';
 import 'package:bett_box/state.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'pop_scope.dart';
 import 'scaffold.dart';
 import 'side_sheet.dart';
 import 'text.dart';
+import 'wallpaper.dart';
 
 @immutable
 class SheetProps {
@@ -210,7 +213,7 @@ Future<T?> showExtend<T>(
   };
 }
 
-class AdaptiveSheetScaffold extends StatelessWidget {
+class AdaptiveSheetScaffold extends ConsumerWidget implements WallpaperTarget {
   final SheetType type;
   final Widget body;
   final String title;
@@ -233,7 +236,13 @@ class AdaptiveSheetScaffold extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  WallpaperPage get wallpaperPage => switch (body) {
+    WallpaperTarget(:final wallpaperPage) => wallpaperPage,
+    _ => WallpaperPage.settings,
+  };
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     if (type == SheetType.bottomSheet) {
       return _ExpandableBottomSheet(
         title: title,
@@ -247,20 +256,25 @@ class AdaptiveSheetScaffold extends StatelessWidget {
     }
 
     final sideSheet = type == SheetType.sideSheet;
+    final actionStyle = type == SheetType.page
+        ? ref.watch(themeSettingProvider.select((state) => state.actionStyle))
+        : ActionStyle.plain;
     final backgroundColor = sideSheet
         ? context.colorScheme.surfaceContainerLow
         : null;
     final appBar = AppBar(
       automaticallyImplyLeading: actions.isEmpty && sideSheet ? false : true,
+      leading: genStyledLeading(context, null, actionStyle),
       backgroundColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
       surfaceTintColor: Colors.transparent,
       title: _SheetTitle(title: title, badge: badge),
-      actions: genActions(context, [
+      titleTextStyle: pageTitleStyle(context),
+      actions: genStyledActions(context, [
         if (actions.isEmpty && sideSheet) const CloseButton(),
         ...actions,
-      ]),
+      ], actionStyle),
     );
 
     final isTv = globalState.isAndroidTV;

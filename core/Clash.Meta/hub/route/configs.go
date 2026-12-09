@@ -25,10 +25,10 @@ import (
 func configRouter() http.Handler {
 	r := chi.NewRouter()
 	r.Get("/", getConfigs)
+	r.Patch("/", patchConfigs)
 	if !embedMode { // disallow update/patch configs in embed mode
 		r.Put("/", updateConfigs)
 		r.Post("/geo", updateGeoDatabases)
-		r.Patch("/", patchConfigs)
 	}
 	return r
 }
@@ -339,6 +339,18 @@ func patchConfigs(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if embedMode {
+		if general.Mode == nil {
+			render.Status(r, http.StatusForbidden)
+			render.JSON(w, r, newError("Not supported"))
+			return
+		}
+		tunnel.SetMode(*general.Mode)
+		notifyStateChanged()
+		render.NoContent(w, r)
+		return
+	}
+
 	if general.AllowLan != nil {
 		listener.SetAllowLan(*general.AllowLan)
 	}
@@ -385,6 +397,7 @@ func patchConfigs(w http.ResponseWriter, r *http.Request) {
 
 	if general.Mode != nil {
 		tunnel.SetMode(*general.Mode)
+		notifyStateChanged()
 	}
 
 	if general.FindProcessMode != nil {
@@ -450,6 +463,7 @@ func updateConfigs(w http.ResponseWriter, r *http.Request) {
 	}
 
 	executor.ApplyConfig(cfg, force)
+	notifyStateChanged()
 	render.NoContent(w, r)
 }
 

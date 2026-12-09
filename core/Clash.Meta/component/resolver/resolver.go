@@ -63,6 +63,8 @@ func LookupIPv4WithResolver(ctx context.Context, host string, r Resolver) ([]net
 		}); len(addrs) > 0 {
 			return addrs, nil
 		}
+	} else if node != nil && node.IsDomain {
+		host = node.Domain
 	}
 
 	ip, err := netip.ParseAddr(host)
@@ -114,6 +116,8 @@ func LookupIPv6WithResolver(ctx context.Context, host string, r Resolver) ([]net
 		}); len(addrs) > 0 {
 			return addrs, nil
 		}
+	} else if node != nil && node.IsDomain {
+		host = node.Domain
 	}
 
 	if ip, err := netip.ParseAddr(host); err == nil {
@@ -155,6 +159,8 @@ func ResolveIPv6(ctx context.Context, host string) (netip.Addr, error) {
 func LookupIPWithResolver(ctx context.Context, host string, r Resolver) ([]netip.Addr, error) {
 	if node, ok := DefaultHosts.Search(host, false); ok {
 		return node.IPs, nil
+	} else if node != nil && node.IsDomain {
+		host = node.Domain
 	}
 
 	if r != nil && r.Invalid() {

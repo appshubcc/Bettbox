@@ -102,12 +102,16 @@ func (bp *baseProvider) RegisterHealthCheckTask(url string, expectedStatus utils
 
 func (bp *baseProvider) setProxies(proxies []C.Proxy) {
 	bp.mutex.Lock()
-	defer bp.mutex.Unlock()
 	bp.proxies = proxies
 	bp.version += 1
 	bp.healthCheck.setProxies(proxies)
-	if bp.healthCheck.auto() {
+	autoCheck := bp.healthCheck.auto()
+	bp.mutex.Unlock()
+	if autoCheck {
 		go bp.healthCheck.check()
+	}
+	if OnProxiesUpdated != nil {
+		go OnProxiesUpdated(bp.name)
 	}
 }
 

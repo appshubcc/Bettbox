@@ -461,7 +461,8 @@ class _ConnectionProcessIconState extends State<ConnectionProcessIcon> {
   }
 }
 
-class TrackerInfoDetailView extends ConsumerWidget {
+class TrackerInfoDetailView extends ConsumerWidget
+    with WallpaperConnectionsTarget {
   final TrackerInfo trackerInfo;
   final String detailTitle;
 

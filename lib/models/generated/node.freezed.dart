@@ -298,7 +298,7 @@ as bool,
 /// @nodoc
 mixin _$ProxyNode {
 
- String get id; Map<String, dynamic> get proxy; bool get enable;@JsonKey(unknownEnumValue: NodeRole.landing) NodeRole get role; bool get managedEnable; NodeBinding get managed; Map<String, NodeBinding> get bindings; String? get warpId; String? get warpToken;
+ String get id; Map<String, dynamic> get proxy; bool get enable;@JsonKey(unknownEnumValue: NodeRole.landing) NodeRole get role; bool get managedEnable; NodeBinding get managed; Map<String, NodeBinding> get bindings; bool get autoConnect; String? get warpId; String? get warpToken;
 /// Create a copy of ProxyNode
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -312,20 +312,20 @@ $ProxyNodeCopyWith<ProxyNode> get copyWith => _$ProxyNodeCopyWithImpl<ProxyNode>
 @override
 bool operator ==(Object other) {
   final _this = this as ProxyNode;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProxyNode&&(identical(other.id, _this.id) || other.id == _this.id)&&const DeepCollectionEquality().equals(other.proxy, _this.proxy)&&(identical(other.enable, _this.enable) || other.enable == _this.enable)&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.managedEnable, _this.managedEnable) || other.managedEnable == _this.managedEnable)&&(identical(other.managed, _this.managed) || other.managed == _this.managed)&&const DeepCollectionEquality().equals(other.bindings, _this.bindings)&&(identical(other.warpId, _this.warpId) || other.warpId == _this.warpId)&&(identical(other.warpToken, _this.warpToken) || other.warpToken == _this.warpToken));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProxyNode&&(identical(other.id, _this.id) || other.id == _this.id)&&const DeepCollectionEquality().equals(other.proxy, _this.proxy)&&(identical(other.enable, _this.enable) || other.enable == _this.enable)&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.managedEnable, _this.managedEnable) || other.managedEnable == _this.managedEnable)&&(identical(other.managed, _this.managed) || other.managed == _this.managed)&&const DeepCollectionEquality().equals(other.bindings, _this.bindings)&&(identical(other.autoConnect, _this.autoConnect) || other.autoConnect == _this.autoConnect)&&(identical(other.warpId, _this.warpId) || other.warpId == _this.warpId)&&(identical(other.warpToken, _this.warpToken) || other.warpToken == _this.warpToken));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ProxyNode;
-  return Object.hash(runtimeType,_this.id,const DeepCollectionEquality().hash(_this.proxy),_this.enable,_this.role,_this.managedEnable,_this.managed,const DeepCollectionEquality().hash(_this.bindings),_this.warpId,_this.warpToken);
+  return Object.hash(runtimeType,_this.id,const DeepCollectionEquality().hash(_this.proxy),_this.enable,_this.role,_this.managedEnable,_this.managed,const DeepCollectionEquality().hash(_this.bindings),_this.autoConnect,_this.warpId,_this.warpToken);
 }
 
 @override
 String toString() {
   final _this = this as ProxyNode;
-  return 'ProxyNode(id: ${_this.id}, proxy: ${_this.proxy}, enable: ${_this.enable}, role: ${_this.role}, managedEnable: ${_this.managedEnable}, managed: ${_this.managed}, bindings: ${_this.bindings}, warpId: ${_this.warpId}, warpToken: ${_this.warpToken})';
+  return 'ProxyNode(id: ${_this.id}, proxy: ${_this.proxy}, enable: ${_this.enable}, role: ${_this.role}, managedEnable: ${_this.managedEnable}, managed: ${_this.managed}, bindings: ${_this.bindings}, autoConnect: ${_this.autoConnect}, warpId: ${_this.warpId}, warpToken: ${_this.warpToken})';
 }
 
 
@@ -336,7 +336,7 @@ abstract mixin class $ProxyNodeCopyWith<$Res>  {
   factory $ProxyNodeCopyWith(ProxyNode value, $Res Function(ProxyNode) _then) = _$ProxyNodeCopyWithImpl;
 @useResult
 $Res call({
- String id, Map<String, dynamic> proxy, bool enable,@JsonKey(unknownEnumValue: NodeRole.landing) NodeRole role, bool managedEnable, NodeBinding managed, Map<String, NodeBinding> bindings, String? warpId, String? warpToken
+ String id, Map<String, dynamic> proxy, bool enable,@JsonKey(unknownEnumValue: NodeRole.landing) NodeRole role, bool managedEnable, NodeBinding managed, Map<String, NodeBinding> bindings, bool autoConnect, String? warpId, String? warpToken
 });
 
 
@@ -353,7 +353,7 @@ class _$ProxyNodeCopyWithImpl<$Res>
 
 /// Create a copy of ProxyNode
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? proxy = null,Object? enable = null,Object? role = null,Object? managedEnable = null,Object? managed = null,Object? bindings = null,Object? warpId = freezed,Object? warpToken = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? proxy = null,Object? enable = null,Object? role = null,Object? managedEnable = null,Object? managed = null,Object? bindings = null,Object? autoConnect = null,Object? warpId = freezed,Object? warpToken = freezed,}) {
   return _then(ProxyNode(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,proxy: null == proxy ? _self.proxy : proxy // ignore: cast_nullable_to_non_nullable
@@ -362,7 +362,8 @@ as bool,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_n
 as NodeRole,managedEnable: null == managedEnable ? _self.managedEnable : managedEnable // ignore: cast_nullable_to_non_nullable
 as bool,managed: null == managed ? _self.managed : managed // ignore: cast_nullable_to_non_nullable
 as NodeBinding,bindings: null == bindings ? _self.bindings : bindings // ignore: cast_nullable_to_non_nullable
-as Map<String, NodeBinding>,warpId: freezed == warpId ? _self.warpId : warpId // ignore: cast_nullable_to_non_nullable
+as Map<String, NodeBinding>,autoConnect: null == autoConnect ? _self.autoConnect : autoConnect // ignore: cast_nullable_to_non_nullable
+as bool,warpId: freezed == warpId ? _self.warpId : warpId // ignore: cast_nullable_to_non_nullable
 as String?,warpToken: freezed == warpToken ? _self.warpToken : warpToken // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
@@ -458,10 +459,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  Map<String, dynamic> proxy,  bool enable, @JsonKey(unknownEnumValue: NodeRole.landing)  NodeRole role,  bool managedEnable,  NodeBinding managed,  Map<String, NodeBinding> bindings,  String? warpId,  String? warpToken)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  Map<String, dynamic> proxy,  bool enable, @JsonKey(unknownEnumValue: NodeRole.landing)  NodeRole role,  bool managedEnable,  NodeBinding managed,  Map<String, NodeBinding> bindings,  bool autoConnect,  String? warpId,  String? warpToken)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ProxyNode() when $default != null:
-return $default(_that.id,_that.proxy,_that.enable,_that.role,_that.managedEnable,_that.managed,_that.bindings,_that.warpId,_that.warpToken);case _:
+return $default(_that.id,_that.proxy,_that.enable,_that.role,_that.managedEnable,_that.managed,_that.bindings,_that.autoConnect,_that.warpId,_that.warpToken);case _:
   return orElse();
 
 }
@@ -479,10 +480,10 @@ return $default(_that.id,_that.proxy,_that.enable,_that.role,_that.managedEnable
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  Map<String, dynamic> proxy,  bool enable, @JsonKey(unknownEnumValue: NodeRole.landing)  NodeRole role,  bool managedEnable,  NodeBinding managed,  Map<String, NodeBinding> bindings,  String? warpId,  String? warpToken)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  Map<String, dynamic> proxy,  bool enable, @JsonKey(unknownEnumValue: NodeRole.landing)  NodeRole role,  bool managedEnable,  NodeBinding managed,  Map<String, NodeBinding> bindings,  bool autoConnect,  String? warpId,  String? warpToken)  $default,) {final _that = this;
 switch (_that) {
 case _ProxyNode():
-return $default(_that.id,_that.proxy,_that.enable,_that.role,_that.managedEnable,_that.managed,_that.bindings,_that.warpId,_that.warpToken);case _:
+return $default(_that.id,_that.proxy,_that.enable,_that.role,_that.managedEnable,_that.managed,_that.bindings,_that.autoConnect,_that.warpId,_that.warpToken);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -499,10 +500,10 @@ return $default(_that.id,_that.proxy,_that.enable,_that.role,_that.managedEnable
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  Map<String, dynamic> proxy,  bool enable, @JsonKey(unknownEnumValue: NodeRole.landing)  NodeRole role,  bool managedEnable,  NodeBinding managed,  Map<String, NodeBinding> bindings,  String? warpId,  String? warpToken)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  Map<String, dynamic> proxy,  bool enable, @JsonKey(unknownEnumValue: NodeRole.landing)  NodeRole role,  bool managedEnable,  NodeBinding managed,  Map<String, NodeBinding> bindings,  bool autoConnect,  String? warpId,  String? warpToken)?  $default,) {final _that = this;
 switch (_that) {
 case _ProxyNode() when $default != null:
-return $default(_that.id,_that.proxy,_that.enable,_that.role,_that.managedEnable,_that.managed,_that.bindings,_that.warpId,_that.warpToken);case _:
+return $default(_that.id,_that.proxy,_that.enable,_that.role,_that.managedEnable,_that.managed,_that.bindings,_that.autoConnect,_that.warpId,_that.warpToken);case _:
   return null;
 
 }
@@ -514,7 +515,7 @@ return $default(_that.id,_that.proxy,_that.enable,_that.role,_that.managedEnable
 @JsonSerializable()
 
 class _ProxyNode implements ProxyNode {
-  const _ProxyNode({required this.id, required  Map<String, dynamic> proxy, this.enable = true, @JsonKey(unknownEnumValue: NodeRole.landing) this.role = NodeRole.landing, this.managedEnable = true, this.managed = const NodeBinding(all: true),  Map<String, NodeBinding> bindings = const {}, this.warpId, this.warpToken}): _proxy = proxy,_bindings = bindings;
+  const _ProxyNode({required this.id, required  Map<String, dynamic> proxy, this.enable = true, @JsonKey(unknownEnumValue: NodeRole.landing) this.role = NodeRole.landing, this.managedEnable = true, this.managed = const NodeBinding(all: true),  Map<String, NodeBinding> bindings = const {}, this.autoConnect = false, this.warpId, this.warpToken}): _proxy = proxy,_bindings = bindings;
   factory _ProxyNode.fromJson(Map<String, dynamic> json) => _$ProxyNodeFromJson(json);
 
 @override final  String id;
@@ -536,6 +537,7 @@ class _ProxyNode implements ProxyNode {
   return EqualUnmodifiableMapView(_bindings);
 }
 
+@override@JsonKey() final  bool autoConnect;
 @override final  String? warpId;
 @override final  String? warpToken;
 
@@ -552,18 +554,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProxyNode&&(identical(other.id, id) || other.id == id)&&const DeepCollectionEquality().equals(other.proxy, _proxy)&&(identical(other.enable, enable) || other.enable == enable)&&(identical(other.role, role) || other.role == role)&&(identical(other.managedEnable, managedEnable) || other.managedEnable == managedEnable)&&(identical(other.managed, managed) || other.managed == managed)&&const DeepCollectionEquality().equals(other.bindings, _bindings)&&(identical(other.warpId, warpId) || other.warpId == warpId)&&(identical(other.warpToken, warpToken) || other.warpToken == warpToken));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProxyNode&&(identical(other.id, id) || other.id == id)&&const DeepCollectionEquality().equals(other.proxy, _proxy)&&(identical(other.enable, enable) || other.enable == enable)&&(identical(other.role, role) || other.role == role)&&(identical(other.managedEnable, managedEnable) || other.managedEnable == managedEnable)&&(identical(other.managed, managed) || other.managed == managed)&&const DeepCollectionEquality().equals(other.bindings, _bindings)&&(identical(other.autoConnect, autoConnect) || other.autoConnect == autoConnect)&&(identical(other.warpId, warpId) || other.warpId == warpId)&&(identical(other.warpToken, warpToken) || other.warpToken == warpToken));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,const DeepCollectionEquality().hash(_proxy),enable,role,managedEnable,managed,const DeepCollectionEquality().hash(_bindings),warpId,warpToken);
+    return Object.hash(runtimeType,id,const DeepCollectionEquality().hash(_proxy),enable,role,managedEnable,managed,const DeepCollectionEquality().hash(_bindings),autoConnect,warpId,warpToken);
 }
 
 @override
 String toString() {
-    return 'ProxyNode(id: $id, proxy: $proxy, enable: $enable, role: $role, managedEnable: $managedEnable, managed: $managed, bindings: $bindings, warpId: $warpId, warpToken: $warpToken)';
+    return 'ProxyNode(id: $id, proxy: $proxy, enable: $enable, role: $role, managedEnable: $managedEnable, managed: $managed, bindings: $bindings, autoConnect: $autoConnect, warpId: $warpId, warpToken: $warpToken)';
 }
 
 
@@ -574,7 +576,7 @@ abstract mixin class _$ProxyNodeCopyWith<$Res> implements $ProxyNodeCopyWith<$Re
   factory _$ProxyNodeCopyWith(_ProxyNode value, $Res Function(_ProxyNode) _then) = __$ProxyNodeCopyWithImpl;
 @override @useResult
 $Res call({
- String id, Map<String, dynamic> proxy, bool enable,@JsonKey(unknownEnumValue: NodeRole.landing) NodeRole role, bool managedEnable, NodeBinding managed, Map<String, NodeBinding> bindings, String? warpId, String? warpToken
+ String id, Map<String, dynamic> proxy, bool enable,@JsonKey(unknownEnumValue: NodeRole.landing) NodeRole role, bool managedEnable, NodeBinding managed, Map<String, NodeBinding> bindings, bool autoConnect, String? warpId, String? warpToken
 });
 
 
@@ -591,7 +593,7 @@ class __$ProxyNodeCopyWithImpl<$Res>
 
 /// Create a copy of ProxyNode
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? proxy = null,Object? enable = null,Object? role = null,Object? managedEnable = null,Object? managed = null,Object? bindings = null,Object? warpId = freezed,Object? warpToken = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? proxy = null,Object? enable = null,Object? role = null,Object? managedEnable = null,Object? managed = null,Object? bindings = null,Object? autoConnect = null,Object? warpId = freezed,Object? warpToken = freezed,}) {
   return _then(_ProxyNode(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,proxy: null == proxy ? _self._proxy : proxy // ignore: cast_nullable_to_non_nullable
@@ -600,7 +602,8 @@ as bool,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_n
 as NodeRole,managedEnable: null == managedEnable ? _self.managedEnable : managedEnable // ignore: cast_nullable_to_non_nullable
 as bool,managed: null == managed ? _self.managed : managed // ignore: cast_nullable_to_non_nullable
 as NodeBinding,bindings: null == bindings ? _self._bindings : bindings // ignore: cast_nullable_to_non_nullable
-as Map<String, NodeBinding>,warpId: freezed == warpId ? _self.warpId : warpId // ignore: cast_nullable_to_non_nullable
+as Map<String, NodeBinding>,autoConnect: null == autoConnect ? _self.autoConnect : autoConnect // ignore: cast_nullable_to_non_nullable
+as bool,warpId: freezed == warpId ? _self.warpId : warpId // ignore: cast_nullable_to_non_nullable
 as String?,warpToken: freezed == warpToken ? _self.warpToken : warpToken // ignore: cast_nullable_to_non_nullable
 as String?,
   ));

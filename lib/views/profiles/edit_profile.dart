@@ -14,7 +14,7 @@ import 'package:bett_box/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
-class EditProfileView extends StatefulWidget {
+class EditProfileView extends StatefulWidget with WallpaperProfilesTarget {
   final Profile profile;
   final BuildContext context;
   final bool isNew;

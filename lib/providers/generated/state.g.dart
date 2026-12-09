@@ -48,7 +48,7 @@ final class ConfigStateProvider
   }
 }
 
-String _$configStateHash() => r'51588e13e097449bf0b71481e42ce5f0aaf286b9';
+String _$configStateHash() => r'8e35641ccc0affc46210f2c07c9849ee19233217';
 
 @ProviderFor(currentGroupsState)
 final currentGroupsStateProvider = CurrentGroupsStateProvider._();
@@ -2672,6 +2672,7 @@ final class NeedSetupProvider
             String e,
             String f,
             String g,
+            String h,
           }),
           ({
             String? a,
@@ -2681,6 +2682,7 @@ final class NeedSetupProvider
             String e,
             String f,
             String g,
+            String h,
           }),
           ({
             String? a,
@@ -2690,6 +2692,7 @@ final class NeedSetupProvider
             String e,
             String f,
             String g,
+            String h,
           })
         >
     with
@@ -2702,6 +2705,7 @@ final class NeedSetupProvider
             String e,
             String f,
             String g,
+            String h,
           })
         > {
   NeedSetupProvider._()
@@ -2721,19 +2725,46 @@ final class NeedSetupProvider
   @$internal
   @override
   $ProviderElement<
-    ({String? a, String? b, String? c, bool d, String e, String f, String g})
+    ({
+      String? a,
+      String? b,
+      String? c,
+      bool d,
+      String e,
+      String f,
+      String g,
+      String h,
+    })
   >
   $createElement($ProviderPointer pointer) => $ProviderElement(pointer);
 
   @override
-  ({String? a, String? b, String? c, bool d, String e, String f, String g})
+  ({
+    String? a,
+    String? b,
+    String? c,
+    bool d,
+    String e,
+    String f,
+    String g,
+    String h,
+  })
   create(Ref ref) {
     return needSetup(ref);
   }
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(
-    ({String? a, String? b, String? c, bool d, String e, String f, String g})
+    ({
+      String? a,
+      String? b,
+      String? c,
+      bool d,
+      String e,
+      String f,
+      String g,
+      String h,
+    })
     value,
   ) {
     return $ProviderOverride(
@@ -2748,13 +2779,14 @@ final class NeedSetupProvider
               String e,
               String f,
               String g,
+              String h,
             })
           >(value),
     );
   }
 }
 
-String _$needSetupHash() => r'9e1c34e3837b27e26404e1e818b036bd510447d0';
+String _$needSetupHash() => r'12b33e05c532489bf2b03459dbec4d1825de61a0';
 
 @ProviderFor(currentBrightness)
 final currentBrightnessProvider = CurrentBrightnessProvider._();

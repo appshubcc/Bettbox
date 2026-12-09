@@ -31,6 +31,7 @@ abstract class ProxyNode with _$ProxyNode {
     @Default(true) bool managedEnable,
     @Default(NodeBinding(all: true)) NodeBinding managed,
     @Default({}) Map<String, NodeBinding> bindings,
+    @Default(false) bool autoConnect,
     String? warpId,
     String? warpToken,
   }) = _ProxyNode;
@@ -102,6 +103,7 @@ extension ProxyNodeExt on ProxyNode {
     final all = managed && binding.all;
     return {
       if (isOverlay) 'id': id,
+      if (isOverlay && autoConnect) 'auto-connect': true,
       'proxy': this.proxy,
       'dialer': isLanding ? binding.front ?? '' : '',
       'groups': all

@@ -70,8 +70,21 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
       weight: 75,
     ),
   ]);
+  static const _searchLimit = 12;
+
   String? _expandingId;
+  String _query = '';
+  final _scrollController = ScrollController();
   bool get _showNodes => ref.read(profilesSlideProvider).showNodes;
+
+  void _handleSearch(String value) {
+    if (_query == value) return;
+    setState(() => _query = value);
+  }
+
+  void _handleSearchProfiles(String value) => _handleSearch(value);
+
+  void _handleSearchNodes(String value) => _handleSearch(value);
 
   void _handleSlideChanged(int index) {
     final showNodes = index == 1;
@@ -119,6 +132,7 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
   void dispose() {
     _expandController.dispose();
     _flashController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -375,18 +389,21 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
 
   Widget _buildFAB() {
     final isMobileView = ref.watch(isMobileViewProvider);
+    final label = _showNodes
+        ? appLocalizations.addNode
+        : appLocalizations.addProfile;
     return Padding(
       padding: EdgeInsets.only(
         bottom: isMobileView
             ? getFloatingBottomBarFABReserveHeight(context)
             : 0,
       ),
-      child: FloatingActionButton.extended(
-        heroTag: null,
-        onPressed: _showNodes ? _handleShowAddNode : _handleShowAddExtendPage,
-        icon: const AppIcon(Icons.add),
-        label: Text(
-          _showNodes ? appLocalizations.addNode : appLocalizations.addProfile,
+      child: WallpaperFab(
+        child: FloatingActionButton.extended(
+          heroTag: null,
+          onPressed: _showNodes ? _handleShowAddNode : _handleShowAddExtendPage,
+          icon: const AppIcon(Icons.add),
+          label: Text(label),
         ),
       ),
     );
@@ -399,25 +416,57 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
     final nodesEmpty = ref.watch(
       nodesProvider.select((nodes) => nodes.isEmpty),
     );
+    final searchable = showNodes
+        ? ref.watch(
+            nodesProvider.select((nodes) => nodes.length > _searchLimit),
+          )
+        : ref.watch(
+            profilesProvider.select(
+              (profiles) => profiles.length > _searchLimit,
+            ),
+          );
     ref.listen(profilesSlideProvider, (prev, next) {
-      if (prev?.showNodes == next.showNodes || !next.animate) return;
+      if (prev?.showNodes == next.showNodes) return;
+      _handleSearch('');
+      if (!next.animate) return;
       _flashController.forward(from: 0);
+    });
+    ref.listen(
+      profilesProvider.select((profiles) => profiles.length > _searchLimit),
+      (_, next) {
+        if (!next && !_showNodes) _handleSearch('');
+      },
+    );
+    ref.listen(nodesProvider.select((nodes) => nodes.length > _searchLimit), (
+      _,
+      next,
+    ) {
+      if (!next && _showNodes) _handleSearch('');
     });
     return CommonScaffold(
       title: showNodes ? appLocalizations.node : appLocalizations.profiles,
       floatingActionButton: _buildFAB(),
+      searchState: searchable
+          ? AppBarSearchState(
+              onSearch: showNodes ? _handleSearchNodes : _handleSearchProfiles,
+            )
+          : null,
       actions: _buildActions(),
       body: SlidePages(
         index: showNodes ? 1 : 0,
         animate: animate,
         scrollable: !(system.isAndroid && nodesEmpty && !showNodes),
         onChanged: _handleSlideChanged,
-        children: [_buildProfiles(), const NodesBody()],
+        children: [
+          _buildProfiles(showNodes ? '' : _query),
+          if (showNodes) NodesBody(query: _query) else const NodesBody(),
+        ],
       ),
     );
   }
 
-  Widget _buildProfiles() {
+  Widget _buildProfiles(String query) {
+    final keyword = query.toLowerCase();
     return ActiveConsumer(
       builder: (_, ref) {
         final profilesSelectorState = ref.watch(profilesSelectorStateProvider);
@@ -429,21 +478,43 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
             icon: Icons.description_outlined,
           );
         }
-        final folded = profiles.collapsedMemberIds;
-        final topLevel = profiles
-            .where((profile) => !folded.contains(profile.id))
-            .length;
+        final matches = keyword.isEmpty
+            ? null
+            : [
+                for (final profile in profiles)
+                  if ((profile.label ?? profile.id).toLowerCase().contains(
+                    keyword,
+                  ))
+                    profile,
+              ];
+        if (matches != null && matches.isEmpty) {
+          return NullStatus(label: appLocalizations.noData, icon: Icons.search);
+        }
+        final folded = matches == null
+            ? profiles.collapsedMemberIds
+            : const <String>{};
+        final topLevel =
+            matches?.length ??
+            profiles.where((profile) => !folded.contains(profile.id)).length;
         final columns = system.isAndroid
             ? 1
             : topLevel < profilesSelectorState.columns
             ? topLevel
             : profilesSelectorState.columns;
-        final items = _buildGridItems(
-          profiles,
-          profilesSelectorState.currentProfileId,
-          columns,
-          folded,
-        );
+        final currentProfileId = profilesSelectorState.currentProfileId;
+        final items = matches == null
+            ? _buildGridItems(profiles, currentProfileId, columns, folded)
+            : [
+                for (final profile in matches)
+                  GridItem(
+                    key: ValueKey(profile.id),
+                    child: _buildProfileItem(
+                      profile,
+                      profiles,
+                      currentProfileId,
+                    ),
+                  ),
+              ];
         return ScrollEdgeRise(
           builder: (context, rise) {
             final padding = EdgeInsets.only(
@@ -456,30 +527,40 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
                       ? getFloatingBottomBarReserveHeight(context)
                       : 0),
             );
-            return Align(
-              alignment: Alignment.topCenter,
-              child: columns == 1
-                  ? ListView.separated(
-                      key: profilesStoreKey,
-                      padding: padding,
-                      itemCount: items.length,
-                      itemBuilder: (_, index) => KeyedSubtree(
-                        key: items[index].key,
-                        child: items[index].child,
-                      ),
-                      separatorBuilder: (_, _) => const SizedBox(height: 14),
-                    )
-                  : SingleChildScrollView(
-                      key: profilesStoreKey,
-                      padding: padding,
-                      child: Grid(
-                        rowAligned: true,
-                        mainAxisSpacing: 14,
-                        crossAxisSpacing: 14,
-                        crossAxisCount: columns,
-                        children: items,
-                      ),
-                    ),
+            return CommonScrollBar(
+              controller: _scrollController,
+              child: ScrollConfiguration(
+                behavior: ScrollConfiguration.of(context)
+                    .copyWith(scrollbars: false),
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: columns == 1
+                      ? ListView.separated(
+                          key: profilesStoreKey,
+                          controller: _scrollController,
+                          padding: padding,
+                          itemCount: items.length,
+                          itemBuilder: (_, index) => KeyedSubtree(
+                            key: items[index].key,
+                            child: items[index].child,
+                          ),
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: 14),
+                        )
+                      : SingleChildScrollView(
+                          key: profilesStoreKey,
+                          controller: _scrollController,
+                          padding: padding,
+                          child: Grid(
+                            rowAligned: true,
+                            mainAxisSpacing: 14,
+                            crossAxisSpacing: 14,
+                            crossAxisCount: columns,
+                            children: items,
+                          ),
+                        ),
+                ),
+              ),
             );
           },
         );

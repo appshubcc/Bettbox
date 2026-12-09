@@ -32,7 +32,7 @@ String _modeLabel(_DnsMode mode) => switch (mode) {
   _DnsMode.custom => appLocalizations.custom,
 };
 
-class DnsQueryPage extends ConsumerStatefulWidget {
+class DnsQueryPage extends ConsumerStatefulWidget with WallpaperToolsTarget {
   final String? initialDomain;
 
   const DnsQueryPage({super.key, this.initialDomain});

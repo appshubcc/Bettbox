@@ -34,13 +34,15 @@ type AccessControl struct {
 }
 
 type AndroidVpnRawOptions struct {
-	Enable        bool           `json:"enable"`
-	AccessControl *AccessControl `json:"accessControl"`
-	AllowBypass   bool           `json:"allowBypass"`
-	SystemProxy   bool           `json:"systemProxy"`
-	RouteMode     string         `json:"routeMode"`
-	DozeSuspend   bool           `json:"dozeSuspend"`
-	QuickResponse bool           `json:"quickResponse"`
+	Enable                  bool           `json:"enable"`
+	AccessControl           *AccessControl `json:"accessControl"`
+	AllowBypass             bool           `json:"allowBypass"`
+	SystemProxy             bool           `json:"systemProxy"`
+	RouteMode               string         `json:"routeMode"`
+	DozeSuspend             bool           `json:"dozeSuspend"`
+	QuickResponse           bool           `json:"quickResponse"`
+	DisableQuic             bool           `json:"disableQuic"`
+	DisableQuicBypassDirect bool           `json:"disableQuicBypassDirect"`
 }
 
 type TrafficStatsOptions struct {

@@ -167,7 +167,7 @@ String iperfReport(IperfState state) {
 
 enum _IperfMode { server, client }
 
-class IperfPage extends ConsumerStatefulWidget {
+class IperfPage extends ConsumerStatefulWidget with WallpaperToolsTarget {
   const IperfPage({super.key});
 
   @override
@@ -1270,24 +1270,16 @@ class _LiveCard extends StatelessWidget {
             ],
             if (showChart) ...[
               const SizedBox(height: 14),
-              ThroughputChart(download: download, upload: upload, height: 120),
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  if (state.hasDownload)
-                    ChartLegend(
-                      color: colorScheme.primary,
-                      label: iperfFlowLabel(state.role, upload: false),
-                    ),
-                  if (state.hasDownload && state.hasUpload)
-                    const SizedBox(width: 12),
-                  if (state.hasUpload)
-                    ChartLegend(
-                      color: colorScheme.tertiary,
-                      label: iperfFlowLabel(state.role, upload: true),
-                    ),
-                ],
+              ThroughputChart(
+                download: download,
+                upload: upload,
+                downloadLabel: iperfFlowLabel(state.role, upload: false),
+                uploadLabel: iperfFlowLabel(state.role, upload: true),
+                showDownload: state.hasDownload,
+                showUpload: state.hasUpload,
+                downloadActive: active && state.hasDownload,
+                uploadActive: active && state.hasUpload,
+                laneHeight: state.hasDownload && state.hasUpload ? 62 : 96,
               ),
             ],
           ],

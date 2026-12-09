@@ -1,6 +1,7 @@
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/widgets/fade_box.dart';
+import 'package:bett_box/widgets/wallpaper.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'text.dart';
@@ -154,6 +155,9 @@ class CommonCard extends StatelessWidget {
         strokeAlign: BorderSide.strokeAlignInside,
       );
     }
+    if (!isSelected && WallpaperScope.translucencyOf(context) != null) {
+      return WallpaperScope.borderSideOf(colorScheme);
+    }
     if (elevated && !isSelected && !subtle) return BorderSide.none;
     final isLight = colorScheme.brightness == Brightness.light;
     final alpha = isSelected
@@ -169,25 +173,22 @@ class CommonCard extends StatelessWidget {
     );
   }
 
-  Color? getBackgroundColor(BuildContext context, Set<WidgetState> states) {
+  Color getBackgroundColor(BuildContext context, Set<WidgetState> states) {
     final colorScheme = context.colorScheme;
-    final isLight = colorScheme.brightness == Brightness.light;
     final base = isSelected
         ? (type == CommonCardType.filled
               ? colorScheme.secondaryContainer.opacity80
               : colorScheme.secondaryContainer)
-        : (isLight
-              ? Color.lerp(
-                  colorScheme.surface,
-                  colorScheme.surfaceContainerLowest,
-                  0.5,
-                )
-              : colorScheme.surfaceContainerHigh);
+        : colorScheme.cardColor;
     final tint = states.contains(WidgetState.pressed)
         ? 0.07
         : (states.contains(WidgetState.hovered) ? 0.03 : 0.0);
-    if (base == null || tint == 0) return base;
-    return Color.alphaBlend(colorScheme.primary.withValues(alpha: tint), base);
+    final color = tint == 0
+        ? base
+        : Color.alphaBlend(colorScheme.primary.withValues(alpha: tint), base);
+    final opacity = WallpaperScope.translucencyOf(context);
+    if (opacity == null) return color;
+    return color.withValues(alpha: opacity);
   }
 
   @override
@@ -247,7 +248,9 @@ class CommonCard extends StatelessWidget {
         child: childWidget,
       );
 
-      final hasShadows = elevated || subtle;
+      final hasShadows =
+          (elevated || subtle) &&
+          WallpaperScope.translucencyOf(context) == null;
       if (hasShadows) {
         final shadows = subtle
             ? (isLight ? _lightSubtleShadows : _darkSubtleShadows)

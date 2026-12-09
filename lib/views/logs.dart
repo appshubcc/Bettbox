@@ -238,8 +238,11 @@ class _LogScrollController extends ScrollController {
   }
 }
 
-class LogsView extends ConsumerStatefulWidget {
+class LogsView extends ConsumerStatefulWidget implements WallpaperTarget {
   const LogsView({super.key});
+
+  @override
+  WallpaperPage get wallpaperPage => WallpaperPage.logs;
 
   @override
   ConsumerState<LogsView> createState() => _LogsViewState();

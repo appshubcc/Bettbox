@@ -190,9 +190,9 @@ func mergeProfileConfigs(inputs []mergeInput) (map[string]any, MergeReport) {
 			}
 			if !isGeneratedProxy(proxy) {
 				report.Proxies++
+				proxyNames[stringValue(proxy["name"])] = true
 			}
 			proxies = append(proxies, proxy)
-			proxyNames[stringValue(proxy["name"])] = true
 		}
 
 		var order []string
@@ -669,12 +669,16 @@ func mergeReferences(current any, incoming []any, proxyNames map[string]bool) []
 			names = append(names, name)
 		}
 	}
+	nodeStart := slices.IndexFunc(names, func(name string) bool { return proxyNames[name] })
 	next := make([]int, len(incoming)+1)
 	next[len(incoming)] = len(names)
 	for index := len(incoming) - 1; index >= 0; index-- {
 		next[index] = next[index+1]
-		if position, ok := positions[fmt.Sprint(incoming[index])]; ok {
+		name := fmt.Sprint(incoming[index])
+		if position, ok := positions[name]; ok {
 			next[index] = position
+		} else if proxyNames[name] && nodeStart >= 0 {
+			next[index] = nodeStart
 		}
 	}
 	slots := map[int][]string{}
@@ -694,9 +698,7 @@ func mergeReferences(current any, incoming []any, proxyNames map[string]bool) []
 			slot = next[index]
 		}
 		if proxyNames[name] {
-			for slot < len(names) && proxyNames[names[slot]] {
-				slot++
-			}
+			slot = nodeSlot(names, slot, proxyNames)
 		}
 		slots[slot] = append(slots[slot], name)
 	}
@@ -710,6 +712,27 @@ func mergeReferences(current any, incoming []any, proxyNames map[string]bool) []
 		}
 	}
 	return result
+}
+
+func nodeSlot(names []string, slot int, proxyNames map[string]bool) int {
+	start := slot
+	if slot == 0 || !proxyNames[names[slot-1]] {
+		for start < len(names) && !proxyNames[names[start]] {
+			start++
+		}
+	}
+	if start == len(names) {
+		for index := slot - 1; index >= 0; index-- {
+			if proxyNames[names[index]] {
+				return index + 1
+			}
+		}
+		return slot
+	}
+	for start < len(names) && proxyNames[names[start]] {
+		start++
+	}
+	return start
 }
 
 func proxyFingerprint(proxy map[string]any) string {

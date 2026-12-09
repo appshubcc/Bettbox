@@ -1158,11 +1158,15 @@ needSetup(Ref ref) {
   final hosts = jsonEncode(
     ref.watch(patchClashConfigProvider.select((state) => state.hosts)),
   );
+  final overrideDns =
+      !managed &&
+      !ref.watch(currentProfileScriptActiveProvider) &&
+      ref.watch(overrideDnsProvider);
   final dns = managed
       ? ''
       : jsonEncode([
-          ref.watch(overrideDnsProvider),
-          ref.watch(nodeDnsProvider),
+          overrideDns,
+          overrideDns && ref.watch(nodeDnsProvider),
           ref.watch(patchClashConfigProvider.select((state) => state.dns)),
         ]);
   return (

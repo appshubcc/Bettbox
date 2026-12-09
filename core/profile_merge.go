@@ -660,55 +660,123 @@ func remapReferences(value any, rename map[string]string) []any {
 
 func mergeReferences(current any, incoming []any, proxyNames map[string]bool) []any {
 	existing, _ := current.([]any)
-	names := make([]string, 0, len(existing))
-	positions := make(map[string]int, len(existing))
+	incomingList := incoming
+
+	var existingGroups []any
+	var incomingGroups []any
+	var existingNodes []any
+	var incomingNodes []any
+
 	for _, item := range existing {
 		name := fmt.Sprint(item)
-		if _, ok := positions[name]; !ok {
-			positions[name] = len(names)
-			names = append(names, name)
+		if proxyNames[name] {
+			existingNodes = append(existingNodes, item)
+		} else {
+			existingGroups = append(existingGroups, item)
 		}
 	}
+
+	for _, item := range incomingList {
+		name := fmt.Sprint(item)
+		if proxyNames[name] {
+			incomingNodes = append(incomingNodes, item)
+		} else {
+			incomingGroups = append(incomingGroups, item)
+		}
+	}
+
+	// 策略组引用使用原有的顺序合并算法。
+	// 由于这里传入 nil，不会再把节点当作插入锚点。
+	groups := mergeOrderedReferences(existingGroups, incomingGroups)
+
+	// 真实节点永远排在所有策略组引用之后。
+	nodes := mergeUniqueReferences(existingNodes, incomingNodes)
+
+	result := make([]any, 0, len(groups)+len(nodes))
+	result = append(result, groups...)
+	result = append(result, nodes...)
+	return result
+}
+
+func mergeOrderedReferences(current []any, incoming []any) []any {
+	names := make([]string, 0, len(current))
+	positions := make(map[string]int, len(current))
+
+	for _, item := range current {
+		name := fmt.Sprint(item)
+		if _, exists := positions[name]; exists {
+			continue
+		}
+
+		positions[name] = len(names)
+		names = append(names, name)
+	}
+
 	next := make([]int, len(incoming)+1)
 	next[len(incoming)] = len(names)
+
 	for index := len(incoming) - 1; index >= 0; index-- {
 		next[index] = next[index+1]
-		if position, ok := positions[fmt.Sprint(incoming[index])]; ok {
+
+		if position, exists := positions[fmt.Sprint(incoming[index])]; exists {
 			next[index] = position
 		}
 	}
+
 	slots := map[int][]string{}
 	added := map[string]bool{}
 	slot := -1
+
 	for index, item := range incoming {
 		name := fmt.Sprint(item)
-		if position, ok := positions[name]; ok {
+
+		if position, exists := positions[name]; exists {
 			slot = position + 1
 			continue
 		}
+
 		if added[name] {
 			continue
 		}
+
 		added[name] = true
+
 		if slot < 0 {
 			slot = next[index]
 		}
-		if proxyNames[name] {
-			for slot < len(names) && proxyNames[names[slot]] {
-				slot++
-			}
-		}
+
 		slots[slot] = append(slots[slot], name)
 	}
+
 	result := make([]any, 0, len(names)+len(added))
+
 	for index := 0; index <= len(names); index++ {
 		for _, name := range slots[index] {
 			result = append(result, name)
 		}
+
 		if index < len(names) {
 			result = append(result, names[index])
 		}
 	}
+
+	return result
+}
+
+func mergeUniqueReferences(current []any, incoming []any) []any {
+	result := make([]any, 0, len(current)+len(incoming))
+	seen := make(map[string]bool, len(current)+len(incoming))
+
+	for _, item := range append(current, incoming...) {
+		name := fmt.Sprint(item)
+		if seen[name] {
+			continue
+		}
+
+		seen[name] = true
+		result = append(result, name)
+	}
+
 	return result
 }
 

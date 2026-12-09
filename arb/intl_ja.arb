@@ -1457,6 +1457,8 @@
   "overlayRoutingTip": "このネットワーク内のデバイスにアクセスするには、そのアドレスをこのノードへ送るルールを追加してください",
   "overlayUnloaded": "未読み込み、保存して注入すると有効になります",
   "overlayIdle": "未起動、初回使用時に自動接続",
+  "overlayAutoConnect": "起動後すぐに接続",
+  "overlayAutoConnectDesc": "プロキシの起動時や設定の再読み込み後にすぐネットワークへ参加",
   "overlayStarting": "接続中",
   "overlayConnected": "接続済み",
   "overlayNeedsLogin": "ログインが必要",

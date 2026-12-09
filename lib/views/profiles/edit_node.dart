@@ -216,6 +216,7 @@ class EditNodeViewState extends ConsumerState<EditNodeView> {
       widget.node ?? const ProxyNode(id: '', proxy: {});
   late NodeRole _role = _initial.role;
   late bool _managedEnable = _initial.managedEnable;
+  late bool _autoConnect = _initial.autoConnect;
   late NodeBinding _managed = _initial.managed;
   late NodeBinding? _binding;
   bool _managedExpanded = false;
@@ -372,6 +373,7 @@ class EditNodeViewState extends ConsumerState<EditNodeView> {
         managedEnable: _managedEnable,
         managed: _managed,
         bindings: bindings,
+        autoConnect: _autoConnect,
       );
       if (saved) {
         notifier.setNode(updated);
@@ -591,6 +593,17 @@ class EditNodeViewState extends ConsumerState<EditNodeView> {
             trailing: const AppIcon(Icons.edit_outlined),
             onTap: () => _handleEdit(node),
           ),
+          if (node.isOverlay && node.isSupported) ...[
+            _buildDivider(),
+            ListItem.switchItem(
+              title: Text(appLocalizations.overlayAutoConnect),
+              subtitle: Text(appLocalizations.overlayAutoConnectDesc),
+              delegate: SwitchDelegate(
+                value: _autoConnect,
+                onChanged: (value) => setState(() => _autoConnect = value),
+              ),
+            ),
+          ],
           if (!node.isOverlay) ...[
             _buildDivider(),
             ListItem(
@@ -699,8 +712,7 @@ class EditNodeViewState extends ConsumerState<EditNodeView> {
                   landing: landing,
                   groups: [
                     for (final group in groups)
-                      if (group.name != GroupName.GLOBAL.name)
-                        group.name,
+                      if (group.name != GroupName.GLOBAL.name) group.name,
                   ],
                   onPickFront: _handlePickFront,
                   onChanged: (value) => setState(() => _binding = value),

@@ -41,6 +41,7 @@ _ProxyNode _$ProxyNodeFromJson(Map<String, dynamic> json) => _ProxyNode(
         (k, e) => MapEntry(k, NodeBinding.fromJson(e as Map<String, dynamic>)),
       ) ??
       const {},
+  autoConnect: json['autoConnect'] as bool? ?? false,
   warpId: json['warpId'] as String?,
   warpToken: json['warpToken'] as String?,
 );
@@ -54,6 +55,7 @@ Map<String, dynamic> _$ProxyNodeToJson(_ProxyNode instance) =>
       'managedEnable': instance.managedEnable,
       'managed': instance.managed,
       'bindings': instance.bindings,
+      'autoConnect': instance.autoConnect,
       'warpId': instance.warpId,
       'warpToken': instance.warpToken,
     };

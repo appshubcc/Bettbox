@@ -1457,6 +1457,8 @@
   "overlayRoutingTip": "存取組網內的裝置時，需新增規則將其位址指向此節點",
   "overlayUnloaded": "未載入，儲存並注入後生效",
   "overlayIdle": "未啟動，首次使用時自動連線",
+  "overlayAutoConnect": "啟動後立即連線",
+  "overlayAutoConnectDesc": "代理啟動或設定重新載入後立即加入組網",
   "overlayStarting": "連線中",
   "overlayConnected": "已連線",
   "overlayNeedsLogin": "需要登入",

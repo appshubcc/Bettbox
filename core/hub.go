@@ -106,6 +106,7 @@ func handleStartListener() bool {
 	isRunning = true
 	updateListeners()
 	resolver.ResetConnection()
+	activateAutoOverlays()
 	return true
 }
 
@@ -1505,6 +1506,7 @@ func handleSuspend(mode int) bool {
 			tunnel.OnRunning()
 			resumeHealthChecks()
 			resumeWireGuard()
+			activateAutoOverlays()
 
 			runLock.Lock()
 			cfg := currentConfig

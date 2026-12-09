@@ -1457,6 +1457,8 @@
   "overlayRoutingTip": "이 네트워크의 기기에 접근하려면 해당 주소를 이 노드로 보내는 규칙을 추가하세요",
   "overlayUnloaded": "로드되지 않음, 저장 및 주입 후 적용",
   "overlayIdle": "시작되지 않음, 처음 사용할 때 자동 연결",
+  "overlayAutoConnect": "시작 후 바로 연결",
+  "overlayAutoConnectDesc": "프록시 시작 또는 설정 다시 로드 후 바로 네트워크에 참여",
   "overlayStarting": "연결 중",
   "overlayConnected": "연결됨",
   "overlayNeedsLogin": "로그인 필요",

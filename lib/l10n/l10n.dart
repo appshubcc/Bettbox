@@ -12510,6 +12510,26 @@ class AppLocalizations {
     );
   }
 
+  /// `Connect on start`
+  String get overlayAutoConnect {
+    return Intl.message(
+      'Connect on start',
+      name: 'overlayAutoConnect',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Join the network as soon as the proxy starts or the config reloads`
+  String get overlayAutoConnectDesc {
+    return Intl.message(
+      'Join the network as soon as the proxy starts or the config reloads',
+      name: 'overlayAutoConnectDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Connecting`
   String get overlayStarting {
     return Intl.message(

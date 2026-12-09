@@ -1933,6 +1933,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "overlayAddRoutingRules": MessageLookupByLibrary.simpleMessage(
       "افزودن قوانین مسیریابی",
     ),
+    "overlayAutoConnect": MessageLookupByLibrary.simpleMessage(
+      "اتصال هنگام شروع",
+    ),
+    "overlayAutoConnectDesc": MessageLookupByLibrary.simpleMessage(
+      "بلافاصله پس از شروع پراکسی یا بارگذاری مجدد پیکربندی به شبکه بپیوندد",
+    ),
     "overlayCommentEasytierDhcp": MessageLookupByLibrary.simpleMessage(
       "تخصیص خودکار نشانی IPv4 یا تنظیم دستی با ipv4",
     ),

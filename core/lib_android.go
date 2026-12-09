@@ -153,6 +153,7 @@ func handleStartTun(fd int, callback unsafe.Pointer) bool {
 		closeConnections()
 		closeIdleOutbounds(tunnel.Proxies(), tunnel.Providers())
 		resolver.ResetConnection()
+		activateAutoOverlays()
 	}
 	return true
 }

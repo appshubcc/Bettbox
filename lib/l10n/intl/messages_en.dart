@@ -1913,6 +1913,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "overlayAddRoutingRules": MessageLookupByLibrary.simpleMessage(
       "Add routing rules",
     ),
+    "overlayAutoConnect": MessageLookupByLibrary.simpleMessage(
+      "Connect on start",
+    ),
+    "overlayAutoConnectDesc": MessageLookupByLibrary.simpleMessage(
+      "Join the network as soon as the proxy starts or the config reloads",
+    ),
     "overlayCommentEasytierDhcp": MessageLookupByLibrary.simpleMessage(
       "Auto-assign IPv4 address, or set ipv4 manually",
     ),

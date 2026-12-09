@@ -1989,6 +1989,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "overlayAddRoutingRules": MessageLookupByLibrary.simpleMessage(
       "Добавить правила маршрутизации",
     ),
+    "overlayAutoConnect": MessageLookupByLibrary.simpleMessage(
+      "Подключать при запуске",
+    ),
+    "overlayAutoConnectDesc": MessageLookupByLibrary.simpleMessage(
+      "Входить в сеть сразу после запуска прокси или перезагрузки конфигурации",
+    ),
     "overlayCommentEasytierDhcp": MessageLookupByLibrary.simpleMessage(
       "Автоназначение IPv4-адреса (или задайте ipv4 вручную)",
     ),

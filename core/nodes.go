@@ -15,13 +15,14 @@ import (
 )
 
 type PatchNode struct {
-	ID      string         `json:"id"`
-	Proxy   map[string]any `json:"proxy"`
-	Dialer  string         `json:"dialer"`
-	Groups  []string       `json:"groups"`
-	Beside  string         `json:"beside"`
-	Regions bool           `json:"regions"`
-	Landing bool           `json:"landing"`
+	ID          string         `json:"id"`
+	Proxy       map[string]any `json:"proxy"`
+	Dialer      string         `json:"dialer"`
+	Groups      []string       `json:"groups"`
+	Beside      string         `json:"beside"`
+	Regions     bool           `json:"regions"`
+	Landing     bool           `json:"landing"`
+	AutoConnect bool           `json:"auto-connect"`
 }
 
 const (

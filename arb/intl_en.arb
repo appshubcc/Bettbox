@@ -1456,6 +1456,8 @@
   "overlayRoutingTip": "To reach devices in this network, add a rule that routes their addresses to this node",
   "overlayUnloaded": "Not loaded, takes effect once saved and injected",
   "overlayIdle": "Not started, connects on first use",
+  "overlayAutoConnect": "Connect on start",
+  "overlayAutoConnectDesc": "Join the network as soon as the proxy starts or the config reloads",
   "overlayStarting": "Connecting",
   "overlayConnected": "Connected",
   "overlayNeedsLogin": "Sign-in required",

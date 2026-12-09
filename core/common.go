@@ -533,6 +533,10 @@ func setupConfig(params *SetupParams) (global string, err error) {
 	}
 	patchSelectGroup(selectedMap)
 	updateListeners()
+	storeAutoOverlays(params.Patch)
+	if isRunning {
+		activateAutoOverlays()
+	}
 	tryUnloadGeoData()
 	debug.FreeOSMemory()
 	schedulePermissionSync()

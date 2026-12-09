@@ -1602,6 +1602,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "otherSettingsDesc": MessageLookupByLibrary.simpleMessage("향상된 도구 설정 수정"),
     "outboundMode": MessageLookupByLibrary.simpleMessage("아웃바운드 모드"),
     "overlayAddRoutingRules": MessageLookupByLibrary.simpleMessage("라우팅 규칙 추가"),
+    "overlayAutoConnect": MessageLookupByLibrary.simpleMessage("시작 후 바로 연결"),
+    "overlayAutoConnectDesc": MessageLookupByLibrary.simpleMessage(
+      "프록시 시작 또는 설정 다시 로드 후 바로 네트워크에 참여",
+    ),
     "overlayCommentEasytierDhcp": MessageLookupByLibrary.simpleMessage(
       "IPv4 주소 자동 할당 또는 ipv4로 직접 지정",
     ),

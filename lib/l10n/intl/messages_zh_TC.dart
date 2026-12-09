@@ -1441,6 +1441,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "otherSettingsDesc": MessageLookupByLibrary.simpleMessage("修改增強工具設定"),
     "outboundMode": MessageLookupByLibrary.simpleMessage("出站模式"),
     "overlayAddRoutingRules": MessageLookupByLibrary.simpleMessage("新增分流規則"),
+    "overlayAutoConnect": MessageLookupByLibrary.simpleMessage("啟動後立即連線"),
+    "overlayAutoConnectDesc": MessageLookupByLibrary.simpleMessage(
+      "代理啟動或設定重新載入後立即加入組網",
+    ),
     "overlayCommentEasytierDhcp": MessageLookupByLibrary.simpleMessage(
       "自動分配 IPv4 位址，也可改用 ipv4 手動指定",
     ),

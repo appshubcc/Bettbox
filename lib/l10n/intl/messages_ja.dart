@@ -1600,6 +1600,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "overlayAddRoutingRules": MessageLookupByLibrary.simpleMessage(
       "ルーティングルールを追加",
     ),
+    "overlayAutoConnect": MessageLookupByLibrary.simpleMessage("起動後すぐに接続"),
+    "overlayAutoConnectDesc": MessageLookupByLibrary.simpleMessage(
+      "プロキシの起動時や設定の再読み込み後にすぐネットワークへ参加",
+    ),
     "overlayCommentEasytierDhcp": MessageLookupByLibrary.simpleMessage(
       "IPv4 アドレスを自動割り当て（ipv4 で手動指定も可）",
     ),

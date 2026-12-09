@@ -2658,22 +2658,10 @@ class AppController {
     }
     if (!context.mounted) return;
 
-    const allowedExtensions = {'.yaml', '.yml', '.json', ''};
-    final validFiles = platformFiles
-        .where(
-          (file) =>
-              allowedExtensions.contains(extension(file.name).toLowerCase()),
-        )
-        .toList();
-
-    if (validFiles.isEmpty) {
-      return;
-    }
-
     _ref.read(loadingProvider.notifier).value = true;
     int successCount = 0;
     try {
-      for (final platformFile in validFiles) {
+      for (final platformFile in platformFiles) {
         try {
           final bytes = await platformFile.readAsBytes();
           if (bytes.isEmpty) continue;

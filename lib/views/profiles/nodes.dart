@@ -149,6 +149,12 @@ void showEditNode(BuildContext context, [ProxyNode? node]) {
       return AdaptiveSheetScaffold(
         type: type,
         actions: [
+          if (node != null)
+            IconButton(
+              icon: const AppIcon(Icons.delete_outline),
+              tooltip: appLocalizations.delete,
+              onPressed: () => editKey.currentState?.handleDelete(),
+            ),
           ValueListenableBuilder(
             valueListenable: ready,
             builder: (_, value, _) => IconButton(

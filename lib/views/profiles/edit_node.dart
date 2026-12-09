@@ -429,7 +429,9 @@ class EditNodeViewState extends ConsumerState<EditNodeView> {
     );
   }
 
-  Future<void> _handleDelete(ProxyNode node) async {
+  Future<void> handleDelete() async {
+    final node = widget.node;
+    if (node == null) return;
     final res = await globalState.showMessage(
       title: appLocalizations.tip,
       message: TextSpan(
@@ -584,12 +586,7 @@ class EditNodeViewState extends ConsumerState<EditNodeView> {
         children: [
           ListItem(
             title: EmojiText(node.name),
-            subtitle: node.isSupported
-                ? Text(node.typeLabel)
-                : Text(
-                    '${node.typeLabel} · ${appLocalizations.overlayUnsupported}',
-                    style: TextStyle(color: context.colorScheme.error),
-                  ),
+            subtitle: Text(node.typeLabel),
             trailing: const AppIcon(Icons.edit_outlined),
             onTap: () => _handleEdit(node),
           ),
@@ -773,22 +770,6 @@ class EditNodeViewState extends ConsumerState<EditNodeView> {
               ),
             ),
             if (expanded) ..._buildManaged(managed),
-          ],
-          if (widget.node case final node?) ...[
-            const SizedBox(height: 20),
-            Center(
-              child: TextButton.icon(
-                onPressed: () => _handleDelete(node),
-                icon: AppIcon(
-                  Icons.delete_outlined,
-                  color: context.colorScheme.error,
-                ),
-                label: Text(
-                  appLocalizations.delete,
-                  style: TextStyle(color: context.colorScheme.error),
-                ),
-              ),
-            ),
           ],
         ],
       ),

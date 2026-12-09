@@ -8,9 +8,12 @@ import (
 	"net"
 	"net/netip"
 	"strings"
+	"sync"
+	"time"
 
 	"github.com/metacubex/mihomo/component/resolver"
 	C "github.com/metacubex/mihomo/constant"
+	"github.com/metacubex/mihomo/log"
 
 	"github.com/metacubex/tailscale/ipn"
 	"github.com/metacubex/tailscale/net/tsaddr"
@@ -86,4 +89,104 @@ func tailscaleExitNodeRetry(n *ipn.Notify) bool {
 		}
 	}
 	return false
+}
+
+func tailscaleListenPacket(ctx context.Context, d C.Dialer, name, dialerProxy, network, address string, rAddrPort netip.AddrPort) (net.PacketConn, error) {
+	listen := func() (net.PacketConn, error) {
+		return d.ListenPacket(ctx, network, address, rAddrPort)
+	}
+	pc, err := listen()
+	if err != nil || dialerProxy == "" {
+		return pc, err
+	}
+	return &tailscaleProxyPacketConn{PacketConn: pc, listen: listen, name: name, done: make(chan struct{})}, nil
+}
+
+type tailscaleProxyPacketConn struct {
+	net.PacketConn
+	listen  func() (net.PacketConn, error)
+	name    string
+	mu      sync.Mutex
+	done    chan struct{}
+	backoff time.Duration
+}
+
+func (c *tailscaleProxyPacketConn) current() net.PacketConn {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.PacketConn
+}
+
+func (c *tailscaleProxyPacketConn) ReadFrom(p []byte) (int, net.Addr, error) {
+	for {
+		pc := c.current()
+		n, addr, err := pc.ReadFrom(p)
+		if err == nil {
+			c.backoff = 0
+			return n, addr, nil
+		}
+		if !c.renew(pc, err) {
+			return 0, nil, net.ErrClosed
+		}
+	}
+}
+
+func (c *tailscaleProxyPacketConn) WriteTo(p []byte, addr net.Addr) (int, error) {
+	return c.current().WriteTo(p, addr)
+}
+
+func (c *tailscaleProxyPacketConn) LocalAddr() net.Addr {
+	return c.current().LocalAddr()
+}
+
+func (c *tailscaleProxyPacketConn) renew(old net.PacketConn, cause error) bool {
+	c.mu.Lock()
+	stale := c.PacketConn != old
+	c.mu.Unlock()
+	if stale {
+		return true
+	}
+	_ = old.Close()
+	for {
+		select {
+		case <-c.done:
+			return false
+		case <-time.After(c.backoff):
+		}
+		switch {
+		case c.backoff == 0:
+			c.backoff = time.Second
+		case c.backoff < 30*time.Second:
+			c.backoff *= 2
+		}
+		pc, err := c.listen()
+		if err != nil {
+			cause = err
+			continue
+		}
+		c.mu.Lock()
+		select {
+		case <-c.done:
+			c.mu.Unlock()
+			_ = pc.Close()
+			return false
+		default:
+		}
+		c.PacketConn = pc
+		c.mu.Unlock()
+		log.Debugln("[Tailscale](%s) SystemPacketListener: renewed proxy packet conn after: %v", c.name, cause)
+		return true
+	}
+}
+
+func (c *tailscaleProxyPacketConn) Close() error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	select {
+	case <-c.done:
+		return nil
+	default:
+	}
+	close(c.done)
+	return c.PacketConn.Close()
 }

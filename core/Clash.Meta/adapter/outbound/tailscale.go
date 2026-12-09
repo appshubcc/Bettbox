@@ -171,7 +171,7 @@ func NewTailscale(option TailscaleOption) (*Tailscale, error) {
 			} else {
 				rAddrPort = netip.AddrPortFrom(netip.IPv4Unspecified(), 0)
 			}
-			pc, err := outbound.dialer.ListenPacket(ctx, network, address, rAddrPort)
+			pc, err := tailscaleListenPacket(ctx, outbound.dialer, option.Name, option.DialerProxy, network, address, rAddrPort)
 			log.Debugln("[Tailscale](%s) SystemPacketListener: finish listen %s %s, err: %v", option.Name, network, address, err)
 			return pc, err
 		},

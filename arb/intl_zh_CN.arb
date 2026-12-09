@@ -1409,7 +1409,7 @@
   "landingNode": "落地节点",
   "regularNode": "常规节点",
   "joinGroups": "加入代理组",
-  "managedNodeTip": "地区组不存在时按普通节点使用",
+  "managedNodeTip": "前置代理不存在时按普通节点使用",
   "injectNode": "注入到此配置",
   "injectNodeDesc": "非托管模式下仅对当前配置生效",
   "injectNodeEmpty": "当前配置加载后可选择代理组",

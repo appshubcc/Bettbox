@@ -1290,7 +1290,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "内蔵スクリプトでプロキシグループとルールを生成します",
     ),
     "managedNodeTip": MessageLookupByLibrary.simpleMessage(
-      "地域グループが存在しない場合は通常のノードとして使用されます。",
+      "前置プロキシが存在しない場合は通常のノードとして使用されます。",
     ),
     "managedOptions": MessageLookupByLibrary.simpleMessage("デフォルトのオプション"),
     "managedOptionsDesc": m54,

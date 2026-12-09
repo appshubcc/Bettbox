@@ -1409,7 +1409,7 @@
   "landingNode": "랜딩 노드",
   "regularNode": "일반 노드",
   "joinGroups": "프록시 그룹에 추가",
-  "managedNodeTip": "지역 그룹이 없으면 일반 노드로 사용됩니다.",
+  "managedNodeTip": "전치 프록시가 없으면 일반 노드로 사용됩니다.",
   "injectNode": "이 구성에 주입",
   "injectNodeDesc": "비관리 모드에서는 현재 구성에만 적용됩니다",
   "injectNodeEmpty": "현재 구성이 로드된 후 프록시 그룹을 선택할 수 있습니다",

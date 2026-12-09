@@ -1408,7 +1408,7 @@
   "landingNode": "Landing node",
   "regularNode": "Regular node",
   "joinGroups": "Add to proxy groups",
-  "managedNodeTip": "When the region group does not exist, the node is used as a regular node.",
+  "managedNodeTip": "When the front proxy does not exist, the node is used as a regular node.",
   "injectNode": "Inject into this profile",
   "injectNodeDesc": "Only applies to the current profile in non-managed mode",
   "injectNodeEmpty": "Proxy groups become selectable after the current profile is loaded",

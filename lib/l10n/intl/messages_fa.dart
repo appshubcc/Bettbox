@@ -1551,7 +1551,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "ساخت گروه‌های پروکسی و قوانین با اسکریپت داخلی",
     ),
     "managedNodeTip": MessageLookupByLibrary.simpleMessage(
-      "اگر گروه منطقه وجود نداشته باشد، گره به‌صورت عادی استفاده می‌شود.",
+      "اگر پراکسی پیشین وجود نداشته باشد، گره به‌صورت عادی استفاده می‌شود.",
     ),
     "managedOptions": MessageLookupByLibrary.simpleMessage("گزینه‌های پیش‌فرض"),
     "managedOptionsDesc": m54,

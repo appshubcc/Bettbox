@@ -1290,7 +1290,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "내장 스크립트로 프록시 그룹과 규칙을 생성합니다",
     ),
     "managedNodeTip": MessageLookupByLibrary.simpleMessage(
-      "지역 그룹이 없으면 일반 노드로 사용됩니다.",
+      "전치 프록시가 없으면 일반 노드로 사용됩니다.",
     ),
     "managedOptions": MessageLookupByLibrary.simpleMessage("기본 옵션"),
     "managedOptionsDesc": m54,

@@ -651,6 +651,20 @@ class EditNodeViewState extends ConsumerState<EditNodeView> {
 
   List<Widget> _buildManaged(bool managed) {
     final landing = _role == NodeRole.landing;
+    final ids = {for (final node in _nodes) node.id};
+    final nodeFronts = ref.watch(
+      nodesProvider.select(
+        (nodes) => [
+          for (final node in nodes)
+            if (!ids.contains(node.id) &&
+                !node.isLanding &&
+                node.enable &&
+                node.isSupported &&
+                node.managedEnable)
+              node.name,
+        ],
+      ),
+    );
     return [
       _buildSwitch(
         title: appLocalizations.applyManaged,
@@ -663,7 +677,7 @@ class EditNodeViewState extends ConsumerState<EditNodeView> {
         _buildCard(
           _BindingEditor(
             binding: _managed,
-            fronts: _regions,
+            fronts: [..._regions, ...nodeFronts],
             groups: _managedGroups,
             tip: appLocalizations.managedNodeTip,
             warning: managed && !_frontUdp

@@ -1535,7 +1535,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Generate proxy groups and rules with the built-in script",
     ),
     "managedNodeTip": MessageLookupByLibrary.simpleMessage(
-      "When the region group does not exist, the node is used as a regular node.",
+      "When the front proxy does not exist, the node is used as a regular node.",
     ),
     "managedOptions": MessageLookupByLibrary.simpleMessage("Default options"),
     "managedOptionsDesc": m54,

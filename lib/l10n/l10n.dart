@@ -12009,10 +12009,10 @@ class AppLocalizations {
     );
   }
 
-  /// `When the region group does not exist, the node is used as a regular node.`
+  /// `When the front proxy does not exist, the node is used as a regular node.`
   String get managedNodeTip {
     return Intl.message(
-      'When the region group does not exist, the node is used as a regular node.',
+      'When the front proxy does not exist, the node is used as a regular node.',
       name: 'managedNodeTip',
       desc: '',
       args: [],

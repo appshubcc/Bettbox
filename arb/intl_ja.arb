@@ -1409,7 +1409,7 @@
   "landingNode": "ランディングノード",
   "regularNode": "通常ノード",
   "joinGroups": "プロキシグループに追加",
-  "managedNodeTip": "地域グループが存在しない場合は通常のノードとして使用されます。",
+  "managedNodeTip": "前置プロキシが存在しない場合は通常のノードとして使用されます。",
   "injectNode": "この設定に注入",
   "injectNodeDesc": "非マネージドモードでは現在の設定にのみ適用されます",
   "injectNodeEmpty": "現在の設定の読み込み後にプロキシグループを選択できます",

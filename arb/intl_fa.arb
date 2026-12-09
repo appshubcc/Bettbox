@@ -1531,5 +1531,9 @@
   "actionStyle": "سبک دکمه‌ها",
   "actionStyleCircle": "دایره‌ای",
   "actionStyleGroup": "گروهی",
-  "actionStyleCapsule": "کپسولی"
+  "actionStyleCapsule": "کپسولی",
+  "vpnStartFailed": "راه‌اندازی VPN ناموفق بود، لطفاً بعداً دوباره امتحان کنید",
+  "backupFileInvalid": "فایل پشتیبان خراب یا نامعتبر است",
+  "recoveredProfiles": "{count} پروفایل بازیابی شد",
+  "recoveredProfilesNoUrl": "نشانی پروفایل‌ها در نسخه پشتیبان وجود ندارد. برای به‌روزرسانی خودکار، پروفایل‌ها را ویرایش و نشانی را اضافه کنید"
 }

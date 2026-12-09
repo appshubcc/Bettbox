@@ -1531,5 +1531,9 @@
   "actionStyle": "按钮样式",
   "actionStyleCircle": "圆形",
   "actionStyleGroup": "分组",
-  "actionStyleCapsule": "胶囊"
+  "actionStyleCapsule": "胶囊",
+  "vpnStartFailed": "VPN 启动失败，请稍后再试",
+  "backupFileInvalid": "备份文件已损坏或无效",
+  "recoveredProfiles": "已恢复 {count} 个配置",
+  "recoveredProfilesNoUrl": "备份中不含配置链接，如需自动更新，请编辑配置补充链接"
 }

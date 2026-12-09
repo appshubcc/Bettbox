@@ -1530,5 +1530,9 @@
   "actionStyle": "Button style",
   "actionStyleCircle": "Circles",
   "actionStyleGroup": "Grouped",
-  "actionStyleCapsule": "Capsule"
+  "actionStyleCapsule": "Capsule",
+  "vpnStartFailed": "VPN failed to start, please try again later",
+  "backupFileInvalid": "Backup file is corrupted or invalid",
+  "recoveredProfiles": "Restored {count} profiles",
+  "recoveredProfilesNoUrl": "Profile URLs were not included in the backup. Edit the profiles to add URLs for auto-update"
 }

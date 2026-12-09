@@ -2214,7 +2214,7 @@ class AppController {
           commonPrint.warn(message, module: 'VPN');
         }
       } else if (method == 'vpnStartFailed') {
-        globalState.showNotifier('Failed, Please try again later');
+        globalState.showNotifier(appLocalizations.vpnStartFailed);
         await updateStatus(false);
       } else if (method == 'runStateChanged') {
         final state = arguments as String?;
@@ -3456,7 +3456,7 @@ class AppController {
       throw e.error;
     } catch (e) {
       commonPrint.error('Restore failed: $e', module: 'Backup');
-      throw 'Backup file is corrupted or invalid: $e';
+      throw appLocalizations.backupFileInvalid;
     } finally {
       debouncer.cancel(FunctionTag.autoBackup);
       _isAutoBackupPending = false;
@@ -3862,16 +3862,10 @@ class AppController {
 
     final hasEmptyUrl = profiles.any((p) => p.url.isEmpty);
 
-    String message;
-    if (hasEmptyUrl) {
-      // Partial recovery, missing URLs
-      message =
-          'Restored ${profiles.length} subscriptions.\n\n'
-          'Warning: URLs not included. Edit subscriptions to add URLs for auto-update.';
-    } else {
-      // Complete recovery
-      message = 'Restored ${profiles.length} subscriptions.';
-    }
+    final restored = appLocalizations.recoveredProfiles(profiles.length);
+    final message = hasEmptyUrl
+        ? '$restored\n\n${appLocalizations.recoveredProfilesNoUrl}'
+        : restored;
 
     globalState.showMessage(
       title: appLocalizations.recoverySuccess,

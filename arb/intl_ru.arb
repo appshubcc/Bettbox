@@ -1535,5 +1535,9 @@
   "actionStyle": "Стиль кнопок",
   "actionStyleCircle": "Круги",
   "actionStyleGroup": "Группа",
-  "actionStyleCapsule": "Капсула"
+  "actionStyleCapsule": "Капсула",
+  "vpnStartFailed": "Не удалось запустить VPN, попробуйте позже",
+  "backupFileInvalid": "Файл резервной копии повреждён или недействителен",
+  "recoveredProfiles": "Восстановлено профилей: {count}",
+  "recoveredProfilesNoUrl": "В резервной копии нет URL профилей. Для автообновления добавьте URL, отредактировав профили"
 }

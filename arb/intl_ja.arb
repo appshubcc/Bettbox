@@ -1531,5 +1531,9 @@
   "actionStyle": "ボタンのスタイル",
   "actionStyleCircle": "円形",
   "actionStyleGroup": "グループ",
-  "actionStyleCapsule": "カプセル"
+  "actionStyleCapsule": "カプセル",
+  "vpnStartFailed": "VPN の起動に失敗しました。後でもう一度お試しください",
+  "backupFileInvalid": "バックアップファイルが破損しているか無効です",
+  "recoveredProfiles": "{count} 件のプロファイルを復元しました",
+  "recoveredProfilesNoUrl": "バックアップにプロファイルの URL が含まれていません。自動更新するにはプロファイルを編集して URL を追加してください"
 }

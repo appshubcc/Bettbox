@@ -1531,5 +1531,9 @@
   "actionStyle": "按鈕樣式",
   "actionStyleCircle": "圓形",
   "actionStyleGroup": "分組",
-  "actionStyleCapsule": "膠囊"
+  "actionStyleCapsule": "膠囊",
+  "vpnStartFailed": "VPN 啟動失敗，請稍後再試",
+  "backupFileInvalid": "備份檔案已損毀或無效",
+  "recoveredProfiles": "已還原 {count} 個設定檔",
+  "recoveredProfilesNoUrl": "備份中不含設定檔連結，如需自動更新，請編輯設定檔補上連結"
 }

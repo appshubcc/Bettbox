@@ -13204,6 +13204,46 @@ class AppLocalizations {
       args: [],
     );
   }
+
+  /// `VPN failed to start, please try again later`
+  String get vpnStartFailed {
+    return Intl.message(
+      'VPN failed to start, please try again later',
+      name: 'vpnStartFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Backup file is corrupted or invalid`
+  String get backupFileInvalid {
+    return Intl.message(
+      'Backup file is corrupted or invalid',
+      name: 'backupFileInvalid',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Restored {count} profiles`
+  String recoveredProfiles(Object count) {
+    return Intl.message(
+      'Restored $count profiles',
+      name: 'recoveredProfiles',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Profile URLs were not included in the backup. Edit the profiles to add URLs for auto-update`
+  String get recoveredProfilesNoUrl {
+    return Intl.message(
+      'Profile URLs were not included in the backup. Edit the profiles to add URLs for auto-update',
+      name: 'recoveredProfilesNoUrl',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

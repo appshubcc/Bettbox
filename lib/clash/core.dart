@@ -304,10 +304,10 @@ class ClashCore {
     );
   }
 
-  Future<List<TrackerInfo>> getConnections() async {
+  Future<List<TrackerInfo>?> getConnections() async {
     final res = await clashInterface.getConnections();
     if (res.isEmpty) {
-      return [];
+      return null;
     }
     try {
       return await Isolate.run<List<TrackerInfo>>(() {
@@ -318,7 +318,7 @@ class ClashCore {
       });
     } catch (e) {
       commonPrint.warn('Parse connections failed: $e');
-      return [];
+      return null;
     }
   }
 

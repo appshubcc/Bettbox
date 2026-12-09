@@ -48,6 +48,7 @@ const directTestUrl = 'http://wifi.vivo.com.cn/blank.html';
 const chinaDNS = ['https://223.5.5.5/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT'];
 // 指定策略组查询，未命中分流规则的域名经默认代理兜底
 const policyDNS = (group) => [`tcp://1.1.1.1#${group}`, `8.8.8.8#${group}`];
+const groupDNS = (servers, group) => servers.map((server) => server.replace(/#.*$/, `#${encodeURIComponent(group)}`));
 // 用于解析其他的 DNS 服务器域名，支持纯IP，无故勿动
 const defaultDNS = ['223.6.6.6#DIRECT', '119.29.29.29#DIRECT'];
 
@@ -77,6 +78,7 @@ const directRules = [
   'RULE-SET,synology,直连',
   // 'RULE-SET,google_cn,直连',
 ];
+const cnIpRules = ['RULE-SET,cn_ip,直连', 'RULE-SET,private_ip,DIRECT'];
 
 const excludeFilter =
   /群|返利|循环|官网|客服|网站|网址|获取|订阅|流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|电报|无法|说明|提示|访问|支持|教程|关注|更新|作者|加入|超时|收藏|优惠|福利|邀请|好友|失联|选择|剩余|公益|发布|DIZTNA|通路|登录|禁止|定时|渠道|牢记|永久|余额|阁下|本站|刷新|导航|建议|重置|以下|过滤|⚠️|@|t\.me\/\+|\bexpire\b|\bhttps?:\/\/|\.com|\btraffic\b/iu;
@@ -147,6 +149,7 @@ const rateRegionDefinitions = [
 const directDnsRuleProviders = directRules
   .map((rule) => rule.split(',')[1])
   .filter((provider) => provider !== 'games_download_cn');
+const directDnsPolicies = new Map(directDnsRuleProviders.map((provider) => [`RULE-SET,${provider},直连`, [[provider, chinaDNS]]]));
 
 const udpOptionalProxyTypes = new Set([
   'ss',
@@ -306,6 +309,7 @@ const createService = (name, set, { file = set, ip, icon = name, ...options } = 
   },
   icon: `${iconBaseUrl}common/${icon}.svg`,
   rules: [`RULE-SET,${set},${name}`],
+  ...(!options.direct && !options.reject && { dns: [[set, policyDNS(name)]] }),
   ...(ip && { ipRules: [`RULE-SET,${ip}_ip,${name}`] }),
 });
 
@@ -602,6 +606,7 @@ function buildCustomServices(reservedNames) {
     const providers = {};
     const rules = [];
     const ipRules = [];
+    const dns = [];
     for (const set of route.sets) {
       if (!set || typeof set.tag !== 'string') continue;
 
@@ -627,6 +632,7 @@ function buildCustomServices(reservedNames) {
       }
       providers[providerName] = knownProviders[providerName];
       (ipcidr ? ipRules : rules).push(`RULE-SET,${providerName},${route.name}`);
+      if (set.cn === true && !/[&=]/.test(route.name)) dns.push([providerName, groupDNS(chinaDNS, route.name)]);
     }
     if (!rules.length && !ipRules.length) continue;
 
@@ -642,6 +648,7 @@ function buildCustomServices(reservedNames) {
       providers,
       rules,
       ipRules,
+      dns,
     });
   }
 
@@ -760,10 +767,8 @@ const createDirectGroup = (hidden) => ({
  */
 function buildFunctionalGroups(filteredProxies, generatedRegionGroups) {
   const allProxiesNames = filteredProxies.map((p) => p.name);
-  const functionalRules = [];
-  const functionalIpRules = [];
   const priorityRules = [];
-  const dnsPolicyGroups = [];
+  const dnsPolicies = [];
   const finalRuleProviders = { ...baseRuleProviders };
 
   if (ruleOptionsEnable.极简国内外分流模式) {
@@ -789,7 +794,7 @@ function buildFunctionalGroups(filteredProxies, generatedRegionGroups) {
         : []),
       createDirectGroup(true),
     ];
-    return { orderedGroups, functionalRules, functionalIpRules, priorityRules, dnsPolicyGroups, finalRuleProviders };
+    return { orderedGroups, functionalRules: directRules, functionalIpRules: cnIpRules, priorityRules, dnsPolicies, finalRuleProviders };
   }
 
   const groupNamesOfSelect = generatedRegionGroups.filter((g) => g.type === 'select').map((g) => g.name);
@@ -805,18 +810,21 @@ function buildFunctionalGroups(filteredProxies, generatedRegionGroups) {
     ),
   );
 
-  const ruleServices = [
-    ...sortRuleServices(orderedServices.filter((svc) => svc.priority || svc.reject)),
-    ...sortRuleServices(orderedServices.filter((svc) => !svc.priority && !svc.reject)),
-  ];
+  const priorityServices = sortRuleServices(orderedServices.filter((svc) => svc.priority || svc.reject));
+  const cnRouted = orderedServices.some((svc) => svc.direct && svc.dns?.length);
+  const domainServices = sortRuleServices([
+    ...directRules.map((rule) => ({ name: rule, direct: true, rules: [rule], dns: (cnRouted && directDnsPolicies.get(rule)) || [] })),
+    ...orderedServices.filter((svc) => !svc.priority && !svc.reject),
+  ]);
+  const ipServices = sortRuleServices([{ name: cnIpRules[0], ipRules: cnIpRules }, ...priorityServices, ...domainServices]);
 
-  for (const svc of ruleServices) {
-    (svc.priority || svc.reject ? priorityRules : functionalRules).push(...(svc.rules || []));
-    functionalIpRules.push(...(svc.ipRules || []));
+  priorityRules.push(...priorityServices.flatMap((svc) => svc.rules || []));
+  const functionalRules = domainServices.flatMap((svc) => svc.rules || []);
+  const functionalIpRules = ipServices.flatMap((svc) => svc.ipRules || []);
+
+  for (const svc of [...priorityServices, ...domainServices]) {
     Object.assign(finalRuleProviders, svc.providers || {});
-    if (!svc.reject && !svc.direct) {
-      for (const rule of svc.rules || []) dnsPolicyGroups.push([rule.split(',')[1], svc.name]);
-    }
+    if (!svc.reject) dnsPolicies.push(...(svc.dns || []));
   }
 
   const serviceProxies = [
@@ -856,7 +864,7 @@ function buildFunctionalGroups(filteredProxies, generatedRegionGroups) {
       ...generatedRegionGroups,
     ]),
   ];
-  return { orderedGroups, functionalRules, functionalIpRules, priorityRules, dnsPolicyGroups, finalRuleProviders };
+  return { orderedGroups, functionalRules, functionalIpRules, priorityRules, dnsPolicies, finalRuleProviders };
 }
 
 const douyinDNS = ['180.184.1.1#DIRECT', '180.184.2.2#DIRECT'];
@@ -909,20 +917,15 @@ const snifferConfig = {
 /**
  * 构建 DNS 与 hosts：兼容节点私有 DNS、fake-ip-filter 与订阅 hosts
  */
-function buildDnsAndHostsConfig(config, dnsPolicyGroups) {
+function buildDnsAndHostsConfig(config, dnsPolicies) {
   const minimalModeEnabled = ruleOptionsEnable.极简国内外分流模式;
 
   const nodeDns = config['x-node-dns'] || {};
   const proxyServerPolicy = nodeDns['proxy-server-nameserver-policy'] || {};
 
-  const nameserverPolicy = {
-    '*': 'system',
-    'rule-set:private': 'system',
-    'rule-set:douyin': douyinDNS,
-  };
-  for (const [provider, group] of dnsPolicyGroups) {
-    nameserverPolicy[`rule-set:${provider}`] ??= policyDNS(group);
-  }
+  const nameserverPolicy = { '*': 'system', 'rule-set:private': 'system', 'rule-set:douyin': undefined };
+  for (const [provider, servers] of dnsPolicies) nameserverPolicy[`rule-set:${provider}`] ??= servers;
+  nameserverPolicy['rule-set:douyin'] ??= douyinDNS;
   nameserverPolicy[`rule-set:${['cn', ...directDnsRuleProviders].join(',')}`] = chinaDNS;
 
   const dns = {
@@ -962,9 +965,9 @@ function buildDnsAndHostsConfig(config, dnsPolicyGroups) {
 function main(config) {
   const filteredProxies = filterAndNormalizeProxies(config);
   const generatedRegionGroups = ruleOptionsEnable.极简国内外分流模式 ? [] : buildRegionGroups(filteredProxies);
-  const { orderedGroups, functionalRules, functionalIpRules, priorityRules, dnsPolicyGroups, finalRuleProviders } =
+  const { orderedGroups, functionalRules, functionalIpRules, priorityRules, dnsPolicies, finalRuleProviders } =
     buildFunctionalGroups(filteredProxies, generatedRegionGroups);
-  const { dns, hosts } = buildDnsAndHostsConfig(config, dnsPolicyGroups);
+  const { dns, hosts } = buildDnsAndHostsConfig(config, dnsPolicies);
 
   return {
     dns,
@@ -987,11 +990,8 @@ function main(config) {
     rules: [
       ...prefixRules,
       ...priorityRules,
-      ...directRules,
       ...functionalRules,
       'RULE-SET,geolocation-!cn,默认代理',
-      'RULE-SET,cn_ip,直连',
-      'RULE-SET,private_ip,DIRECT',
       ...functionalIpRules,
       'MATCH,默认代理',
       'NETWORK,UDP,REJECT',

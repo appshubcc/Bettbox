@@ -2874,15 +2874,8 @@ class AppController {
   }
 
   void updateMode() {
-    _lastModeChangeTime = DateTime.now();
-    _ref.read(patchClashConfigProvider.notifier).updateState((state) {
-      final index = Mode.values.indexWhere((item) => item == state.mode);
-      if (index == -1) {
-        return null;
-      }
-      final nextIndex = index + 1 > Mode.values.length - 1 ? 0 : index + 1;
-      return state.copyWith(mode: Mode.values[nextIndex]);
-    });
+    final mode = _ref.read(patchClashConfigProvider).mode;
+    changeMode(Mode.values[(mode.index + 1) % Mode.values.length]);
   }
 
   Future<void> handleAddOrUpdate(WidgetRef ref, [Rule? rule]) async {

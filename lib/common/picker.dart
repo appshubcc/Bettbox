@@ -7,6 +7,8 @@ import 'package:bett_box/common/common.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+const _windowsOptions = WindowsOptions(lockParentWindow: true);
+
 class Picker {
   Future<List<PlatformFile>?> pickerFiles({
     bool allowMultiple = true,
@@ -24,6 +26,7 @@ class Picker {
         allowedExtensions: useCustom ? allowedExtensions : null,
         type: useCustom ? FileType.custom : FileType.any,
         initialDirectory: await appPath.downloadDirPath,
+        windowsOptions: _windowsOptions,
       );
       return files.isEmpty ? null : files;
     } else {
@@ -31,6 +34,7 @@ class Picker {
         allowedExtensions: useCustom ? allowedExtensions : null,
         type: useCustom ? FileType.custom : FileType.any,
         initialDirectory: await appPath.downloadDirPath,
+        windowsOptions: _windowsOptions,
       );
       return file != null ? [file] : null;
     }
@@ -63,6 +67,7 @@ class Picker {
       fileName: name,
       initialDirectory: await appPath.downloadDirPath,
       bytes: bytes,
+      windowsOptions: _windowsOptions,
     );
     if (uri == null) return null;
     if (uri.scheme != 'file') return uri.path;

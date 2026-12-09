@@ -499,11 +499,6 @@ class AppController {
     final nowTimeStamp = DateTime.now().millisecondsSinceEpoch;
     final elapsed = nowTimeStamp - startTimeStamp;
 
-    final current = _ref.read(runTimeProvider);
-    if (current == null) {
-      _ref.read(runTimeProvider.notifier).value = elapsed;
-      return;
-    }
     _ref.read(runTimeProvider.notifier).value = elapsed;
   }
 
@@ -2969,12 +2964,7 @@ class AppController {
       globalState.showNotifier(appLocalizations.nullProfileDesc);
       return;
     }
-    final snippet = await safeRun(
-      () async => ClashConfigSnippet.fromJson(
-        await globalState.getProfileSnippet(profile.id, effective: true),
-      ),
-      needLoading: true,
-    );
+    final snippet = await _loadEffectiveSnippet(profile.id);
     if (snippet == null) return;
     final current = _ref.read(profilesProvider).getProfile(profile.id);
     if (current == null) return;
@@ -3011,35 +3001,9 @@ class AppController {
       globalState.showNotifier(appLocalizations.overlayRulesExist);
       return;
     }
-    if (managed) {
-      _ref
-          .read(managedSettingProvider.notifier)
-          .updateState(
-            (state) => state.copyWith(rules: [...added, ...state.rules]),
-          );
-    } else {
-      _ref.read(profilesProvider.notifier).updateProfile(current.id, (state) {
-        final overrideData = state.overrideData;
-        return state.copyWith(
-          overrideData: overrideData.copyWith(
-            enable: true,
-            rule: overrideData.rule.updateRules(
-              (rules) => [...added, ...rules],
-            ),
-          ),
-        );
-      });
-    }
-    setupClashConfigDebounce();
+    _prependRules(current.id, added, shared: managed);
     if (showVpnRestartTip(_ref)) return;
-    globalState.showNotifier(
-      managed ? appLocalizations.ruleAdded : appLocalizations.nonManagedRuleTip,
-      actionLabel: appLocalizations.view,
-      onAction: () {
-        if (!context.mounted) return;
-        BaseNavigator.push(context, OverrideProfileView(profileId: current.id));
-      },
-    );
+    _showRuleAdded(current.id, managed: managed);
   }
 
   Future<void> handleQuickAddRule(Metadata metadata) async {
@@ -3048,12 +3012,7 @@ class AppController {
       globalState.showNotifier(appLocalizations.nullProfileDesc);
       return;
     }
-    final snippet = await safeRun(
-      () async => ClashConfigSnippet.fromJson(
-        await globalState.getProfileSnippet(profile.id, effective: true),
-      ),
-      needLoading: true,
-    );
+    final snippet = await _loadEffectiveSnippet(profile.id);
     if (snippet == null) return;
     final managed = profile.isManaged;
     final result = await globalState
@@ -3066,32 +3025,53 @@ class AppController {
           ),
         );
     if (result == null) return;
-    if (result.shared) {
+    _prependRules(profile.id, result.rules, shared: result.shared);
+    _showRuleAdded(profile.id, managed: managed);
+  }
+
+  Future<ClashConfigSnippet?> _loadEffectiveSnippet(String profileId) {
+    return safeRun(
+      () async => ClashConfigSnippet.fromJson(
+        await globalState.getProfileSnippet(profileId, effective: true),
+      ),
+      needLoading: true,
+    );
+  }
+
+  void _prependRules(
+    String profileId,
+    List<Rule> rules, {
+    required bool shared,
+  }) {
+    if (shared) {
       _ref
           .read(managedSettingProvider.notifier)
           .updateState(
-            (state) => state.copyWith(rules: [...result.rules, ...state.rules]),
+            (state) => state.copyWith(rules: [...rules, ...state.rules]),
           );
     } else {
-      _ref.read(profilesProvider.notifier).updateProfile(profile.id, (state) {
+      _ref.read(profilesProvider.notifier).updateProfile(profileId, (state) {
         final overrideData = state.overrideData;
         return state.copyWith(
           overrideData: overrideData.copyWith(
             enable: true,
             rule: overrideData.rule.updateRules(
-              (rules) => [...result.rules, ...rules],
+              (current) => [...rules, ...current],
             ),
           ),
         );
       });
     }
     setupClashConfigDebounce();
+  }
+
+  void _showRuleAdded(String profileId, {required bool managed}) {
     globalState.showNotifier(
       managed ? appLocalizations.ruleAdded : appLocalizations.nonManagedRuleTip,
       actionLabel: appLocalizations.view,
       onAction: () {
         if (!context.mounted) return;
-        BaseNavigator.push(context, OverrideProfileView(profileId: profile.id));
+        BaseNavigator.push(context, OverrideProfileView(profileId: profileId));
       },
     );
   }
@@ -3254,7 +3234,7 @@ class AppController {
         }
       }
 
-      unawaited(encoder.close());
+      await encoder.close();
 
       // Read the zip file and return bytes
       final zipFile = File(tempZipPath);

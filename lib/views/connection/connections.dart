@@ -16,11 +16,42 @@ import 'item.dart';
 
 enum _ConnectionsTab { active, closed, all }
 
+@visibleForTesting
+class ConnectionsDataSource {
+  final Future<List<TrackerInfo>?> Function() getConnectionsSnapshot;
+  final Future<List<TrackerInfo>> Function() getRequests;
+  final void Function() startTrackRequests;
+  final void Function() stopTrackRequests;
+  final void Function(String id) closeConnection;
+  final Future<void> Function() closeConnections;
+  final void Function() clearRequests;
+  final Future<bool> Function()? isWindowVisible;
+  final Future<bool> Function()? isWindowMinimized;
+
+  const ConnectionsDataSource({
+    required this.getConnectionsSnapshot,
+    required this.getRequests,
+    required this.startTrackRequests,
+    required this.stopTrackRequests,
+    required this.closeConnection,
+    required this.closeConnections,
+    required this.clearRequests,
+    this.isWindowVisible,
+    this.isWindowMinimized,
+  });
+}
+
 class ConnectionsView extends ConsumerStatefulWidget
     implements WallpaperTarget {
   final bool respectCurrentPage;
+  @visibleForTesting
+  final ConnectionsDataSource? dataSource;
 
-  const ConnectionsView({super.key, this.respectCurrentPage = true});
+  const ConnectionsView({
+    super.key,
+    this.respectCurrentPage = true,
+    this.dataSource,
+  });
 
   @override
   WallpaperPage get wallpaperPage => WallpaperPage.connections;
@@ -36,17 +67,24 @@ class _ConnectionsViewState extends ConsumerState<ConnectionsView>
   ProviderSubscription? _pageLabelSubscription;
   var _isScrolling = false;
   var _isTrackingRequests = false;
+  var _syncToken = 0;
+  var _searchQuery = '';
   var _isUpdating = false;
   var _needsUpdate = false;
   var _autoScrollToEnd = false;
   var _tab = _ConnectionsTab.active;
   List<TrackerInfo>? _pendingConnections;
+  var _lastGateState = 'init';
+  var _lastFetchState = 'never';
+  String? _lastEmptyDiagnosticKey;
+  var _emptyDiagnosticScheduled = false;
 
   bool get _isForeground {
     final lifecycleState = WidgetsBinding.instance.lifecycleState;
     return lifecycleState == null ||
         lifecycleState == AppLifecycleState.resumed ||
-        (system.isAndroid && lifecycleState == AppLifecycleState.inactive);
+        ((system.isAndroid || system.isDesktop) &&
+            lifecycleState == AppLifecycleState.inactive);
   }
 
   @override
@@ -63,11 +101,15 @@ class _ConnectionsViewState extends ConsumerState<ConnectionsView>
       next,
     ) {
       if (prev != next) {
+        if (widget.respectCurrentPage && next == PageLabel.connections) {
+          _syncSearchQuery();
+        }
         unawaited(_syncUpdateTimer());
       }
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      _syncSearchQuery();
       context.afterRouteTransition(() => unawaited(_syncUpdateTimer()));
     });
   }
@@ -87,48 +129,85 @@ class _ConnectionsViewState extends ConsumerState<ConnectionsView>
   }
 
   Future<bool> _shouldRunTimer() async {
-    if (!mounted) return false;
+    if (!mounted) {
+      _lastGateState = 'unmounted';
+      return false;
+    }
     if (globalState.backgroundMode.value) {
+      _lastGateState = 'bg';
       return false;
     }
     if (widget.respectCurrentPage &&
         ref.read(currentPageLabelProvider) != PageLabel.connections) {
+      _lastGateState = 'page(${ref.read(currentPageLabelProvider).name})';
       return false;
     }
     if (!_isForeground) {
+      _lastGateState =
+          'lifecycle(${WidgetsBinding.instance.lifecycleState?.name ?? 'null'})';
       return false;
     }
-    if (system.isDesktop && await window?.isVisible == false) {
-      return false;
+    if (system.isDesktop) {
+      final visible = widget.dataSource?.isWindowVisible != null
+          ? await widget.dataSource!.isWindowVisible!()
+          : await window?.isVisible;
+      if (!mounted) {
+        _lastGateState = 'unmounted';
+        return false;
+      }
+      if (visible == false) {
+        _lastGateState = 'window_hidden';
+        return false;
+      }
+      final minimized = widget.dataSource?.isWindowMinimized != null
+          ? await widget.dataSource!.isWindowMinimized!()
+          : await window?.isMinimized;
+      if (!mounted) {
+        _lastGateState = 'unmounted';
+        return false;
+      }
+      if (minimized == true) {
+        _lastGateState = 'window_minimized';
+        return false;
+      }
     }
+    _lastGateState = 'active';
     return true;
+  }
+
+  void _resetScrolling({bool applyPending = true}) {
+    _isScrolling = false;
+    if (applyPending) {
+      _applyPendingConnections();
+    } else {
+      _pendingConnections = null;
+    }
   }
 
   void _stopUpdate() {
     _timer?.cancel();
     _timer = null;
+    _resetScrolling(applyPending: false);
     _stopTrackRequests();
   }
 
   Future<void> _syncUpdateTimer() async {
+    final token = ++_syncToken;
     final shouldRun = await _shouldRunTimer();
-    if (!mounted) return;
+    if (!mounted || token != _syncToken) return;
     if (!shouldRun) {
       _stopUpdate();
+      _reportEmptyDiagnostic();
       return;
     }
     if (_timer != null) {
       return;
     }
-    unawaited(_startTrackRequests());
-    await _updateConnections();
-    if (!mounted || !await _shouldRunTimer()) {
-      return;
-    }
-    _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       unawaited(_updateConnections());
     });
+    unawaited(_startTrackRequests());
+    await _updateConnections();
   }
 
   bool _isSameRequests(List<TrackerInfo> a, List<TrackerInfo> b) {
@@ -143,18 +222,27 @@ class _ConnectionsViewState extends ConsumerState<ConnectionsView>
   Future<void> _startTrackRequests() async {
     if (_isTrackingRequests) return;
     _isTrackingRequests = true;
-    clashCore.startTrackRequests();
-    final history = await clashCore.getRequests();
-    if (!mounted || history.isEmpty) return;
-    final current = ref.read(requestsProvider).list;
-    if (_isSameRequests(current, history)) return;
-    ref.read(requestsProvider.notifier).setRequests(history);
+    try {
+      final startTrack =
+          widget.dataSource?.startTrackRequests ?? clashCore.startTrackRequests;
+      final getRequests =
+          widget.dataSource?.getRequests ?? clashCore.getRequests;
+      startTrack();
+      final history = await getRequests();
+      if (!mounted || history.isEmpty) return;
+      final current = ref.read(requestsProvider).list;
+      if (_isSameRequests(current, history)) return;
+      ref.read(requestsProvider.notifier).setRequests(history);
+    } catch (e) {
+      commonPrint.warn('Start tracking requests failed: $e');
+      _isTrackingRequests = false;
+    }
   }
 
   void _stopTrackRequests() {
     if (!_isTrackingRequests) return;
     _isTrackingRequests = false;
-    clashCore.stopTrackRequests();
+    (widget.dataSource?.stopTrackRequests ?? clashCore.stopTrackRequests)();
   }
 
   void _applyPendingConnections() {
@@ -191,10 +279,30 @@ class _ConnectionsViewState extends ConsumerState<ConnectionsView>
       _stopUpdate();
       return;
     }
-    final connections = await clashCore.getConnections();
+    List<TrackerInfo>? connections;
+    try {
+      final getSnapshot =
+          widget.dataSource?.getConnectionsSnapshot ??
+          clashCore.getConnectionsSnapshot;
+      connections = await getSnapshot();
+    } catch (e) {
+      _lastFetchState = 'error';
+      commonPrint.warn('Get connections snapshot failed: $e');
+      _reportEmptyDiagnostic();
+      return;
+    }
     if (!mounted || !await _shouldRunTimer()) {
       _stopUpdate();
       return;
+    }
+    if (connections == null) {
+      _lastFetchState = 'null';
+      _reportEmptyDiagnostic();
+      return;
+    }
+    _lastFetchState = 'ok(${connections.length})';
+    if (_isScrolling && !_scrollController.hasClients) {
+      _resetScrolling(applyPending: false);
     }
     final oldConnections = ref.read(connectionsProvider);
     final oldMap = {for (final e in oldConnections) e.id: e};
@@ -210,7 +318,7 @@ class _ConnectionsViewState extends ConsumerState<ConnectionsView>
       }
     }
     if (hasChanges) {
-      if (_isScrolling) {
+      if (_isScrolling && _scrollController.hasClients) {
         _pendingConnections = newConnections;
       } else {
         ref.read(connectionsProvider.notifier).value = newConnections;
@@ -233,20 +341,27 @@ class _ConnectionsViewState extends ConsumerState<ConnectionsView>
   }
 
   @override
+  void onWindowFocus() {
+    unawaited(_syncUpdateTimer());
+  }
+
+  @override
   void onWindowRestore() {
     unawaited(_syncUpdateTimer());
   }
 
   Future<void> _handleBlockConnection(String id) async {
-    clashCore.closeConnection(id);
+    (widget.dataSource?.closeConnection ?? clashCore.closeConnection)(id);
     _isScrolling = false;
     _pendingConnections = null;
     await _updateConnections();
   }
 
   void _handleCloseAll() async {
+    final closeAll =
+        widget.dataSource?.closeConnections ?? clashCore.closeConnections;
     unawaited(
-      clashCore.closeConnections().then<void>(
+      closeAll().then<void>(
         (_) {},
         onError: (Object e) =>
             commonPrint.debug('closeConnections ignored: $e'),
@@ -259,7 +374,7 @@ class _ConnectionsViewState extends ConsumerState<ConnectionsView>
 
   void _handleClearClosed() {
     ref.read(requestsProvider.notifier).clearRequests();
-    clashCore.clearRequests();
+    (widget.dataSource?.clearRequests ?? clashCore.clearRequests)();
   }
 
   Future<void> _handleSort() async {
@@ -294,7 +409,14 @@ class _ConnectionsViewState extends ConsumerState<ConnectionsView>
   }
 
   void _onSearch(String value) {
+    _searchQuery = value;
     ref.read(connectionsSearchProvider.notifier).value = value;
+  }
+
+  void _syncSearchQuery() {
+    if (ref.read(connectionsSearchProvider) != _searchQuery) {
+      ref.read(connectionsSearchProvider.notifier).value = _searchQuery;
+    }
   }
 
   void _onKeywordsUpdate(List<String> keywords) {
@@ -311,6 +433,7 @@ class _ConnectionsViewState extends ConsumerState<ConnectionsView>
     if (_scrollController.hasClients) {
       _scrollController.jumpTo(0);
     }
+    _resetScrolling();
   }
 
   void _toggleAutoScroll() {
@@ -469,6 +592,61 @@ class _ConnectionsViewState extends ConsumerState<ConnectionsView>
     );
   }
 
+  void _scheduleEmptyDiagnostic(int count) {
+    if (count > 0) {
+      _lastEmptyDiagnosticKey = null;
+      return;
+    }
+    if (_tab == _ConnectionsTab.closed || _emptyDiagnosticScheduled) {
+      return;
+    }
+    _emptyDiagnosticScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _emptyDiagnosticScheduled = false;
+      if (!mounted) return;
+      _reportEmptyDiagnostic();
+    });
+  }
+
+  void _reportEmptyDiagnostic() {
+    if (!mounted || _tab == _ConnectionsTab.closed) return;
+    if (_lastGateState == 'init') return;
+    if (_lastGateState == 'active' && _lastFetchState == 'never') return;
+    final currentPage = ref.read(currentPageLabelProvider);
+    if (widget.respectCurrentPage && currentPage != PageLabel.connections) {
+      return;
+    }
+    final rawCount = ref.read(connectionsProvider).length;
+    final filteredCount = ref.read(filteredConnectionsProvider).length;
+    final renderedCount = switch (_tab) {
+      _ConnectionsTab.active => filteredCount,
+      _ConnectionsTab.all => ref.read(filteredAllConnectionsProvider).length,
+      _ConnectionsTab.closed => 0,
+    };
+    if (renderedCount > 0) {
+      _lastEmptyDiagnosticKey = null;
+      return;
+    }
+    final searchLength = ref.read(connectionsSearchProvider).length;
+    final keywordsCount = ref.read(connectionsKeywordsProvider).length;
+    final udpOnly = ref.read(connectionsUdpOnlyProvider);
+    final closedCount = ref.read(requestsProvider.select((s) => s.list.length));
+    final lifecycle = WidgetsBinding.instance.lifecycleState?.name ?? 'null';
+    final key =
+        'tab=${_tab.name}|timer=${_timer != null}|gate=$_lastGateState|'
+        'fetch=$_lastFetchState|raw=$rawCount|filtered=$filteredCount|'
+        'search=$searchLength|kw=$keywordsCount|udp=$udpOnly|'
+        'scroll=$_isScrolling|pending=${_pendingConnections?.length ?? -1}|'
+        'bg=${globalState.backgroundMode.value}|life=$lifecycle|'
+        'page=${currentPage.name}';
+    if (key == _lastEmptyDiagnosticKey) return;
+    _lastEmptyDiagnosticKey = key;
+    commonPrint.warn(
+      'Connections empty snapshot: $key (closed=$closedCount)',
+      module: 'Connections',
+    );
+  }
+
   Widget _buildList({
     required int count,
     required String Function(int index) idOf,
@@ -476,6 +654,7 @@ class _ConnectionsViewState extends ConsumerState<ConnectionsView>
     bool autoScroll = false,
     List<Object>? dataSource,
   }) {
+    _scheduleEmptyDiagnostic(count);
     if (count == 0) {
       final udpOnly = ref.watch(connectionsUdpOnlyProvider);
       return NullStatus(
@@ -514,6 +693,7 @@ class _ConnectionsViewState extends ConsumerState<ConnectionsView>
       controller: _scrollController,
       child: NotificationListener<ScrollNotification>(
         onNotification: (notification) {
+          if (notification.depth != 0) return false;
           if (notification is ScrollStartNotification) {
             _isScrolling = true;
           } else if (notification is ScrollEndNotification) {

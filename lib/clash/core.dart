@@ -8,10 +8,10 @@ import 'package:bett_box/clash/interface.dart';
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/models/models.dart';
-import 'package:intl/intl.dart';
 import 'package:bett_box/state.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'package:path/path.dart';
 
 @visibleForTesting
@@ -50,6 +50,51 @@ List<Group> buildGroups(String proxiesRaw) {
           ],
         ),
   ];
+}
+
+({List<TrackerInfo> items, int failedCount, Object? firstError})
+parseTrackerInfoList(String raw) {
+  final decoded = json.decode(raw);
+  if (decoded is! List<Object?>) {
+    throw const FormatException('Expected JSON list for connections');
+  }
+  final items = <TrackerInfo>[];
+  var failedCount = 0;
+  Object? firstError;
+  const dnsModes = {'normal', 'fake-ip', 'redir-host', 'hosts'};
+  for (final item in decoded) {
+    if (item is! Map<String, Object?>) {
+      failedCount++;
+      firstError ??= const FormatException('Expected connection object');
+      continue;
+    }
+    try {
+      final chains = item['chains'];
+      final rule = item['rule'];
+      final rulePayload = item['rulePayload'];
+      final metadata = item['metadata'];
+      final hasUnknownDnsMode = metadata is Map<String, Object?> &&
+          metadata['dnsMode'] != null &&
+          !dnsModes.contains(metadata['dnsMode']);
+      final normalizeFields =
+          chains == null || rule == null || rulePayload == null;
+      final normalized = normalizeFields || hasUnknownDnsMode
+          ? Map<String, Object?>.from(item)
+          : item;
+      if (chains == null) normalized['chains'] = const <String>[];
+      if (rule == null) normalized['rule'] = '';
+      if (rulePayload == null) normalized['rulePayload'] = '';
+      if (metadata is Map<String, Object?> && hasUnknownDnsMode) {
+        normalized['metadata'] = Map<String, Object?>.from(metadata)
+          ..['dnsMode'] = null;
+      }
+      items.add(TrackerInfo.fromJson(normalized));
+    } catch (e) {
+      failedCount++;
+      firstError ??= e;
+    }
+  }
+  return (items: items, failedCount: failedCount, firstError: firstError);
 }
 
 class ClashCore {
@@ -304,23 +349,26 @@ class ClashCore {
     );
   }
 
-  Future<List<TrackerInfo>> getConnections() async {
+  Future<List<TrackerInfo>?> getConnectionsSnapshot() async {
     final res = await clashInterface.getConnections();
-    if (res.isEmpty) {
-      return [];
-    }
+    if (res.isEmpty) return null;
     try {
-      return await Isolate.run<List<TrackerInfo>>(() {
-        final connectionsRaw = json.decode(res) as List? ?? [];
-        return connectionsRaw
-            .map((e) => TrackerInfo.fromJson(e as Map<String, Object?>))
-            .toList();
-      });
+      final parsed = await Isolate.run(() => parseTrackerInfoList(res));
+      if (parsed.failedCount > 0) {
+        commonPrint.warn(
+          'Skipped ${parsed.failedCount} malformed connections: ${parsed.firstError}',
+        );
+      }
+      if (parsed.items.isEmpty && parsed.failedCount > 0) return null;
+      return parsed.items;
     } catch (e) {
       commonPrint.warn('Parse connections failed: $e');
-      return [];
+      return null;
     }
   }
+
+  Future<List<TrackerInfo>> getConnections() async =>
+      await getConnectionsSnapshot() ?? [];
 
   ConnectionsSummary _connectionsSummary = const ConnectionsSummary();
   DateTime? _connectionsSummaryAt;
@@ -967,12 +1015,13 @@ class ClashCore {
       return [];
     }
     try {
-      return await Isolate.run<List<TrackerInfo>>(() {
-        final requestsRaw = json.decode(res) as List? ?? [];
-        return requestsRaw
-            .map((e) => TrackerInfo.fromJson(e as Map<String, Object?>))
-            .toList();
-      });
+      final parsed = await Isolate.run(() => parseTrackerInfoList(res));
+      if (parsed.failedCount > 0) {
+        commonPrint.warn(
+          'Skipped ${parsed.failedCount} malformed requests: ${parsed.firstError}',
+        );
+      }
+      return parsed.items;
     } catch (e) {
       commonPrint.warn('Parse requests failed: $e');
       return [];

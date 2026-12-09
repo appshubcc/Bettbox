@@ -81,12 +81,12 @@ class Window {
   void updateMacOSBrightness(Brightness brightness) {}
 
   Future<void> show() async {
-    globalState.handleForeground();
     render?.resume();
     if (await isMinimized) {
       await windowManager.restore();
     }
     await windowManager.show();
+    globalState.handleForeground();
     await windowManager.focus();
     if (!system.isMacOS) {
       await windowManager.setSkipTaskbar(false);

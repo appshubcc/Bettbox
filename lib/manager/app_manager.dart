@@ -192,6 +192,9 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
     });
   }
 
+  Future<bool> get _isHiddenInBackground async =>
+      globalState.backgroundMode.value && !(await window?.isVisible ?? true);
+
   @override
   Future<void> didChangeAppLifecycleState(AppLifecycleState state) async {
     final previousState = _lifecycleState;
@@ -209,7 +212,8 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
       _missedUpdateCheckTimer?.cancel();
       unawaited(globalState.appController.savePreferences());
       await globalState.handleBackground();
-    } else if (state == AppLifecycleState.resumed) {
+    } else if (state == AppLifecycleState.resumed &&
+        !await _isHiddenInBackground) {
       if (onProfiles) ref.read(profilesSlideProvider.notifier).enter();
       globalState.handleForeground();
       render?.resume();

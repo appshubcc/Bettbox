@@ -263,11 +263,13 @@ class _CacheItemExtentSliverReorderableListState
     return SliverReorderableList(
       itemBuilder: widget.itemBuilder,
       itemCount: widget.itemCount,
-      itemExtentBuilder: (index, _) =>
-          globalState.computeHeightMapCache[widget.tag]?.updateCacheValue(
-            widget.keyBuilder(index),
-            () => widget.itemExtentBuilder(index),
-          ),
+      itemExtentBuilder: (index, _) {
+        _updateCache();
+        return globalState.computeHeightMapCache[widget.tag]?.updateCacheValue(
+          widget.keyBuilder(index),
+          () => widget.itemExtentBuilder(index),
+        );
+      },
       // ignore: deprecated_member_use
       onReorder: widget.onReorder,
       proxyDecorator: widget.proxyDecorator,

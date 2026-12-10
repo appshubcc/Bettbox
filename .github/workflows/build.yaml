@@ -1,19 +1,14 @@
-name: Build
-run-name: Bettbox ${{ github.ref_name }} · ${{ github.event_name }}
+name: build
 
 on:
-  workflow_dispatch:
   push:
-    branches:
-      - 'fix/**'
     tags:
       - 'v*'
 
 env:
-  # 只有 v* 标签才生成 GitHub Release；普通分支运行只上传 Actions Artifact。
-  IS_STABLE: ${{ startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-') }}
-  IS_PRERELEASE: ${{ startsWith(github.ref, 'refs/tags/v') && contains(github.ref_name, 'pre') }}
-  SHOULD_RELEASE: ${{ startsWith(github.ref, 'refs/tags/v') && (!contains(github.ref_name, '-') || contains(github.ref_name, 'pre')) }}
+  IS_STABLE: ${{ !contains(github.ref, '-') }}
+  IS_PRERELEASE: ${{ contains(github.ref_name, 'pre') }}
+  SHOULD_RELEASE: ${{ !contains(github.ref, '-') || contains(github.ref_name, 'pre') }}
   GRADLE_OPTS: -Dorg.gradle.vfs.watch=false
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   SENTRY_BACKEND: none

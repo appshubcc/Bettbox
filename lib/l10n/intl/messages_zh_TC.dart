@@ -2177,6 +2177,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "wallpaper": MessageLookupByLibrary.simpleMessage("個性背景"),
     "wallpaperAdjust": MessageLookupByLibrary.simpleMessage("畫面調節"),
     "wallpaperBlur": MessageLookupByLibrary.simpleMessage("模糊"),
+    "wallpaperCardBlur": MessageLookupByLibrary.simpleMessage("卡片模糊"),
     "wallpaperCards": MessageLookupByLibrary.simpleMessage("卡片"),
     "wallpaperClear": MessageLookupByLibrary.simpleMessage("清晰"),
     "wallpaperDecodeFailed": MessageLookupByLibrary.simpleMessage("無法讀取這張圖片"),

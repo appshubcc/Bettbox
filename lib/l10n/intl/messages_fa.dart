@@ -2953,6 +2953,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "wallpaper": MessageLookupByLibrary.simpleMessage("پس‌زمینهٔ شخصی"),
     "wallpaperAdjust": MessageLookupByLibrary.simpleMessage("تنظیم تصویر"),
     "wallpaperBlur": MessageLookupByLibrary.simpleMessage("محو"),
+    "wallpaperCardBlur": MessageLookupByLibrary.simpleMessage("محوی کارت"),
     "wallpaperCards": MessageLookupByLibrary.simpleMessage("کارت‌ها"),
     "wallpaperClear": MessageLookupByLibrary.simpleMessage("واضح"),
     "wallpaperDecodeFailed": MessageLookupByLibrary.simpleMessage(

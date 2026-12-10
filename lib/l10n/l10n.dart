@@ -12990,6 +12990,16 @@ class AppLocalizations {
     return Intl.message('Cards', name: 'wallpaperCards', desc: '', args: []);
   }
 
+  /// `Card blur`
+  String get wallpaperCardBlur {
+    return Intl.message(
+      'Card blur',
+      name: 'wallpaperCardBlur',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Sidebar`
   String get wallpaperSidebar {
     return Intl.message(

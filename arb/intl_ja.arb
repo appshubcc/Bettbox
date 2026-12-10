@@ -1510,6 +1510,7 @@
   "wallpaperFocusDesc": "枠をドラッグして構図を調整",
   "wallpaperTitleFade": "上部のオーバーレイ",
   "wallpaperCards": "カード",
+  "wallpaperCardBlur": "カードのぼかし",
   "wallpaperSidebar": "サイドバー",
   "wallpaperSidebarTitleBar": "サイドバーとタイトルバー",
   "wallpaperSidebarStyle": "サイドバーのスタイル",

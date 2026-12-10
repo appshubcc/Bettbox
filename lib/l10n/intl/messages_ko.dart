@@ -2436,6 +2436,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "wallpaper": MessageLookupByLibrary.simpleMessage("개인 배경"),
     "wallpaperAdjust": MessageLookupByLibrary.simpleMessage("이미지 조정"),
     "wallpaperBlur": MessageLookupByLibrary.simpleMessage("흐림"),
+    "wallpaperCardBlur": MessageLookupByLibrary.simpleMessage("카드 흐림"),
     "wallpaperCards": MessageLookupByLibrary.simpleMessage("카드"),
     "wallpaperClear": MessageLookupByLibrary.simpleMessage("선명"),
     "wallpaperDecodeFailed": MessageLookupByLibrary.simpleMessage(

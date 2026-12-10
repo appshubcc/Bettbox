@@ -248,17 +248,8 @@ data object VpnPlugin {
             this.bettBoxService = null
         }
         this.options = options
-        when (options.enable) {
-            true -> handleStartVpn()
-            false -> handleStartService()
-        }
+        handleStartService()
         return true
-    }
-
-    private fun handleStartVpn() {
-        GlobalState.getCurrentAppPlugin()?.requestVpnPermission {
-            handleStartService()
-        } ?: handleStartService()
     }
 
     fun requestGc() {
@@ -554,24 +545,9 @@ data object VpnPlugin {
             bindService()
             return
         }
-        
+
         scope.launch {
             try {
-                if (options?.enable == true) {
-                    val prepareIntent = try {
-                        android.net.VpnService.prepare(BettboxApplication.getAppContext())
-                    } catch (e: Exception) {
-                        null
-                    }
-
-                    if (prepareIntent != null) {
-                        ServicePlugin.appWarn("VpnPlugin", "VPN permission required")
-                        GlobalState.updateRunState(RunState.STOP)
-                        ServicePlugin.notifyVpnStartFailed()
-                        return@launch
-                    }
-                }
-
                 val currentOptions = options
                 var wasSmartStopped = false
                 val startAllowed = GlobalState.runLock.withLock {
@@ -595,7 +571,12 @@ data object VpnPlugin {
 
                 if (!startAllowed || currentOptions == null) return@launch
 
-                performStartCore(currentOptions, retry = true, notifyOnFailure = true)
+                val started = performStartCore(
+                    currentOptions,
+                    retry = true,
+                    notifyOnFailure = true,
+                )
+                if (!started) return@launch
                 requestSmartAutoStopCheck()
                 if (wasSmartStopped) {
                     ServicePlugin.notifyNetworkChanged()
@@ -610,14 +591,59 @@ data object VpnPlugin {
     private suspend fun performStartCore(
         currentOptions: VpnOptions,
         retry: Boolean,
-        notifyOnFailure: Boolean
-    ) {
+        notifyOnFailure: Boolean,
+    ): Boolean {
         resumeCore()
         var fd: Int? = 0
         try {
             fd = bettBoxService?.start(currentOptions)
         } catch (e: Exception) {
             android.util.Log.e("VpnPlugin", "First start attempt failed: ${e.message}")
+        }
+
+        if (currentOptions.enable && (fd == null || fd <= 0)) {
+            val prepareIntent = runCatching {
+                android.net.VpnService.prepare(BettboxApplication.getAppContext())
+            }.getOrNull()
+            if (prepareIntent != null) {
+                var wasBound = false
+                val shouldHandle = GlobalState.runLock.withLock {
+                    if (GlobalState.currentRunState != RunState.START) {
+                        false
+                    } else {
+                        GlobalState.updateRunState(RunState.STOP)
+                        wasBound = isBind
+                        isBind = false
+                        bettBoxService = null
+                        true
+                    }
+                }
+                if (wasBound) {
+                    runCatching {
+                        BettboxApplication.getAppContext().unbindService(connection)
+                    }.onFailure {
+                        android.util.Log.e("VpnPlugin", "unbindService error: ${it.message}")
+                    }
+                }
+                if (!shouldHandle) return false
+                val appPlugin = if (notifyOnFailure) GlobalState.getCurrentAppPlugin() else null
+                if (appPlugin != null) {
+                    withContext(Dispatchers.Main) {
+                        appPlugin.requestVpnPermission {
+                            val granted = runCatching {
+                                android.net.VpnService.prepare(BettboxApplication.getAppContext())
+                            }.getOrNull() == null
+                            if (granted) handleStartService() else ServicePlugin.notifyVpnStartFailed()
+                        }
+                    }
+                    return false
+                }
+                ServicePlugin.appWarn("VpnPlugin", "VPN permission required")
+                if (notifyOnFailure) {
+                    ServicePlugin.notifyVpnStartFailed()
+                }
+                return false
+            }
         }
 
         if (fd == null || (currentOptions.enable && fd <= 0)) {
@@ -638,7 +664,7 @@ data object VpnPlugin {
             if (notifyOnFailure) {
                 ServicePlugin.notifyVpnStartFailed()
             }
-            return
+            return false
         }
 
         val canStart = GlobalState.runLock.withLock {
@@ -647,7 +673,7 @@ data object VpnPlugin {
                 false
             } else true
         }
-        if (!canStart) return
+        if (!canStart) return false
 
         tunStartedAt = SystemClock.elapsedRealtime()
         val tunStarted = com.appshub.bettbox.core.Core.startTun(
@@ -661,7 +687,7 @@ data object VpnPlugin {
             if (notifyOnFailure) {
                 ServicePlugin.notifyVpnStartFailed()
             }
-            return
+            return false
         }
 
         val started = GlobalState.runLock.withLock {
@@ -683,6 +709,7 @@ data object VpnPlugin {
         }
         onUpdateNetwork()
         if (started) ServicePlugin.notifyRunStateChanged(RunState.START)
+        return started
     }
 
     private fun startStickyService() {

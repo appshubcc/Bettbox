@@ -447,22 +447,6 @@ class ClashService extends ClashHandlerInterface {
     return true;
   }
 
-  Future<bool> checkCoreHealth({
-    Duration timeout = const Duration(seconds: 2),
-  }) async {
-    if (_isDestroying || globalState.isExiting || isStarting) return false;
-    if (!socketCompleter.isCompleted) return false;
-    try {
-      final result = await invoke<bool>(
-        method: ActionMethod.getIsInit,
-        timeout: timeout,
-      );
-      return result == true;
-    } catch (_) {
-      return false;
-    }
-  }
-
   @override
   Future<bool> preload() async {
     await serverCompleter.future;

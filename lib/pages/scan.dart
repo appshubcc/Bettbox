@@ -285,7 +285,7 @@ class _ScanPageState extends State<ScanPage> with WidgetsBindingObserver {
               Icon(
                 context.resolveIcon(Icons.error_outline),
                 size: 80,
-                color: Colors.red,
+                color: context.colorScheme.error,
               ),
               const SizedBox(height: 24),
               Text(

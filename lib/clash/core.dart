@@ -89,6 +89,7 @@ class ClashCore {
       }
       await syncBundleMRS(homePath);
     } catch (e) {
+      commonPrint.error('Init geo files failed: $e');
       exit(0);
     }
     try {

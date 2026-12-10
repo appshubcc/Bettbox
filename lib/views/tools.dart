@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/enum/enum.dart';
@@ -27,7 +26,6 @@ import 'package:bett_box/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:path/path.dart' show dirname, join;
 
 import 'backup_and_recovery.dart';
 import 'developer.dart';
@@ -153,11 +151,7 @@ List<ToolsShortcut> getToolsShortcuts(
             title: appLocalizations.loopback,
             subtitle: appLocalizations.loopbackDesc,
             onTap: () {
-              windows?.runas(
-                '"${join(dirname(Platform.resolvedExecutable), "WindowsLoopbackManager.exe")}"',
-                '',
-                showWindow: true,
-              );
+              windows?.openLoopbackManager();
             },
           ),
           SidebarFlyoutEntry.basicConfig => ToolsShortcut(
@@ -185,15 +179,6 @@ List<ToolsShortcut> getToolsShortcuts(
           ),
         },
   ];
-}
-
-class _GeneralListView extends StatelessWidget {
-  const _GeneralListView();
-
-  @override
-  Widget build(BuildContext context) {
-    return generateListView(generalItems);
-  }
 }
 
 class ToolsView extends ConsumerStatefulWidget {
@@ -561,11 +546,7 @@ class _LoopbackItem extends _ToolsItem {
       title: Text(appLocalizations.loopback),
       subtitle: Text(appLocalizations.loopbackDesc),
       onTap: () {
-        windows?.runas(
-          '"${join(dirname(Platform.resolvedExecutable), "WindowsLoopbackManager.exe")}"',
-          '',
-          showWindow: true,
-        );
+        windows?.openLoopbackManager();
       },
     );
   }

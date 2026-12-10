@@ -698,11 +698,13 @@ class _IpDetailDialogState extends ConsumerState<_IpDetailDialog> {
           const SizedBox(height: 8),
           _buildStatTile(
             icon: Icons.error_outline,
-            iconColor: Colors.red,
+            iconColor: context.colorScheme.error,
             value: _errorMessage ?? '',
             customValue: Text(
               _errorMessage ?? '',
-              style: context.textTheme.bodyMedium?.copyWith(color: Colors.red),
+              style: context.textTheme.bodyMedium?.copyWith(
+                color: context.colorScheme.error,
+              ),
             ),
           ),
         ],

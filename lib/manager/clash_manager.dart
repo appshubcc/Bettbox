@@ -54,7 +54,10 @@ class _ClashContainerState extends ConsumerState<ClashManager>
                 ProfileSwitchMode.fullRestart;
         unawaited(
           globalState.appController
-              .handleChangeProfile(hardRestart: fullRestart)
+              .handleChangeProfile(
+                hardRestart: fullRestart,
+                previousProfileId: prev?.a != next.a ? prev?.a : null,
+              )
               .catchError((Object _) {}),
         );
       }

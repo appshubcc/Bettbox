@@ -110,7 +110,9 @@ GroupsState currentGroupsState(Ref ref) {
 @riverpod
 NavigationItemsState navigationItemsState(Ref ref) {
   ref.watch(appSettingProvider.select((state) => state.locale));
-  final openLogs = ref.watch(appSettingProvider).openLogs;
+  final openLogs = ref.watch(
+    appSettingProvider.select((state) => state.openLogs),
+  );
   return NavigationItemsState(
     value: navigation.getItems(openLogs: openLogs, hasProxies: true),
   );
@@ -160,7 +162,9 @@ CoreState coreState(Ref ref) {
     ),
   );
   final currentProfile = ref.watch(currentProfileProvider);
-  final onlyStatisticsProxy = ref.watch(appSettingProvider).onlyStatisticsProxy;
+  final onlyStatisticsProxy = ref.watch(
+    appSettingProvider.select((state) => state.onlyStatisticsProxy),
+  );
   final trafficStatsProps = ref.watch(trafficStatsSettingProvider);
   return CoreState(
     vpnProps: vpnProps.copyWith(bypassPrivateRoute: bypassPrivateRoute),
@@ -295,7 +299,7 @@ NavigationState navigationState(Ref ref) {
   final navigationItems = ref.watch(currentNavigationItemsStateProvider).value;
   final pageLabel = shownPageLabelOf(rawPageLabel, navigationItems);
   final viewMode = ref.watch(viewModeProvider);
-  final locale = ref.watch(appSettingProvider).locale;
+  final locale = ref.watch(appSettingProvider.select((state) => state.locale));
   final index = navigationItems.lastIndexWhere(
     (element) => element.label == pageLabel,
   );
@@ -327,22 +331,6 @@ DashboardState dashboardState(Ref ref) {
       ? dashboardWidgets
       : [...dashboardWidgets, DashboardWidget.startButton];
   return DashboardState(dashboardWidgets: widgets, viewWidth: viewWidth);
-}
-
-@riverpod
-ProxiesActionsState proxiesActionsState(Ref ref) {
-  final pageLabel = ref.watch(currentPageLabelProvider);
-  final hasProviders = ref.watch(
-    providersProvider.select((state) => state.isNotEmpty),
-  );
-  final type = ref.watch(
-    proxiesStyleSettingProvider.select((state) => state.type),
-  );
-  return ProxiesActionsState(
-    pageLabel: pageLabel,
-    hasProviders: hasProviders,
-    type: type,
-  );
 }
 
 @riverpod
@@ -726,37 +714,6 @@ ProxiesTabState proxiesTabState(Ref ref) {
 }
 
 @riverpod
-ProxyGroupSelectorState proxyGroupSelectorState(
-  Ref ref,
-  String groupName,
-  String query,
-) {
-  final proxiesStyle = ref.watch(proxiesStyleSettingProvider);
-  final group = ref.watch(
-    currentGroupsStateProvider.select(
-      (state) => state.value.getGroup(groupName),
-    ),
-  );
-  final sortNum = ref.watch(sortNumProvider);
-  final columns = ref.watch(getProxiesColumnsProvider);
-  final lowQuery = query.toLowerCase();
-  final proxies =
-      group?.all.where((item) {
-        return item.name.toLowerCase().contains(lowQuery);
-      }).toList() ??
-      [];
-  return ProxyGroupSelectorState(
-    testUrl: group?.testUrl,
-    proxiesSortType: proxiesStyle.sortType,
-    proxyCardType: proxiesStyle.cardType,
-    sortNum: sortNum,
-    groupType: group?.type ?? GroupType.Selector,
-    proxies: proxies,
-    columns: columns,
-  );
-}
-
-@riverpod
 PackageListSelectorState packageListSelectorState(Ref ref) {
   final packages = ref.watch(packagesProvider);
   final accessControl = ref.watch(
@@ -794,25 +751,10 @@ MoreToolsSelectorState moreToolsSelectorState(Ref ref) {
 }
 
 @riverpod
-bool isCurrentPage(
-  Ref ref,
-  PageLabel pageLabel, {
-  bool Function(PageLabel pageLabel, ViewMode viewMode)? handler,
-}) {
-  final currentPageLabel = ref.watch(currentPageLabelProvider);
-  if (pageLabel == currentPageLabel) {
-    return true;
-  }
-  if (handler != null) {
-    final viewMode = ref.watch(viewModeProvider);
-    return handler(currentPageLabel, viewMode);
-  }
-  return false;
-}
-
-@riverpod
 String getRealTestUrl(Ref ref, [String? testUrl]) {
-  final currentTestUrl = ref.watch(appSettingProvider).testUrl;
+  final currentTestUrl = ref.watch(
+    appSettingProvider.select((state) => state.testUrl),
+  );
 
   if (testUrl == null || testUrl.isEmpty) {
     return currentTestUrl;
@@ -959,20 +901,6 @@ String? getSelectedProxyName(Ref ref, String groupName) {
     groupsProvider.select((state) => state.getGroup(groupName)),
   );
   return group?.getCurrentSelectedName(proxyName ?? '');
-}
-
-@riverpod
-String getProxyDesc(Ref ref, Proxy proxy) {
-  final groupTypeNamesList = GroupType.values.map((e) => e.name).toList();
-  if (!groupTypeNamesList.contains(proxy.type)) {
-    return proxy.type;
-  } else {
-    final groups = ref.watch(groupsProvider);
-    final index = groups.indexWhere((element) => element.name == proxy.name);
-    if (index == -1) return proxy.type;
-    final state = ref.watch(getProxyCardStateProvider(proxy.name));
-    return "${proxy.type}(${state.proxyName.isNotEmpty ? state.proxyName : '*'})";
-  }
 }
 
 @riverpod

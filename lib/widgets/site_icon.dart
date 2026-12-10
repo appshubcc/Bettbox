@@ -58,11 +58,7 @@ class SiteIconCache {
         1.0;
     final decodeSize = (size * ratio).ceil().clamp(1, 512);
     (_decodedSizes[domain] ??= {}).add(decodeSize);
-    return ResizeImage(
-      FileImage(file),
-      width: decodeSize,
-      height: decodeSize,
-    );
+    return ResizeImage(FileImage(file), width: decodeSize, height: decodeSize);
   }
 
   Future<File?> get(String domain) {

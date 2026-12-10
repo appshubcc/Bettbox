@@ -24,48 +24,8 @@ class StartButton extends ConsumerStatefulWidget {
   ConsumerState<StartButton> createState() => _StartButtonState();
 }
 
-class _StartButtonState extends ConsumerState<StartButton> {
-  bool _isDisabled = false;
-  bool? _optimisticStart;
-
-  void _handleStart() async {
-    if (_isDisabled) return;
-    final newState =
-        ref.read(isSmartStoppedProvider) || ref.read(runTimeProvider) == null;
-    setState(() {
-      _isDisabled = true;
-      _optimisticStart = newState;
-    });
-
-    try {
-      await globalState.appController.updateStatus(newState);
-    } catch (e) {
-      commonPrint.error('${newState ? 'Start' : 'Stop'} failed: $e');
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isDisabled = false;
-          _optimisticStart = null;
-        });
-      }
-    }
-  }
-
-  Future<void> _handleLongPress() async {
-    final isStart = ref.read(runTimeProvider) != null;
-    if (!isStart) return;
-
-    final result = await globalState.showMessage(
-      title: appLocalizations.restartCoreTitle,
-      message: TextSpan(text: appLocalizations.restartCoreDesc),
-    );
-
-    if (result == true) {
-      await globalState.appController.restartCore();
-      globalState.showNotifier(appLocalizations.success);
-    }
-  }
-
+class _StartButtonState extends ConsumerState<StartButton>
+    with StartToggleMixin {
   void _handleShowAddProfile() {
     showExtend(
       context,
@@ -127,7 +87,7 @@ class _StartButtonState extends ConsumerState<StartButton> {
         style: textStyle?.copyWith(color: colorScheme.outline),
       );
     }
-    if (!state.isInit || _isDisabled || isRestarting) {
+    if (!state.isInit || isToggling || isRestarting) {
       return SpinKitThreeBounce(color: colorScheme.primary, size: 16);
     }
     if (!state.hasProfile) {
@@ -165,10 +125,11 @@ class _StartButtonState extends ConsumerState<StartButton> {
     final isSmartStopped = ref.watch(isSmartStoppedProvider);
     final isRestarting = ref.watch(isRestartingCoreProvider);
     final isStart = ref.watch(runTimeProvider.select((time) => time != null));
-    final displayStart = isSmartStopped ? false : (_optimisticStart ?? isStart);
-    final canPress = state.isInit && state.hasProfile && !_isDisabled;
+    final displayStart = isSmartStopped ? false : (optimisticStart ?? isStart);
+    final canPress =
+        state.isInit && state.hasProfile && !isToggling && !isRestarting;
     final hasNoProfile =
-        state.isInit && !state.hasProfile && !_isDisabled && !isSmartStopped;
+        state.isInit && !state.hasProfile && !isToggling && !isSmartStopped;
     final colorScheme = context.colorScheme;
     final isTall = size == DashboardTileSize.tall;
     final chips = isStart && !isSmartStopped ? _buildChips() : const <Widget>[];
@@ -181,11 +142,10 @@ class _StartButtonState extends ConsumerState<StartButton> {
     );
     final icon = displayStart ? Icons.pause_rounded : Icons.play_arrow_rounded;
     final onPressed = canPress
-        ? _handleStart
+        ? toggleStart
         : hasNoProfile
         ? _handleShowAddProfile
         : null;
-    final onLongPress = canPress && !isSmartStopped ? _handleLongPress : null;
     return DashboardTileCard(
       size: size,
       info: Info(
@@ -224,7 +184,6 @@ class _StartButtonState extends ConsumerState<StartButton> {
                           child: InkWell(
                             customBorder: const CircleBorder(),
                             onTap: onPressed,
-                            onLongPress: onLongPress,
                             child: SizedBox.square(
                               dimension: 56,
                               child: Icon(
@@ -269,7 +228,6 @@ class _StartButtonState extends ConsumerState<StartButton> {
                     child: InkWell(
                       customBorder: const _IconCapsuleBorder(),
                       onTap: onPressed,
-                      onLongPress: onLongPress,
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(16, 0, 14, 19),
                         child: Align(
@@ -320,12 +278,13 @@ class _StartButtonState extends ConsumerState<StartButton> {
     if (widget.size case final size?) return _buildTile(context, size);
     final state = ref.watch(startButtonSelectorStateProvider);
     final isSmartStopped = ref.watch(isSmartStoppedProvider);
-    final canPress = state.isInit && state.hasProfile && !_isDisabled;
-    final hasNoProfile =
-        state.isInit && !state.hasProfile && !_isDisabled && !isSmartStopped;
     final isRestarting = ref.watch(isRestartingCoreProvider);
+    final canPress =
+        state.isInit && state.hasProfile && !isToggling && !isRestarting;
+    final hasNoProfile =
+        state.isInit && !state.hasProfile && !isToggling && !isSmartStopped;
     final isStart = ref.watch(runTimeProvider.select((time) => time != null));
-    final displayStart = isSmartStopped ? false : (_optimisticStart ?? isStart);
+    final displayStart = isSmartStopped ? false : (optimisticStart ?? isStart);
 
     return SizedBox(
       height: getWidgetHeight(context, 1),
@@ -341,11 +300,10 @@ class _StartButtonState extends ConsumerState<StartButton> {
           iconData: Icons.power_settings_new,
         ),
         onPressed: canPress
-            ? _handleStart
+            ? toggleStart
             : hasNoProfile
             ? _handleShowAddProfile
             : null,
-        onLongPress: canPress && !isSmartStopped ? _handleLongPress : null,
         child: Container(
           padding: baseInfoEdgeInsets.copyWith(top: 0),
           child: Column(
@@ -361,7 +319,7 @@ class _StartButtonState extends ConsumerState<StartButton> {
                     state,
                     isStart,
                     isRestarting,
-                    _isDisabled,
+                    isToggling,
                     isSmartStopped,
                   ),
                 ),
@@ -535,4 +493,28 @@ class _IconCapsuleBorder extends ShapeBorder {
 
   @override
   ShapeBorder scale(double t) => this;
+}
+
+mixin StartToggleMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> {
+  bool isToggling = false;
+  bool? optimisticStart;
+
+  Future<void> toggleStart() async {
+    if (isToggling) return;
+    final newState =
+        ref.read(isSmartStoppedProvider) || ref.read(runTimeProvider) == null;
+    setState(() {
+      isToggling = true;
+      optimisticStart = newState;
+    });
+    await globalState.appController.safeRun(
+      () => globalState.appController.updateStatus(newState),
+    );
+    if (mounted) {
+      setState(() {
+        isToggling = false;
+        optimisticStart = null;
+      });
+    }
+  }
 }

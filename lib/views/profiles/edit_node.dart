@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'nodes.dart';
 import 'overlay_status.dart';
-import 'scripts.dart';
+import 'script_options.dart';
 
 const _udpTransportTypes = {
   'wireguard',

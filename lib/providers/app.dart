@@ -345,11 +345,6 @@ bool isMobileView(Ref ref) {
 }
 
 @riverpod
-double viewHeight(Ref ref) {
-  return ref.watch(viewSizeProvider).height;
-}
-
-@riverpod
 class Init extends _$Init with AutoDisposeNotifierMixin {
   @override
   bool build() {
@@ -429,19 +424,6 @@ class Loading extends _$Loading with AutoDisposeNotifierMixin {
   @override
   onUpdate(value) {
     globalState.appState = globalState.appState.copyWith(loading: value);
-  }
-}
-
-@riverpod
-class Version extends _$Version with AutoDisposeNotifierMixin {
-  @override
-  int build() {
-    return globalState.appState.version;
-  }
-
-  @override
-  onUpdate(value) {
-    globalState.appState = globalState.appState.copyWith(version: value);
   }
 }
 
@@ -537,22 +519,6 @@ class DelayDataSource extends _$DelayDataSource with AutoDisposeNotifierMixin {
     }
     _pendingDelays.clear();
     return copiedUrls.isEmpty ? null : next;
-  }
-}
-
-@riverpod
-class SystemUiOverlayStyleState extends _$SystemUiOverlayStyleState
-    with AutoDisposeNotifierMixin {
-  @override
-  SystemUiOverlayStyle build() {
-    return globalState.appState.systemUiOverlayStyle;
-  }
-
-  @override
-  onUpdate(value) {
-    globalState.appState = globalState.appState.copyWith(
-      systemUiOverlayStyle: value,
-    );
   }
 }
 

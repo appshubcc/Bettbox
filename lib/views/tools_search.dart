@@ -78,11 +78,7 @@ extension _ToolsSearchItems on _ToolViewState {
           category: settingsCategory,
           leading: const AppIcon(Icons.lock_outlined),
           onTap: (context, _) {
-            windows?.runas(
-              '"${join(dirname(Platform.resolvedExecutable), "WindowsLoopbackManager.exe")}"',
-              '',
-              showWindow: true,
-            );
+            windows?.openLoopbackManager();
           },
         ),
       if (system.isAndroid)
@@ -545,7 +541,7 @@ extension _ToolsSearchItems on _ToolViewState {
         onTap: (context, _) => _pushPage(
           context,
           appLocalizations.general,
-          const _GeneralListView(),
+          const GeneralListView(),
         ),
       ),
       _SearchItem(
@@ -554,7 +550,7 @@ extension _ToolsSearchItems on _ToolViewState {
         onTap: (context, _) => _pushPage(
           context,
           appLocalizations.general,
-          const _GeneralListView(),
+          const GeneralListView(),
         ),
       ),
       _SearchItem(
@@ -564,7 +560,7 @@ extension _ToolsSearchItems on _ToolViewState {
         onTap: (context, _) => _pushPage(
           context,
           appLocalizations.general,
-          const _GeneralListView(),
+          const GeneralListView(),
         ),
       ),
       _SearchItem(
@@ -573,7 +569,7 @@ extension _ToolsSearchItems on _ToolViewState {
         onTap: (context, _) => _pushPage(
           context,
           appLocalizations.general,
-          const _GeneralListView(),
+          const GeneralListView(),
         ),
       ),
       _SearchItem(
@@ -582,7 +578,7 @@ extension _ToolsSearchItems on _ToolViewState {
         onTap: (context, _) => _pushPage(
           context,
           appLocalizations.general,
-          const _GeneralListView(),
+          const GeneralListView(),
         ),
       ),
       _SearchItem(
@@ -592,7 +588,7 @@ extension _ToolsSearchItems on _ToolViewState {
         onTap: (context, _) => _pushPage(
           context,
           appLocalizations.general,
-          const _GeneralListView(),
+          const GeneralListView(),
         ),
       ),
       _SearchItem(
@@ -602,7 +598,7 @@ extension _ToolsSearchItems on _ToolViewState {
         onTap: (context, _) => _pushPage(
           context,
           appLocalizations.general,
-          const _GeneralListView(),
+          const GeneralListView(),
         ),
       ),
       _SearchItem(
@@ -612,7 +608,7 @@ extension _ToolsSearchItems on _ToolViewState {
         onTap: (context, _) => _pushPage(
           context,
           appLocalizations.general,
-          const _GeneralListView(),
+          const GeneralListView(),
         ),
       ),
       _SearchItem(
@@ -622,7 +618,7 @@ extension _ToolsSearchItems on _ToolViewState {
         onTap: (context, _) => _pushPage(
           context,
           appLocalizations.general,
-          const _GeneralListView(),
+          const GeneralListView(),
         ),
       ),
       _SearchItem(
@@ -632,7 +628,7 @@ extension _ToolsSearchItems on _ToolViewState {
         onTap: (context, _) => _pushPage(
           context,
           appLocalizations.general,
-          const _GeneralListView(),
+          const GeneralListView(),
         ),
       ),
       _SearchItem(
@@ -642,7 +638,7 @@ extension _ToolsSearchItems on _ToolViewState {
         onTap: (context, _) => _pushPage(
           context,
           appLocalizations.general,
-          const _GeneralListView(),
+          const GeneralListView(),
         ),
       ),
       _SearchItem(
@@ -652,7 +648,7 @@ extension _ToolsSearchItems on _ToolViewState {
         onTap: (context, _) => _pushPage(
           context,
           appLocalizations.general,
-          const _GeneralListView(),
+          const GeneralListView(),
         ),
       ),
     ]);

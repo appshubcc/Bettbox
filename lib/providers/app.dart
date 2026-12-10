@@ -719,6 +719,9 @@ class Wallpaper extends _$Wallpaper {
   WallpaperSpec? _spec;
   WallpaperPicture? _picture;
 
+  /// 当前壁纸文件指纹（路径 + mtime + size），供预模糊纹理缓存做源标识与有效性校验。
+  WallpaperSourceInfo _sourceInfo = emptyWallpaperSource;
+
   @override
   WallpaperFrame? build() {
     ref.onDispose(() => _picture?.image.dispose());
@@ -770,10 +773,44 @@ class Wallpaper extends _$Wallpaper {
       scale: reduced ? _reducedScale : 1,
     );
     final isChanged = spec != _spec;
-    if (isChanged) _replace(spec, await _prepare(spec));
+    // 每次 layout 前都重新 stat 取壁纸文件指纹（路径 + modified + size）：
+    // 同一路径的文件被覆盖、而 spec 没变（spec 只含 path/bounds/blur/saturation/
+    // crop/focus）时，既要重载壁纸本体（否则页面还是旧图），也要让 cacheKey 失效
+    // （否则会用旧图生成纹理并写成新 key 的缓存）。stat 只是 1 次系统调用。
+    final source = await _sourceInfoOf(spec.path);
+    // mtime/size 为 0 表示这次没 stat 成功：此时只比 path，避免每次 render 都判变化。
+    final sourceChanged =
+        source.path != _sourceInfo.path ||
+        (source.modifiedMs != 0 &&
+            source.modifiedMs != _sourceInfo.modifiedMs) ||
+        (source.size != 0 && source.size != _sourceInfo.size);
+    if (isChanged || sourceChanged) {
+      // 用 _replace 保证新图就绪后按帧末 dispose 旧图（壁纸本体与纹理一起更新）。
+      _replace(spec, await _prepare(spec));
+      _sourceInfo = source;
+    }
     final picture = _picture;
-    state = picture == null ? null : layoutWallpaper(picture, request);
-    if (reduced && isChanged) SchedulerBinding.instance.scheduleForcedFrame();
+    state = picture == null
+        ? null
+        : layoutWallpaper(picture, request, source: _sourceInfo);
+    if (reduced && (isChanged || sourceChanged)) {
+      SchedulerBinding.instance.scheduleForcedFrame();
+    }
+  }
+
+  /// 壁纸文件指纹：`(path, modifiedMs, size)`。读不到 stat 时 mtime/size 记 0。
+  Future<WallpaperSourceInfo> _sourceInfoOf(String path) async {
+    try {
+      final stat = await File(path).stat();
+      return (
+        path: path,
+        modifiedMs: stat.modified.millisecondsSinceEpoch,
+        size: stat.size,
+      );
+    } catch (error) {
+      commonPrint.warn('Wallpaper source stat failed: $error');
+      return (path: path, modifiedMs: 0, size: 0);
+    }
   }
 
   void _replace(WallpaperSpec? spec, WallpaperPicture? picture) {

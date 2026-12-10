@@ -1104,6 +1104,7 @@ func handleExportConfig(params *ExportConfigParams) error {
 			return err
 		}
 	}
+	prependScriptNodes(rawCfg, params.Nodes)
 	exported := struct {
 		*config.RawConfig
 		NodeDns *nodeDnsExport `json:"x-node-dns,omitempty"`

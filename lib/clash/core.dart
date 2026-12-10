@@ -234,6 +234,7 @@ class ClashCore {
     bool expandProviders = false,
     bool refresh = false,
     bool nodeDns = false,
+    List<Map<String, dynamic>> nodes = const [],
   }) async {
     final res = await clashInterface.exportConfig(
       await appPath.getProfilePath(id),
@@ -244,6 +245,7 @@ class ClashCore {
           : null,
       refresh: refresh,
       nodeDns: nodeDns,
+      nodes: nodes,
     );
     if (res.isError) {
       throw res.message;

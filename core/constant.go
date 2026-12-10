@@ -31,13 +31,14 @@ type GetConfigParams struct {
 }
 
 type ExportConfigParams struct {
-	Path            string `json:"path"`
-	AgeSecretKey    string `json:"age-secret-key"`
-	Output          string `json:"output"`
-	ExpandProviders bool   `json:"expand-providers"`
-	ProvidersPath   string `json:"providers-path"`
-	Refresh         bool   `json:"refresh"`
-	NodeDns         bool   `json:"node-dns"`
+	Path            string           `json:"path"`
+	AgeSecretKey    string           `json:"age-secret-key"`
+	Output          string           `json:"output"`
+	ExpandProviders bool             `json:"expand-providers"`
+	ProvidersPath   string           `json:"providers-path"`
+	Refresh         bool             `json:"refresh"`
+	NodeDns         bool             `json:"node-dns"`
+	Nodes           []map[string]any `json:"nodes"`
 }
 
 type InitParams struct {

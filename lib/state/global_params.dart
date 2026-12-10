@@ -202,7 +202,11 @@ extension GlobalStateParams on GlobalState {
           ? null
           : patchConfig.tunnels.map((item) => item.toClashJson()).toList(),
       'providers-path': await appPath.getProvidersDirPath(profile.id),
-      'nodes': config.nodes.patchOf(profile.id, managed: profile.isManaged),
+      'nodes': config.nodes.patchOf(
+        profile.id,
+        managed: profile.isManaged,
+        scripted: _nodesScripted(profile),
+      ),
       'node-exclude-filter': config.nodeExcludeFilter,
       'health-check-timeout': config.healthCheckTimeout,
       'test-interval': config.testInterval,

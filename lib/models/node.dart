@@ -89,6 +89,8 @@ extension ProxyNodeExt on ProxyNode {
 
   bool get isSupported => AppIdentity.isStandard || !isOverlay;
 
+  bool get isScriptable => !isLanding && !isOverlay;
+
   NodeBinding? bindingOf(String profileId, {required bool managed}) {
     if (!managed) return bindings[profileId];
     return managedEnable ? this.managed : null;
@@ -97,7 +99,11 @@ extension ProxyNodeExt on ProxyNode {
   bool activeOf(String profileId, {required bool managed}) =>
       enable && isSupported && bindingOf(profileId, managed: managed) != null;
 
-  Map<String, dynamic>? patchOf(String profileId, {required bool managed}) {
+  Map<String, dynamic>? patchOf(
+    String profileId, {
+    required bool managed,
+    bool scripted = false,
+  }) {
     final binding = bindingOf(profileId, managed: managed);
     if (!enable || !isSupported || binding == null) return null;
     final all = managed && binding.all;
@@ -112,6 +118,7 @@ extension ProxyNodeExt on ProxyNode {
       if (all) 'beside': managedDefaultGroup,
       if (all && !isLanding) 'regions': true,
       if (isLanding) 'landing': true,
+      if (scripted && isScriptable) 'scripted': true,
     };
   }
 }
@@ -120,7 +127,17 @@ extension ProxyNodesExt on List<ProxyNode> {
   List<Map<String, dynamic>> patchOf(
     String profileId, {
     required bool managed,
-  }) => [for (final node in this) ?node.patchOf(profileId, managed: managed)];
+    bool scripted = false,
+  }) => [
+    for (final node in this)
+      ?node.patchOf(profileId, managed: managed, scripted: scripted),
+  ];
+
+  List<Map<String, dynamic>> scriptProxiesOf(String profileId) => [
+    for (final node in this)
+      if (node.isScriptable && node.activeOf(profileId, managed: false))
+        node.proxy,
+  ];
 
   List<String> get regionNodeNames => [
     for (final node in this)

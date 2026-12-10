@@ -93,6 +93,14 @@ extension GlobalStateScripts on GlobalState {
     }
   }
 
+  bool _nodesScripted(Profile profile) =>
+      profile.bundle == null && config.scriptProps.scriptOf(profile) != null;
+
+  List<Map<String, dynamic>> _scriptNodes(Profile profile) =>
+      _nodesScripted(profile)
+      ? config.nodes.scriptProxiesOf(profile.id)
+      : const [];
+
   Future<String> _writeScriptedConfig(Profile profile) async {
     if (!_scriptActive(profile)) return '';
     final managed = profile.runsManagedScript;
@@ -111,6 +119,7 @@ extension GlobalStateScripts on GlobalState {
         script,
         managed: managed,
         refresh: refresh,
+        nodes: _scriptNodes(profile),
       );
     } catch (e) {
       commonPrint.error('Execution failed: $e', module: 'Script');
@@ -199,6 +208,7 @@ extension GlobalStateScripts on GlobalState {
       script,
       managed: managed,
       cache: false,
+      nodes: managed ? const [] : _scriptNodes(profile),
     );
     try {
       final patchConfig = config.patchClashConfig;
@@ -237,6 +247,7 @@ extension GlobalStateScripts on GlobalState {
     bool expandProviders = false,
     bool refresh = false,
     bool cache = true,
+    List<Map<String, dynamic>> nodes = const [],
   }) async {
     final expand = managed || expandProviders;
     final stamp = _nextRelayStamp;
@@ -263,7 +274,13 @@ extension GlobalStateScripts on GlobalState {
       }
       final key = !cache || volatile
           ? null
-          : await _scriptedCacheKey(profile, script, digest, managed: expand);
+          : await _scriptedCacheKey(
+              profile,
+              script,
+              digest,
+              managed: expand,
+              nodes: nodes,
+            );
       final exported = File('$relayPath${separator}profile-$stamp.json');
       try {
         if (!refresh &&
@@ -280,6 +297,7 @@ extension GlobalStateScripts on GlobalState {
           expand: expand,
           nodeDns: managed,
           refresh: refresh,
+          nodes: nodes,
         );
         await JavaScriptRuntimeManager.evaluateScriptFile(
           scriptContent: content ?? await script.readContent(),
@@ -355,6 +373,7 @@ extension GlobalStateScripts on GlobalState {
     Script script,
     String digest, {
     required bool managed,
+    required List<Map<String, dynamic>> nodes,
   }) async {
     final profileFile = File(await appPath.getProfilePath(profile.id));
     if (!await profileFile.exists()) {
@@ -376,6 +395,7 @@ extension GlobalStateScripts on GlobalState {
       profile.ageSecretKey ?? '',
       digest,
       json.encode(script.customOptions ?? const <String, bool>{}),
+      json.encode(nodes),
     ].join('\n').toMd5();
   }
 
@@ -385,6 +405,7 @@ extension GlobalStateScripts on GlobalState {
     required bool expand,
     required bool nodeDns,
     required bool refresh,
+    List<Map<String, dynamic>> nodes = const [],
   }) {
     return clashCore.exportConfig(
       profile.id,
@@ -393,6 +414,7 @@ extension GlobalStateScripts on GlobalState {
       expandProviders: expand,
       refresh: refresh,
       nodeDns: nodeDns,
+      nodes: nodes,
     );
   }
 

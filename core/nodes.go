@@ -23,18 +23,57 @@ type PatchNode struct {
 	Regions     bool           `json:"regions"`
 	Landing     bool           `json:"landing"`
 	AutoConnect bool           `json:"auto-connect"`
+	Scripted    bool           `json:"scripted"`
 }
 
 const (
 	regionMarker      = "x-region"
 	regionNodesMarker = "x-region-nodes"
+	nodeMarker        = "x-node"
 )
 
-func stripRegionMarkers(raw *config.RawConfig) {
+func stripMarkers(raw *config.RawConfig) {
 	for _, group := range raw.ProxyGroup {
 		delete(group, regionMarker)
 		delete(group, regionNodesMarker)
 	}
+	for _, proxy := range raw.Proxy {
+		delete(proxy, nodeMarker)
+	}
+}
+
+func prependScriptNodes(raw *config.RawConfig, nodes []map[string]any) {
+	if len(nodes) == 0 {
+		return
+	}
+	used := make(map[string]bool, len(raw.Proxy)+len(raw.ProxyGroup)+len(protectedProxyNames)+len(nodes)+1)
+	for _, name := range protectedProxyNames {
+		used[name] = true
+	}
+	used["GLOBAL"] = true
+	for _, proxy := range raw.Proxy {
+		if name, ok := proxy["name"].(string); ok {
+			used[name] = true
+		}
+	}
+	for _, group := range raw.ProxyGroup {
+		if name, ok := groupName(group); ok {
+			used[name] = true
+		}
+	}
+	proxies := make([]map[string]any, 0, len(nodes)+len(raw.Proxy))
+	for _, node := range nodes {
+		name, _ := node["name"].(string)
+		if name == "" {
+			continue
+		}
+		proxy := cloneMapping(node)
+		delete(proxy, "dialer-proxy")
+		proxy["name"] = uniqueProxyName(name, used)
+		proxy[nodeMarker] = name
+		proxies = append(proxies, proxy)
+	}
+	raw.Proxy = append(proxies, raw.Proxy...)
 }
 
 func cloneMapping(source map[string]any) map[string]any {
@@ -228,7 +267,7 @@ func isSelectGroup(group map[string]any) bool {
 }
 
 func patchNodes(raw *config.RawConfig, nodes []PatchNode) {
-	defer stripRegionMarkers(raw)
+	defer stripMarkers(raw)
 	if len(nodes) == 0 {
 		return
 	}
@@ -239,6 +278,7 @@ func patchNodes(raw *config.RawConfig, nodes []PatchNode) {
 	used["GLOBAL"] = true
 	dialers := map[string]string{}
 	proxyNames := make(map[string]bool, len(raw.Proxy)+len(nodes))
+	marked := map[string][]map[string]any{}
 	for _, proxy := range raw.Proxy {
 		name, ok := proxy["name"].(string)
 		if !ok {
@@ -246,6 +286,9 @@ func patchNodes(raw *config.RawConfig, nodes []PatchNode) {
 		}
 		used[name] = true
 		proxyNames[name] = true
+		if original, ok := proxy[nodeMarker].(string); ok {
+			marked[original] = append(marked[original], proxy)
+		}
 		if dialer, ok := proxy["dialer-proxy"].(string); ok && dialer != "" {
 			dialers[name] = dialer
 		}
@@ -278,13 +321,24 @@ func patchNodes(raw *config.RawConfig, nodes []PatchNode) {
 		}
 	}
 	names := make([]string, len(nodes))
+	existing := make([]map[string]any, len(nodes))
 	renamed := make(map[string]string, len(nodes))
 	for index, node := range nodes {
 		name, _ := node.Proxy["name"].(string)
 		if name == "" {
 			continue
 		}
-		names[index] = uniqueProxyName(name, used)
+		if node.Scripted {
+			candidates := marked[name]
+			if len(candidates) == 0 {
+				continue
+			}
+			existing[index] = candidates[0]
+			marked[name] = candidates[1:]
+			names[index], _ = existing[index]["name"].(string)
+		} else {
+			names[index] = uniqueProxyName(name, used)
+		}
 		if _, ok := renamed[name]; !ok {
 			renamed[name] = names[index]
 		}
@@ -299,13 +353,17 @@ func patchNodes(raw *config.RawConfig, nodes []PatchNode) {
 			continue
 		}
 		original, _ := node.Proxy["name"].(string)
-		proxy := cloneMapping(node.Proxy)
-		proxy["name"] = name
-		delete(proxy, "dialer-proxy")
-		if isOverlayProxy(proxy) {
-			delete(proxy, "state-dir")
-			if dir, ok := overlayStateDir(node.ID); ok {
-				proxy["state-dir"] = dir
+		proxy := existing[index]
+		scripted := proxy != nil
+		if !scripted {
+			proxy = cloneMapping(node.Proxy)
+			proxy["name"] = name
+			delete(proxy, "dialer-proxy")
+			if isOverlayProxy(proxy) {
+				delete(proxy, "state-dir")
+				if dir, ok := overlayStateDir(node.ID); ok {
+					proxy["state-dir"] = dir
+				}
 			}
 		}
 		dialer := ""
@@ -374,6 +432,7 @@ func patchNodes(raw *config.RawConfig, nodes []PatchNode) {
 			}
 			includeAll := includesAllProxies(group)
 			switch {
+			case scripted && (includeAll || groupHasMember(group, name)):
 			case targets[current] && !includeAll:
 				members, _ := group["proxies"].([]any)
 				index := len(members)
@@ -389,6 +448,8 @@ func patchNodes(raw *config.RawConfig, nodes []PatchNode) {
 			}
 		}
 		proxyNames[name] = true
-		raw.Proxy = append(raw.Proxy, proxy)
+		if !scripted {
+			raw.Proxy = append(raw.Proxy, proxy)
+		}
 	}
 }

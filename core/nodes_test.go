@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/base64"
+	"encoding/json"
 	"fmt"
 	"io"
 	"net"
@@ -10,6 +11,7 @@ import (
 	"net/http/httptest"
 	"net/netip"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -498,6 +500,56 @@ func TestPatchNodesStripsRegionMarkersWithoutNodes(t *testing.T) {
 	for _, group := range raw.ProxyGroup {
 		if _, exist := group[regionMarker]; exist {
 			t.Errorf("%v keeps %s", group["name"], regionMarker)
+		}
+	}
+}
+
+func TestPatchNodesScripted(t *testing.T) {
+	raw := parsePatchProfile(t, nodesProfile)
+	prependScriptNodes(raw, []map[string]any{nodeProxy("家宽"), nodeProxy("hk1"), nodeProxy("gone")})
+	data, err := json.Marshal(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err = decodeScriptedConfig(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := raw.Proxy[1]["name"]; got != "hk1 2" {
+		t.Fatalf("renamed script node = %v", got)
+	}
+	raw.Proxy = slices.DeleteFunc(raw.Proxy, func(proxy map[string]any) bool { return proxy["name"] == "gone" })
+	hk := patchedGroup(t, raw.ProxyGroup, "香港")
+	hk["proxies"] = append(hk["proxies"].([]any), "家宽")
+	patchNodes(raw, []PatchNode{
+		{Proxy: nodeProxy("家宽"), Groups: []string{"香港", "手动选择"}, Scripted: true},
+		{Proxy: nodeProxy("hk1"), Groups: []string{"手动选择"}, Scripted: true},
+		{Proxy: nodeProxy("gone"), Groups: []string{"手动选择"}, Scripted: true},
+	})
+	if len(raw.Proxy) != 4 {
+		t.Fatalf("proxies = %v", raw.Proxy)
+	}
+	for _, proxy := range raw.Proxy {
+		if _, exist := proxy[nodeMarker]; exist {
+			t.Errorf("%v keeps %s", proxy["name"], nodeMarker)
+		}
+	}
+	if got := groupMembers(hk); !reflect.DeepEqual(got, []string{"hk1", "家宽"}) {
+		t.Errorf("香港 = %v", got)
+	}
+	if got := groupMembers(patchedGroup(t, raw.ProxyGroup, "手动选择")); !reflect.DeepEqual(got, []string{"家宽", "hk1 2", "hk1", "us1"}) {
+		t.Errorf("手动选择 = %v", got)
+	}
+	if got, exist := patchedGroup(t, raw.ProxyGroup, "全部")["exclude-filter"]; exist {
+		t.Errorf("include-all group must keep script nodes: %v", got)
+	}
+	cfg, err := config.ParseRawConfig(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"家宽", "hk1 2"} {
+		if _, ok := cfg.Proxies[name]; !ok {
+			t.Errorf("%s missing", name)
 		}
 	}
 }

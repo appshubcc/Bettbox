@@ -636,31 +636,57 @@ class _UpdateMark extends ConsumerWidget {
     if (status == null) return const SizedBox.shrink();
     final colorScheme = context.colorScheme;
     final isReady = status == AppUpdateStatus.ready;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: globalState.appController.handleAppUpdate,
-      child: Container(
-        margin: const EdgeInsets.only(left: 8, top: 4),
-        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(5),
+    final isTv = globalState.isAndroidTV;
+    final mark = Container(
+      margin: isTv ? null : const EdgeInsets.only(left: 8, top: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(5),
+        color: isReady ? colorScheme.primary : colorScheme.tertiary,
+        border: Border.all(
           color: isReady ? colorScheme.primary : colorScheme.tertiary,
-          border: Border.all(
-            color: isReady ? colorScheme.primary : colorScheme.tertiary,
-          ),
         ),
-        child: Text(
-          switch (status) {
-            AppUpdateStatus.downloading => '${(progress * 100).floor()}%',
-            AppUpdateStatus.ready => 'UPDATE',
-            AppUpdateStatus.available => 'NEW',
-          },
-          style: context.textTheme.labelSmall?.copyWith(
-            fontSize: 9.5,
-            height: 1.3,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.8,
-            color: isReady ? colorScheme.onPrimary : colorScheme.onTertiary,
+      ),
+      child: Text(
+        switch (status) {
+          AppUpdateStatus.downloading => '${(progress * 100).floor()}%',
+          AppUpdateStatus.ready => 'UPDATE',
+          AppUpdateStatus.available => 'NEW',
+        },
+        style: context.textTheme.labelSmall?.copyWith(
+          fontSize: 9.5,
+          height: 1.3,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.8,
+          color: isReady ? colorScheme.onPrimary : colorScheme.onTertiary,
+        ),
+      ),
+    );
+    final onTap = globalState.appController.handleAppUpdate;
+    if (!isTv) {
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: mark,
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: FocusStateBuilder(
+        builder: (context, focused) => InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(9),
+          focusColor: Colors.transparent,
+          child: Container(
+            padding: const EdgeInsets.all(2),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(9),
+              border: Border.all(
+                color: focused ? colorScheme.primary : Colors.transparent,
+                width: 2,
+              ),
+            ),
+            child: mark,
           ),
         ),
       ),

@@ -999,6 +999,7 @@ class _RegionsSheetState extends State<_RegionsSheet> {
             ),
         ],
         body: ListView.builder(
+          addRepaintBoundaries: false,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           itemCount: regions.length + _customRegions.length + 1,
           itemBuilder: (context, index) {
@@ -1600,6 +1601,7 @@ class _RouteSheetState extends State<_RouteSheet> {
           child: sections.isEmpty && customs.isEmpty
               ? NullStatus(label: appLocalizations.noData)
               : ListView(
+                  addRepaintBoundaries: false,
                   padding: const EdgeInsets.only(bottom: 16),
                   children: [
                     for (final category in RouteCategory.values)
@@ -1669,6 +1671,7 @@ class _RouteSheetState extends State<_RouteSheet> {
             : value,
     };
     return ListView(
+      addRepaintBoundaries: false,
       padding: const EdgeInsets.only(bottom: 24),
       children: [
         if (widget.route == null) _buildMode(),
@@ -1966,6 +1969,7 @@ class _RuleSetPickerSheetState extends State<_RuleSetPickerSheet> {
               child: sets.isEmpty
                   ? NullStatus(label: appLocalizations.noData)
                   : ListView.builder(
+                      addRepaintBoundaries: false,
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       itemCount: sets.length,
                       itemBuilder: (_, index) {

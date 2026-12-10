@@ -616,6 +616,7 @@ class _AccessViewState extends ConsumerState<AccessView>
                           : CommonScrollBar(
                               controller: _controller,
                               child: ListView.builder(
+                                addRepaintBoundaries: false,
                                 controller: _controller,
                                 itemCount: packages.length,
                                 addAutomaticKeepAlives: false,
@@ -984,6 +985,7 @@ class _PackagePickerPanelState extends ConsumerState<PackagePickerPanel> {
             child: packages.isEmpty
                 ? NullStatus(label: appLocalizations.noData)
                 : ListView.builder(
+                    addRepaintBoundaries: false,
                     itemCount: packages.length,
                     itemExtent: 72,
                     padding: const EdgeInsets.only(bottom: 24),
@@ -1144,6 +1146,7 @@ class AccessControlSearchDelegate extends SearchDelegate<dynamic> {
         return DisabledMask(
           status: !isAccessControl,
           child: ListView.builder(
+            addRepaintBoundaries: false,
             itemCount: queryPackages.length,
             itemExtent: 72,
             itemBuilder: (_, index) {

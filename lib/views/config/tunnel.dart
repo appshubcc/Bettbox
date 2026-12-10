@@ -16,6 +16,7 @@ class TunnelListWidget extends ConsumerWidget {
     );
 
     return ListView.builder(
+      addRepaintBoundaries: false,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: tunnels.length,

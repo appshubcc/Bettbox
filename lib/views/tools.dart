@@ -1479,6 +1479,7 @@ class _ToolViewState extends ConsumerState<ToolsView> {
       ],
       body: ScrollEdgeRise(
         builder: (context, rise) => ListView.builder(
+          addRepaintBoundaries: false,
           key: _query.isEmpty ? toolsStoreKey : null,
           itemCount: _query.isEmpty ? items.length : searchResults.length,
           itemBuilder: (_, index) {

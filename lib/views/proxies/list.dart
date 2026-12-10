@@ -409,6 +409,7 @@ class _ProxyGroupsListState extends ConsumerState<_ProxyGroupsList>
                 _buildRow(group, sortedProxies, rowIndex, itemHeight),
             childCount: rowCount,
             addAutomaticKeepAlives: false,
+            addRepaintBoundaries: false,
           ),
         ),
       ),

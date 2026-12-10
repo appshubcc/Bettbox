@@ -371,6 +371,7 @@ class AddNodeView extends StatelessWidget {
     final scannable = system.isAndroid && !globalState.isAndroidTV;
     final divider = _buildDivider(context);
     return ListView(
+      addRepaintBoundaries: false,
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
       children: [
         CommonCard(

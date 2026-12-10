@@ -748,6 +748,7 @@ class EditNodeViewState extends ConsumerState<EditNodeView> {
     final expanded = managed || _managedExpanded;
     return ScrollEdgeRise(
       builder: (_, rise) => ListView(
+        addRepaintBoundaries: false,
         padding: EdgeInsets.fromLTRB(16, 12 + rise, 16, 24),
         children: [
           _buildNode(),

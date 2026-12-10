@@ -888,6 +888,7 @@ class TrackerInfoDetailView extends ConsumerWidget
     return SelectionArea(
       child: ScrollEdgeRise(
         builder: (_, rise) => ListView(
+          addRepaintBoundaries: false,
           padding: EdgeInsets.fromLTRB(16, 12 + rise, 16, 12),
           children: [
             CommonCard(

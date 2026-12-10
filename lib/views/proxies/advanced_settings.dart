@@ -15,6 +15,7 @@ class ProxiesAdvancedSettings extends ConsumerWidget
   Widget build(BuildContext context, WidgetRef ref) {
     return ScrollEdgeRise(
       builder: (_, rise) => ListView(
+        addRepaintBoundaries: false,
         padding: EdgeInsets.only(top: 8 + rise, bottom: 20),
         children: generateSection(
           items: [

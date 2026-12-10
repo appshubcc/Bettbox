@@ -6,8 +6,11 @@ import 'package:bett_box/models/config.dart';
 import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/state.dart';
 import 'package:bett_box/widgets/widgets.dart';
-import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:material_ui/material_ui.dart';
+// Windows 的 Flutter 3.47.9 中 material_ui 不导出 ScrollCacheExtent（Android 3.50 才导出），
+// 必须显式导入以免 Windows 构建报 "Couldn't find constructor 'ScrollCacheExtent.viewport'"。
+// ignore: unnecessary_import
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 
@@ -528,6 +531,7 @@ class _ProxyGroupViewState extends ConsumerState<ProxyGroupView> {
           ),
           itemCount: sortedProxies.length,
           addAutomaticKeepAlives: false,
+          addRepaintBoundaries: false,
           findChildIndexCallback: (key) {
             final map = _cachedIndexByKey ??= {
               for (var i = 0; i < sortedProxies.length; i++)

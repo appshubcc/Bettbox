@@ -446,6 +446,7 @@ class ToolPageBody extends StatelessWidget {
       children: [
         Expanded(
           child: ListView(
+            addRepaintBoundaries: false,
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
             children: [
               constrain(

@@ -84,19 +84,17 @@ class ProvidersView extends ConsumerWidget with WallpaperProxiesTarget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return RepaintBoundary(
-      child: AdaptiveSheetScaffold(
-        actions: [
-          IconButton(
-            onPressed: () => updateExternalProviders(ref, context),
-            tooltip: appLocalizations.update,
-            icon: const AppIcon(Icons.sync),
-          ),
-        ],
-        type: type,
-        body: const ProvidersBody(),
-        title: appLocalizations.providers,
-      ),
+    return AdaptiveSheetScaffold(
+      actions: [
+        IconButton(
+          onPressed: () => updateExternalProviders(ref, context),
+          tooltip: appLocalizations.update,
+          icon: const AppIcon(Icons.sync),
+        ),
+      ],
+      type: type,
+      body: const ProvidersBody(),
+      title: appLocalizations.providers,
     );
   }
 }
@@ -109,6 +107,8 @@ class ProvidersBody extends ConsumerStatefulWidget {
 }
 
 class _ProvidersBodyState extends ConsumerState<ProvidersBody> {
+  final ScrollController _scrollController = ScrollController();
+
   @override
   void initState() {
     super.initState();
@@ -116,6 +116,12 @@ class _ProvidersBodyState extends ConsumerState<ProvidersBody> {
       if (!mounted) return;
       context.afterRouteTransition(globalState.appController.updateProviders);
     });
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 
   @override
@@ -167,6 +173,7 @@ class _ProvidersBodyState extends ConsumerState<ProvidersBody> {
                 ),
                 sliver: SliverList.builder(
                   itemCount: itemCount,
+                  addRepaintBoundaries: false,
                   itemBuilder: (context, index) {
                     var current = 0;
                     for (final section in sections) {
@@ -214,10 +221,25 @@ class _ProvidersBodyState extends ConsumerState<ProvidersBody> {
                 ),
               ),
             ];
-            return RouteScrollCacheBuilder(
-              builder: (_, cacheExtent) => CustomScrollView(
-                scrollCacheExtent: cacheExtent,
-                slivers: slivers,
+
+            // 整个 provider 列表只用一层背景模糊（filter 数与条目数无关）。
+            // insets：左右对齐卡片列(16)；上避开 SliverPadding(top 8+rise)，
+            // 下避开 SliverPadding(bottom 24+bottomPadding)。收敛后模糊只覆盖
+            // 卡片行区域（各 section 间 ListHeader 背后也在此范围内，属已知可接受）。
+            return CardBlurViewport(
+              controller: _scrollController,
+              padding: EdgeInsets.fromLTRB(
+                16,
+                8 + rise,
+                16,
+                24 + bottomPadding,
+              ),
+              child: RouteScrollCacheBuilder(
+                builder: (_, cacheExtent) => CustomScrollView(
+                  controller: _scrollController,
+                  scrollCacheExtent: cacheExtent,
+                  slivers: slivers,
+                ),
               ),
             );
           },

@@ -93,13 +93,11 @@ extension GlobalStateScripts on GlobalState {
     }
   }
 
-  bool _nodesScripted(Profile profile) =>
+  bool nodesScripted(Profile profile) =>
       profile.bundle == null && config.scriptProps.scriptOf(profile) != null;
 
   List<Map<String, dynamic>> _scriptNodes(Profile profile) =>
-      _nodesScripted(profile)
-      ? config.nodes.scriptProxiesOf(profile.id)
-      : const [];
+      nodesScripted(profile) ? config.nodes.scriptProxies : const [];
 
   Future<String> _writeScriptedConfig(Profile profile) async {
     if (!_scriptActive(profile)) return '';

@@ -205,7 +205,7 @@ extension GlobalStateParams on GlobalState {
       'nodes': config.nodes.patchOf(
         profile.id,
         managed: profile.isManaged,
-        scripted: _nodesScripted(profile),
+        scripted: nodesScripted(profile),
       ),
       'node-exclude-filter': config.nodeExcludeFilter,
       'health-check-timeout': config.healthCheckTimeout,

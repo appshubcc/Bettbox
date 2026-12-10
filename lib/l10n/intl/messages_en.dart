@@ -1186,10 +1186,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "Inject into this profile",
     ),
     "injectNodeDesc": MessageLookupByLibrary.simpleMessage(
-      "Only applies to the current profile in non-managed mode",
+      "Applies only to the current profile outside managed or script mode",
     ),
     "injectNodeEmpty": MessageLookupByLibrary.simpleMessage(
       "Proxy groups become selectable after the current profile is loaded",
+    ),
+    "injectNodeGlobalDesc": MessageLookupByLibrary.simpleMessage(
+      "Applies globally by default in managed or script mode",
     ),
     "inputCorrectHotkey": MessageLookupByLibrary.simpleMessage(
       "Enter a valid hotkey",

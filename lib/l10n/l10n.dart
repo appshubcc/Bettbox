@@ -12039,11 +12039,21 @@ class AppLocalizations {
     );
   }
 
-  /// `Only applies to the current profile in non-managed mode`
+  /// `Applies only to the current profile outside managed or script mode`
   String get injectNodeDesc {
     return Intl.message(
-      'Only applies to the current profile in non-managed mode',
+      'Applies only to the current profile outside managed or script mode',
       name: 'injectNodeDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Applies globally by default in managed or script mode`
+  String get injectNodeGlobalDesc {
+    return Intl.message(
+      'Applies globally by default in managed or script mode',
+      name: 'injectNodeGlobalDesc',
       desc: '',
       args: [],
     );

@@ -993,10 +993,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "init": MessageLookupByLibrary.simpleMessage("初期化"),
     "injectNode": MessageLookupByLibrary.simpleMessage("この設定に注入"),
     "injectNodeDesc": MessageLookupByLibrary.simpleMessage(
-      "非マネージドモードでは現在の設定にのみ適用されます",
+      "マネージドまたはスクリプトモード以外では現在の設定にのみ適用されます",
     ),
     "injectNodeEmpty": MessageLookupByLibrary.simpleMessage(
       "現在の設定の読み込み後にプロキシグループを選択できます",
+    ),
+    "injectNodeGlobalDesc": MessageLookupByLibrary.simpleMessage(
+      "マネージドまたはスクリプトモードではデフォルトで全体に適用されます",
     ),
     "inputCorrectHotkey": MessageLookupByLibrary.simpleMessage(
       "正しいショートカットキーを入力してください",

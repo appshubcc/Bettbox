@@ -895,8 +895,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "infiniteTime": MessageLookupByLibrary.simpleMessage("长期有效"),
     "init": MessageLookupByLibrary.simpleMessage("初始化"),
     "injectNode": MessageLookupByLibrary.simpleMessage("注入到此配置"),
-    "injectNodeDesc": MessageLookupByLibrary.simpleMessage("非托管模式下仅对当前配置生效"),
+    "injectNodeDesc": MessageLookupByLibrary.simpleMessage("非托管或脚本模式下仅当前配置生效"),
     "injectNodeEmpty": MessageLookupByLibrary.simpleMessage("当前配置加载后可选择代理组"),
+    "injectNodeGlobalDesc": MessageLookupByLibrary.simpleMessage(
+      "托管或脚本模式下默认全局生效",
+    ),
     "inputCorrectHotkey": MessageLookupByLibrary.simpleMessage("请输入正确的快捷键"),
     "install": MessageLookupByLibrary.simpleMessage("安装"),
     "installTime": MessageLookupByLibrary.simpleMessage("安装时间"),

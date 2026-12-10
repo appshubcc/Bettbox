@@ -482,12 +482,18 @@ class NodeItem extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final (profileId, managed) = ref.watch(
+    final (profileId, managed, bundle) = ref.watch(
       currentProfileProvider.select(
-        (profile) => (profile?.id, profile?.isManaged ?? true),
+        (profile) =>
+            (profile?.id, profile?.isManaged ?? true, profile?.bundle != null),
       ),
     );
-    final binding = node.bindingOf(profileId ?? '', managed: managed);
+    final scripted = !bundle && ref.watch(currentProfileScriptProvider) != null;
+    final binding = node.bindingOf(
+      profileId ?? '',
+      managed: managed,
+      scripted: scripted,
+    );
     final front = node.isLanding ? binding?.front : null;
     final missing =
         front != null &&

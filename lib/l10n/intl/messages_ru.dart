@@ -1226,10 +1226,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "Внедрить в этот профиль",
     ),
     "injectNodeDesc": MessageLookupByLibrary.simpleMessage(
-      "В неуправляемом режиме действует только для текущего профиля",
+      "Вне управляемого режима и режима скрипта действует только для текущего профиля",
     ),
     "injectNodeEmpty": MessageLookupByLibrary.simpleMessage(
       "Группы прокси можно выбрать после загрузки текущего профиля",
+    ),
+    "injectNodeGlobalDesc": MessageLookupByLibrary.simpleMessage(
+      "В управляемом режиме и режиме скрипта по умолчанию действует глобально",
     ),
     "inputCorrectHotkey": MessageLookupByLibrary.simpleMessage(
       "Введите корректное сочетание клавиш",

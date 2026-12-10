@@ -1076,11 +1076,18 @@ needSetup(Ref ref) {
   final interfaceName = ref.watch(
     patchClashConfigProvider.select((state) => state.interfaceName),
   );
+  final scripted =
+      script != null &&
+      ref.watch(
+        currentProfileProvider.select((profile) => profile?.bundle == null),
+      );
   final nodes = profileId == null
       ? ''
       : ref.watch(
           nodesProvider.select(
-            (state) => jsonEncode(state.patchOf(profileId, managed: managed)),
+            (state) => jsonEncode(
+              state.patchOf(profileId, managed: managed, scripted: scripted),
+            ),
           ),
         );
   final hosts = jsonEncode(

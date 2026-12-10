@@ -138,7 +138,7 @@ final class NavigationItemsStateProvider
 }
 
 String _$navigationItemsStateHash() =>
-    r'8cccbc549ad3fa17ee7a3f3db0d72fbaf8cc439b';
+    r'2d4e96b1a0f7a9996718ae1434ec3815fb6f46d3';
 
 @ProviderFor(currentNavigationItemsState)
 final currentNavigationItemsStateProvider =
@@ -228,7 +228,7 @@ final class CoreStateProvider
   }
 }
 
-String _$coreStateHash() => r'97dec0fcbbc5308c5821deb2d04a3d668615b8bb';
+String _$coreStateHash() => r'41e766519896a13aefc485362c6010df090d88de';
 
 @ProviderFor(updateParams)
 final updateParamsProvider = UpdateParamsProvider._();
@@ -538,7 +538,7 @@ final class NavigationStateProvider
   }
 }
 
-String _$navigationStateHash() => r'72b2bd0c18fce0342a37b21529019c241534b616';
+String _$navigationStateHash() => r'464c9f7e9f911c4b3204173ea7e5101797562e5e';
 
 @ProviderFor(dashboardState)
 final dashboardStateProvider = DashboardStateProvider._();
@@ -1319,7 +1319,7 @@ final class GetRealTestUrlProvider
   }
 }
 
-String _$getRealTestUrlHash() => r'2e3aeb2fbaf4f62c016a3a8a4f712f75e93a2686';
+String _$getRealTestUrlHash() => r'df377d52f51dbb04497686f970e3af182a80c03a';
 
 final class GetRealTestUrlFamily extends $Family
     with $FunctionalFamilyOverride<String, String?> {
@@ -2476,7 +2476,7 @@ final class NeedSetupProvider
   }
 }
 
-String _$needSetupHash() => r'12b33e05c532489bf2b03459dbec4d1825de61a0';
+String _$needSetupHash() => r'59e9a0f6bbc7e3c4c224082b81c18efccbdbbe50';
 
 @ProviderFor(currentBrightness)
 final currentBrightnessProvider = CurrentBrightnessProvider._();

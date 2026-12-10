@@ -901,8 +901,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "infiniteTime": MessageLookupByLibrary.simpleMessage("長期有效"),
     "init": MessageLookupByLibrary.simpleMessage("初始化"),
     "injectNode": MessageLookupByLibrary.simpleMessage("注入到此設定"),
-    "injectNodeDesc": MessageLookupByLibrary.simpleMessage("非託管模式下僅對目前設定生效"),
+    "injectNodeDesc": MessageLookupByLibrary.simpleMessage("非託管或腳本模式下僅目前設定生效"),
     "injectNodeEmpty": MessageLookupByLibrary.simpleMessage("目前設定載入後可選擇代理群組"),
+    "injectNodeGlobalDesc": MessageLookupByLibrary.simpleMessage(
+      "託管或腳本模式下預設全域生效",
+    ),
     "inputCorrectHotkey": MessageLookupByLibrary.simpleMessage("請輸入正確的快捷鍵"),
     "install": MessageLookupByLibrary.simpleMessage("安裝"),
     "installTime": MessageLookupByLibrary.simpleMessage("安裝時間"),

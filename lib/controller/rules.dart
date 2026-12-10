@@ -15,9 +15,13 @@ extension AppControllerRules on AppController {
       'PASS',
       'GLOBAL',
     };
+    final profile = _ref.read(profilesProvider).getProfile(profileId);
+    final scripted = profile != null && globalState.nodesScripted(profile);
     final targets = <String, String>{};
     for (final node in _ref.read(nodesProvider)) {
-      if (!node.activeOf(profileId, managed: managed)) continue;
+      if (!node.activeOf(profileId, managed: managed, scripted: scripted)) {
+        continue;
+      }
       var name = node.name;
       for (var index = 2; used.contains(name); index++) {
         name = '${node.name} $index';

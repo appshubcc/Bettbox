@@ -169,7 +169,11 @@ ProxyNode? _libraryNodeOf(String name) {
   if (profileId == null || profile == null) return null;
   for (final node in config.nodes) {
     if (node.name == name &&
-        node.activeOf(profileId, managed: profile.isManaged)) {
+        node.activeOf(
+          profileId,
+          managed: profile.isManaged,
+          scripted: globalState.nodesScripted(profile),
+        )) {
       return node;
     }
   }

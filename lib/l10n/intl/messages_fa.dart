@@ -1188,10 +1188,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "init": MessageLookupByLibrary.simpleMessage("راه‌اندازی اولیه"),
     "injectNode": MessageLookupByLibrary.simpleMessage("تزریق به این پیکربندی"),
     "injectNodeDesc": MessageLookupByLibrary.simpleMessage(
-      "در حالت غیرمدیریت‌شده فقط برای پیکربندی فعلی اعمال می‌شود",
+      "خارج از حالت مدیریت‌شده یا اسکریپت فقط برای پیکربندی فعلی اعمال می‌شود",
     ),
     "injectNodeEmpty": MessageLookupByLibrary.simpleMessage(
       "پس از بارگذاری پیکربندی فعلی می‌توانید گروه‌های پراکسی را انتخاب کنید",
+    ),
+    "injectNodeGlobalDesc": MessageLookupByLibrary.simpleMessage(
+      "در حالت مدیریت‌شده یا اسکریپت به‌طور پیش‌فرض سراسری اعمال می‌شود",
     ),
     "inputCorrectHotkey": MessageLookupByLibrary.simpleMessage(
       "لطفاً کلید میانبر معتبری وارد کنید",

@@ -997,10 +997,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "init": MessageLookupByLibrary.simpleMessage("초기화"),
     "injectNode": MessageLookupByLibrary.simpleMessage("이 구성에 주입"),
     "injectNodeDesc": MessageLookupByLibrary.simpleMessage(
-      "비관리 모드에서는 현재 구성에만 적용됩니다",
+      "관리 또는 스크립트 모드가 아니면 현재 구성에만 적용됩니다",
     ),
     "injectNodeEmpty": MessageLookupByLibrary.simpleMessage(
       "현재 구성이 로드된 후 프록시 그룹을 선택할 수 있습니다",
+    ),
+    "injectNodeGlobalDesc": MessageLookupByLibrary.simpleMessage(
+      "관리 또는 스크립트 모드에서는 기본적으로 전체에 적용됩니다",
     ),
     "inputCorrectHotkey": MessageLookupByLibrary.simpleMessage(
       "올바른 단축키를 입력하세요",

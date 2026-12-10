@@ -1,5 +1,5 @@
-name: Build Bettbox
-run-name: Bettbox ${{ github.ref_name }}
+name: Build
+run-name: ${{ github.ref_name }}
 
 on:
   push:

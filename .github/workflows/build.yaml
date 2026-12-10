@@ -161,10 +161,11 @@ jobs:
         if: ${{ !contains(matrix.os, 'arm') }}
         uses: subosito/flutter-action@v2
         with:
+          # Windows Runner 不读取 .fvmrc，直接指定项目所需版本。
+          flutter-version: '3.47.9'
           channel: 'stable'
           cache: true
           cache-key: flutter-${{ matrix.platform }}-${{ matrix.arch }}-${{ hashFiles('**/pubspec.lock') }}
-          flutter-version-file: '.fvmrc'
 
       - name: Setup Flutter (ARM)
         if: ${{ contains(matrix.os, 'arm') }}

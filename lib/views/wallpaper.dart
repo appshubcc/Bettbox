@@ -26,11 +26,26 @@ void _updateProps(
 }
 
 extension on WallpaperProps {
-  bool get isAdjusted =>
-      [fade, blur, title, opacity, sidebar, navBar, veil].nonNulls.isNotEmpty;
+  bool get isAdjusted => [
+    fade,
+    blur,
+    title,
+    opacity,
+    cardBlur,
+    barBlur,
+    sidebar,
+    navBar,
+    veil,
+  ].nonNulls.isNotEmpty;
 
-  WallpaperProps resetLook() =>
-      copyWith(fade: null, blur: null, title: null, opacity: null);
+  WallpaperProps resetLook() => copyWith(
+    fade: null,
+    blur: null,
+    title: null,
+    opacity: null,
+    cardBlur: null,
+    barBlur: null,
+  );
 }
 
 enum _WallpaperPreview { navBar, veil }
@@ -356,6 +371,7 @@ class _WallpaperSettingsState extends ConsumerState<_WallpaperSettings> {
         );
       }),
     );
+    final isMobileView = ref.watch(isMobileViewProvider);
     final size = wallpaperAreaOf(MediaQuery.sizeOf(context));
     final source =
         _pictures[(
@@ -406,8 +422,16 @@ class _WallpaperSettingsState extends ConsumerState<_WallpaperSettings> {
         items: [const _WallpaperAdjust()],
       ),
       ...generateSection(
-        title: appLocalizations.wallpaperOpacity,
-        items: [_WallpaperOpacity(onPreview: widget.onPreview)],
+        title: appLocalizations.wallpaperCards,
+        items: [const _WallpaperCards()],
+      ),
+      ...generateSection(
+        title: isMobileView
+            ? appLocalizations.wallpaperNavBar
+            : (system.isDesktop
+                  ? appLocalizations.wallpaperSidebarTitleBar
+                  : appLocalizations.wallpaperSidebar),
+        items: [_WallpaperBars(onPreview: widget.onPreview)],
       ),
       ...generateSection(
         title: appLocalizations.wallpaperPages,
@@ -488,10 +512,52 @@ class _WallpaperAdjust extends ConsumerWidget {
   }
 }
 
-class _WallpaperOpacity extends ConsumerWidget {
+class _WallpaperCards extends ConsumerWidget {
+  const _WallpaperCards();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final props = ref.watch(
+      themeSettingProvider.select((state) => state.wallpaper),
+    );
+    final frame = ref.watch(
+      wallpaperProvider.select(
+        (state) => state == null
+            ? null
+            : (opacity: state.opacity, floor: state.floors.opacity),
+      ),
+    );
+    if (frame == null) return const SizedBox.shrink();
+    final min = props.legible ? minWallpaperOpacity : 0.0;
+    final opacity = _limit(props.opacity, frame.floor) ?? frame.opacity;
+    return _WallpaperSliders(
+      children: [
+        _WallpaperSlider(
+          label: appLocalizations.wallpaperOpacity,
+          value: opacity,
+          min: min,
+          text: _percentOf(opacity),
+          isCustom: props.opacity != null,
+          onChanged: (value) =>
+              _updateProps(ref, (props) => props.copyWith(opacity: value)),
+        ),
+        _WallpaperSlider(
+          label: appLocalizations.wallpaperBlur,
+          value: props.cardBlurValue,
+          text: _percentOf(props.cardBlurValue),
+          isCustom: props.cardBlur != null,
+          onChanged: (value) =>
+              _updateProps(ref, (props) => props.copyWith(cardBlur: value)),
+        ),
+      ],
+    );
+  }
+}
+
+class _WallpaperBars extends ConsumerWidget {
   final ValueChanged<_WallpaperPreview?> onPreview;
 
-  const _WallpaperOpacity({required this.onPreview});
+  const _WallpaperBars({required this.onPreview});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -503,7 +569,6 @@ class _WallpaperOpacity extends ConsumerWidget {
         (state) => state == null
             ? null
             : (
-                opacity: state.opacity,
                 sidebar: state.sidebar.opacity,
                 limit: state.sidebar.limit,
                 navBar: state.navBar,
@@ -515,28 +580,13 @@ class _WallpaperOpacity extends ConsumerWidget {
     if (frame == null) return const SizedBox.shrink();
     final min = props.legible ? minWallpaperOpacity : 0.0;
     final custom = isMobileView ? props.navBar : props.sidebar;
-    final opacity = _limit(props.opacity, frame.floor) ?? frame.opacity;
     final bar = isMobileView
         ? _limit(custom, frame.floor) ?? frame.navBar
         : frame.sidebar;
     return _WallpaperSliders(
       children: [
         _WallpaperSlider(
-          label: appLocalizations.wallpaperCards,
-          value: opacity,
-          min: min,
-          text: _percentOf(opacity),
-          isCustom: props.opacity != null,
-          onChanged: (value) =>
-              _updateProps(ref, (props) => props.copyWith(opacity: value)),
-        ),
-        _WallpaperSlider(
-          label: switch (isMobileView) {
-            true => appLocalizations.wallpaperNavBar,
-            false when system.isDesktop =>
-              appLocalizations.wallpaperSidebarTitleBar,
-            false => appLocalizations.wallpaperSidebar,
-          },
+          label: appLocalizations.wallpaperOpacity,
           value: bar,
           min: isMobileView ? min : 0,
           text: _percentOf(bar),
@@ -552,6 +602,15 @@ class _WallpaperOpacity extends ConsumerWidget {
                 : props.copyWith(sidebar: value),
           ),
         ),
+        if (isMobileView || props.sidebarStyle == WallpaperSidebar.card)
+          _WallpaperSlider(
+            label: appLocalizations.wallpaperBlur,
+            value: props.barBlurValue,
+            text: _percentOf(props.barBlurValue),
+            isCustom: props.barBlur != null,
+            onChanged: (value) =>
+                _updateProps(ref, (props) => props.copyWith(barBlur: value)),
+          ),
         if (!isMobileView && custom != null && custom < frame.limit)
           _WallpaperSidebarStyle(props: props),
       ],

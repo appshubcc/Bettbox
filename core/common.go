@@ -2,7 +2,6 @@ package main
 
 import (
 	b "bytes"
-	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -21,7 +20,6 @@ import (
 	"github.com/metacubex/mihomo/adapter/inbound"
 	"github.com/metacubex/mihomo/adapter/outboundgroup"
 	"github.com/metacubex/mihomo/adapter/provider"
-	"github.com/metacubex/mihomo/common/batch"
 	"github.com/metacubex/mihomo/component/dialer"
 	"github.com/metacubex/mihomo/component/geodata"
 	"github.com/metacubex/mihomo/component/mmdb"
@@ -44,7 +42,7 @@ var (
 	version          = 0
 	isRunning        = false
 	runLock          sync.Mutex
-	mBatch, _        = batch.New[bool](context.Background(), batch.WithConcurrencyNum[bool](50))
+	asyncDelaySlots  = make(chan struct{}, 50)
 )
 
 func getExternalProvidersRaw() map[string]cp.Provider {

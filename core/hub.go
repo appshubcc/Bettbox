@@ -490,11 +490,13 @@ func testProxyDelay(ctx context.Context, name, testUrl string, timeout int64) De
 }
 
 func handleAsyncTestDelay(paramsString string, fn func(string)) {
-	mBatch.Go(paramsString, func() (bool, error) {
+	go func() {
+		asyncDelaySlots <- struct{}{}
+		defer func() { <-asyncDelaySlots }()
 		var params = &TestDelayParams{}
 		if err := json.Unmarshal([]byte(paramsString), params); err != nil {
 			fn("")
-			return false, nil
+			return
 		}
 		testUrl := delayTestURL(params.TestUrl)
 		ctx, batch := startDelayBatch([]delayTarget{{Name: params.ProxyName, Url: testUrl}})
@@ -502,8 +504,7 @@ func handleAsyncTestDelay(paramsString string, fn func(string)) {
 		finishDelayBatch(batch)
 		data, _ := json.Marshal(delay)
 		fn(string(data))
-		return false, nil
-	})
+	}()
 }
 
 func handleCloseConnections() bool {
@@ -804,6 +805,7 @@ func recordLogHistory(entry logEntry) {
 	logHistoryLock.Lock()
 	defer logHistoryLock.Unlock()
 	if len(logHistory) >= maxLogHistory {
+		logHistory[0] = logEntry{}
 		logHistory = logHistory[1:]
 	}
 	logHistory = append(logHistory, entry)
@@ -1567,6 +1569,7 @@ func recordRequestHistory(info *statistic.TrackerInfo) {
 	requestHistoryLock.Lock()
 	defer requestHistoryLock.Unlock()
 	if len(requestHistory) >= maxRequestHistory {
+		requestHistory[0] = nil
 		requestHistory = requestHistory[1:]
 	}
 	requestHistory = append(requestHistory, info)

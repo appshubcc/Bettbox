@@ -176,11 +176,11 @@ func (s *stunSocket) exchange(ctx context.Context, dst net.Addr, flags byte, wai
 				if !ok {
 					continue
 				}
-				timer.Stop()
 				parsed, ok := parseStunReply(reply.data, reply.id)
 				if !ok {
 					continue
 				}
+				timer.Stop()
 				return parsed, reply.at.Sub(at), nil
 			}
 		}

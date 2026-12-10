@@ -90,12 +90,12 @@ func collectConnections(now time.Time) []connectionItem {
 	return items
 }
 
-func handleGetConnections() string {
+func handleGetConnections() json.RawMessage {
 	data, err := json.Marshal(collectConnections(time.Now()))
 	if err != nil {
-		return ""
+		return nil
 	}
-	return string(data)
+	return data
 }
 
 func isFcmConnection(metadata *constant.Metadata) bool {

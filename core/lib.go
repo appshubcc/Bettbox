@@ -44,7 +44,7 @@ func (result ActionResult) send() {
 	if err != nil {
 		return
 	}
-	bridge.SendToPort(result.Port, string(data))
+	bridge.SendToPort(result.Port, unsafe.String(unsafe.SliceData(data), len(data)))
 }
 
 //export invokeAction

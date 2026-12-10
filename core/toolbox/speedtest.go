@@ -93,11 +93,6 @@ var (
 			return &buf
 		},
 	}
-	speedCounterPool = sync.Pool{
-		New: func() any {
-			return &speedCounter{}
-		},
-	}
 	speedUploadPayloadOnce sync.Once
 	speedUploadPayload     []byte
 )
@@ -357,6 +352,7 @@ func (t *speedTester) setupH2(ctx context.Context, target *speedTestTarget) bool
 		load[i] = t.newH2Client()
 	}
 	t.latency = latency
+	t.probe.CloseIdleConnections()
 	t.probe = t.newH2Client()
 	t.load = load
 	return true
@@ -401,6 +397,7 @@ func (t *speedTester) setupQuic(ctx context.Context, target *speedTestTarget) bo
 		load[i] = t.newQuicClient(proxy)
 	}
 	t.latency = latency
+	t.probe.CloseIdleConnections()
 	t.probe = t.newQuicClient(proxy)
 	t.load = load
 	return true
@@ -1092,10 +1089,7 @@ func (t *speedTester) downloadWorker(url string) func(context.Context, *http.Cli
 		}
 		bufPtr := speedBufferPool.Get().(*[]byte)
 		defer speedBufferPool.Put(bufPtr)
-		c := speedCounterPool.Get().(*speedCounter)
-		c.counter = counter
-		c.total = &t.bytes
-		defer speedCounterPool.Put(c)
+		c := &speedCounter{counter: counter, total: &t.bytes}
 		_, err = io.CopyBuffer(c, resp.Body, *bufPtr)
 		return err
 	}

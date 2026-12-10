@@ -39,8 +39,8 @@ func (result ActionResult) Json() ([]byte, error) {
 	}
 	text, raw := data.(string)
 	raw = raw && utf8.ValidString(text) && strings.IndexByte(text, 0) < 0
-	var payload []byte
-	if !raw {
+	payload, message := data.(json.RawMessage)
+	if !raw && !message {
 		var err error
 		if payload, err = json.Marshal(data); err != nil {
 			return nil, err
@@ -50,7 +50,7 @@ func (result ActionResult) Json() ([]byte, error) {
 		Id:     result.Id,
 		Method: result.Method,
 		Code:   result.Code,
-		Raw:    raw,
+		Raw:    raw || message,
 	})
 	if err != nil {
 		return nil, err

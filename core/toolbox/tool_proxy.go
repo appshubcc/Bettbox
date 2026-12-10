@@ -61,16 +61,20 @@ func stopToolProxy() {
 	for conn := range server.conns {
 		_ = conn.Close()
 	}
+	server.conns = nil
 	server.mu.Unlock()
 	server.wg.Wait()
 }
 
 func (s *toolProxyServer) track(conn net.Conn, add bool) {
 	s.mu.Lock()
-	if add {
-		s.conns[conn] = struct{}{}
-	} else {
+	switch {
+	case !add:
 		delete(s.conns, conn)
+	case s.conns == nil:
+		_ = conn.Close()
+	default:
+		s.conns[conn] = struct{}{}
 	}
 	s.mu.Unlock()
 }

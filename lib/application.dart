@@ -396,8 +396,10 @@ class ApplicationState extends ConsumerState<Application>
                           enabled: enabled,
                           child: _buildApp(
                             WallpaperHost(
-                              child: AppSidebarContainer(
-                                child: _buildPlatformApp(child!),
+                              child: WallpaperScope(
+                                child: AppSidebarContainer(
+                                  child: _buildPlatformApp(child!),
+                                ),
                               ),
                             ),
                           ),

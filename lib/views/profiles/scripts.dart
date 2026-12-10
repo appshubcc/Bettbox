@@ -844,6 +844,7 @@ class _ScriptSettingsSheet extends ConsumerWidget {
           ? NullStatus(label: appLocalizations.nullProfileDesc)
           : ScrollEdgeRise(
               builder: (_, rise) => ListView.builder(
+                addRepaintBoundaries: false,
                 padding: EdgeInsets.fromLTRB(
                   12,
                   16 + rise,
@@ -1118,6 +1119,7 @@ class __ScriptCustomOptionsSheetState
                       ? NullStatus(label: appLocalizations.noStatusAvailable)
                       : RepaintBoundary(
                           child: ListView.builder(
+                            addRepaintBoundaries: false,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 12,
                               vertical: 16,
@@ -1125,26 +1127,22 @@ class __ScriptCustomOptionsSheetState
                             itemCount: displayKeys.length + (split ? 1 : 0),
                             itemBuilder: (_, index) {
                               if (split && index == displayKeys.length) {
-                                return RepaintBoundary(
-                                  child: _ScriptNavTile(
-                                    label: appLocalizations.scriptOtherOptions,
-                                    assetIcon: 'assets/images/settings.svg',
-                                    onTap: () {
-                                      _handleOpenOtherOptions(others);
-                                    },
-                                  ),
+                                return _ScriptNavTile(
+                                  label: appLocalizations.scriptOtherOptions,
+                                  assetIcon: 'assets/images/settings.svg',
+                                  onTap: () {
+                                    _handleOpenOtherOptions(others);
+                                  },
                                 );
                               }
                               final key = displayKeys[index];
-                              return RepaintBoundary(
-                                child: _ScriptOptionTile(
-                                  label: key,
-                                  value: _options[key] ?? true,
-                                  iconUrl: _icons[key],
-                                  onChanged: (v) {
-                                    _onOptionChanged(key, v);
-                                  },
-                                ),
+                              return _ScriptOptionTile(
+                                label: key,
+                                value: _options[key] ?? true,
+                                iconUrl: _icons[key],
+                                onChanged: (v) {
+                                  _onOptionChanged(key, v);
+                                },
                               );
                             },
                           ),
@@ -1237,6 +1235,7 @@ class _ScriptOtherOptionsSheetState extends State<_ScriptOtherOptionsSheet> {
                     ? NullStatus(label: appLocalizations.noStatusAvailable)
                     : RepaintBoundary(
                         child: ListView.builder(
+                          addRepaintBoundaries: false,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 12,
                             vertical: 16,
@@ -1244,18 +1243,16 @@ class _ScriptOtherOptionsSheetState extends State<_ScriptOtherOptionsSheet> {
                           itemCount: keys.length,
                           itemBuilder: (_, index) {
                             final key = keys[index];
-                            return RepaintBoundary(
-                              child: _ScriptOptionTile(
-                                label: key,
-                                value: _options[key] ?? true,
-                                iconUrl: widget.icons[key],
-                                onChanged: (v) {
-                                  setState(() {
-                                    _options[key] = v;
-                                    _dirty = true;
-                                  });
-                                },
-                              ),
+                            return _ScriptOptionTile(
+                              label: key,
+                              value: _options[key] ?? true,
+                              iconUrl: widget.icons[key],
+                              onChanged: (v) {
+                                setState(() {
+                                  _options[key] = v;
+                                  _dirty = true;
+                                });
+                              },
                             );
                           },
                         ),
@@ -1605,6 +1602,7 @@ class _GroupSwitchOptionsSheetState
                       ? NullStatus(label: appLocalizations.noStatusAvailable)
                       : RepaintBoundary(
                           child: ListView.builder(
+                            addRepaintBoundaries: false,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 12,
                               vertical: 16,
@@ -1614,28 +1612,24 @@ class _GroupSwitchOptionsSheetState
                               final key = keys[index];
                               final val = _options[key] ?? true;
                               final locked = _lockedGroups.contains(key);
-                              return RepaintBoundary(
-                                child: Container(
-                                  margin: const EdgeInsets.symmetric(
-                                    vertical: 4,
-                                  ),
-                                  child: CommonCard(
-                                    type: CommonCardType.filled,
-                                    child: ListTile(
-                                      contentPadding: const EdgeInsets.only(
-                                        left: 16,
-                                        right: 16,
-                                      ),
-                                      leading: const AppIcon(Icons.alt_route),
-                                      title: EmojiText(key),
-                                      trailing: Switch(
-                                        value: val,
-                                        onChanged: locked
-                                            ? null
-                                            : (v) {
-                                                _onOptionChanged(key, v);
-                                              },
-                                      ),
+                              return Container(
+                                margin: const EdgeInsets.symmetric(vertical: 4),
+                                child: CommonCard(
+                                  type: CommonCardType.filled,
+                                  child: ListTile(
+                                    contentPadding: const EdgeInsets.only(
+                                      left: 16,
+                                      right: 16,
+                                    ),
+                                    leading: const AppIcon(Icons.alt_route),
+                                    title: EmojiText(key),
+                                    trailing: Switch(
+                                      value: val,
+                                      onChanged: locked
+                                          ? null
+                                          : (v) {
+                                              _onOptionChanged(key, v);
+                                            },
                                     ),
                                   ),
                                 ),

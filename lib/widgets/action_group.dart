@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/enum/enum.dart';
@@ -52,23 +53,88 @@ class ActionGroup extends ConsumerWidget {
     final extent = style == ActionStyle.circle || children.length <= 1
         ? actionGroupHeight
         : actionGroupHeight + 4;
-    return _ActionGroupLayout(
+    final sigma = WallpaperScope.barBlurSigmaOf(context);
+    final textDirection = Directionality.of(context);
+    final isCapsule = style == ActionStyle.capsule;
+    final slots = <Widget>[];
+    for (var index = 0; index < children.length; index++) {
+      final isFirst = index == 0;
+      final isLast = index == children.length - 1;
+      final slot = _buildSlot(
+        children[index],
+        _shapeFor(isFirst: isFirst, isLast: isLast),
+        extent,
+        baseStyle,
+      );
+      // capsule 由整条连续胶囊统一裁剪（见下），不逐按钮裁；circle/group 逐按钮裁。
+      if (sigma <= 0 || isCapsule) {
+        slots.add(slot);
+      } else {
+        slots.add(
+          _wrapSlot(
+            slot,
+            isFirst: isFirst,
+            isLast: isLast,
+            sigma: sigma,
+            textDirection: textDirection,
+          ),
+        );
+      }
+    }
+    final layout = _ActionGroupLayout(
       style: style,
       color: color,
       side: side,
-      textDirection: Directionality.of(context),
-      children: [
-        for (final (index, child) in children.indexed)
-          _buildSlot(
-            child,
-            _shapeFor(
-              isFirst: index == 0,
-              isLast: index == children.length - 1,
-            ),
-            extent,
-            baseStyle,
-          ),
-      ],
+      textDirection: textDirection,
+      children: slots,
+    );
+    if (sigma <= 0 || !isCapsule) return layout;
+    // capsule：父层画的是「高 actionGroupHeight、垂直居中(top=差/2)、连续」的半透胶囊。
+    // 这里把模糊裁剪到该胶囊矩形（宽=布局宽、高=actionGroupHeight、垂直居中、圆角=高/2），
+    // 连续模糊无段间竖缝，且胶囊上下/两端不再有模糊溢出带。
+    return ClipPath(
+      clipper: const _CapsuleBlurClipper(),
+      child: BackdropFilter.grouped(
+        filter: ui.ImageFilter.blur(
+          sigmaX: sigma,
+          sigmaY: sigma,
+          tileMode: ui.TileMode.mirror,
+        ),
+        child: layout,
+      ),
+    );
+  }
+
+  // circle/group 逐按钮按「自身圆角」clip + grouped。group 用与 `_shapeFor` 一致的
+  // 方向性半径（首：起20/止10；中：10/10；尾：起10/止20），避免首/尾内侧角多裁出未模糊 clear 弧。
+  Widget _wrapSlot(
+    Widget slot, {
+    required bool isFirst,
+    required bool isLast,
+    required double sigma,
+    required TextDirection textDirection,
+  }) {
+    if (sigma <= 0) return slot;
+    final BorderRadius borderRadius;
+    switch (style) {
+      case ActionStyle.group:
+        borderRadius = BorderRadiusDirectional.horizontal(
+          start: isFirst ? _outerRadius : _innerRadius,
+          end: isLast ? _outerRadius : _innerRadius,
+        ).resolve(textDirection);
+      case _:
+        borderRadius = BorderRadius.circular(actionGroupHeight / 2);
+    }
+    return ClipRSuperellipse(
+      borderRadius: borderRadius,
+      child: BackdropFilter.grouped(
+        filter: ui.ImageFilter.blur(
+          sigmaX: sigma,
+          sigmaY: sigma,
+          tileMode: ui.TileMode.mirror,
+        ),
+        child: slot,
+      ),
     );
   }
 
@@ -91,6 +157,25 @@ class ActionGroup extends ConsumerWidget {
       child: child,
     ),
   );
+}
+
+/// 把 capsule 的模糊裁剪到「高 actionGroupHeight、垂直居中的连续胶囊」矩形，
+/// 与实际绘制的背景胶囊严格对齐（半径 = 高/2，端部为半圆，与 RSuperellipse 胶囊一致），
+/// 消除胶囊上下/两端约 4px 的模糊溢出带。
+class _CapsuleBlurClipper extends CustomClipper<Path> {
+  const _CapsuleBlurClipper();
+
+  @override
+  Path getClip(Size size) {
+    final top = (size.height - actionGroupHeight) / 2;
+    final rect = Rect.fromLTWH(0, top, size.width, actionGroupHeight);
+    return Path()..addRRect(
+      RRect.fromRectAndRadius(rect, Radius.circular(actionGroupHeight / 2)),
+    );
+  }
+
+  @override
+  bool shouldReclip(_CapsuleBlurClipper oldClipper) => false;
 }
 
 class _ActionGroupScope extends InheritedWidget {

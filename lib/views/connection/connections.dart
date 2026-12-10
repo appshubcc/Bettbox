@@ -535,28 +535,40 @@ class _ConnectionsViewState extends ConsumerState<ConnectionsView>
         ],
       ),
     );
-    return CommonScrollBar(
+    // 整个连接列表只用一个背景模糊层（filter 数与条目数无关）。
+    // 连接列表行高固定（SliverFixedExtentList + TrackerInfoItem.height），
+    // 直接按 「SliverPadding(8+16) + count * itemExtent」同步算出内容高度传入，
+    // 首帧即精确收敛到内容 → 短列表无「先磨砂/再缩」也不会「先清晰」。
+    // 模糊矩形 insets：左右对齐卡片列（16）；上下避开 SliverPadding(8/16)，
+    // 否则首/末卡片外会多出一圈模糊（真机截图问题）。
+    final contentExtent = 8.0 + 16.0 + count * (TrackerInfoItem.height + 1.0);
+    return CardBlurViewport(
       controller: _scrollController,
-      child: NotificationListener<ScrollNotification>(
-        onNotification: (notification) {
-          if (notification is ScrollStartNotification) {
-            _isScrolling = true;
-          } else if (notification is ScrollEndNotification) {
-            _isScrolling = false;
-            _applyPendingConnections();
-          }
-          return false;
-        },
-        child: autoScroll && dataSource != null
-            ? ScrollToEndBox(
-                controller: _scrollController,
-                dataSource: dataSource,
-                enable: _autoScrollToEnd,
-                reverse: false,
-                onCancelToEnd: _cancelAutoScroll,
-                child: scrollView,
-              )
-            : scrollView,
+      contentExtent: contentExtent,
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      child: CommonScrollBar(
+        controller: _scrollController,
+        child: NotificationListener<ScrollNotification>(
+          onNotification: (notification) {
+            if (notification is ScrollStartNotification) {
+              _isScrolling = true;
+            } else if (notification is ScrollEndNotification) {
+              _isScrolling = false;
+              _applyPendingConnections();
+            }
+            return false;
+          },
+          child: autoScroll && dataSource != null
+              ? ScrollToEndBox(
+                  controller: _scrollController,
+                  dataSource: dataSource,
+                  enable: _autoScrollToEnd,
+                  reverse: false,
+                  onCancelToEnd: _cancelAutoScroll,
+                  child: scrollView,
+                )
+              : scrollView,
+        ),
       ),
     );
   }

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:bett_box/clash/core.dart';
 import 'package:bett_box/common/common.dart';
@@ -727,6 +728,9 @@ class AppSidebarContainer extends ConsumerWidget {
         ? null
         : context.colorScheme.cardColor.withValues(alpha: look.opacity);
     final cardOpacity = look?.card ?? 0;
+    // 侧栏/标题栏统一的壁纸模糊强度（无壁纸或关闭时为 0 → 不建任何 filter）。
+    // 桌面端侧栏与顶部标题行直接用该 sigma 做实时 grouped 模糊，滑块立即生效。
+    final barSigma = WallpaperScope.barBlurSigmaOf(context);
     final mist = look?.mist ?? const <Color>[];
     final sidebarWidth =
         (isCollapsed ? _sidebarCollapsedWidth : expandedWidth) + leftInset;
@@ -807,6 +811,53 @@ class AppSidebarContainer extends ConsumerWidget {
             color: Colors.transparent,
             child: Stack(
               children: [
+                // 整个左侧边栏 + 整个顶部标题行的实时 grouped 模糊：
+                // 直接用 barBlurSigmaOf 作为 sigma，滑块 1%~100% 立即生效；
+                // 只建 2 个 filter，性能可接受；0%/无壁纸时 barSigma==0 不创建任何 filter。
+                // 两层均置于 Stack 最底层（Row 之前），仅模糊其后的壁纸，不拦截交互。
+                // 无缝且不重叠：整条标题行 = 左段（侧栏层，宽 sidebarWidth，含标题左上角）
+                // + 右段（顶部层，left=sidebarWidth，覆盖内容区顶栏）。
+                if (barSigma > 0)
+                  Positioned(
+                    top: 0,
+                    left: sidebarWidth,
+                    right: 0,
+                    height: _headerHeight,
+                    child: IgnorePointer(
+                      child: ClipRect(
+                        child: BackdropFilter.grouped(
+                          filter: ui.ImageFilter.blur(
+                            sigmaX: barSigma,
+                            sigmaY: barSigma,
+                            tileMode: ui.TileMode.mirror,
+                          ),
+                          child: const SizedBox.expand(),
+                        ),
+                      ),
+                    ),
+                  ),
+                if (barSigma > 0)
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    bottom: 0,
+                    width: sidebarWidth,
+                    child: IgnorePointer(
+                      child: ClipRSuperellipse(
+                        borderRadius: BorderRadius.only(
+                          topLeft: Radius.circular(wallpaperPanelRadius),
+                        ),
+                        child: BackdropFilter.grouped(
+                          filter: ui.ImageFilter.blur(
+                            sigmaX: barSigma,
+                            sigmaY: barSigma,
+                            tileMode: ui.TileMode.mirror,
+                          ),
+                          child: const SizedBox.expand(),
+                        ),
+                      ),
+                    ),
+                  ),
                 if (mist.isNotEmpty)
                   AnimatedPositioned(
                     duration: _sidebarAnimDuration,
@@ -930,16 +981,34 @@ class AppSidebarContainer extends ConsumerWidget {
                       flex: 1,
                       child: RepaintBoundary(
                         child: CustomPaint(
-                          painter: panelColor == null || !system.isDesktop
-                              ? null
-                              : _TitleStripPainter(panelColor),
-                          child: ClipRect(
-                            child: MediaQuery.removePadding(
-                              context: context,
-                              removeLeft: true,
-                              removeTop: system.isMacOS,
-                              child: child,
-                            ),
+                          // 顶部标题行模糊已上移到 AppSidebarContainer 的 Stack 最底层，
+                          // 以 barBlurSigmaOf 对整条标题行做实时 grouped 模糊（覆盖侧栏 +
+                          // 内容顶栏）。这里仅保留标题条半透明底色层：位于内容之下、不拦截交互。
+                          painter: null,
+                          child: Stack(
+                            children: [
+                              // 标题条底色：铺满标题行区域，叠在内容之下。
+                              if (panelColor != null && system.isDesktop)
+                                Positioned(
+                                  top: 0,
+                                  left: 0,
+                                  right: 0,
+                                  height: kHeaderHeight + wallpaperPanelRadius,
+                                  child: IgnorePointer(
+                                    child: CustomPaint(
+                                      painter: _TitleStripPainter(panelColor),
+                                    ),
+                                  ),
+                                ),
+                              ClipRect(
+                                child: MediaQuery.removePadding(
+                                  context: context,
+                                  removeLeft: true,
+                                  removeTop: system.isMacOS,
+                                  child: child,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
@@ -988,19 +1057,24 @@ class _SidebarCard extends StatelessWidget {
   Widget build(BuildContext context) {
     if (opacity == 0) return child;
     final colorScheme = context.colorScheme;
+    // 半透明底色 + 超级椭圆圆角 + 壁纸边框；本身不建纹理/模糊层，
+    // 直接透出其背后（整个侧栏）的实时 grouped 模糊。
+    final surface = DecoratedBox(
+      decoration: ShapeDecoration(
+        color: colorScheme.cardColor.withValues(alpha: opacity),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: WallpaperScope.borderSideOf(colorScheme),
+        ),
+      ),
+      child: child,
+    );
     return Align(
       alignment: Alignment.topCenter,
       heightFactor: 1,
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: margin),
-        decoration: ShapeDecoration(
-          color: colorScheme.cardColor.withValues(alpha: opacity),
-          shape: RoundedSuperellipseBorder(
-            borderRadius: BorderRadius.circular(14),
-            side: WallpaperScope.borderSideOf(colorScheme),
-          ),
-        ),
-        child: child,
+        child: surface,
       ),
     );
   }

@@ -271,55 +271,45 @@ class _MediaUnlockPageState extends ConsumerState<MediaUnlockPage>
     bool isStreaming = false,
   }) {
     final isLight = context.colorScheme.brightness == Brightness.light;
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
+    final dividerColor = context.colorScheme.outlineVariant.withValues(
+      alpha: isLight ? 0.45 : 0.25,
+    );
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      child: CardSurface(
+        radius: 20,
+        // 保持迁移前的汇总卡底色（light: surfaceContainerLowest / dark:
+        // surfaceContainerHigh），0%/无壁纸时与旧实现等价；边框由 [CardSurface]
+        // 提供（无壁纸下仍保留 outlineVariant 细边框，壁纸下为统一高光边框）。
         color: isLight
             ? context.colorScheme.surfaceContainerLowest
             : context.colorScheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: context.colorScheme.outlineVariant.withValues(
-            alpha: isLight ? 0.45 : 0.25,
-          ),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            _buildSummaryItem(
+              isStreaming
+                  ? appLocalizations.mediaUnlocked
+                  : appLocalizations.unlocked,
+              '$unlocked',
+              mediaUnlockGreen,
+            ),
+            Container(height: 24, width: 1, color: dividerColor),
+            _buildSummaryItem(
+              appLocalizations.notUnlocked,
+              '$blocked',
+              context.colorScheme.error,
+            ),
+            Container(height: 24, width: 1, color: dividerColor),
+            _buildSummaryItem(
+              appLocalizations.other,
+              '$other',
+              mediaUnlockOrange,
+            ),
+          ],
         ),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          _buildSummaryItem(
-            isStreaming
-                ? appLocalizations.mediaUnlocked
-                : appLocalizations.unlocked,
-            '$unlocked',
-            mediaUnlockGreen,
-          ),
-          Container(
-            height: 24,
-            width: 1,
-            color: context.colorScheme.outlineVariant.withValues(
-              alpha: isLight ? 0.45 : 0.25,
-            ),
-          ),
-          _buildSummaryItem(
-            appLocalizations.notUnlocked,
-            '$blocked',
-            context.colorScheme.error,
-          ),
-          Container(
-            height: 24,
-            width: 1,
-            color: context.colorScheme.outlineVariant.withValues(
-              alpha: isLight ? 0.45 : 0.25,
-            ),
-          ),
-          _buildSummaryItem(
-            appLocalizations.other,
-            '$other',
-            mediaUnlockOrange,
-          ),
-        ],
       ),
     );
   }
@@ -395,205 +385,227 @@ class _MediaUnlockPageState extends ConsumerState<MediaUnlockPage>
     final showWarp = !isChinaCategory && showExtraDetails && isWarp;
     final showIp = showExtraDetails && ip != null && ip.isNotEmpty ? ip : null;
 
-    return RepaintBoundary(
-      key: ValueKey(platform),
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: isLight
-              ? context.colorScheme.surfaceContainerLowest
-              : context.colorScheme.surfaceContainerHigh,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 36,
-              height: 36,
-              clipBehavior: Clip.antiAlias,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: isBrandColor
-                    ? (isLight
-                          ? context.colorScheme.surfaceContainer
-                          : context.colorScheme.surfaceContainerHighest)
-                    : color.withValues(alpha: 0.12),
-                shape: BoxShape.circle,
-              ),
-              child: _buildPlatformIcon(platform, status: status, size: 25),
+    // 统一使用 [CardSurface]（底色/圆角/壁纸边框/实时模糊），margin 由外层
+    // Padding 承担，保证 clip/blur 恰好等于卡片矩形。
+    //
+    // texture 模式（[kUseBlurTextureDefault]）：逐行由 [CardSurface] 做纹理模糊
+    // （enableBlur + useBlurTexture），[WallpaperBlurPatch] 以 radius 16 严格裁剪
+    // 纹理到行卡自身 —— 行间沟槽/圆角外不再出现越界模糊（修复真机截图里
+    // 「模糊超出卡片」的问题）。此模式下外层不再包 [CardBlurViewport]。
+    //
+    // 实时模糊回退模式（texture=false）仍保持 enableBlur:false：整页模糊由外层
+    // [CardBlurViewport] 单个 filter 统一完成，避免逐行 filter 滚动时各自采样
+    // backdrop 出现「模糊偏移/清晰带」，以及 N 行 N 次昂贵的捕获+模糊 pass。
+    final card = CardSurface(
+      radius: 16,
+      // 保持迁移前的平台行底色；且平台行原本无边框，这里显式关闭，
+      // 保证 0%/无壁纸时与旧实现等价（壁纸下也为无边框）。
+      color: isLight
+          ? context.colorScheme.surfaceContainerLowest
+          : context.colorScheme.surfaceContainerHigh,
+      border: false,
+      enableBlur: kUseBlurTextureDefault,
+      useBlurTexture: kUseBlurTextureDefault,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      child: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            clipBehavior: Clip.antiAlias,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: isBrandColor
+                  ? (isLight
+                        ? context.colorScheme.surfaceContainer
+                        : context.colorScheme.surfaceContainerHighest)
+                  : color.withValues(alpha: 0.12),
+              shape: BoxShape.circle,
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    platform.defaultName,
-                    style: context.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  if (regionDisplay != null ||
-                      latencyText != null ||
-                      showColo != null ||
-                      showWarp ||
-                      showIp != null) ...[
-                    const SizedBox(height: 2),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 2,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        if (regionDisplay != null)
-                          EmojiText(
-                            regionDisplay,
-                            style: context.textTheme.bodySmall?.copyWith(
-                              color: context.colorScheme.onSurfaceVariant,
-                              fontSize: 11,
-                            ),
-                          ),
-                        if (showColo != null)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 4,
-                              vertical: 1,
-                            ),
-                            decoration: BoxDecoration(
-                              color:
-                                  context.colorScheme.surfaceContainerHighest,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Text(
-                              showColo,
-                              style: context.textTheme.labelSmall?.copyWith(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
-                                color: context.colorScheme.primary,
-                              ),
-                            ),
-                          ),
-                        if (showWarp)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 4,
-                              vertical: 1,
-                            ),
-                            decoration: BoxDecoration(
-                              color: mediaUnlockOrange.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Text(
-                              'WARP',
-                              style: context.textTheme.labelSmall?.copyWith(
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                                color: mediaUnlockOrange,
-                              ),
-                            ),
-                          ),
-                        if (showIp != null)
-                          Text(
-                            showIp,
-                            style: context.textTheme.bodySmall?.copyWith(
-                              color: context.colorScheme.onSurfaceVariant
-                                  .withValues(alpha: 0.8),
-                              fontSize: 11,
-                            ),
-                          ),
-                        if (latencyText != null)
-                          Text(
-                            latencyText,
-                            style: context.textTheme.bodySmall?.copyWith(
-                              color: context.colorScheme.onSurfaceVariant,
-                              fontSize: 11,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (isTesting) ...[
-                    RepaintBoundary(
-                      child: SizedBox(
-                        width: 10,
-                        height: 10,
-                        child: SpinKitRing(
-                          color: color,
-                          lineWidth: 1.2,
-                          size: 10,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                  ] else ...[
-                    Container(
-                      width: 6,
-                      height: 6,
-                      decoration: BoxDecoration(
-                        color: color,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                  ],
-                  Text(
-                    statusText,
-                    style: context.textTheme.labelSmall?.copyWith(
-                      color: color,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            if (_isStart && !isChinaCategory)
-              SizedBox(
-                width: 32,
-                height: 32,
-                child: IconButton(
-                  padding: EdgeInsets.zero,
-                  tooltip: appLocalizations.mediaBatchTest,
-                  onPressed: () => _openBatch(platform),
-                  icon: AppIcon(
-                    Icons.fact_check_outlined,
-                    size: 17,
-                    color: context.colorScheme.onSurfaceVariant,
+            child: _buildPlatformIcon(platform, status: status, size: 25),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  platform.defaultName,
+                  style: context.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-              ),
+                if (regionDisplay != null ||
+                    latencyText != null ||
+                    showColo != null ||
+                    showWarp ||
+                    showIp != null) ...[
+                  const SizedBox(height: 2),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 2,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      if (regionDisplay != null)
+                        EmojiText(
+                          regionDisplay,
+                          style: context.textTheme.bodySmall?.copyWith(
+                            color: context.colorScheme.onSurfaceVariant,
+                            fontSize: 11,
+                          ),
+                        ),
+                      if (showColo != null)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 1,
+                          ),
+                          decoration: BoxDecoration(
+                            color: context.colorScheme.surfaceContainerHighest,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            showColo,
+                            style: context.textTheme.labelSmall?.copyWith(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              color: context.colorScheme.primary,
+                            ),
+                          ),
+                        ),
+                      if (showWarp)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 1,
+                          ),
+                          decoration: BoxDecoration(
+                            color: mediaUnlockOrange.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            'WARP',
+                            style: context.textTheme.labelSmall?.copyWith(
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              color: mediaUnlockOrange,
+                            ),
+                          ),
+                        ),
+                      if (showIp != null)
+                        Text(
+                          showIp,
+                          style: context.textTheme.bodySmall?.copyWith(
+                            color: context.colorScheme.onSurfaceVariant
+                                .withValues(alpha: 0.8),
+                            fontSize: 11,
+                          ),
+                        ),
+                      if (latencyText != null)
+                        Text(
+                          latencyText,
+                          style: context.textTheme.bodySmall?.copyWith(
+                            color: context.colorScheme.onSurfaceVariant,
+                            fontSize: 11,
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (isTesting) ...[
+                  RepaintBoundary(
+                    child: SizedBox(
+                      width: 10,
+                      height: 10,
+                      child: SpinKitRing(
+                        color: color,
+                        lineWidth: 1.2,
+                        size: 10,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                ] else ...[
+                  Container(
+                    width: 6,
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: color,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                ],
+                Text(
+                  statusText,
+                  style: context.textTheme.labelSmall?.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          if (_isStart && !isChinaCategory)
             SizedBox(
               width: 32,
               height: 32,
               child: IconButton(
                 padding: EdgeInsets.zero,
-                onPressed: isTesting
-                    ? null
-                    : () {
-                        mediaUnlockState.checkSingle(platform);
-                      },
+                tooltip: appLocalizations.mediaBatchTest,
+                onPressed: () => _openBatch(platform),
                 icon: AppIcon(
-                  Icons.refresh_rounded,
-                  size: 18,
+                  Icons.fact_check_outlined,
+                  size: 17,
                   color: context.colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
-          ],
-        ),
+          SizedBox(
+            width: 32,
+            height: 32,
+            child: IconButton(
+              padding: EdgeInsets.zero,
+              onPressed: isTesting
+                  ? null
+                  : () {
+                      mediaUnlockState.checkSingle(platform);
+                    },
+              icon: AppIcon(
+                Icons.refresh_rounded,
+                size: 18,
+                color: context.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    // 行卡内已无 BackdropFilter，RepaintBoundary 只用于隔离单行重绘（状态/延迟
+    // 变化时不必重绘整个列表），并作为滚动列表的稳定 ValueKey。
+    // 背景模糊：texture 模式下由行卡自身 [CardSurface] 的纹理 patch 提供（逐行
+    // 裁剪到 radius 16）；实时模糊回退模式下由列表外层的 CardBlurViewport 提供，
+    // 与该边界无关。
+    return RepaintBoundary(
+      key: ValueKey(platform),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        child: card,
       ),
     );
   }
@@ -685,6 +697,19 @@ class _MediaUnlockPageState extends ConsumerState<MediaUnlockPage>
           state,
         );
 
+        final tabBarView = TabBarView(
+          controller: _tabController,
+          children: [
+            for (final category in _categories)
+              _buildCategoryPage(
+                category,
+                platformsOf(category),
+                state,
+                showExtraDetails,
+              ),
+          ],
+        );
+
         return AdaptiveSheetScaffold(
           type: widget.type,
           title: appLocalizations.mediaUnlock,
@@ -735,19 +760,22 @@ class _MediaUnlockPageState extends ConsumerState<MediaUnlockPage>
                   isStreaming: selectedCategory == MediaCategory.streaming,
                 ),
                 _buildCategoryTabs(),
+                // texture 模式（[kUseBlurTextureDefault]）：行卡逐行做纹理模糊
+                // （见 _buildPlatformRow 的 enableBlur/useBlurTexture），外层不再包
+                // [CardBlurViewport] —— 整块模糊层圆角 20 会覆盖行间沟槽、越出行卡
+                // 圆角 16，产生「模糊超出卡片」的观感；直接铺 TabBarView 即可。
+                //
+                // 实时模糊回退模式：仍用整块 CardBlurViewport 单个静态 filter 统一
+                // 模糊，分类页在其上横滑不会出现未模糊竖带；行卡自身不模糊
+                // （enableBlur:false），行卡左右各缩进 16，模糊区同步内缩 16。
                 Expanded(
-                  child: TabBarView(
-                    controller: _tabController,
-                    children: [
-                      for (final category in _categories)
-                        _buildCategoryPage(
-                          category,
-                          platformsOf(category),
-                          state,
-                          showExtraDetails,
+                  child: kUseBlurTextureDefault
+                      ? tabBarView
+                      : CardBlurViewport(
+                          radius: 20,
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: tabBarView,
                         ),
-                    ],
-                  ),
                 ),
               ],
             ),
@@ -786,6 +814,8 @@ class _MediaUnlockPageState extends ConsumerState<MediaUnlockPage>
       platforms,
       state,
     );
+    // 分类页只负责滚动内容本身：背景模糊由外层包住整个 TabBarView 的
+    // [CardBlurViewport] 统一提供（1 个静态 filter，切换分类无未模糊竖带）。
     return CustomScrollView(
       key: PageStorageKey(category),
       slivers: [

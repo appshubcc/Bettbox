@@ -3043,6 +3043,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Настройка изображения",
     ),
     "wallpaperBlur": MessageLookupByLibrary.simpleMessage("Размытие"),
+    "wallpaperCardBlur": MessageLookupByLibrary.simpleMessage(
+      "Размытие карточек",
+    ),
     "wallpaperCards": MessageLookupByLibrary.simpleMessage("Карточки"),
     "wallpaperClear": MessageLookupByLibrary.simpleMessage("Чёткий"),
     "wallpaperDecodeFailed": MessageLookupByLibrary.simpleMessage(

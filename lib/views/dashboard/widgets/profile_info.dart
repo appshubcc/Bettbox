@@ -821,6 +821,7 @@ class _GroupProxySheet extends ConsumerWidget {
           ? const SizedBox.shrink()
           : LayoutBuilder(
               builder: (_, constraints) => GridView.builder(
+                addRepaintBoundaries: false,
                 padding: EdgeInsets.fromLTRB(
                   16,
                   4,
@@ -859,6 +860,7 @@ class _ProfileSwitchList extends ConsumerWidget {
     final profiles = ref.watch(profilesProvider);
     final currentProfileId = ref.watch(currentProfileIdProvider);
     return ListView.builder(
+      addRepaintBoundaries: false,
       padding: EdgeInsets.fromLTRB(
         16,
         4,

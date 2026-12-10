@@ -1510,6 +1510,7 @@
   "wallpaperFocusDesc": "프레임을 드래그해 구도 조정",
   "wallpaperTitleFade": "상단 오버레이",
   "wallpaperCards": "카드",
+  "wallpaperCardBlur": "카드 흐림",
   "wallpaperSidebar": "사이드바",
   "wallpaperSidebarTitleBar": "사이드바와 제목 표시줄",
   "wallpaperSidebarStyle": "사이드바 스타일",

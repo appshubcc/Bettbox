@@ -755,36 +755,69 @@ class ContinuousListItem extends StatelessWidget {
     final dividerColor = context.colorScheme.outlineVariant.withValues(
       alpha: isLight ? 0.45 : 0.25,
     );
+    final borderRadius = BorderRadius.vertical(
+      top: isFirst ? const Radius.circular(20) : Radius.zero,
+      bottom: isLast ? const Radius.circular(20) : Radius.zero,
+    );
 
+    // 连续列表本身不再逐项做背景模糊：模糊由列表所在的 [CardBlurViewport]
+    // 以「整块一个 filter」的方式统一完成，列表项只负责
+    // `cardColor + translucency` 半透底色与分组外框/分隔线。
+    // 这样 filter 数量与条目数无关，长列表滚动时不会再随条目数增加昂贵的
+    // 背景捕获/模糊 pass。
+    final translucency = WallpaperScope.translucencyOf(context);
     return _ContinuousItemFrame(
-      color: context.colorScheme.cardColor.withValues(
-        alpha: WallpaperScope.translucencyOf(context),
-      ),
-      borderRadius: BorderRadius.vertical(
-        top: isFirst ? const Radius.circular(20) : Radius.zero,
-        bottom: isLast ? const Radius.circular(20) : Radius.zero,
-      ),
+      inset: _ContinuousItemFrame.horizontalInset,
+      color: context.colorScheme.cardColor.withValues(alpha: translucency),
+      borderRadius: borderRadius,
       dividerColor: isLast ? null : dividerColor,
+      // 壁纸下补统一卡片边框（仅画分组外框：首行画上边、末行画下边、
+      // 每行都画左右边），与 CommonCard / CardSurface 观感一致。
+      side: translucency != null
+          ? WallpaperScope.borderSideOf(context.colorScheme)
+          : null,
       child: Material(type: MaterialType.transparency, child: child),
     );
   }
 }
 
 class _ContinuousItemFrame extends SingleChildRenderObjectWidget {
+  /// 卡片背景相对 RenderBox 左右两侧的默认缩进。
+  static const double horizontalInset = 16.0;
+
   final Color color;
   final BorderRadius borderRadius;
   final Color? dividerColor;
+
+  /// 分组外框边框；为 null 时不绘制边框（无壁纸/不需要外框）。
+  ///
+  /// 只画「外框」：首行画上边、末行画下边、每行都画左右边，中段行只画左右边。
+  final BorderSide? side;
+
+  /// 卡片背景相对 RenderBox 的左右缩进。
+  ///
+  /// 常规情况下为 [horizontalInset]；当外层已用 `Padding(horizontal: inset)`
+  /// 把裁剪区域对齐到卡片矩形时传 0，避免缩进被重复计算。
+  final double inset;
 
   const _ContinuousItemFrame({
     required this.color,
     required this.borderRadius,
     required this.dividerColor,
+    this.side,
+    this.inset = horizontalInset,
     super.child,
   });
 
   @override
   RenderObject createRenderObject(BuildContext context) {
-    return _RenderContinuousItemFrame(color, borderRadius, dividerColor);
+    return _RenderContinuousItemFrame(
+      color,
+      borderRadius,
+      dividerColor,
+      inset,
+      side,
+    );
   }
 
   @override
@@ -795,22 +828,28 @@ class _ContinuousItemFrame extends SingleChildRenderObjectWidget {
     renderObject
       ..color = color
       ..borderRadius = borderRadius
-      ..dividerColor = dividerColor;
+      ..dividerColor = dividerColor
+      ..inset = inset
+      ..side = side;
   }
 }
 
 class _RenderContinuousItemFrame extends RenderShiftedBox {
-  static const _inset = 16.0;
+  static const _dividerInset = 16.0;
   static const _dividerHeight = 1.0;
 
   Color _color;
   BorderRadius _borderRadius;
   Color? _dividerColor;
+  double _inset;
+  BorderSide? _side;
 
   _RenderContinuousItemFrame(
     this._color,
     this._borderRadius,
     this._dividerColor,
+    this._inset,
+    this._side,
   ) : super(null);
 
   set color(Color value) {
@@ -831,13 +870,23 @@ class _RenderContinuousItemFrame extends RenderShiftedBox {
     markNeedsPaint();
   }
 
+  set inset(double value) {
+    if (value == _inset) return;
+    _inset = value;
+    markNeedsLayout();
+  }
+
+  set side(BorderSide? value) {
+    if (value == _side) return;
+    _side = value;
+    markNeedsPaint();
+  }
+
   ({Size size, Size child, Offset offset}) _computeLayout(
     BoxConstraints constraints,
     ChildLayouter layoutChild,
   ) {
-    final inner = constraints.deflate(
-      const EdgeInsets.symmetric(horizontal: _inset),
-    );
+    final inner = constraints.deflate(EdgeInsets.symmetric(horizontal: _inset));
     final tight = inner.hasTightHeight;
     final child = this.child;
     final childSize = child == null
@@ -905,16 +954,108 @@ class _RenderContinuousItemFrame extends RenderShiftedBox {
 
   Rect get _frame => Rect.fromLTRB(_inset, 0, size.width - _inset, size.height);
 
+  /// 边框描边路径。StrokeAlign 按 [BorderSide.strokeAlign] 折算到 `_frame` 内侧。
+  Rect get _borderRect {
+    final side = _side;
+    if (side == null) return _frame;
+    final align = side.strokeAlign;
+    final delta = align == BorderSide.strokeAlignInside
+        ? side.width / 2
+        : (align == BorderSide.strokeAlignOutside ? -side.width / 2 : 0.0);
+    return _frame.deflate(delta);
+  }
+
+  static void _corner(Path path, Offset end, Radius radius) {
+    if (radius.x <= 0 || radius.y <= 0) {
+      path.lineTo(end.dx, end.dy);
+      return;
+    }
+    path.arcToPoint(end, radius: radius, clockwise: true);
+  }
+
+  /// 分组外框路径：只包含当前行应画的外框边。
+  ///
+  /// * 单行（上下都有圆角）：完整闭合轮廓；
+  /// * 首行（上圆角）：左边 + 上边 + 右边，下边留空交给下一行拼接；
+  /// * 末行（下圆角）：右边 + 下边 + 左边，上边留空；
+  /// * 中段行（无圆角）：仅左右两条竖边，保证分组左右外框连续。
+  Path _buildBorderPath(Rect rect) {
+    final radius = _borderRadius;
+    final tl = radius.topLeft;
+    final tr = radius.topRight;
+    final br = radius.bottomRight;
+    final bl = radius.bottomLeft;
+    final hasTop = tl.x > 0 || tl.y > 0 || tr.x > 0 || tr.y > 0;
+    final hasBottom = bl.x > 0 || bl.y > 0 || br.x > 0 || br.y > 0;
+    final path = Path();
+    if (hasTop && hasBottom) {
+      path.moveTo(rect.left + bl.x, rect.bottom);
+      _corner(path, Offset(rect.left, rect.bottom - bl.y), bl);
+      path.lineTo(rect.left, rect.top + tl.y);
+      _corner(path, Offset(rect.left + tl.x, rect.top), tl);
+      path.lineTo(rect.right - tr.x, rect.top);
+      _corner(path, Offset(rect.right, rect.top + tr.y), tr);
+      path.lineTo(rect.right, rect.bottom - br.y);
+      _corner(path, Offset(rect.right - br.x, rect.bottom), br);
+      path.close();
+      return path;
+    }
+    if (hasTop) {
+      path.moveTo(rect.left, rect.bottom);
+      path.lineTo(rect.left, rect.top + tl.y);
+      _corner(path, Offset(rect.left + tl.x, rect.top), tl);
+      path.lineTo(rect.right - tr.x, rect.top);
+      _corner(path, Offset(rect.right, rect.top + tr.y), tr);
+      path.lineTo(rect.right, rect.bottom);
+      return path;
+    }
+    if (hasBottom) {
+      path.moveTo(rect.right, rect.top);
+      path.lineTo(rect.right, rect.bottom - br.y);
+      _corner(path, Offset(rect.right - br.x, rect.bottom), br);
+      path.lineTo(rect.left + bl.x, rect.bottom);
+      _corner(path, Offset(rect.left, rect.bottom - bl.y), bl);
+      path.lineTo(rect.left, rect.top);
+      return path;
+    }
+    path.moveTo(rect.left, rect.top);
+    path.lineTo(rect.left, rect.bottom);
+    path.moveTo(rect.right, rect.top);
+    path.lineTo(rect.right, rect.bottom);
+    return path;
+  }
+
+  void _paintBorder(PaintingContext context, Offset offset) {
+    final side = _side;
+    if (side == null || side.style == BorderStyle.none || side.width <= 0) {
+      return;
+    }
+    final path = _buildBorderPath(_borderRect);
+    context.canvas.drawPath(
+      path.shift(offset),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = side.width
+        ..strokeJoin = StrokeJoin.round
+        ..color = side.color,
+    );
+  }
+
   void _paintContent(PaintingContext context, Offset offset) {
     super.paint(context, offset);
+    _paintDivider(context, offset);
+    _paintBorder(context, offset);
+  }
+
+  void _paintDivider(PaintingContext context, Offset offset) {
     final dividerColor = _dividerColor;
     if (dividerColor == null) return;
     final frame = _frame;
     context.canvas.drawRect(
       Rect.fromLTRB(
-        frame.left + _inset,
+        frame.left + _dividerInset,
         frame.bottom - _dividerHeight,
-        frame.right - _inset,
+        frame.right - _dividerInset,
         frame.bottom,
       ).shift(offset),
       Paint()..color = dividerColor,
@@ -1008,6 +1149,7 @@ Widget generateListView(List<Widget> items, {bool shrinkWrap = false}) {
 
       return ListView.builder(
         shrinkWrap: shrinkWrap,
+        addRepaintBoundaries: false,
         padding: EdgeInsets.only(bottom: 24 + bottomPadding, top: 8 + rise),
         itemCount: cleanItems.length,
         itemBuilder: (context, index) {

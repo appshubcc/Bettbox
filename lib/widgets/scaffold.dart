@@ -71,9 +71,80 @@ class CommonScaffoldState extends State<CommonScaffold> {
   final _textController = TextEditingController();
   final _searchFocusNode = FocusNode();
 
+  /// AppBar 按钮组专用的稳定 BackdropKey。
+  ///
+  /// 背景模糊的 `BackdropFilter.grouped` 以「最近的 `BackdropGroup` 的 backdropKey」
+  /// 共享同一次 backdrop 捕获。若与 body 里卡片共用同一个 key，body 内任何 filter
+  /// 图的增删（例如流量统计页切周期时 `_result = null` → 卡片整批消失/重建）都会
+  /// 让这一次共享捕获在那一帧失效 → AppBar 按钮先露半透底「白块/清晰」一帧再模糊。
+  ///
+  /// 这里给 AppBar 一个**生命周期内不变**的独立 BackdropKey：它的捕获只取决于
+  /// AppBar 自己的按钮（切周期时这些按钮完全不变），因此不受 body 抖动影响，
+  /// 首帧即模糊。
+  final BackdropKey _appBarBackdropKey = BackdropKey();
+
   bool get _isSearch {
     return _appBarState.value.searchState?.query != null;
   }
+
+  // ── AppBar 记忆化（避免 body setState 连带重建 AppBar 的模糊图层）──────────
+  // 页面 body setState（例如流量统计页切「今日/本周/月」）会让本 State 的 build
+  // 重新执行，从而重新构建 AppBar。AppBar 内 `ActionGroup` 的
+  // `ClipRSuperellipse + BackdropFilter.grouped` 图层一旦跟着重建，重建的那一帧
+  // 拿不到（尚未捕获的）BackdropGroup 背景 → 按钮先「清晰/白块」一帧再模糊。
+  //
+  // 这里在「AppBar 输入值未变」时复用同一个 AppBar widget **实例**：
+  // `Element.updateChild` 对同一个 Widget 实例走 identical 短路，整棵 AppBar 子树
+  // （含 ActionGroup 的 BackdropFilter/裁剪图层）保持挂载、完全不重建，
+  // 于是切周期时按钮的首帧就是正确模糊、不再闪。
+  //
+  // 只有「值稳定」的输入才命中缓存（tear-off / const / 相同实例）；任何新创建的
+  // 闭包（`() => xxx`）都会被判为变化 → 照常重建，确保不会用到过期回调。
+  PreferredSizeWidget? _cachedAppBar;
+  ActionStyle? _cachedAppBarStyle;
+  Widget? _cachedAppBarOverride;
+  String? _cachedAppBarTitle;
+  Widget? _cachedAppBarTitleWidget;
+  bool? _cachedAppBarCenterTitle;
+  Widget? _cachedAppBarLeading;
+  VoidCallback? _cachedAppBarDoubleTap;
+  List<Widget>? _cachedAppBarActions;
+
+  static bool _sameAction(Widget a, Widget b) {
+    if (identical(a, b)) return true;
+    if (a.runtimeType != b.runtimeType || a.key != b.key) return false;
+    if (a is IconButton && b is IconButton) {
+      // onPressed 若是同一对象的方法 tear-off 则 `==` 为真；build 里新建的闭包为假
+      // → 判为变化、照常重建（宁多重建成，也不用过期回调）。
+      return a.onPressed == b.onPressed &&
+          identical(a.icon, b.icon) &&
+          a.tooltip == b.tooltip &&
+          a.isSelected == b.isSelected &&
+          a.iconSize == b.iconSize &&
+          identical(a.style, b.style);
+    }
+    return false;
+  }
+
+  static bool _sameActions(List<Widget>? a, List<Widget>? b) {
+    if (identical(a, b)) return true;
+    if (a == null || b == null || a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (!_sameAction(a[i], b[i])) return false;
+    }
+    return true;
+  }
+
+  bool _appBarUnchanged(ActionStyle actionStyle) =>
+      _cachedAppBar != null &&
+      _cachedAppBarStyle == actionStyle &&
+      identical(_cachedAppBarOverride, widget.appBar) &&
+      _cachedAppBarTitle == widget.title &&
+      identical(_cachedAppBarTitleWidget, widget.titleWidget) &&
+      _cachedAppBarCenterTitle == widget.centerTitle &&
+      identical(_cachedAppBarLeading, widget.leading) &&
+      identical(_cachedAppBarDoubleTap, widget.onAppBarDoubleTap) &&
+      _sameActions(_cachedAppBarActions, widget.actions);
 
   bool get _isEdit {
     final editState = _appBarState.value.editState;
@@ -128,6 +199,14 @@ class CommonScaffoldState extends State<CommonScaffold> {
       ),
       child: child,
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // 主题 / 语言 / MediaQuery 等 inherited 依赖变化时，AppBar 的样式与文案可能
+    // 失效 → 丢弃记忆化结果，强制按新依赖重建一次。
+    _cachedAppBar = null;
   }
 
   @override
@@ -309,48 +388,67 @@ class CommonScaffoldState extends State<CommonScaffold> {
   }
 
   PreferredSizeWidget _buildAppBar(ActionStyle actionStyle) {
-    return PreferredSize(
+    // 输入值未变 → 复用同一个 AppBar 实例（见上方记忆化说明）：Scaffold 侧的
+    // `updateChild` 会因 identical 而短路，AppBar 子树（含按钮模糊图层）不重建。
+    if (_appBarUnchanged(actionStyle)) return _cachedAppBar!;
+    final appBar = PreferredSize(
       preferredSize: const Size.fromHeight(kToolbarHeight),
-      child: Stack(
-        alignment: Alignment.bottomCenter,
-        children: [
-          widget.appBar ??
-              ValueListenableBuilder<AppBarState>(
-                valueListenable: _appBarState,
-                builder: (_, state, _) {
-                  return _buildAppBarWrap(
-                    AppBar(
-                      centerTitle: widget.centerTitle ?? false,
-                      titleTextStyle: _isSearch
-                          ? null
-                          : pageTitleStyle(context),
-                      leading: genStyledLeading(
-                        context,
-                        _buildLeading(),
-                        actionStyle,
+      // AppBar 按钮组的模糊走**独立且稳定**的 BackdropGroup（key 见 _appBarBackdropKey）：
+      // 这样 AppBar 的 backdrop 捕获只由它自己的按钮决定，不会因 body setState 时
+      // 卡片 filter 的增删（共享 key 时会让当帧捕获失效）而闪一帧「清晰/白块」。
+      child: BackdropGroup(
+        backdropKey: _appBarBackdropKey,
+        child: Stack(
+          alignment: Alignment.bottomCenter,
+          children: [
+            widget.appBar ??
+                ValueListenableBuilder<AppBarState>(
+                  valueListenable: _appBarState,
+                  builder: (_, state, _) {
+                    return _buildAppBarWrap(
+                      AppBar(
+                        centerTitle: widget.centerTitle ?? false,
+                        titleTextStyle: _isSearch
+                            ? null
+                            : pageTitleStyle(context),
+                        leading: genStyledLeading(
+                          context,
+                          _buildLeading(),
+                          actionStyle,
+                        ),
+                        flexibleSpace: widget.onAppBarDoubleTap != null
+                            ? GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onDoubleTap: widget.onAppBarDoubleTap,
+                              )
+                            : null,
+                        title: _buildTitle(state.searchState),
+                        actions: _buildActions(
+                          state.searchState != null,
+                          state.actions.isNotEmpty
+                              ? state.actions
+                              : widget.actions ?? [],
+                          actionStyle,
+                        ),
                       ),
-                      flexibleSpace: widget.onAppBarDoubleTap != null
-                          ? GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onDoubleTap: widget.onAppBarDoubleTap,
-                            )
-                          : null,
-                      title: _buildTitle(state.searchState),
-                      actions: _buildActions(
-                        state.searchState != null,
-                        state.actions.isNotEmpty
-                            ? state.actions
-                            : widget.actions ?? [],
-                        actionStyle,
-                      ),
-                    ),
-                  );
-                },
-              ),
-          _buildLoading(),
-        ],
+                    );
+                  },
+                ),
+            _buildLoading(),
+          ],
+        ),
       ),
     );
+    _cachedAppBar = appBar;
+    _cachedAppBarStyle = actionStyle;
+    _cachedAppBarOverride = widget.appBar;
+    _cachedAppBarTitle = widget.title;
+    _cachedAppBarTitleWidget = widget.titleWidget;
+    _cachedAppBarCenterTitle = widget.centerTitle;
+    _cachedAppBarLeading = widget.leading;
+    _cachedAppBarDoubleTap = widget.onAppBarDoubleTap;
+    _cachedAppBarActions = widget.actions;
+    return appBar;
   }
 
   @override
@@ -508,6 +606,9 @@ class _ScrollEdgeFadeState extends ConsumerState<_ScrollEdgeFade> {
             ? context.colorScheme.pageColor
             : null);
     final opaque = color != null && color.a == 1;
+    // 卡片模糊走 BackdropFilter.grouped 实时背景捕获；顶边渐隐用的是 ShaderMaskLayer
+    // （saveLayer），会阻断 grouped 捕获壁纸，故卡片模糊开启时禁用该 mask，保持模糊正确。
+    final blurActive = WallpaperScope.cardBlurSigmaOf(context) > 0;
     return NotificationListener<ScrollMetricsNotification>(
       onNotification: (notification) => _handleScroll(
         notification.metrics,
@@ -532,7 +633,7 @@ class _ScrollEdgeFadeState extends ConsumerState<_ScrollEdgeFade> {
                 _EdgeMask(
                   extent: _extent,
                   rise: _rise,
-                  strength: opaque ? 0 : value,
+                  strength: (opaque || blurActive) ? 0 : value,
                   stops: _stops,
                   alphas: _alphas,
                   child: child,

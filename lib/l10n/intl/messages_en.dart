@@ -2911,6 +2911,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Image adjustments",
     ),
     "wallpaperBlur": MessageLookupByLibrary.simpleMessage("Blur"),
+    "wallpaperCardBlur": MessageLookupByLibrary.simpleMessage("Card blur"),
     "wallpaperCards": MessageLookupByLibrary.simpleMessage("Cards"),
     "wallpaperClear": MessageLookupByLibrary.simpleMessage("Clear"),
     "wallpaperDecodeFailed": MessageLookupByLibrary.simpleMessage(

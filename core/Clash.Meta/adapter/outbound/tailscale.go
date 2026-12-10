@@ -60,6 +60,8 @@ type TailscaleOption struct {
 	Ephemeral  bool   `proxy:"ephemeral,omitempty"`
 	UDP        bool   `proxy:"udp,omitempty"`
 
+	AdvertiseTags []string `proxy:"advertise-tags,omitempty"`
+
 	AcceptRoutes           *bool  `proxy:"accept-routes,omitempty"`
 	ExitNode               string `proxy:"exit-node,omitempty"`
 	ExitNodeAllowLANAccess *bool  `proxy:"exit-node-allow-lan-access,omitempty"`
@@ -114,6 +116,11 @@ func NewTailscale(option TailscaleOption) (*Tailscale, error) {
 	if _, err := buildTailscaleMaskedPrefs(option); err != nil {
 		return nil, err
 	}
+	for _, tag := range option.AdvertiseTags {
+		if err := tailcfg.CheckTag(tag); err != nil {
+			return nil, fmt.Errorf("invalid advertise-tags %q: %w", tag, err)
+		}
+	}
 	if option.StateDir == "" {
 		option.StateDir = "tailscale"
 	}
@@ -146,11 +153,12 @@ func NewTailscale(option TailscaleOption) (*Tailscale, error) {
 	outbound.dialer = option.NewDialer(outbound.DialOptions())
 	dialPrefer := tailscaleDialPrefer(option.DialerProxy, option.IPVersion)
 	outbound.server = &tsnet.Server{
-		Dir:        option.StateDir,
-		Hostname:   option.Hostname,
-		AuthKey:    option.AuthKey,
-		ControlURL: option.ControlURL,
-		Ephemeral:  option.Ephemeral,
+		Dir:           option.StateDir,
+		Hostname:      option.Hostname,
+		AuthKey:       option.AuthKey,
+		ControlURL:    option.ControlURL,
+		Ephemeral:     option.Ephemeral,
+		AdvertiseTags: option.AdvertiseTags,
 		SystemDialer: func(ctx context.Context, network, address string) (net.Conn, error) {
 			if err := tailscaleCheckIPVersion(network, address, dialPrefer, false); err != nil {
 				return nil, err

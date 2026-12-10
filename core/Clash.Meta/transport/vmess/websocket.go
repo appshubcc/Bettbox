@@ -370,7 +370,7 @@ func streamWebsocketConn(ctx context.Context, conn net.Conn, c *WebsocketConfig,
 			}
 			tlsC.SetUTLSClientSessionCache(tlsConfig, clientFingerprint, tlsC.SessionCacheScope(conn))
 			tlsConn := tlsC.UClient(conn, tlsConfig, clientFingerprint)
-			if err = tlsC.BuildWebsocketHandshakeState(tlsConn); err != nil {
+			if err = tlsC.BuildWebsocketHandshakeState(tlsConn, tlsConfig); err != nil {
 				return nil, fmt.Errorf("parse url %s error: %w", c.Path, err)
 			}
 			err = tlsConn.HandshakeContext(ctx)

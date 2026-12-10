@@ -1,4 +1,5 @@
-name: build
+name: Build Bettbox
+run-name: Bettbox ${{ github.ref_name }} · ${{ github.event_name }}
 
 on:
   workflow_dispatch:

@@ -22,8 +22,6 @@ const (
 	relaySmallSizeStandard   = 4 * 1024
 	relayBurstSizeStandard   = 32 * 1024
 	relayBurstBudgetStandard = 8 * 1024 * 1024
-
-	relayDemoteStreak = 2
 )
 
 var relayBurstsHeld atomic.Int64
@@ -49,10 +47,6 @@ func acquireRelayBurst(maxBursts int64) bool {
 
 func releaseRelayBurst() {
 	relayBurstsHeld.Add(-1)
-}
-
-func RelayBurstCount() int64 {
-	return relayBurstsHeld.Load()
 }
 
 func releaseEmptyBufferedConn(reader any) {
@@ -200,7 +194,6 @@ func adaptiveRelayCopy(
 ) (n int64, err error) {
 	opts := smallOpts
 	bursting := false
-	smallReads := 0
 	defer func() {
 		if bursting {
 			releaseRelayBurst()
@@ -235,20 +228,11 @@ func adaptiveRelayCopy(
 				if readN >= smallOpts.MTU && acquireRelayBurst(maxBursts) {
 					bursting = true
 					opts = burstOpts
-					smallReads = 0
 				}
-			} else {
-				if readN < smallOpts.MTU {
-					smallReads++
-					if smallReads >= relayDemoteStreak {
-						releaseRelayBurst()
-						bursting = false
-						opts = smallOpts
-						smallReads = 0
-					}
-				} else {
-					smallReads = 0
-				}
+			} else if readN < smallOpts.MTU {
+				releaseRelayBurst()
+				bursting = false
+				opts = smallOpts
 			}
 			continue
 		}

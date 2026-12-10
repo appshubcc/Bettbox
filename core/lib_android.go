@@ -224,7 +224,11 @@ func handleUpdateDns(value string) {
 			_ = recover()
 		}()
 		log.Infoln("[DNS] updateDns %s", value)
-		dns.UpdateSystemDNS(strings.Split(value, ","))
+		var addrs []string
+		if value != "" {
+			addrs = strings.Split(value, ",")
+		}
+		dns.UpdateSystemDNS(addrs)
 		resolver.ResetConnection()
 	}()
 }

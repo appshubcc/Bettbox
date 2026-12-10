@@ -4,26 +4,45 @@ import (
 	"encoding/binary"
 	"io"
 	"net/netip"
+
+	tun "github.com/metacubex/sing-tun"
+	"github.com/metacubex/sing/common/network"
 )
+
+func (h *ListenerHandler) RejectPacket(srcAddr, dstAddr netip.AddrPort, payloadLen int) error {
+	return sendICMPUnreachable(h.tunIf, srcAddr, dstAddr, payloadLen)
+}
 
 func sendICMPUnreachable(writer io.Writer, srcAddr, dstAddr netip.AddrPort, payloadLen int) error {
 	if writer == nil {
 		return nil
 	}
-	var pkt []byte
+	frontHeadroom := 0
+	if headroom, ok := writer.(network.FrontHeadroom); ok {
+		frontHeadroom = headroom.FrontHeadroom()
+	}
+	offset := frontHeadroom + tun.PacketOffset
+	var b []byte
+	var ipVersion int
 	if srcAddr.Addr().Is4() && dstAddr.Addr().Is4() {
-		pkt = buildICMPUnreachableIPv4(srcAddr, dstAddr, payloadLen)
+		b = buildICMPUnreachableIPv4(offset, srcAddr, dstAddr, payloadLen)
+		ipVersion = 4
 	} else if srcAddr.Addr().Is6() && dstAddr.Addr().Is6() {
-		pkt = buildICMPUnreachableIPv6(srcAddr, dstAddr, payloadLen)
+		b = buildICMPUnreachableIPv6(offset, srcAddr, dstAddr, payloadLen)
+		ipVersion = 6
 	} else {
 		return nil
 	}
-	_, err := writer.Write(pkt)
+	if tun.PacketOffset > 0 {
+		tun.PacketFillHeader(b[frontHeadroom:offset], ipVersion)
+	}
+	_, err := writer.Write(b)
 	return err
 }
 
-func buildICMPUnreachableIPv4(srcAddr, dstAddr netip.AddrPort, payloadLen int) []byte {
-	pkt := make([]byte, 56)
+func buildICMPUnreachableIPv4(offset int, srcAddr, dstAddr netip.AddrPort, payloadLen int) []byte {
+	b := make([]byte, offset+56)
+	pkt := b[offset:]
 	pkt[0] = 0x45
 	binary.BigEndian.PutUint16(pkt[2:4], 56)
 	binary.BigEndian.PutUint16(pkt[6:8], 0x4000)
@@ -55,11 +74,12 @@ func buildICMPUnreachableIPv4(srcAddr, dstAddr netip.AddrPort, payloadLen int) [
 	binary.BigEndian.PutUint16(pkt[52:54], uint16(8+payloadLen))
 
 	binary.BigEndian.PutUint16(icmpMsg[2:4], checksum(0, icmpMsg))
-	return pkt
+	return b
 }
 
-func buildICMPUnreachableIPv6(srcAddr, dstAddr netip.AddrPort, payloadLen int) []byte {
-	pkt := make([]byte, 96)
+func buildICMPUnreachableIPv6(offset int, srcAddr, dstAddr netip.AddrPort, payloadLen int) []byte {
+	b := make([]byte, offset+96)
+	pkt := b[offset:]
 	pkt[0] = 0x60
 	binary.BigEndian.PutUint16(pkt[4:6], 56)
 	pkt[6] = 58
@@ -87,7 +107,7 @@ func buildICMPUnreachableIPv6(srcAddr, dstAddr netip.AddrPort, payloadLen int) [
 	binary.BigEndian.PutUint16(pkt[92:94], uint16(8+payloadLen))
 
 	binary.BigEndian.PutUint16(icmpMsg[2:4], checksum(uint32(len(icmpMsg)+58), pkt[8:]))
-	return pkt
+	return b
 }
 
 func checksum(sum uint32, b []byte) uint16 {

@@ -52,6 +52,7 @@ type dnsOverHTTPS struct {
 	// needed. Clients are safe for concurrent use by multiple goroutines.
 	client   *http.Client
 	clientMu sync.Mutex
+	closed   bool
 
 	// quicConfig is the QUIC configuration that is used if HTTP/3 is enabled
 	// for this upstream.
@@ -165,11 +166,7 @@ func (doh *dnsOverHTTPS) Close() (err error) {
 
 	runtime.SetFinalizer(doh, nil)
 
-	if doh.client == nil {
-		return nil
-	}
-
-	return doh.closeClient(doh.client)
+	return doh.closeLocked()
 }
 
 func (doh *dnsOverHTTPS) ResetConnection() {
@@ -294,6 +291,10 @@ func (doh *dnsOverHTTPS) resetClient(ctx context.Context, failed *http.Client, r
 	doh.clientMu.Lock()
 	defer doh.clientMu.Unlock()
 
+	if doh.closed {
+		return nil, net.ErrClosed
+	}
+
 	if doh.client != nil && doh.client != failed {
 		return doh.client, nil
 	}
@@ -343,6 +344,9 @@ func (doh *dnsOverHTTPS) getClient(ctx context.Context) (c *http.Client, isCache
 
 	doh.clientMu.Lock()
 	defer doh.clientMu.Unlock()
+	if doh.closed {
+		return nil, false, net.ErrClosed
+	}
 	if doh.client != nil {
 		return doh.client, true, nil
 	}

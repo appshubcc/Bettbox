@@ -45,6 +45,12 @@ func CompileRegexp(expr string, opt regexp2.RegexOptions) (*regexp2.Regexp, erro
 	return compiled, nil
 }
 
+func ClearRegexpCache() {
+	regexpCacheMu.Lock()
+	regexpCache = make(map[regexpCacheKey]*regexp2.Regexp)
+	regexpCacheMu.Unlock()
+}
+
 func MustCompileRegexp(expr string, opt regexp2.RegexOptions) *regexp2.Regexp {
 	compiled, err := CompileRegexp(expr, opt)
 	if err != nil {

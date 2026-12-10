@@ -26,6 +26,7 @@ import (
 	"github.com/metacubex/mihomo/component/resolver"
 	"github.com/metacubex/mihomo/component/resource"
 	"github.com/metacubex/mihomo/component/sniffer"
+	tlsC "github.com/metacubex/mihomo/component/tls"
 	"github.com/metacubex/mihomo/component/trie"
 	"github.com/metacubex/mihomo/component/updater"
 	"github.com/metacubex/mihomo/config"
@@ -89,6 +90,7 @@ func ApplyConfig(cfg *config.Config, force bool) {
 	tunnel.OnSuspend()
 
 	ca.ResetCertificate()
+	tlsC.ResetClientSessionCache()
 	for _, c := range cfg.TLS.CustomTrustCert {
 		if err := ca.AddCertificate(c); err != nil {
 			log.Warnln("%s\nadd error: %s", c, err.Error())
@@ -466,7 +468,9 @@ func patchSelectGroup(proxies map[string]C.Proxy) {
 		}
 
 		if outbound.Type() == C.URLTest {
-			cachefile.Cache().SetSelected(name, "")
+			if selected != "" {
+				cachefile.Cache().SetSelected(name, "")
+			}
 			selector.ForceSet("")
 			continue
 		}

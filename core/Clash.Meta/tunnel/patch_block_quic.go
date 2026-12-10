@@ -41,10 +41,6 @@ func SetBlockQUIC(disable bool, bypassDirect bool) {
 	blockQUICMode.Store(BlockQUICAll)
 }
 
-func BlockQUICMode() int32 {
-	return blockQUICMode.Load()
-}
-
 func IsQUICInitial(b []byte) bool {
 	if len(b) < quicMinInitialSize || b[0]&0xc0 != 0xc0 {
 		return false
@@ -84,6 +80,9 @@ func ShouldBlockQUIC(isQUIC bool, target C.Proxy, metadata *C.Metadata) bool {
 func RejectBlockedQUIC(packet C.PacketAdapter, metadata *C.Metadata, rule C.Rule, proxy C.Proxy) {
 	if rejector, ok := packet.(C.PacketRejector); ok {
 		_ = rejector.Reject()
+	}
+	if log.Level() > log.INFO {
+		return
 	}
 	matched := "no rule"
 	if rule != nil {

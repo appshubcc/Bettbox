@@ -107,7 +107,7 @@ func isStaleDelay(key delayKey) bool {
 
 func delayTestURL(url string) string {
 	if url == "" {
-		return constant.DefaultTestURL
+		return constant.DefaultTestURL()
 	}
 	return url
 }

@@ -244,6 +244,13 @@ func ClearCache() {
 }
 
 func ResetConnection() {
+	for _, r := range []Resolver{ProxyServerHostResolver, DirectHostResolver} {
+		if r != nil && r != DefaultResolver {
+			if resetter, ok := r.(interface{ ResetLookups() }); ok {
+				resetter.ResetLookups()
+			}
+		}
+	}
 	if DefaultResolver != nil {
 		go DefaultResolver.ResetConnection()
 	}

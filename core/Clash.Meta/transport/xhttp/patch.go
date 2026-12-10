@@ -18,6 +18,9 @@ func (m *ReuseManager) CloseIdle() {
 		}
 		kept = append(kept, entry)
 	}
+	for i := len(kept); i < len(m.entries); i++ {
+		m.entries[i] = nil
+	}
 	m.entries = kept
 }
 

@@ -195,10 +195,6 @@ func (f *Fetcher[V]) pullLoop(forceUpdate bool) {
 	for {
 		select {
 		case <-timer.C:
-			if forceUpdate {
-				log.Warnln("[Provider] %s not updated for a long time, force refresh", f.Name())
-				forceUpdate = false
-			}
 			f.updateWithLog()
 			interval := f.interval
 			if attempt := f.backoff.Attempt(); attempt > 0 { // f.Update() was failed, decrease the interval from backoff to achieve fast retry

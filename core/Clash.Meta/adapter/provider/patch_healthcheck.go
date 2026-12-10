@@ -162,11 +162,11 @@ func testedWithin(proxy C.Proxy, url string, window time.Duration) bool {
 	return !last.IsZero() && time.Since(last) < window
 }
 
-func (hc *HealthCheck) urlTest(proxy C.Proxy, url string, expectedStatus utils.IntRanges[uint16], reuse time.Duration) {
+func (hc *HealthCheck) urlTest(proxy C.Proxy, url string, expectedStatus utils.IntRanges[uint16], status string, reuse time.Duration) {
 	if testedWithin(proxy, url, reuse) {
 		return
 	}
-	key := sharedTestKey{proxy: proxy, url: url, status: expectedStatus.String()}
+	key := sharedTestKey{proxy: proxy, url: url, status: status}
 	sharedTestLock.Lock()
 	if test, ok := sharedTests[key]; ok {
 		sharedTestLock.Unlock()

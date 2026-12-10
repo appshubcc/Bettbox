@@ -166,7 +166,11 @@ func (p *Proxy) URLTest(ctx context.Context, url string, expectedStatus utils.In
 
 	defer func() {
 		if UrlTestHook != nil {
-			UrlTestHook(url, p.Name(), t)
+			delay := t
+			if !satisfied {
+				delay = 0
+			}
+			UrlTestHook(url, p.Name(), delay)
 		}
 
 		alive := err == nil

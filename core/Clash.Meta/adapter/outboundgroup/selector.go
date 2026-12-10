@@ -61,7 +61,7 @@ func (s *Selector) MarshalJSON() ([]byte, error) {
 	// When testurl is the default value
 	// do not append a value to ensure that the web dashboard follows the settings of the dashboard
 	var url string
-	if s.testUrl != C.DefaultTestURL {
+	if s.testUrl != C.DefaultTestURL() {
 		url = s.testUrl
 	}
 

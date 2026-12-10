@@ -64,8 +64,6 @@ const (
 	DefaultTLSTimeout = DefaultTCPTimeout
 )
 
-var DefaultTestURL = "https://www.gstatic.com/generate_204"
-
 var ErrNotSupport = errors.New("no support")
 
 type Connection interface {

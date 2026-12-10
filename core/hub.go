@@ -179,7 +179,7 @@ func handleValidateConfig(params *ValidateConfigParams) string {
 		if err != nil {
 			return err.Error()
 		}
-		if constant.DefaultTestURL == params.Setup.TestURL && len(overlayProxies(prepared.cfg.Proxies, prepared.cfg.Providers)) == 0 {
+		if constant.DefaultTestURL() == params.Setup.TestURL && len(overlayProxies(prepared.cfg.Proxies, prepared.cfg.Providers)) == 0 {
 			storePreparedSetup(prepared)
 			return ""
 		}

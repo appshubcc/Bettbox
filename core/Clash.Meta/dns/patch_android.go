@@ -2,20 +2,14 @@
 
 package dns
 
-import (
-	"github.com/metacubex/mihomo/component/resolver"
-)
+import "sync/atomic"
 
-var systemResolver []dnsClient
-
-func FlushCacheWithDefaultResolver() {
-	resolver.ClearCache()
-	resolver.ResetConnection()
-}
+var systemResolver atomic.Pointer[[]dnsClient]
 
 func UpdateSystemDNS(addr []string) {
 	if len(addr) == 0 {
-		systemResolver = nil
+		systemResolver.Store(nil)
+		return
 	}
 
 	ns := make([]NameServer, 0, len(addr))
@@ -23,15 +17,23 @@ func UpdateSystemDNS(addr []string) {
 		ns = append(ns, NameServer{Addr: d})
 	}
 
-	systemResolver = transform(ns, nil)
+	clients := transform(ns, nil)
+	systemResolver.Store(&clients)
+}
+
+func loadSystemResolver() []dnsClient {
+	if clients := systemResolver.Load(); clients != nil {
+		return *clients
+	}
+	return nil
 }
 
 func (c *systemClient) getDnsClients() ([]dnsClient, error) {
-	return systemResolver, nil
+	return loadSystemResolver(), nil
 }
 
 func (c *systemClient) ResetConnection() {
-	for _, r := range systemResolver {
+	for _, r := range loadSystemResolver() {
 		r.ResetConnection()
 	}
 }

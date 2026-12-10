@@ -3,8 +3,6 @@ package router
 import (
 	"encoding/binary"
 	"errors"
-	"os"
-	"path/filepath"
 	"runtime"
 
 	"github.com/metacubex/mihomo/component/geodata/strmatcher"
@@ -49,30 +47,11 @@ func WriteFlatMatcher(path string, name string, matcher DomainMatcher, domains [
 		buf = append(buf, d.Value...)
 	}
 	binary.LittleEndian.PutUint64(buf[16:], uint64(len(buf)))
-
-	file, err := os.CreateTemp(filepath.Dir(path), filepath.Base(path)+".*")
-	if err != nil {
-		return err
-	}
-	tmp := file.Name()
-	_, err = file.Write(buf)
-	if err == nil {
-		err = file.Sync()
-	}
-	if closeErr := file.Close(); err == nil {
-		err = closeErr
-	}
-	if err == nil {
-		err = os.Rename(tmp, path)
-	}
-	if err != nil {
-		_ = os.Remove(tmp)
-	}
-	return err
+	return trie.WriteFlatFileAtomic(path, buf)
 }
 
 func OpenFlatMatcher(path string, name string) (DomainMatcher, error) {
-	data, release, err := mapFlatFile(path)
+	data, release, err := trie.MapFlatFile(path, flatHeaderSize)
 	if err != nil {
 		return nil, err
 	}

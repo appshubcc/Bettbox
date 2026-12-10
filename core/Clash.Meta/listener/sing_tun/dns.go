@@ -47,14 +47,9 @@ func (h *ListenerHandler) NewPacket(ctx context.Context, key netip.AddrPort, buf
 		go relayDnsPacket(ctx, buffer, rwOptions, metadata.Destination, nil, &writer)
 		return
 	}
-	var rejecter func() error
+	var rejecter sing.PacketRejecter
 	if h.tunIf != nil {
-		srcAddr := metadata.Source.AddrPort()
-		dstAddr := metadata.Destination.AddrPort()
-		payloadLen := buffer.Len()
-		rejecter = func() error {
-			return sendICMPUnreachable(h.tunIf, srcAddr, dstAddr, payloadLen)
-		}
+		rejecter = h
 	}
 	h.ListenerHandler.NewPacketWithRejecter(ctx, key, buffer, metadata, init, rejecter)
 }

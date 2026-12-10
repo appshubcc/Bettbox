@@ -7,12 +7,13 @@ import (
 
 func (c *Client) startIdleCleanup() {
 	c.idleCleanupOnce.Do(func() {
+		if c.disableReuse {
+			return
+		}
 		c.idleSessionLock.Lock()
 		c.idleSession = skiplist.NewSkipList[uint64, *Session]()
 		c.idleSessionLock.Unlock()
-		if !c.disableReuse {
-			util.StartRoutine(c.die, c.idleSessionCheckInterval, c.idleCleanup)
-		}
+		util.StartRoutine(c.die, c.idleSessionCheckInterval, c.idleCleanup)
 	})
 }
 

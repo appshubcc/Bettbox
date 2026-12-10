@@ -1,13 +1,13 @@
 //go:build unix
 
-package router
+package trie
 
 import (
 	"os"
 	"syscall"
 )
 
-func mapFlatFile(path string) ([]byte, func(), error) {
+func MapFlatFile(path string, minSize int64) ([]byte, func(), error) {
 	file, err := os.Open(path)
 	if err != nil {
 		return nil, nil, err
@@ -18,8 +18,8 @@ func mapFlatFile(path string) ([]byte, func(), error) {
 		return nil, nil, err
 	}
 	size := info.Size()
-	if size < flatHeaderSize || size > 1<<30 {
-		return nil, nil, errInvalidFlatMatcher
+	if size < minSize || size > flatFileMaxSize {
+		return nil, nil, ErrInvalidFlatFile
 	}
 	data, err := syscall.Mmap(int(file.Fd()), 0, int(size), syscall.PROT_READ, syscall.MAP_SHARED)
 	if err != nil {

@@ -48,7 +48,6 @@ type Manager struct {
 	proxyUploadTotal   atomic.Int64
 	proxyDownloadTotal atomic.Int64
 	pid                int32
-	memory             uint64
 }
 
 func (m *Manager) Join(c Tracker) {
@@ -102,12 +101,11 @@ func (m *Manager) Total() (up, down int64) {
 }
 
 func (m *Manager) Memory() uint64 {
-	m.updateMemory()
-	return m.memory
+	return m.readMemory()
 }
 
 func (m *Manager) Snapshot() *Snapshot {
-	m.updateMemory()
+	memory := m.readMemory()
 	var connections []*TrackerInfo
 	m.Range(func(c Tracker) bool {
 		connections = append(connections, c.Info())
@@ -117,7 +115,7 @@ func (m *Manager) Snapshot() *Snapshot {
 		UploadTotal:   m.uploadTotal.Load(),
 		DownloadTotal: m.downloadTotal.Load(),
 		Connections:   connections,
-		Memory:        m.memory,
+		Memory:        memory,
 	}
 }
 
@@ -137,7 +135,7 @@ func (m *Manager) ResetStatistic() {
 	m.proxyDownloadTotal.Store(0)
 }
 
-func (m *Manager) updateMemory() {
+func (m *Manager) readMemory() uint64 {
 	samples := []metrics.Sample{
 		{Name: "/memory/classes/heap/objects:bytes"},
 		{Name: "/memory/classes/heap/unused:bytes"},
@@ -150,7 +148,7 @@ func (m *Manager) updateMemory() {
 			inuse += sample.Value.Uint64()
 		}
 	}
-	m.memory = inuse
+	return inuse
 }
 
 func (m *Manager) handle() {

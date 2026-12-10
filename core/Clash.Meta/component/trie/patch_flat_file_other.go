@@ -1,6 +1,6 @@
 //go:build !unix
 
-package router
+package trie
 
 import (
 	"io"
@@ -8,7 +8,7 @@ import (
 	"unsafe"
 )
 
-func mapFlatFile(path string) ([]byte, func(), error) {
+func MapFlatFile(path string, minSize int64) ([]byte, func(), error) {
 	file, err := os.Open(path)
 	if err != nil {
 		return nil, nil, err
@@ -19,8 +19,8 @@ func mapFlatFile(path string) ([]byte, func(), error) {
 		return nil, nil, err
 	}
 	size := info.Size()
-	if size < flatHeaderSize || size > 1<<30 {
-		return nil, nil, errInvalidFlatMatcher
+	if size < minSize || size > flatFileMaxSize {
+		return nil, nil, ErrInvalidFlatFile
 	}
 	backing := make([]uint64, (size+7)/8)
 	data := unsafe.Slice((*byte)(unsafe.Pointer(&backing[0])), int(size))

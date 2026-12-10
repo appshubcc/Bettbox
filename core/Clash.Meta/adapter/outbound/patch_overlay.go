@@ -62,8 +62,12 @@ func OverlaySupported(kind string) bool {
 	return overlayKinds[strings.ToLower(kind)]
 }
 
+type overlayMeta struct {
+	proxy overlayProxy
+}
+
 type overlayAdapter struct {
-	meta      overlayProxy
+	meta      atomic.Pointer[overlayMeta]
 	mu        sync.Mutex
 	inner     overlayProxy
 	pending   chan struct{}
@@ -74,9 +78,15 @@ type overlayAdapter struct {
 
 func NewOverlayAdapter(proxy ProxyAdapter) ProxyAdapter {
 	if inner, ok := proxy.(overlayProxy); ok {
-		return &overlayAdapter{meta: inner, inner: inner}
+		adapter := &overlayAdapter{inner: inner}
+		adapter.meta.Store(&overlayMeta{proxy: inner})
+		return adapter
 	}
 	return proxy
+}
+
+func (o *overlayAdapter) base() overlayProxy {
+	return o.meta.Load().proxy
 }
 
 func (o *overlayAdapter) acquire(ctx context.Context) (overlayProxy, error) {
@@ -101,27 +111,27 @@ func (o *overlayAdapter) acquire(ctx context.Context) (overlayProxy, error) {
 }
 
 func (o *overlayAdapter) Name() string {
-	return o.meta.Name()
+	return o.base().Name()
 }
 
 func (o *overlayAdapter) Type() C.AdapterType {
-	return o.meta.Type()
+	return o.base().Type()
 }
 
 func (o *overlayAdapter) Addr() string {
-	return o.meta.Addr()
+	return o.base().Addr()
 }
 
 func (o *overlayAdapter) SupportUDP() bool {
-	return o.meta.SupportUDP()
+	return o.base().SupportUDP()
 }
 
 func (o *overlayAdapter) ProxyInfo() C.ProxyInfo {
-	return o.meta.ProxyInfo()
+	return o.base().ProxyInfo()
 }
 
 func (o *overlayAdapter) MarshalJSON() ([]byte, error) {
-	return o.meta.MarshalJSON()
+	return o.base().MarshalJSON()
 }
 
 func (o *overlayAdapter) DialContext(ctx context.Context, metadata *C.Metadata) (C.Conn, error) {
@@ -143,19 +153,19 @@ func (o *overlayAdapter) ListenPacketContext(ctx context.Context, metadata *C.Me
 }
 
 func (o *overlayAdapter) SupportUOT() bool {
-	return o.meta.SupportUOT()
+	return o.base().SupportUOT()
 }
 
 func (o *overlayAdapter) IsL3Protocol(metadata *C.Metadata) bool {
-	return o.meta.IsL3Protocol(metadata)
+	return o.base().IsL3Protocol(metadata)
 }
 
 func (o *overlayAdapter) Unwrap(metadata *C.Metadata, touch bool) C.Proxy {
-	return o.meta.Unwrap(metadata, touch)
+	return o.base().Unwrap(metadata, touch)
 }
 
 func (o *overlayAdapter) DialOptions() []dialer.Option {
-	return o.meta.DialOptions()
+	return o.base().DialOptions()
 }
 
 func (o *overlayAdapter) ResolveUDP(ctx context.Context, metadata *C.Metadata) error {
@@ -206,11 +216,14 @@ func (o *overlayAdapter) rebuild(old overlayProxy, pending chan struct{}) {
 	if old != nil {
 		_ = old.Close()
 	}
-	next, err := o.meta.overlayRebuild()
+	next, err := o.base().overlayRebuild()
 	o.mu.Lock()
 	discard := o.closed && next != nil
 	if !o.closed {
 		o.inner, o.failure = next, err
+		if next != nil {
+			o.meta.Store(&overlayMeta{proxy: next})
+		}
 	}
 	o.pending = nil
 	o.mu.Unlock()
@@ -246,7 +259,7 @@ func overlayAdapterOf(proxy C.ProxyAdapter) (*overlayAdapter, bool) {
 
 func OverlayStateDir(proxy C.ProxyAdapter) string {
 	if adapter, ok := overlayAdapterOf(proxy); ok {
-		return adapter.meta.overlayStateDir()
+		return adapter.base().overlayStateDir()
 	}
 	return ""
 }

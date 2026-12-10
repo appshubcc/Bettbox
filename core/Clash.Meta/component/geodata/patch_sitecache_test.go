@@ -48,6 +48,20 @@ func cacheFiles(t *testing.T, dir string) []string {
 	return names
 }
 
+func truncateCache(t *testing.T, path string) {
+	t.Helper()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path+".cut", data[:len(data)-3], 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Rename(path+".cut", path); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestGeoSiteFlatCache(t *testing.T) {
 	origin := C.Path.HomeDir()
 	dir := t.TempDir()
@@ -101,6 +115,31 @@ func TestGeoSiteFlatCache(t *testing.T) {
 
 	if _, err := geodata.LoadGeoSiteMatcher("missing"); err == nil {
 		t.Fatal("missing list accepted")
+	}
+
+	cacheDir := filepath.Join(dir, "geosite-cache")
+	for _, name := range cacheFiles(t, dir) {
+		truncateCache(t, filepath.Join(cacheDir, name))
+	}
+	staleTemp := filepath.Join(cacheDir, "stale.bin.1.tmp")
+	if err := os.WriteFile(staleTemp, []byte("temp"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chtimes(staleTemp, base.Add(-time.Hour), base.Add(-time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	for round := 0; round < 2; round++ {
+		matcher, err := geodata.LoadGeoSiteMatcher("cn")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(fmt.Sprintf("%T", matcher), "flat") || matcher.Count() != 3 || !matcher.ApplyDomain("www.example.cn") {
+			t.Fatalf("round %d: damaged cache not rebuilt", round)
+		}
+		geodata.ClearGeoSiteCache()
+	}
+	if _, err := os.Stat(staleTemp); !os.IsNotExist(err) {
+		t.Fatalf("stale temp file not pruned: %v", err)
 	}
 
 	before := cacheFiles(t, dir)

@@ -408,7 +408,9 @@ func NewClient(maker func() *Transport, maxConnections, minStreams, maxStreams i
 }
 
 func (c *Client) Dial() (net.Conn, error) {
-	return c.getTransport().Dial()
+	transport := c.getTransport()
+	defer transport.count.Add(-1)
+	return transport.Dial()
 }
 
 func (c *Client) Close() error {
@@ -424,10 +426,10 @@ func (c *Client) Close() error {
 	return errors.Join(errs...)
 }
 
-func (c *Client) getTransport() *Transport {
+func (c *Client) getTransport() (transport *Transport) {
 	c.mutex.Lock()
 	defer c.mutex.Unlock()
-	var transport *Transport
+	defer func() { transport.count.Add(1) }()
 	for _, t := range c.transports {
 		if transport == nil || t.count.Load() < transport.count.Load() {
 			transport = t

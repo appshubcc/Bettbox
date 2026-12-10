@@ -1,5 +1,11 @@
 package dns
 
+func (r *Resolver) ResetLookups() {
+	if r != nil {
+		r.group.Reset()
+	}
+}
+
 func (r *Resolver) resetClients() {
 	if len(r.transports) > 0 {
 		for _, c := range r.transports {

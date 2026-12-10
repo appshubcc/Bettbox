@@ -173,6 +173,12 @@ func (p *autoCloseProxyAdapter) CloseIdle() {
 	}
 }
 
+func (s *SingMux) CloseIdle() {
+	if closer, ok := s.ProxyAdapter.(IdleCloser); ok {
+		closer.CloseIdle()
+	}
+}
+
 func (h *Hysteria2) CloseIdle() {
 	h.idle.closeIdle()
 }

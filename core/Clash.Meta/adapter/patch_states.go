@@ -11,7 +11,25 @@ import (
 const maxSlotMillis = (1 << 48) - 1
 
 type delaySlot struct {
-	packed atomic.Uint64
+	mu   sync.Mutex
+	head uint8
+	size uint8
+	buf  [defaultHistoriesNum]uint64
+	last atomic.Uint64
+}
+
+func encodeSlot(item C.DelayHistory) uint64 {
+	var ms uint64
+	if !item.Time.IsZero() {
+		raw := item.Time.UnixMilli()
+		if raw > 0 {
+			if raw > maxSlotMillis {
+				raw = maxSlotMillis
+			}
+			ms = uint64(raw)
+		}
+	}
+	return (ms << 16) | uint64(item.Delay)
 }
 
 func decodeSlot(v uint64) C.DelayHistory {
@@ -26,36 +44,42 @@ func decodeSlot(v uint64) C.DelayHistory {
 }
 
 func (s *delaySlot) Put(items ...C.DelayHistory) {
-	if len(items) == 0 {
-		return
-	}
-	last := items[len(items)-1]
-	var ms uint64
-	if !last.Time.IsZero() {
-		raw := last.Time.UnixMilli()
-		if raw > 0 {
-			if raw > maxSlotMillis {
-				raw = maxSlotMillis
-			}
-			ms = uint64(raw)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, item := range items {
+		s.buf[s.head] = encodeSlot(item)
+		s.head = (s.head + 1) % defaultHistoriesNum
+		if s.size < defaultHistoriesNum {
+			s.size++
 		}
 	}
-	s.packed.Store((ms << 16) | uint64(last.Delay))
+	if len(items) > 0 {
+		s.last.Store(s.buf[(s.head+defaultHistoriesNum-1)%defaultHistoriesNum])
+	}
 }
 
 func (s *delaySlot) Pop() C.DelayHistory {
-	return s.Last()
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.size == 0 {
+		return C.DelayHistory{}
+	}
+	v := s.buf[(s.head+defaultHistoriesNum-s.size)%defaultHistoriesNum]
+	s.size--
+	if s.size == 0 {
+		s.last.Store(0)
+	}
+	return decodeSlot(v)
 }
 
 func (s *delaySlot) Len() int64 {
-	if s.packed.Load() == 0 {
-		return 0
-	}
-	return 1
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return int64(s.size)
 }
 
 func (s *delaySlot) Last() C.DelayHistory {
-	v := s.packed.Load()
+	v := s.last.Load()
 	if v == 0 {
 		return C.DelayHistory{}
 	}
@@ -63,11 +87,17 @@ func (s *delaySlot) Last() C.DelayHistory {
 }
 
 func (s *delaySlot) Copy() []C.DelayHistory {
-	v := s.packed.Load()
-	if v == 0 {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.size == 0 {
 		return nil
 	}
-	return []C.DelayHistory{decodeSlot(v)}
+	items := make([]C.DelayHistory, s.size)
+	start := (s.head + defaultHistoriesNum - s.size) % defaultHistoriesNum
+	for i := range items {
+		items[i] = decodeSlot(s.buf[(int(start)+i)%defaultHistoriesNum])
+	}
+	return items
 }
 
 type proxyStates struct {

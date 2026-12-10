@@ -20,6 +20,7 @@ import (
 	"github.com/metacubex/mihomo/adapter/inbound"
 	"github.com/metacubex/mihomo/adapter/outboundgroup"
 	"github.com/metacubex/mihomo/adapter/provider"
+	"github.com/metacubex/mihomo/common/utils"
 	"github.com/metacubex/mihomo/component/dialer"
 	"github.com/metacubex/mihomo/component/geodata"
 	"github.com/metacubex/mihomo/component/mmdb"
@@ -482,6 +483,7 @@ func prepareSetup(params *SetupParams) (*preparedSetup, error) {
 	}
 
 	tunInet6 := prepareRawTunIPv6(rawCfg)
+	utils.ClearRegexpCache()
 	cfg, err := config.ParseRawConfig(rawCfg)
 	if err != nil {
 		return nil, err
@@ -501,7 +503,7 @@ func setupConfig(params *SetupParams) (global string, err error) {
 	}()
 	cancelDelayBatches()
 
-	constant.DefaultTestURL = params.TestURL
+	constant.SetDefaultTestURL(params.TestURL)
 
 	prepareStart := time.Now()
 	prepared, err := prepareSetup(params)

@@ -121,6 +121,31 @@ func TestDomainRuleCacheLifecycle(t *testing.T) {
 	}
 
 	cacheV2 := newDomainRuleCache("ads", source, P.YamlRule, rawV2)
+	data, err := os.ReadFile(cacheV2.path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	data = data[:len(data)-3]
+	if err := os.WriteFile(cacheV2.path+".cut", data, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Rename(cacheV2.path+".cut", cacheV2.path); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := openFlatDomainStrategy(cacheV2.path, "ads"); err == nil {
+		t.Fatal("truncated cache accepted")
+	}
+	rebuilt, err := parseStrategy("ads", source, P.Domain, P.YamlRule, nil, rawV2)
+	if err != nil {
+		t.Fatalf("rebuild from truncated cache failed: %v", err)
+	}
+	if !rebuilt.Match(&C.Metadata{Host: "a.updated.com"}, C.RuleMatchHelper{}) {
+		t.Fatal("rebuilt strategy failed to match")
+	}
+	if _, err := openFlatDomainStrategy(cacheV2.path, "ads"); err != nil {
+		t.Fatalf("rebuilt cache invalid: %v", err)
+	}
+
 	if err := os.WriteFile(cacheV2.path, []byte("corrupted"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -184,7 +209,12 @@ func TestDomainRuleCacheSourceIsolationAndOrphanPrune(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	tempPath := filepath.Join(cacheDir, "in-progress.tmp")
+	freshTempPath := filepath.Join(cacheDir, "in-progress.bin.1.tmp")
+	if err := os.WriteFile(freshTempPath, []byte("temp"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	tempPath := filepath.Join(cacheDir, "abandoned.bin.2.tmp")
 	if err := os.WriteFile(tempPath, []byte("temp"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -203,8 +233,11 @@ func TestDomainRuleCacheSourceIsolationAndOrphanPrune(t *testing.T) {
 	if _, err := os.Stat(recentPath); err != nil {
 		t.Fatalf("expected recent other cache to be preserved, stat err = %v", err)
 	}
-	if _, err := os.Stat(tempPath); err != nil {
-		t.Fatalf("expected non-.bin temp file to be preserved, stat err = %v", err)
+	if _, err := os.Stat(tempPath); !os.IsNotExist(err) {
+		t.Fatalf("expected abandoned temp file to be removed, stat err = %v", err)
+	}
+	if _, err := os.Stat(freshTempPath); err != nil {
+		t.Fatalf("expected fresh temp file to be preserved, stat err = %v", err)
 	}
 	if _, err := os.Stat(newDomainRuleCache("reject", sourceB, P.YamlRule, rawB).path); err != nil {
 		t.Fatalf("expected profile B cache to survive profile A update, stat err = %v", err)

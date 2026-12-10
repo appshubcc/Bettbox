@@ -3,6 +3,8 @@ package tls
 import (
 	"net"
 	"strings"
+	"sync"
+	"sync/atomic"
 
 	"github.com/metacubex/tls"
 	utls "github.com/metacubex/utls"
@@ -10,10 +12,26 @@ import (
 
 const clientSessionCacheCapacity = 256
 
+type clientSessionCaches struct {
+	std  tls.ClientSessionCache
+	utls utls.ClientSessionCache
+}
+
 var (
-	clientSessionCache     = tls.NewLRUClientSessionCache(clientSessionCacheCapacity)
-	utlsClientSessionCache = utls.NewLRUClientSessionCache(clientSessionCacheCapacity)
+	sessionCaches         atomic.Pointer[clientSessionCaches]
+	utlsResumableHelloIDs sync.Map
 )
+
+func init() {
+	ResetClientSessionCache()
+}
+
+func ResetClientSessionCache() {
+	sessionCaches.Store(&clientSessionCaches{
+		std:  tls.NewLRUClientSessionCache(clientSessionCacheCapacity),
+		utls: utls.NewLRUClientSessionCache(clientSessionCacheCapacity),
+	})
+}
 
 type scopedClientSessionCache struct {
 	base   tls.ClientSessionCache
@@ -85,28 +103,57 @@ func sessionCachePrefix(scopes []string, insecure, hasVerifyConn, hasVerifyPeer 
 	return b.String()
 }
 
+func clientSessionCacheable(config *tls.Config) bool {
+	return config != nil && config.ClientSessionCache == nil && !config.SessionTicketsDisabled && len(config.EncryptedClientHelloConfigList) == 0 && config.GetClientCertificate == nil && len(config.Certificates) == 0
+}
+
+func setClientSessionCache(config *tls.Config, scopes []string) {
+	config.ClientSessionCache = scopedClientSessionCache{
+		base:   sessionCaches.Load().std,
+		prefix: sessionCachePrefix(scopes, config.InsecureSkipVerify, config.VerifyConnection != nil, config.VerifyPeerCertificate != nil, config.NextProtos),
+	}
+}
+
 func WithClientSessionCache(config *tls.Config, scopes ...string) *tls.Config {
-	if config == nil || config.ClientSessionCache != nil || config.SessionTicketsDisabled || len(config.EncryptedClientHelloConfigList) > 0 || config.GetClientCertificate != nil || len(config.Certificates) > 0 {
+	if !clientSessionCacheable(config) {
 		return config
 	}
 	cloned := config.Clone()
-	cloned.ClientSessionCache = scopedClientSessionCache{
-		base:   clientSessionCache,
-		prefix: sessionCachePrefix(scopes, cloned.InsecureSkipVerify, cloned.VerifyConnection != nil, cloned.VerifyPeerCertificate != nil, cloned.NextProtos),
-	}
+	setClientSessionCache(cloned, scopes)
 	return cloned
 }
 
-func WithUTLSClientSessionCache(config *utls.Config, scopes ...string) *utls.Config {
-	if config == nil || config.ClientSessionCache != nil || config.SessionTicketsDisabled || len(config.EncryptedClientHelloConfigList) > 0 || config.SessionIDGenerator != nil || config.JLSConfig != nil || config.GetClientCertificate != nil || len(config.Certificates) > 0 {
-		return config
+func SetClientSessionCache(config *tls.Config, scopes ...string) {
+	if clientSessionCacheable(config) {
+		setClientSessionCache(config, scopes)
 	}
-	cloned := config.Clone()
-	cloned.ClientSessionCache = scopedUTLSClientSessionCache{
-		base:   utlsClientSessionCache,
-		prefix: sessionCachePrefix(scopes, cloned.InsecureSkipVerify, cloned.VerifyConnection != nil, cloned.VerifyPeerCertificate != nil, cloned.NextProtos),
+}
+
+func utlsResumable(id UClientHelloID) bool {
+	if resumable, ok := utlsResumableHelloIDs.Load(id); ok {
+		return resumable.(bool)
 	}
-	cloned.PreferSkipResumptionOnNilExtension = true
-	cloned.OmitEmptyPsk = true
-	return cloned
+	resumable := false
+	if spec, err := utls.UTLSIdToSpec(id); err == nil {
+		for _, ext := range spec.Extensions {
+			if _, ok := ext.(*utls.UtlsPreSharedKeyExtension); ok {
+				resumable = true
+				break
+			}
+		}
+	}
+	utlsResumableHelloIDs.Store(id, resumable)
+	return resumable
+}
+
+func SetUTLSClientSessionCache(config *utls.Config, id UClientHelloID, scopes ...string) {
+	if config == nil || config.ClientSessionCache != nil || config.SessionTicketsDisabled || len(config.EncryptedClientHelloConfigList) > 0 || config.SessionIDGenerator != nil || config.JLSConfig != nil || config.GetClientCertificate != nil || len(config.Certificates) > 0 || !utlsResumable(id) {
+		return
+	}
+	config.ClientSessionCache = scopedUTLSClientSessionCache{
+		base:   sessionCaches.Load().utls,
+		prefix: sessionCachePrefix(scopes, config.InsecureSkipVerify, config.VerifyConnection != nil, config.VerifyPeerCertificate != nil, config.NextProtos),
+	}
+	config.PreferSkipResumptionOnNilExtension = true
+	config.OmitEmptyPsk = true
 }

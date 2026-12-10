@@ -192,3 +192,33 @@ func TestDoH3TimeoutRetriesSiblings(t *testing.T) {
 	}
 	doqTestWait(t, "old connection to close", func() bool { return server.live.Load() == 1 })
 }
+
+func TestDoH3CloseStopsReconnect(t *testing.T) {
+	server := newDoH3TestServer(t)
+	client := newDoH3TestClient(t, server)
+	if _, err := client.ExchangeContext(context.Background(), doqTestQuery(1)); err != nil {
+		t.Fatal(err)
+	}
+	done := make(chan error, 1)
+	go func() {
+		msg := new(D.Msg)
+		msg.SetQuestion("hang.example.com.", D.TypeA)
+		_, err := client.ExchangeContext(context.Background(), msg)
+		done <- err
+	}()
+	time.Sleep(50 * time.Millisecond)
+	_ = client.Close()
+	if err := <-done; err == nil {
+		t.Fatal("query succeeded after close")
+	}
+	if _, err := client.ExchangeContext(context.Background(), doqTestQuery(2)); err == nil {
+		t.Fatal("query succeeded after close")
+	}
+	if got := server.accepted.Load(); got != 1 {
+		t.Fatalf("connections opened = %d, want 1", got)
+	}
+	doqTestWait(t, "connection to close", func() bool { return server.live.Load() == 0 })
+	if client.client != nil {
+		t.Fatal("client recreated after close")
+	}
+}

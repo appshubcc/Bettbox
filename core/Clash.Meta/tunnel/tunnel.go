@@ -456,7 +456,9 @@ func handleUDPConn(packet C.PacketAdapter) {
 	}
 
 	if shouldRejectIPv6UDP(metadata) {
-		log.Debugln("[UDP] reject IPv6 packet to %s while IPv6 is disabled", metadata.DstIP)
+		if log.Level() == log.DEBUG {
+			log.Debugln("[UDP] reject IPv6 packet to %s while IPv6 is disabled", metadata.DstIP)
+		}
 		rejectIPv6UDP(packet)
 		return
 	}

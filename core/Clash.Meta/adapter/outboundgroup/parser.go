@@ -128,7 +128,7 @@ func ParseProxyGroup(config map[string]any, proxyMap map[string]C.Proxy, provide
 				}
 			}
 			if groupOption.URL == "" {
-				groupOption.URL = C.DefaultTestURL
+				groupOption.URL = C.DefaultTestURL()
 			}
 		} else {
 			addTestUrlToProviders(PDs, groupOption.URL, expectedStatus, groupOption.Filter, uint(groupOption.Interval))
@@ -147,7 +147,7 @@ func ParseProxyGroup(config map[string]any, proxyMap map[string]C.Proxy, provide
 		}
 
 		if groupOption.URL == "" {
-			groupOption.URL = C.DefaultTestURL
+			groupOption.URL = C.DefaultTestURL()
 		}
 
 		// select don't need auto health check

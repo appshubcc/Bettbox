@@ -50,7 +50,7 @@ func TestExplicitDelayTestsBypassBackground(t *testing.T) {
 	})
 	select {
 	case value := <-results:
-		want := `[{"url":"https://example.com/204","name":"missing-a","value":-1},{"url":"` + constant.DefaultTestURL + `","name":"missing-b","value":-1}]`
+		want := `[{"url":"https://example.com/204","name":"missing-a","value":-1},{"url":"` + constant.DefaultTestURL() + `","name":"missing-b","value":-1}]`
 		if value != want {
 			t.Fatalf("results = %s, want %s", value, want)
 		}

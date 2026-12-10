@@ -125,6 +125,10 @@ func (c *tailscaleProxyPacketConn) ReadFrom(p []byte) (int, net.Addr, error) {
 			c.backoff = 0
 			return n, addr, nil
 		}
+		var netErr net.Error
+		if errors.As(err, &netErr) && netErr.Timeout() {
+			return n, addr, err
+		}
 		if !c.renew(pc, err) {
 			return 0, nil, net.ErrClosed
 		}

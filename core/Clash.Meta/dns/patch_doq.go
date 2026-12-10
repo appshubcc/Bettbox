@@ -84,3 +84,13 @@ func (doq *dnsOverQUIC) dialConnection() (*quic.Conn, error) {
 	doq.conn = conn
 	return conn, nil
 }
+
+func (doh *dnsOverHTTPS) closeLocked() error {
+	doh.closed = true
+	client := doh.client
+	doh.client = nil
+	if client == nil {
+		return nil
+	}
+	return doh.closeClient(client)
+}

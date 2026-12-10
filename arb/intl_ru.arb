@@ -396,6 +396,7 @@
   "action": "Действие",
   "intelligentSelected": "Умный выбор",
   "intelligentSelectedConfirm": "Выбрать автоматически по предустановленным правилам?",
+  "cancelSelectAllConfirm": "Снять выбор с выбранных приложений?",
   "clipboardImport": "Импорт из буфера",
   "clipboardExport": "Экспорт в буфер",
   "layout": "Ширина",

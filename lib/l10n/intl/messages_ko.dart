@@ -487,6 +487,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "시스템 앱 제외 해제",
     ),
     "cancelSelectAll": MessageLookupByLibrary.simpleMessage("전체 선택 해제"),
+    "cancelSelectAllConfirm": MessageLookupByLibrary.simpleMessage(
+      "현재 선택한 앱을 해제할까요?",
+    ),
     "categoryAi": MessageLookupByLibrary.simpleMessage("AI"),
     "categoryAll": MessageLookupByLibrary.simpleMessage("전체"),
     "categoryChina": MessageLookupByLibrary.simpleMessage("중국 다이렉트"),

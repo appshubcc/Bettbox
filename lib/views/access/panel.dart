@@ -186,6 +186,27 @@ class _AccessControlPanelState extends ConsumerState<AccessControlPanel> {
     Navigator.of(context).pop();
   }
 
+  Future<void> _cancelSelectAll() async {
+    final res = await globalState.showMessage(
+      title: appLocalizations.tip,
+      message: TextSpan(text: appLocalizations.cancelSelectAllConfirm),
+    );
+    if (res != true || !mounted) return;
+    ref
+        .read(vpnSettingProvider.notifier)
+        .updateState(
+          (state) => switch (state.accessControl.mode) {
+            AccessControlMode.acceptSelected => state.copyWith.accessControl(
+              acceptList: [],
+            ),
+            AccessControlMode.rejectSelected => state.copyWith.accessControl(
+              rejectList: [],
+            ),
+          },
+        );
+    Navigator.of(context).pop();
+  }
+
   Future<void> _pasteToClipboard() async {
     await globalState.appController.safeRun(() async {
       final data = await Clipboard.getData('text/plain');
@@ -252,6 +273,11 @@ class _AccessControlPanelState extends ConsumerState<AccessControlPanel> {
                 avatar: const AppIcon(Icons.content_copy),
                 label: appLocalizations.clipboardExport,
                 onPressed: _copyToClipboard,
+              ),
+              CommonChip(
+                avatar: const AppIcon(Icons.deselect),
+                label: appLocalizations.cancelSelectAll,
+                onPressed: _cancelSelectAll,
               ),
             ],
           ),

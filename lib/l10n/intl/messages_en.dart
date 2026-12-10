@@ -564,6 +564,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Show System Apps",
     ),
     "cancelSelectAll": MessageLookupByLibrary.simpleMessage("Deselect All"),
+    "cancelSelectAllConfirm": MessageLookupByLibrary.simpleMessage(
+      "Deselect the currently selected apps?",
+    ),
     "categoryAi": MessageLookupByLibrary.simpleMessage("AI"),
     "categoryAll": MessageLookupByLibrary.simpleMessage("All"),
     "categoryChina": MessageLookupByLibrary.simpleMessage("China Direct"),

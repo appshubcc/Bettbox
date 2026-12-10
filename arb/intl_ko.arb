@@ -396,6 +396,7 @@
   "action": "작업",
   "intelligentSelected": "스마트 선택",
   "intelligentSelectedConfirm": "프리셋 규칙으로 자동 선택할까요?",
+  "cancelSelectAllConfirm": "현재 선택한 앱을 해제할까요?",
   "clipboardImport": "클립보드에서 가져오기",
   "clipboardExport": "클립보드로 내보내기",
   "layout": "레이아웃",

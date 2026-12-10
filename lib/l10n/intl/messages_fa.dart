@@ -568,6 +568,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "لغو فیلتر برنامه‌های سیستم",
     ),
     "cancelSelectAll": MessageLookupByLibrary.simpleMessage("لغو انتخاب همه"),
+    "cancelSelectAllConfirm": MessageLookupByLibrary.simpleMessage(
+      "انتخاب برنامه‌های انتخاب‌شده لغو شود؟",
+    ),
     "categoryAi": MessageLookupByLibrary.simpleMessage("AI"),
     "categoryAll": MessageLookupByLibrary.simpleMessage("همه"),
     "categoryChina": MessageLookupByLibrary.simpleMessage("مستقیم چین"),

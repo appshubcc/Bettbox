@@ -396,6 +396,7 @@
   "action": "Action",
   "intelligentSelected": "Smart Select",
   "intelligentSelectedConfirm": "Auto-select using preset rules?",
+  "cancelSelectAllConfirm": "Deselect the currently selected apps?",
   "clipboardImport": "Import from Clipboard",
   "clipboardExport": "Export to Clipboard",
   "layout": "Layout",

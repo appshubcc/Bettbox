@@ -444,6 +444,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "cancel": MessageLookupByLibrary.simpleMessage("取消"),
     "cancelFilterSystemApp": MessageLookupByLibrary.simpleMessage("取消過濾系統應用程式"),
     "cancelSelectAll": MessageLookupByLibrary.simpleMessage("取消全選"),
+    "cancelSelectAllConfirm": MessageLookupByLibrary.simpleMessage(
+      "是否取消目前已選應用？",
+    ),
     "categoryAi": MessageLookupByLibrary.simpleMessage("AI"),
     "categoryAll": MessageLookupByLibrary.simpleMessage("全部"),
     "categoryChina": MessageLookupByLibrary.simpleMessage("國內直連"),

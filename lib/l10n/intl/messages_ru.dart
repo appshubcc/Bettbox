@@ -588,6 +588,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Показать системные приложения",
     ),
     "cancelSelectAll": MessageLookupByLibrary.simpleMessage("Отменить выбор"),
+    "cancelSelectAllConfirm": MessageLookupByLibrary.simpleMessage(
+      "Снять выбор с выбранных приложений?",
+    ),
     "categoryAi": MessageLookupByLibrary.simpleMessage("AI"),
     "categoryAll": MessageLookupByLibrary.simpleMessage("Все"),
     "categoryChina": MessageLookupByLibrary.simpleMessage("Китай (прямой)"),

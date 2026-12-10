@@ -396,6 +396,7 @@
   "action": "操作",
   "intelligentSelected": "智能选择",
   "intelligentSelectedConfirm": "是否使用预置规则自动选择？",
+  "cancelSelectAllConfirm": "是否取消当前已选应用？",
   "clipboardImport": "剪贴板导入",
   "clipboardExport": "导出剪贴板",
   "layout": "布局",

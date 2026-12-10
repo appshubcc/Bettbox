@@ -396,6 +396,7 @@
   "action": "操作",
   "intelligentSelected": "スマート選択",
   "intelligentSelectedConfirm": "プリセットルールで自動選択しますか？",
+  "cancelSelectAllConfirm": "現在選択中のアプリを解除しますか？",
   "clipboardImport": "クリップボードから取り込み",
   "clipboardExport": "クリップボードへ書き出し",
   "layout": "レイアウト",

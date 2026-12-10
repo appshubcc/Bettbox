@@ -491,6 +491,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "システムアプリ除外を解除",
     ),
     "cancelSelectAll": MessageLookupByLibrary.simpleMessage("全選択解除"),
+    "cancelSelectAllConfirm": MessageLookupByLibrary.simpleMessage(
+      "現在選択中のアプリを解除しますか？",
+    ),
     "categoryAi": MessageLookupByLibrary.simpleMessage("AI"),
     "categoryAll": MessageLookupByLibrary.simpleMessage("すべて"),
     "categoryChina": MessageLookupByLibrary.simpleMessage("中国直通"),

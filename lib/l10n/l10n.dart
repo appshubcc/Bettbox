@@ -3285,6 +3285,16 @@ class AppLocalizations {
     );
   }
 
+  /// `Deselect the currently selected apps?`
+  String get cancelSelectAllConfirm {
+    return Intl.message(
+      'Deselect the currently selected apps?',
+      name: 'cancelSelectAllConfirm',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Import from Clipboard`
   String get clipboardImport {
     return Intl.message(

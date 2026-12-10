@@ -396,6 +396,7 @@
   "action": "عملیات",
   "intelligentSelected": "انتخاب هوشمند",
   "intelligentSelectedConfirm": "انتخاب خودکار با قوانین از پیش تعیین‌شده انجام شود؟",
+  "cancelSelectAllConfirm": "انتخاب برنامه‌های انتخاب‌شده لغو شود؟",
   "clipboardImport": "وارد کردن از حافظه موقت",
   "clipboardExport": "خروجی به حافظه موقت",
   "layout": "چیدمان",

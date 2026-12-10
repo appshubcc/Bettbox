@@ -1,14 +1,18 @@
 name: build
 
 on:
+  workflow_dispatch:
   push:
+    branches:
+      - 'fix/**'
     tags:
       - 'v*'
 
 env:
-  IS_STABLE: ${{ !contains(github.ref, '-') }}
-  IS_PRERELEASE: ${{ contains(github.ref_name, 'pre') }}
-  SHOULD_RELEASE: ${{ !contains(github.ref, '-') || contains(github.ref_name, 'pre') }}
+  # 只有 v* 标签才生成 GitHub Release；普通分支运行只上传 Actions Artifact。
+  IS_STABLE: ${{ startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-') }}
+  IS_PRERELEASE: ${{ startsWith(github.ref, 'refs/tags/v') && contains(github.ref_name, 'pre') }}
+  SHOULD_RELEASE: ${{ startsWith(github.ref, 'refs/tags/v') && (!contains(github.ref_name, '-') || contains(github.ref_name, 'pre')) }}
   GRADLE_OPTS: -Dorg.gradle.vfs.watch=false
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   SENTRY_BACKEND: none
@@ -27,97 +31,34 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # 当前启用：Android ARM64（v8a）
           - platform: android
             os: ubuntu-24.04
             arch: arm64
-          - platform: android
-            os: ubuntu-24.04
-            arch: amd64
-          - platform: android
-            os: ubuntu-24.04
-            arch: arm
-          - platform: android
-            os: ubuntu-24.04
-            arch: universal
-          - platform: android
-            os: ubuntu-24.04
-            arch: arm64
-            standard: true
-          - platform: android
-            os: ubuntu-24.04
-            arch: amd64
-            standard: true
-          - platform: android
-            os: ubuntu-24.04
-            arch: arm
-            standard: true
-          - platform: android
-            os: ubuntu-24.04
-            arch: universal
-            standard: true
+
+          # 当前启用：Windows x64
           - platform: windows
             os: windows-2022
             arch: amd64
-            sign: true
-          - platform: windows
-            os: windows-11-arm
-            arch: arm64
-            sign: true
-          - platform: windows
-            os: windows-2022
-            arch: amd64
-            compatible: true
-          - platform: windows
-            os: windows-2022
-            arch: amd64
-            standard: true
-            sign: true
-          - platform: windows
-            os: windows-11-arm
-            arch: arm64
-            standard: true
-          - platform: windows
-            os: windows-2022
-            arch: amd64
-            compatible: true
-            standard: true
-          - platform: macos
-            os: macos-26
-            arch: arm64
-          - platform: macos
-            os: macos-26
-            arch: amd64
-          - platform: macos
-            os: macos-26
-            arch: arm64
-            standard: true
-          - platform: macos
-            os: macos-26
-            arch: amd64
-            standard: true
-          - platform: linux
-            os: ubuntu-22.04
-            arch: amd64
-          - platform: linux
-            os: ubuntu-24.04-arm
-            arch: arm64
-          - platform: linux
-            os: ubuntu-22.04
-            arch: amd64
-            compatible: true
-          - platform: linux
-            os: ubuntu-22.04
-            arch: amd64
-            standard: true
-          - platform: linux
-            os: ubuntu-24.04-arm
-            arch: arm64
-            standard: true
-          - platform: linux
-            os: ubuntu-22.04
-            arch: amd64
-            compatible: true
-            standard: true
+            # sign: true  # 没有 SignPath 私有令牌时保持注释，生成未签名 EXE
+
+          # 如需打开其他构建，取消对应条目的注释即可：
+          # - platform: android
+          #   os: ubuntu-24.04
+          #   arch: arm
+          # - platform: android
+          #   os: ubuntu-24.04
+          #   arch: universal
+          # - platform: windows
+          #   os: windows-11-arm
+          #   arch: arm64
+          # - platform: macos
+          #   os: macos-26
+          #   arch: arm64
+          # - platform: linux
+          #   os: ubuntu-22.04
+          #   arch: amd64
+
 
     steps:
       - name: Checkout
@@ -152,14 +93,9 @@ jobs:
         if: matrix.platform == 'windows'
         run: git config --global core.longpaths true
 
-      - name: Setup Keystore (Android)
-        if: matrix.platform == 'android'
-        run: |
-          echo "${{ secrets.KEYSTORE }}" | base64 --decode > android/app/keystore.jks
-          echo "keyAlias=${{ secrets.KEY_ALIAS }}" >> android/local.properties
-          echo "storePassword=${{ secrets.STORE_PASSWORD }}" >> android/local.properties
-          echo "keyPassword=${{ secrets.KEY_PASSWORD }}" >> android/local.properties
-          
+      # 不读取官方 KEYSTORE/KEY_ALIAS 等私有 Secrets。
+      # android/app/build.gradle.kts 在无 keystore 时会让 release 使用默认 debug 签名。
+
       - name: Setup Java (Android)
         if: matrix.platform == 'android'
         uses: actions/setup-java@v5
@@ -647,7 +583,7 @@ jobs:
           prerelease: ${{ env.IS_PRERELEASE == 'true' }}
 
       - name: Dispatch AUR update
-        if: ${{ env.SHOULD_RELEASE == 'true' }}
+        if: ${{ env.SHOULD_RELEASE == 'true' && github.repository == 'appshubcc/Bettbox' }}
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.AUR_UPDATER_TOKEN }}

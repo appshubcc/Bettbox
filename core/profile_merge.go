@@ -9,7 +9,6 @@ import (
 	"errors"
 	"fmt"
 	"maps"
-	"net/netip"
 	"os"
 	"regexp"
 	"slices"
@@ -147,6 +146,7 @@ func mergeProfileConfigs(inputs []mergeInput) (map[string]any, MergeReport) {
 	var dns map[string]any
 	policy := map[string]any{}
 	var proxyServers []any
+	fallbacks := map[string]bool{}
 	type memberFilter struct {
 		mode  string
 		items []any
@@ -157,11 +157,9 @@ func mergeProfileConfigs(inputs []mergeInput) (map[string]any, MergeReport) {
 	for _, input := range inputs {
 		rename := map[string]string{}
 		var kept []map[string]any
-		var domains []string
-		for _, proxy := range mapItems(input.config["proxies"]) {
-			if server, ok := proxy["server"].(string); ok && isDomainName(server) {
-				domains = append(domains, strings.ToLower(server))
-			}
+		memberProxies := mapItems(input.config["proxies"])
+		domains := newNodeDomainSet(memberProxies, mapValue(input.config["hosts"])).order
+		for _, proxy := range memberProxies {
 			original := strings.TrimSpace(stringValue(proxy["name"]))
 			fingerprint := proxyFingerprint(proxy)
 			if existing, ok := fingerprints[fingerprint]; ok {
@@ -232,10 +230,32 @@ func mergeProfileConfigs(inputs []mergeInput) (map[string]any, MergeReport) {
 			if dns == nil || (memberDNS["enable"] == true && dns["enable"] != true) {
 				dns = copyMap(memberDNS)
 			}
-			if servers := listValue(memberDNS["proxy-server-nameserver"]); len(servers) > 0 && proxyServers == nil {
+			servers := listValue(memberDNS["proxy-server-nameserver"])
+			if len(servers) > 0 && proxyServers == nil {
 				proxyServers = servers
 			}
 			expanded := expandNameserverPolicy(mapValue(memberDNS["proxy-server-nameserver-policy"]), domains)
+			if len(servers) == 0 {
+				servers = listValue(memberDNS["nameserver"])
+				for key, value := range expandNameserverPolicy(mapValue(memberDNS["nameserver-policy"]), domains) {
+					if !strings.Contains(key, ":") {
+						expanded[key] = value
+					}
+				}
+			}
+			memberFallbacks := map[string]bool{}
+			if private := privateDnsServers(policyValues(servers), listenMatcher(stringValue(memberDNS["listen"]))); len(private) > 0 {
+				value := make([]any, 0, len(private))
+				for _, server := range private {
+					value = append(value, server)
+				}
+				for _, domain := range domains {
+					if _, ok := expanded[domain]; !ok {
+						expanded[domain] = value
+						memberFallbacks[domain] = true
+					}
+				}
+			}
 			for _, key := range sortedKeys(expanded) {
 				value := expanded[key]
 				if existing, ok := policy[key]; ok {
@@ -245,6 +265,9 @@ func mergeProfileConfigs(inputs []mergeInput) (map[string]any, MergeReport) {
 					continue
 				}
 				policy[key] = value
+				if memberFallbacks[key] {
+					fallbacks[key] = true
+				}
 			}
 			filters = append(filters, memberFilter{
 				mode:  fakeIPFilterMode(memberDNS["fake-ip-filter-mode"]),
@@ -289,10 +312,23 @@ func mergeProfileConfigs(inputs []mergeInput) (map[string]any, MergeReport) {
 		merged["rule-providers"] = ruleProviders
 	}
 	if dns != nil {
+		servers := listValue(dns["proxy-server-nameserver"])
+		if len(servers) == 0 && proxyServers != nil {
+			servers = proxyServers
+			dns["proxy-server-nameserver"] = servers
+		}
+		if len(servers) == 0 {
+			servers = listValue(dns["nameserver"])
+		}
+		for key := range fallbacks {
+			if containsDnsServers(servers, policy[key]) {
+				delete(policy, key)
+			}
+		}
 		if len(policy) > 0 {
 			dns["proxy-server-nameserver-policy"] = simplifyDomainPolicy(policy)
-			if len(listValue(dns["proxy-server-nameserver"])) == 0 && proxyServers != nil {
-				dns["proxy-server-nameserver"] = proxyServers
+			if len(listValue(dns["proxy-server-nameserver"])) == 0 && len(servers) > 0 {
+				dns["proxy-server-nameserver"] = servers
 			}
 		} else {
 			delete(dns, "proxy-server-nameserver-policy")
@@ -482,8 +518,13 @@ func expandNameserverPolicy(policy map[string]any, domains []string) map[string]
 	result := map[string]any{}
 	var rules []rule
 	for _, key := range sortedKeys(policy) {
+		lower := strings.ToLower(key)
+		if strings.HasPrefix(lower, "geosite:") || strings.HasPrefix(lower, "rule-set:") {
+			result[key] = policy[key]
+			continue
+		}
 		for pattern := range strings.SplitSeq(key, ",") {
-			pattern = strings.ToLower(strings.TrimSpace(pattern))
+			pattern = strings.TrimSpace(pattern)
 			if pattern == "" {
 				continue
 			}
@@ -491,7 +532,7 @@ func expandNameserverPolicy(policy map[string]any, domains []string) map[string]
 				result[pattern] = policy[key]
 				continue
 			}
-			rules = append(rules, rule{pattern, policy[key]})
+			rules = append(rules, rule{strings.ToLower(pattern), policy[key]})
 		}
 	}
 	for _, domain := range domains {
@@ -594,12 +635,17 @@ func dnsValueKey(value any) string {
 	return canonicalJSON(items)
 }
 
-func isDomainName(server string) bool {
-	if server == "" {
-		return false
+func containsDnsServers(servers []any, value any) bool {
+	set := map[string]bool{}
+	for _, server := range policyValues(servers) {
+		set[stripDnsSuffix(server)] = true
 	}
-	_, err := netip.ParseAddr(strings.Trim(server, "[]"))
-	return err != nil
+	for _, server := range policyValues(value) {
+		if !set[server] {
+			return false
+		}
+	}
+	return true
 }
 
 func isGeneratedProxy(proxy map[string]any) bool {

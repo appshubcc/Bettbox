@@ -332,13 +332,19 @@ func newNodeDomainSet(proxies []map[string]any, hosts map[string]any) *nodeDomai
 		}
 	}
 	for _, proxy := range proxies {
-		server, ok := proxy["server"].(string)
-		if !ok {
-			continue
+		servers := []any{proxy["server"]}
+		for _, peer := range mapItems(proxy["peers"]) {
+			servers = append(servers, peer["server"])
 		}
-		domain := strings.ToLower(server)
-		set.add(domain)
-		set.add(hostsDomainTarget(mapping, domain))
+		for _, value := range servers {
+			server, ok := value.(string)
+			if !ok {
+				continue
+			}
+			domain := strings.ToLower(server)
+			set.add(domain)
+			set.add(hostsDomainTarget(mapping, domain))
+		}
 	}
 	return set
 }
@@ -440,20 +446,26 @@ func domainSuffix(domain string) (string, bool) {
 	return suffix, true
 }
 
-func deriveNodeDns(dns *config.RawDNS, hosts map[string]any, proxies []map[string]any) nodeDnsResult {
-	result := nodeDnsResult{Policy: orderedmap.New[string, any](), Hosts: map[string]any{}}
-	isListen := listenMatcher(dns.Listen)
-	domains := newNodeDomainSet(proxies, hosts)
-
+func privateDnsServers(servers []string, isListen func(string) bool) []string {
+	var result []string
 	seen := map[string]bool{}
-	for _, server := range slices.Concat(dns.NameServer, dns.ProxyServerNameserver) {
+	for _, server := range servers {
 		server = stripDnsSuffix(server)
 		if server == "" || seen[server] || isPublicDns(server) || isListen(server) {
 			continue
 		}
 		seen[server] = true
-		result.PrivateDns = append(result.PrivateDns, server)
+		result = append(result, server)
 	}
+	return result
+}
+
+func deriveNodeDns(dns *config.RawDNS, hosts map[string]any, proxies []map[string]any) nodeDnsResult {
+	result := nodeDnsResult{Policy: orderedmap.New[string, any](), Hosts: map[string]any{}}
+	isListen := listenMatcher(dns.Listen)
+	domains := newNodeDomainSet(proxies, hosts)
+
+	result.PrivateDns = privateDnsServers(slices.Concat(dns.NameServer, dns.ProxyServerNameserver), isListen)
 
 	merged := orderedmap.New[string, any]()
 	explicit := map[string]bool{}

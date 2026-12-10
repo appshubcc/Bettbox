@@ -222,6 +222,11 @@ jobs:
         if: matrix.platform == 'macos'
         run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
 
+      - name: Ensure unzip (Windows)
+        if: ${{ matrix.platform == 'windows' && !contains(matrix.os, 'arm') }}
+        shell: bash
+        run: command -v unzip || choco install unzip -y --no-progress
+
       - name: Setup Flutter
         if: ${{ !contains(matrix.os, 'arm') }}
         uses: subosito/flutter-action@v2

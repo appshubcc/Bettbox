@@ -1,4 +1,4 @@
-name: Build Bettbox
+name: Build
 run-name: Bettbox ${{ github.ref_name }} · ${{ github.event_name }}
 
 on:
@@ -36,6 +36,11 @@ jobs:
           - platform: android
             os: ubuntu-24.04
             arch: arm64
+            
+          # 当前启用：Android ARM（armeabi-v7a，32位）
+          - platform: android
+            os: ubuntu-24.04
+            arch: arm
 
           # 当前启用：Windows x64
           - platform: windows
@@ -44,9 +49,6 @@ jobs:
             # sign: true  # 没有 SignPath 私有令牌时保持注释，生成未签名 EXE
 
           # 如需打开其他构建，取消对应条目的注释即可：
-          # - platform: android
-          #   os: ubuntu-24.04
-          #   arch: arm
           # - platform: android
           #   os: ubuntu-24.04
           #   arch: universal

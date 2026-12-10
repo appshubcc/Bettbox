@@ -9,7 +9,8 @@ on:
 env:
   IS_STABLE: ${{ !contains(github.ref, '-') }}
   IS_PRERELEASE: ${{ contains(github.ref_name, 'pre') }}
-  SHOULD_RELEASE: ${{ !contains(github.ref, '-') || contains(github.ref_name, 'pre') }}
+  # SHOULD_RELEASE: ${{ !contains(github.ref, '-') || contains(github.ref_name, 'pre') }}
+  SHOULD_RELEASE: ${{ !contains(github.ref_name, '-test') && (!contains(github.ref_name, '-') || contains(github.ref_name, '-pre')) }}
   GRADLE_OPTS: -Dorg.gradle.vfs.watch=false
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   SENTRY_BACKEND: none

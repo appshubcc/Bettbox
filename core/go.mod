@@ -148,3 +148,5 @@ require (
 )
 
 replace github.com/metacubex/wazero => github.com/appshubcc/wazero v0.0.0-20261209034445-993df25efca8
+
+replace google.golang.org/protobuf => github.com/metacubex/protobuf-go v0.0.0-20260306035419-7ceee0674686

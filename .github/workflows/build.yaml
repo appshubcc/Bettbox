@@ -214,7 +214,8 @@ jobs:
       - name: Setup Golang
         uses: actions/setup-go@v6
         with:
-          go-version: ${{ matrix.compatible == true && '1.24.x' || '1.25.x' }}
+          go-download-base-url: 'https://github.com/MetaCubeX/go/releases/download/build'
+          go-version: '1.26'
           cache-dependency-path: core/go.sum
 
       - name: Select Xcode (macOS)

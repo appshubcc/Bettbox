@@ -255,6 +255,7 @@ class Build {
       corePaths.add(outPath);
 
       final Map<String, String> env = {};
+      env['GOEXPERIMENT'] = 'nogreenteagc';
       env['GOOS'] = item.target.os;
       if (item.arch != null) {
         env['GOARCH'] = item.arch!.name;

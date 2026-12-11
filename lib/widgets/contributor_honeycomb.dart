@@ -14,6 +14,7 @@ import 'package:bett_box/common/common.dart';
 import 'package:bett_box/state.dart';
 import 'package:bett_box/widgets/wallpaper.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -83,23 +84,38 @@ const double _heightWide = 332; // 宽度 >= 600
 // —— 交互 ——
 const double _tapSlop = 12;
 const double _minTapRadius = 18; // 最小点击半径，保证小头像的触控热区不小于 36dp
-const double _overscrollDamping = 0.32;
-const double _flingFactor = 0.12; // 惯性位移 = 速度 * 该系数
-const double _flingMinVelocity = 40;
 const double _returnButtonSize = 34;
 const Duration _focusDuration = Duration(milliseconds: 280);
 const Duration _settleDuration = Duration(milliseconds: 300);
-const Duration _flingDuration = Duration(milliseconds: 420);
 const Duration _pillDuration = Duration(milliseconds: 200);
 const Duration _returnButtonDuration = Duration(milliseconds: 220);
 const double _haloAlpha = 0.08;
 
-/// 每个轴上至少保留的可见跨度比例（sqrt(0.30) ≈ 0.5477）。
-/// 两轴同时压到下限时，簇外接框仍有 30% 的面积落在卡片内。
-const double _minVisibleSpanRatio = 0.5477;
+// —— 惯性 / 径向阻尼 / 橡皮筋（对齐 BiliPai）——
+const double _flingMinVelocity = 40;
+const double _flingMaxVelocity = 4200;
+const double _flingStopVelocity = 20; // 衰减到该速度即静止
+/// 指数衰减系数（1/s）。标定：v0/k = 1000/3.2 = 312.5px，
+/// 即 1000px/s 的甩动滑行约 312px（目标 250~350px）。
+const double _flingDecayK = 3.2;
+const double _panDampingBase = 140;
+const double _panDampingSlope = 1.35;
 
-/// 拖拽上限的下限值：再小的蜂窝也留这么多可拖距离，避免「拖不动等于没改」。
-const double _minPanLimit = 24;
+/// 拖拽半径 = 簇最远节点半径 * 该系数（1.05 保证最外圈节点也能拖到正中）。
+const double _panRadiusFactor = 1.05;
+
+/// 出界硬上限：最多拖到半径的 1.5 倍，之后手指再动也不再位移。
+/// 渐近阻尼只保证「越拖越沉」，没有上界时可以把簇整簇拖出卡片。
+const double _panHardMaxFactor = 1.5;
+
+/// 捏合橡皮筋区间：0.72-0.12 = 0.60 ~ 1.65+0.20 = 1.85。
+const double _rubberMinZoom = 0.60;
+const double _rubberMaxZoom = 1.85;
+
+/// 已越界时的增量折减系数。
+const double _rubberZoomFactor = 0.35;
+const double _springStiffness = 420;
+const double _springDampingRatio = 0.86;
 
 /// 位移超过该值时鼠标光标从 grab 切成 grabbing（点击不触发）。
 const double _dragCursorSlop = 6;
@@ -262,17 +278,22 @@ class _Metrics {
   final Offset center;
   final double diameter;
   final double pitch;
-  final Offset panLimit;
+
+  /// 所有节点 `|unit|` 的最大值（pitch 的倍数），决定可拖拽半径。
+  final double clusterMaxUnit;
   final Size size;
 
   const _Metrics({
     required this.center,
     required this.diameter,
     required this.pitch,
-    required this.panLimit,
+    required this.clusterMaxUnit,
     required this.size,
   });
 }
+
+/// 指针松手后的物理动画阶段。
+enum _PhysicsPhase { idle, fling, spring }
 
 class _ContributorHoneycombState extends State<ContributorHoneycomb>
     with TickerProviderStateMixin {
@@ -304,12 +325,27 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
   _Camera _motionTo = _Camera.rest;
   Curve _motionCurve = Curves.easeOutCubic;
 
+  // —— 惯性 / 回弹（松手后的物理动画）——
+  /// 值域 0~1，映射到 [_physicsSpan] 秒；每帧在 [_handlePhysicsTick] 里解析求值。
+  late final AnimationController _physics = AnimationController(vsync: this);
+  _PhysicsPhase _physicsPhase = _PhysicsPhase.idle;
+  double _physicsSpan = 0;
+  Offset _flingFrom = Offset.zero;
+  Offset _flingVelocity = Offset.zero;
+  double _flingZoom = 1;
+  SpringSimulation? _springX;
+  SpringSimulation? _springY;
+  SpringSimulation? _springZoom;
+
   /// 点击目标：只负责 1.45x 放大和「把它移到视口中心」，
   /// 不参与胶囊/高亮的归属（那两者跟几何焦点）；拖拽开始即清空。
   _HexNode? _focused;
 
   /// 上一帧的几何焦点，用于拖拽中切换时给一次触觉反馈。
   _HexNode? _nearest;
+
+  /// 上一次相机变化时的几何焦点下标（触觉去重用）。
+  int? _nearestIndex;
 
   /// 上一次拖拽结束的时刻，点击防抖用。
   DateTime _lastDragEndedAt = DateTime.fromMillisecondsSinceEpoch(0);
@@ -329,6 +365,9 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
 
   /// 本次手势的最大位移，用来区分「点击」和「拖拽」：点击不触发惯性。
   double _gestureTravel = 0;
+
+  /// 本次手势是否出现过多指（多指松手不产生惯性）。
+  bool _gestureHadMultiplePointers = false;
   bool _dragging = false;
 
   @override
@@ -337,6 +376,8 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
     _nodes = _buildNodes(widget.contributors);
     _motion.addListener(_handleMotionTick);
     _heroMotion.addListener(_handleHeroTick);
+    _physics.addListener(_handlePhysicsTick);
+    _camera.addListener(_handleCameraTick);
   }
 
   @override
@@ -347,6 +388,10 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
     _nodes = _buildNodes(widget.contributors);
     _focused = null;
     _hovered = null;
+    _nearest = null;
+    _nearestIndex = null;
+    _motion.stop();
+    _stopPhysics();
     _heroMotion.stop();
     _heroBoost.value = 0;
     _camera.value = _Camera.rest;
@@ -356,9 +401,12 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
   void dispose() {
     _motion.removeListener(_handleMotionTick);
     _motion.dispose();
+    _physics.removeListener(_handlePhysicsTick);
+    _physics.dispose();
     _heroMotion.removeListener(_handleHeroTick);
     _heroMotion.dispose();
     _heroBoost.dispose();
+    _camera.removeListener(_handleCameraTick);
     _camera.dispose();
     super.dispose();
   }
@@ -416,6 +464,39 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
     _camera.value = _Camera.lerp(_motionFrom, _motionTo, t);
   }
 
+  /// 当前相机下离视口中心最近的节点下标（没有布局信息时返回 null）。
+  int? _nearestIndexAt(_Camera camera) {
+    final metrics = _metrics;
+    if (metrics == null || _nodes.isEmpty) return null;
+    var index = 0;
+    var best = double.infinity;
+    for (var i = 0; i < _nodes.length; i++) {
+      final distance = _resolveFrame(
+        _nodes[i],
+        camera,
+        metrics.pitch,
+      ).offset.distance;
+      if (distance < best) {
+        best = distance;
+        index = i;
+      }
+    }
+    return index;
+  }
+
+  /// 相机变化（拖拽 / 缩放 / 惯性）：几何焦点换人时给一次轻反馈。
+  ///
+  /// 放在监听回调里而不是 build 里：build 是纯计算，主题切换、
+  /// 胶囊 AnimatedSwitcher 之类的无关重建不该重复触发震动。
+  void _handleCameraTick() {
+    final index = _nearestIndexAt(_camera.value);
+    if (index == null) return;
+    final changed = _nearestIndex != null && index != _nearestIndex;
+    // 只有用户主动拖拽才反馈；程序性居中/回弹动画（_dragging=false）不震
+    if (changed && _dragging) HapticFeedback.selectionClick();
+    _nearestIndex = index;
+  }
+
   /// 缩小态（zoom < 1）的 overview 混合量：zoom = 1 时为 0。
   double _overviewBlend(double zoom) =>
       clampDouble((1 - zoom) / (1 - _minZoom), 0, 1);
@@ -437,12 +518,12 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
         _edgeFloorScale + (_centerBoostScale - _edgeFloorScale) * focus;
     final scale =
         (lerpDouble(
-                  positionScale,
-                  _overviewCenterScale,
-                  overviewBlend * _overviewScaleWeight,
-                ) ??
-                positionScale) *
-            camera.zoom;
+              positionScale,
+              _overviewCenterScale,
+              overviewBlend * _overviewScaleWeight,
+            ) ??
+            positionScale) *
+        camera.zoom;
     final pull = 1 - _pullStrength(camera.zoom) * (1 - focus);
     final baseAlpha = norm <= _edgeFadeStart
         ? 1.0
@@ -500,56 +581,41 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
     return _heightDefault;
   }
 
-  /// 拖拽边界：簇可以拖出卡片，但外接框至少还有 30% 面积留在卡片内，
-  /// 不会被拖成一张只有背景的空白卡片。
-  ///
-  /// 单轴推导：外接框半跨 s、卡片该轴长度 v、簇中心 c、平移 p（正方向），
-  /// 露出长度 = v - (c + p - s)，要求 ≥ 2s·f，解得 p ≤ (v - c) - s(2f - 1)；
-  /// 反方向同理 p ≤ c - s(2f - 1)。取两个方向里更紧的那个，左右/上下对称。
-  /// 半跨按最大缩放估算（缩放越大，同样的平移露出得越少），因此任意缩放下
-  /// 30% 的可见面积都成立。
-  ///
-  /// 上限还要容纳 [reach]：把边缘节点平移到视口中心所需的距离。否则点击边缘
-  /// 节点时相机到不了位，「点谁就居中谁」不成立（居中时该节点就在视口中心，
-  /// 不存在拖成空白的问题）。
-  Offset _resolvePanLimit(
-    ({double x, double y}) half,
-    double diameter,
-    Size size,
-    Offset center,
-    ({double x, double y}) reach,
-  ) {
-    final spanX = half.x * diameter * _maxZoom;
-    final spanY = half.y * diameter * _maxZoom;
-    // 2f - 1 ≈ 0.0954：外接框被裁掉的部分占比上限
-    const slack = 2 * _minVisibleSpanRatio - 1;
-    return Offset(
-      math.max(
-        _minPanLimit,
-        math.max(
-          reach.x,
-          math.min(size.width - center.dx, center.dx) - spanX * slack,
-        ),
-      ),
-      math.max(
-        _minPanLimit,
-        math.max(
-          reach.y,
-          math.min(size.height - center.dy, center.dy) - spanY * slack,
-        ),
-      ),
-    );
+  /// 簇最外圈节点的半径（pitch 的倍数）：拖拽半径就是它再乘 1.05。
+  double _clusterMaxUnit() {
+    var maxUnit = 0.0;
+    for (final node in _nodes) {
+      maxUnit = math.max(maxUnit, node.unit.distance);
+    }
+    return maxUnit;
   }
 
-  /// 把任意节点平移到视口中心所需的最大位移（zoom = 1 时），单位像素。
-  ({double x, double y}) _centeringReach(double pitch) {
-    var x = 0.0;
-    var y = 0.0;
-    for (final node in _nodes) {
-      x = math.max(x, node.unit.dx.abs() * pitch);
-      y = math.max(y, node.unit.dy.abs() * pitch);
+  /// 拖拽半径：簇最远节点到中心的距离再留 5% 余量，
+  /// 保证最外圈节点也能被拖到视口正中心（居中误差为 0）。
+  double _maxPanRadius(_Metrics metrics, double zoom) =>
+      metrics.clusterMaxUnit * metrics.pitch * zoom * _panRadiusFactor;
+
+  /// 把屏幕位移还原成「未经 pull 收拢」的原始位移：
+  /// 二分求解 r，使 `r * pull(r / pitch) == screen.distance`。
+  /// 两指中点下的内容在缩放前后保持不动，靠的就是这个反解。
+  Offset _unprojectOffset(Offset screen, double zoom, double pitch) {
+    final distance = screen.distance;
+    if (distance == 0 || pitch <= 0) return screen;
+    final strength = _pullStrength(zoom);
+    if (strength <= 0) return screen;
+    var low = distance;
+    var high = distance / (1 - strength);
+    for (var i = 0; i < 10; i++) {
+      final mid = (low + high) / 2;
+      final projected = mid * (1 - strength * (1 - _focusWeight(mid / pitch)));
+      if (projected < distance) {
+        low = mid;
+      } else {
+        high = mid;
+      }
     }
-    return (x: x, y: y);
+    final raw = (low + high) / 2;
+    return screen * (raw / distance);
   }
 
   /// 聚焦放大不能顶出卡片：按节点中心到四条边的最小距离反推最大倍率。
@@ -650,10 +716,14 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
 
   void _handleScaleStart(ScaleStartDetails details) {
     _motion.stop();
+    _stopPhysics();
     _gestureFocal = details.localFocalPoint;
     _gestureStartFocal = details.localFocalPoint;
     _gestureStartZoom = _camera.value.zoom;
     _gestureTravel = 0;
+    _gestureHadMultiplePointers = false;
+    // 手势开始时先对齐一次焦点下标，避免第一帧误判为「换人」
+    _nearestIndex = _nearestIndexAt(_camera.value);
     _setDragging(false);
   }
 
@@ -677,16 +747,44 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
     final focalDelta = details.localFocalPoint - _gestureFocal;
     var zoom = current.zoom;
     if (details.pointerCount > 1) {
-      zoom = clampDouble(_gestureStartZoom * details.scale, _minZoom, _maxZoom);
+      _gestureHadMultiplePointers = true;
+      zoom = _resolveGestureZoom(current.zoom, details.scale);
     }
-    var pan = current.pan + focalDelta;
+    var pan = current.pan;
     if (zoom != current.zoom) {
-      // 以捏合中心为锚点缩放，保证两指之间的头像不漂移
+      // 捏合锚定：两指中点下的内容缩放前后不动。先把该点反解成
+      // 「未收拢位移」，再按新 zoom 重新投影，pull 变形被抵消掉
       final focal = details.localFocalPoint - metrics.center;
-      pan = focal - (focal - pan) * (zoom / current.zoom);
+      final oldAnchor = _unprojectOffset(focal, current.zoom, metrics.pitch);
+      final newAnchor = _unprojectOffset(focal, zoom, metrics.pitch);
+      pan = (current.pan - oldAnchor) * (zoom / current.zoom) + newAnchor;
+    } else {
+      // 径向渐近阻尼：越界后增量按 140/(140+excess*1.35) 打折，越拖越沉
+      final limit = _maxPanRadius(metrics, zoom);
+      final excess = math.max(0.0, current.pan.distance - limit);
+      final damping =
+          _panDampingBase / (_panDampingBase + excess * _panDampingSlope);
+      pan = current.pan + focalDelta * damping;
+      // 硬上限：最多到半径的 1.5 倍，保留橡皮筋手感但不让簇整簇离开卡片
+      final hardMax = limit * _panHardMaxFactor;
+      if (pan.distance > hardMax) {
+        pan = pan * (hardMax / pan.distance);
+      }
     }
     _gestureFocal = details.localFocalPoint;
-    _camera.value = _Camera(pan: _clampPan(pan, metrics), zoom: zoom);
+    _camera.value = _Camera(pan: pan, zoom: zoom);
+  }
+
+  /// 捏合缩放：区间内 1:1 跟手；已越界后增量只走 0.35 折（橡皮筋），
+  /// 整体限制在 [_rubberMinZoom] ~ [_rubberMaxZoom]。
+  double _resolveGestureZoom(double current, double scale) {
+    final raw = _gestureStartZoom * scale;
+    var next = raw;
+    if (current < _minZoom || current > _maxZoom) {
+      final change = current == 0 ? 1.0 : raw / current;
+      next = current * (1 + (change - 1) * _rubberZoomFactor);
+    }
+    return clampDouble(next, _rubberMinZoom, _rubberMaxZoom);
   }
 
   void _handleScaleEnd(ScaleEndDetails details) {
@@ -694,18 +792,138 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
     final metrics = _metrics;
     if (metrics == null) return;
     final current = _camera.value;
-    var target = current.pan;
     final velocity = details.velocity.pixelsPerSecond;
-    // 位移没超过点击阈值的松手不做惯性：否则快速点击的抖动会把
-    // [_focusNode] 刚发起的居中动画顶掉
-    if (velocity.distance > _flingMinVelocity && _gestureTravel > _tapSlop) {
-      target += velocity * _flingFactor;
+
+    // 越界不瞬移：缩放弹簧回 0.72~1.65，平移弹簧回半径内
+    final zoomTarget = clampDouble(current.zoom, _minZoom, _maxZoom);
+    final limit = _maxPanRadius(metrics, current.zoom);
+    final panTarget = current.pan.distance > limit
+        ? current.pan * (limit / current.pan.distance)
+        : current.pan;
+    if (zoomTarget != current.zoom || panTarget != current.pan) {
+      _startSpring(
+        pan: current.pan,
+        velocity: velocity,
+        panTarget: panTarget,
+        zoom: current.zoom,
+        zoomTarget: zoomTarget,
+      );
+      return;
     }
-    _animateTo(
-      _Camera(pan: _clampToLimit(target, metrics), zoom: current.zoom),
-      duration: _flingDuration,
-      curve: Curves.decelerate,
+    // 多指松手、位移没超过点击阈值都不做惯性（点击抖动不能顶掉居中动画）
+    if (_gestureHadMultiplePointers ||
+        _gestureTravel <= _tapSlop ||
+        velocity.distance <= _flingMinVelocity) {
+      return;
+    }
+    _startFling(velocity, current.zoom);
+  }
+
+  // —— 惯性 / 弹簧 ——
+
+  void _handlePhysicsTick() {
+    final metrics = _metrics;
+    if (metrics == null) {
+      _stopPhysics();
+      return;
+    }
+    final t = _physics.value * _physicsSpan;
+    switch (_physicsPhase) {
+      case _PhysicsPhase.idle:
+        break;
+      case _PhysicsPhase.fling:
+        // 二维指数衰减积分：位置增量 = -v0/k·(e^(-kt)-1)
+        final decay = (1 - math.exp(-_flingDecayK * t)) / _flingDecayK;
+        final pan = _flingFrom + _flingVelocity * decay;
+        final limit = _maxPanRadius(metrics, _flingZoom);
+        if (pan.distance > limit) {
+          // 滑出半径：带着当前速度切弹簧收敛到半径上，不硬停
+          _startSpring(
+            pan: pan,
+            velocity: _flingVelocity * math.exp(-_flingDecayK * t),
+            panTarget: pan * (limit / pan.distance),
+            zoom: _flingZoom,
+            zoomTarget: _flingZoom,
+          );
+          return;
+        }
+        _camera.value = _Camera(pan: pan, zoom: _flingZoom);
+      case _PhysicsPhase.spring:
+        _camera.value = _Camera(
+          pan: Offset(_springX!.x(t), _springY!.x(t)),
+          zoom: clampDouble(_springZoom!.x(t), _rubberMinZoom, _rubberMaxZoom),
+        );
+        if (_springX!.isDone(t) &&
+            _springY!.isDone(t) &&
+            _springZoom!.isDone(t)) {
+          _stopPhysics();
+        }
+    }
+  }
+
+  /// 指数衰减惯性：v(t) = v0·e^(-kt)，x/y 各自独立积分。
+  void _startFling(Offset velocity, double zoom) {
+    final clamped = Offset(
+      clampDouble(velocity.dx, -_flingMaxVelocity, _flingMaxVelocity),
+      clampDouble(velocity.dy, -_flingMaxVelocity, _flingMaxVelocity),
     );
+    final speed = clamped.distance;
+    if (speed < _flingMinVelocity) return;
+    _motion.stop();
+    _flingFrom = _camera.value.pan;
+    _flingVelocity = clamped;
+    _flingZoom = zoom;
+    _physicsPhase = _PhysicsPhase.fling;
+    // 衰减到 _flingStopVelocity 即视为静止
+    _physicsSpan = math.max(
+      0.05,
+      math.log(speed / _flingStopVelocity) / _flingDecayK,
+    );
+    _runPhysics();
+  }
+
+  /// 弹簧收敛到合法位置 / 缩放（0.86 阻尼、420 刚度）。
+  void _startSpring({
+    required Offset pan,
+    required Offset velocity,
+    required Offset panTarget,
+    required double zoom,
+    required double zoomTarget,
+  }) {
+    final spring = SpringDescription.withDampingRatio(
+      mass: 1,
+      stiffness: _springStiffness,
+      ratio: _springDampingRatio,
+    );
+    _springX = SpringSimulation(spring, pan.dx, panTarget.dx, velocity.dx);
+    _springY = SpringSimulation(spring, pan.dy, panTarget.dy, velocity.dy);
+    _springZoom = SpringSimulation(spring, zoom, zoomTarget, 0);
+    _physicsPhase = _PhysicsPhase.spring;
+    _physicsSpan = _springSpan(_springX!, _springY!, _springZoom!);
+    _runPhysics();
+  }
+
+  /// 弹簧时长：按 1/120s 步进，找到三条曲线都收敛的时刻。
+  double _springSpan(Simulation a, Simulation b, Simulation c) {
+    var t = 0.0;
+    while (t < 2) {
+      t += 1 / 120;
+      if (a.isDone(t) && b.isDone(t) && c.isDone(t)) return t;
+    }
+    return t;
+  }
+
+  void _runPhysics() {
+    _physics.stop();
+    _physics.duration = Duration(
+      microseconds: math.max(1, (_physicsSpan * 1000000).round()),
+    );
+    _physics.forward(from: 0);
+  }
+
+  void _stopPhysics() {
+    _physicsPhase = _PhysicsPhase.idle;
+    _physics.stop();
   }
 
   /// 光标状态：真正拖起来时切 grabbing，点击不闪；结束时刻用于点击防抖。
@@ -713,28 +931,6 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
     if (_dragging == value) return;
     if (!value) _lastDragEndedAt = DateTime.now();
     setState(() => _dragging = value);
-  }
-
-  /// 越界时按阻尼外扩，松手再弹回，避免拖拽生硬卡住。
-  Offset _clampPan(Offset pan, _Metrics metrics) {
-    return Offset(
-      _clampAxis(pan.dx, metrics.panLimit.dx),
-      _clampAxis(pan.dy, metrics.panLimit.dy),
-    );
-  }
-
-  /// 动画落点用：硬夹进拖拽上限，不带阻尼。
-  Offset _clampToLimit(Offset pan, _Metrics metrics) {
-    return Offset(
-      clampDouble(pan.dx, -metrics.panLimit.dx, metrics.panLimit.dx),
-      clampDouble(pan.dy, -metrics.panLimit.dy, metrics.panLimit.dy),
-    );
-  }
-
-  double _clampAxis(double value, double limit) {
-    final magnitude = value.abs();
-    if (magnitude <= limit) return value;
-    return value.sign * (limit + (magnitude - limit) * _overscrollDamping);
   }
 
   // —— 状态切换 ——
@@ -765,8 +961,13 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
       -node.unit.dx * metrics.pitch * targetZoom,
       -node.unit.dy * metrics.pitch * targetZoom,
     );
+    // 1.05 的拖拽半径天然覆盖最外圈节点，这里只是兜底，不改变居中精度
+    final limit = _maxPanRadius(metrics, targetZoom);
+    final pan = target.distance > limit
+        ? target * (limit / target.distance)
+        : target;
     _animateTo(
-      _Camera(pan: _clampPan(target, metrics), zoom: targetZoom),
+      _Camera(pan: pan, zoom: targetZoom),
       duration: _focusDuration,
       curve: Curves.easeOutCubic,
     );
@@ -799,6 +1000,7 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
     final current = _camera.value;
     if (current.equals(target)) return;
     _motion.stop();
+    _stopPhysics();
     if (_reduceMotion) {
       _camera.value = target;
       return;
@@ -834,13 +1036,7 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
           center: center,
           diameter: diameter,
           pitch: pitch,
-          panLimit: _resolvePanLimit(
-            half,
-            diameter,
-            Size(width, height),
-            center,
-            _centeringReach(pitch),
-          ),
+          clusterMaxUnit: _clusterMaxUnit(),
           size: Size(width, height),
         );
         // 手势回调读取的派生数据，构建期写入、不触发重建
@@ -897,12 +1093,8 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
     }
     _entries = entries;
     // 胶囊与高亮只跟「几何焦点」：离视口中心最近的节点（拖拽/缩放每帧重算），
-    // 1.45x 放大则只跟点击目标
+    // 1.45x 放大则只跟点击目标。触觉不在这里发，见 [_handleCameraTick]。
     final display = nearest;
-    // 拖拽中几何焦点换人时给一次轻反馈（程序性居中动画不触发）
-    if (_dragging && _nearest != null && !identical(nearest, _nearest)) {
-      HapticFeedback.selectionClick();
-    }
     _nearest = nearest;
     // 小节点先画、大节点后画；聚焦节点始终压在最上层
     final paintOrder = entries.toList()

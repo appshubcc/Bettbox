@@ -1547,7 +1547,7 @@
   "stabilityAvailabilityNote": "{kind, select, high {Reliable} low {Some fails} other {Many fails}}",
   "stabilityVariationNote": "{kind, select, steady {steady} jittery {variable} other {laggy}}",
   "stabilityRank": "Rank {rank}/{total}",
-  "stabilityPendingHint": "{count} more tests to score",
+  "stabilityPendingHint": "{count, plural, one{{count} more test} other{{count} more tests}}",
   "stabilityNoRankHint": "Test more to rank",
   "availability": "Availability",
   "medianDelay": "Median",

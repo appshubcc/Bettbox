@@ -1548,7 +1548,7 @@
   "stabilityAvailabilityNote": "{kind, select, high {可用率高} low {偶发失败} other {频繁失败}}",
   "stabilityVariationNote": "{kind, select, steady {波动小} jittery {波动偏大} other {高延迟偏多}}",
   "stabilityRank": "组内排名 {rank} / {total}",
-  "stabilityPendingHint": "再测 {count} 次后评分",
+  "stabilityPendingHint": "{count, plural, other{再测 {count} 次后评分}}",
   "stabilityNoRankHint": "继续测速后显示评分与组内排名",
   "availability": "可用率",
   "medianDelay": "中位延迟",

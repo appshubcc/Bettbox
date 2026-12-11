@@ -230,7 +230,8 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m98(grade) =>
       "${Intl.select(grade, {'excellent': '優秀', 'good': '良好', 'fair': '一般', 'poor': '較差', 'other': '樣本不足'})}";
 
-  static String m99(count) => "再測 ${count} 次後評分";
+  static String m99(count) =>
+      "${Intl.plural(count, other: '再測 ${count} 次後評分')}";
 
   static String m100(rank, total) => "組內排名 ${rank} / ${total}";
 

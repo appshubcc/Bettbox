@@ -1548,7 +1548,7 @@
   "stabilityAvailabilityNote": "{kind, select, high {失敗少} low {時々失敗} other {失敗多}}",
   "stabilityVariationNote": "{kind, select, steady {安定} jittery {変動大} other {高遅延多}}",
   "stabilityRank": "順位 {rank}/{total}",
-  "stabilityPendingHint": "あと {count} 回でスコア",
+  "stabilityPendingHint": "{count, plural, other{あと {count} 回}}",
   "stabilityNoRankHint": "測定を続けると順位を表示",
   "availability": "可用率",
   "medianDelay": "中央値",

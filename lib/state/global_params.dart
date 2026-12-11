@@ -9,6 +9,7 @@ extension GlobalStateParams on GlobalState {
       currentProfileName: currentProfile?.label ?? currentProfile?.id ?? '',
       bypassDomain: config.networkProps.bypassDomain,
       trafficStats: TrafficStatsOptions.fromProps(config.trafficStatsProps),
+      delayHistory: config.proxiesStyle.delayStability,
     );
   }
 

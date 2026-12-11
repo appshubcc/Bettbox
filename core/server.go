@@ -109,7 +109,7 @@ func startServer(arg string) {
 			Method: action.Method,
 		}
 
-		go handleAction(action, result)
+		dispatchAction(action, result)
 	}
 }
 

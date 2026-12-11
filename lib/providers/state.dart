@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:bett_box/clash/clash.dart';
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/models/models.dart';
@@ -166,12 +167,16 @@ CoreState coreState(Ref ref) {
     appSettingProvider.select((state) => state.onlyStatisticsProxy),
   );
   final trafficStatsProps = ref.watch(trafficStatsSettingProvider);
+  final delayHistory = ref.watch(
+    proxiesStyleSettingProvider.select((state) => state.delayStability),
+  );
   return CoreState(
     vpnProps: vpnProps.copyWith(bypassPrivateRoute: bypassPrivateRoute),
     onlyStatisticsProxy: onlyStatisticsProxy,
     currentProfileName: currentProfile?.label ?? currentProfile?.id ?? '',
     bypassDomain: bypassDomain,
     trafficStats: TrafficStatsOptions.fromProps(trafficStatsProps),
+    delayHistory: delayHistory,
   );
 }
 
@@ -404,7 +409,7 @@ List<Proxy> sortProxies(
   int? Function(String proxyName)? delayOf,
 }) {
   final order = switch (sortType) {
-    ProxiesSortType.none => null,
+    ProxiesSortType.none || ProxiesSortType.stability => null,
     ProxiesSortType.name => sortOrderByName(_nameSortKeys(proxies)),
     ProxiesSortType.delay => sortOrderByDelay(
       _delaySortValues(proxies, delayOf),
@@ -412,6 +417,79 @@ List<Proxy> sortProxies(
   };
   if (order == null) return proxies;
   return [for (final index in order) proxies[index]];
+}
+
+List<Proxy> sortProxiesByRanking(
+  List<Proxy> proxies,
+  List<DelayRankItem> ranking,
+) {
+  final names = [
+    for (final item in ranking)
+      if (item.stats.score >= 0) item.name,
+  ];
+  if (names.isEmpty) return proxies;
+  final rank = {for (final (index, name) in names.indexed) name: index};
+  final order = List.generate(proxies.length, (index) => index)
+    ..sort((a, b) {
+      final ra = rank[proxies[a].name] ?? names.length;
+      final rb = rank[proxies[b].name] ?? names.length;
+      return ra != rb ? ra.compareTo(rb) : a.compareTo(b);
+    });
+  return [for (final index in order) proxies[index]];
+}
+
+List<DelayRankTarget> buildDelayRankTargets({
+  required List<Group> groups,
+  required SelectedMap selectedMap,
+  required Group group,
+  required String defaultTestUrl,
+}) {
+  final targets = <DelayRankTarget>[];
+  for (final proxy in group.all) {
+    final state = resolveProxyCardState(
+      groups,
+      selectedMap,
+      ProxyCardState(proxyName: proxy.name),
+    );
+    if (state.proxyName.isEmpty) continue;
+    final url = state.testUrl.getSafeValue(group.testUrl ?? '');
+    targets.add(
+      DelayRankTarget(
+        name: proxy.name,
+        proxy: state.proxyName,
+        url: url.isEmpty ? defaultTestUrl : url,
+      ),
+    );
+  }
+  return targets;
+}
+
+@riverpod
+List<DelayRankTarget> delayRankTargets(Ref ref, String groupName) {
+  final groups = ref.watch(groupsProvider);
+  final group = groups.getGroup(groupName);
+  if (group == null) return const [];
+  return buildDelayRankTargets(
+    groups: groups,
+    selectedMap: ref.watch(selectedMapProvider),
+    group: group,
+    defaultTestUrl: ref.watch(
+      appSettingProvider.select((state) => state.testUrl),
+    ),
+  );
+}
+
+@riverpod
+Future<List<DelayRankItem>> delayRanking(Ref ref, String groupName) {
+  ref.watch(sortNumProvider);
+  ref.watch(
+    proxiesStyleSettingProvider.select((state) => state.delayStability),
+  );
+  ref.watch(currentProfileIdProvider);
+  ref.watch(patchClashConfigProvider.select((state) => state.unifiedDelay));
+  return clashCore.getDelayRanking(
+    ref.watch(delayRankTargetsProvider(groupName)),
+  );
 }
 
 int _delaySortValue(int? delay) =>
@@ -593,6 +671,9 @@ class SortedGroupProxies extends _$SortedGroupProxies {
       proxiesStyleSettingProvider.select((state) => state.sortType),
     );
     if (sortType == ProxiesSortType.none) return _lastSorted = proxies;
+    if (sortType == ProxiesSortType.stability) {
+      return _sortByStability(groupName, proxies);
+    }
 
     int? Function(String proxyName)? delayOf;
     if (sortType == ProxiesSortType.delay) {
@@ -633,6 +714,19 @@ class SortedGroupProxies extends _$SortedGroupProxies {
       },
     );
     return _lastSorted = pending;
+  }
+
+  List<Proxy> _sortByStability(String groupName, List<Proxy> proxies) {
+    final ranking = ref.watch(delayRankingProvider(groupName)).value;
+    if (ranking == null) {
+      return _lastSorted =
+          _reuseOrder(
+            _lastSorted ?? (query.isEmpty ? _orderCache[groupName] : null),
+            proxies,
+          ) ??
+          proxies;
+    }
+    return _remember(sortProxiesByRanking(proxies, ranking));
   }
 }
 

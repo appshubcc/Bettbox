@@ -166,6 +166,14 @@ class ClashService extends ClashHandlerInterface {
   }
 
   Future<void> _doRestart() async {
+    if (!_isDestroying && !_coreLost && socketCompleter.isCompleted) {
+      _isShuttingDownCore = true;
+      try {
+        await super.shutdown().catchError((_) => false);
+      } finally {
+        _isShuttingDownCore = false;
+      }
+    }
     isStarting = true;
     _isDestroying = false;
     _coreLost = false;

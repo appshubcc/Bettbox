@@ -68,6 +68,7 @@ type State struct {
 	OnlyStatisticsProxy bool                 `json:"only-statistics-proxy"`
 	BypassDomain        []string             `json:"bypass-domain"`
 	TrafficStats        TrafficStatsOptions  `json:"traffic-stats"`
+	DelayHistory        bool                 `json:"delay-history"`
 }
 
 var CurrentState = &State{

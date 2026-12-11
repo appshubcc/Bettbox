@@ -228,7 +228,7 @@ final class CoreStateProvider
   }
 }
 
-String _$coreStateHash() => r'41e766519896a13aefc485362c6010df090d88de';
+String _$coreStateHash() => r'7cb18d98f3cd95a6ffc73519d54facad592e8f0f';
 
 @ProviderFor(updateParams)
 final updateParamsProvider = UpdateParamsProvider._();
@@ -677,6 +677,166 @@ final class ProfilesSelectorStateProvider
 String _$profilesSelectorStateHash() =>
     r'aac2deee6e747eceaf62cb5f279ec99ce9227a5a';
 
+@ProviderFor(delayRankTargets)
+final delayRankTargetsProvider = DelayRankTargetsFamily._();
+
+final class DelayRankTargetsProvider
+    extends
+        $FunctionalProvider<
+          List<DelayRankTarget>,
+          List<DelayRankTarget>,
+          List<DelayRankTarget>
+        >
+    with $Provider<List<DelayRankTarget>> {
+  DelayRankTargetsProvider._({
+    required DelayRankTargetsFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'delayRankTargetsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$delayRankTargetsHash();
+
+  @override
+  String toString() {
+    return r'delayRankTargetsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<List<DelayRankTarget>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  List<DelayRankTarget> create(Ref ref) {
+    final argument = this.argument as String;
+    return delayRankTargets(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(List<DelayRankTarget> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<List<DelayRankTarget>>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is DelayRankTargetsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$delayRankTargetsHash() => r'ede2d1ee1fcee66fd7f2b87f9d5c9469f0dfd557';
+
+final class DelayRankTargetsFamily extends $Family
+    with $FunctionalFamilyOverride<List<DelayRankTarget>, String> {
+  DelayRankTargetsFamily._()
+    : super(
+        retry: null,
+        name: r'delayRankTargetsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  DelayRankTargetsProvider call(String groupName) =>
+      DelayRankTargetsProvider._(argument: groupName, from: this);
+
+  @override
+  String toString() => r'delayRankTargetsProvider';
+}
+
+@ProviderFor(delayRanking)
+final delayRankingProvider = DelayRankingFamily._();
+
+final class DelayRankingProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<DelayRankItem>>,
+          List<DelayRankItem>,
+          FutureOr<List<DelayRankItem>>
+        >
+    with
+        $FutureModifier<List<DelayRankItem>>,
+        $FutureProvider<List<DelayRankItem>> {
+  DelayRankingProvider._({
+    required DelayRankingFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'delayRankingProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$delayRankingHash();
+
+  @override
+  String toString() {
+    return r'delayRankingProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<List<DelayRankItem>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<DelayRankItem>> create(Ref ref) {
+    final argument = this.argument as String;
+    return delayRanking(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is DelayRankingProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$delayRankingHash() => r'dbcc5d16de4bec9c043040114250bee8fd394886';
+
+final class DelayRankingFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<List<DelayRankItem>>, String> {
+  DelayRankingFamily._()
+    : super(
+        retry: null,
+        name: r'delayRankingProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  DelayRankingProvider call(String groupName) =>
+      DelayRankingProvider._(argument: groupName, from: this);
+
+  @override
+  String toString() => r'delayRankingProvider';
+}
+
 @ProviderFor(visibleGroupsState)
 final visibleGroupsStateProvider = VisibleGroupsStateProvider._();
 
@@ -887,7 +1047,7 @@ final class SortedGroupProxiesProvider
 }
 
 String _$sortedGroupProxiesHash() =>
-    r'5e631c8fd12ed454c3b1430d50aa3a706600845a';
+    r'8ac98a134bd6a86bfc364d5cfe824008c17e6d86';
 
 final class SortedGroupProxiesFamily extends $Family
     with

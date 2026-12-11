@@ -502,6 +502,7 @@ func setupConfig(params *SetupParams) (global string, err error) {
 		}
 	}()
 	cancelDelayBatches()
+	beginDelayReload()
 
 	constant.SetDefaultTestURL(params.TestURL)
 
@@ -525,6 +526,7 @@ func setupConfig(params *SetupParams) (global string, err error) {
 	closeStaleWireGuards(oldProxies, oldProviders)
 	resetGroupShapes()
 	resetDelayState()
+	setDelayScope(params.ProfilePath)
 	selectedMap := params.SelectedMap
 	if prepared.global != "" {
 		selectedMap = make(map[string]string, len(params.SelectedMap)+1)

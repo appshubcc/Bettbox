@@ -44,6 +44,7 @@ class _GroupTabBarState extends ConsumerState<GroupTabBar> {
   List<GlobalKey> _itemKeys = [];
   Animation<double>? _animation;
   bool _overflow = false;
+  bool _ready = false;
   bool _feedback = true;
   bool _expanded = false;
   final _wrapKey = GlobalKey();
@@ -190,6 +191,9 @@ class _GroupTabBarState extends ConsumerState<GroupTabBar> {
       WidgetsBinding.instance.addPostFrameCallback(
         (_) => _reveal(_selectedIndex.value, animate: false),
       );
+    } else if (!_ready) {
+      _reveal(_selectedIndex.value, animate: false);
+      setState(() => _ready = true);
     }
     return false;
   }
@@ -251,7 +255,10 @@ class _GroupTabBarState extends ConsumerState<GroupTabBar> {
       widget.onMore?.call();
       return;
     }
-    setState(() => _expanded = !_expanded);
+    setState(() {
+      _expanded = !_expanded;
+      _ready = false;
+    });
     _reportExtraHeight();
     if (_expanded) return;
     WidgetsBinding.instance.addPostFrameCallback(
@@ -429,7 +436,10 @@ class _GroupTabBarState extends ConsumerState<GroupTabBar> {
                   ),
                   child: AnimatedBuilder(
                     animation: _scrollController,
-                    builder: (_, child) => _buildEdgeFade(child!),
+                    builder: (_, child) => Opacity(
+                      opacity: _ready ? 1 : 0,
+                      child: _buildEdgeFade(child!),
+                    ),
                     child: SingleChildScrollView(
                       controller: _scrollController,
                       scrollDirection: Axis.horizontal,

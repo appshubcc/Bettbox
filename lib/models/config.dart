@@ -423,6 +423,8 @@ abstract class ProxiesStyle with _$ProxiesStyle {
     @Default(ProxiesIconStyle.none) ProxiesIconStyle iconStyle,
     @Default(ProxyCardType.expand) ProxyCardType cardType,
     @Default(DelayAnimationType.pulse) DelayAnimationType delayAnimation,
+    @Default(DelayChartMode.scatter) DelayChartMode delayChartMode,
+    @Default(false) bool delayStability,
     @Default(true) bool syncDelayAnimation,
     @Default({}) Map<String, String> iconMap,
     @Default(defaultDelayTestConcurrency)

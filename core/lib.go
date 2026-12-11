@@ -62,7 +62,7 @@ func invokeAction(paramsChar *C.char, port C.longlong) {
 		Method: action.Method,
 		Port:   i,
 	}
-	go handleAction(action, result)
+	dispatchAction(action, result)
 }
 
 func sendMessage(message Message) {

@@ -96,6 +96,7 @@ _CoreState _$CoreStateFromJson(Map<String, dynamic> json) => _CoreState(
   trafficStats: TrafficStatsOptions.fromJson(
     json['traffic-stats'] as Map<String, dynamic>,
   ),
+  delayHistory: json['delay-history'] as bool? ?? false,
 );
 
 Map<String, dynamic> _$CoreStateToJson(_CoreState instance) =>
@@ -105,6 +106,7 @@ Map<String, dynamic> _$CoreStateToJson(_CoreState instance) =>
       'current-profile-name': instance.currentProfileName,
       'bypass-domain': instance.bypassDomain,
       'traffic-stats': instance.trafficStats,
+      'delay-history': instance.delayHistory,
     };
 
 _AndroidVpnOptions _$AndroidVpnOptionsFromJson(Map<String, dynamic> json) =>
@@ -400,6 +402,11 @@ const _$ActionMethodEnumMap = {
   ActionMethod.testNode: 'testNode',
   ActionMethod.getOverlayStatus: 'getOverlayStatus',
   ActionMethod.pruneOverlay: 'pruneOverlay',
+  ActionMethod.getDelayHistory: 'getDelayHistory',
+  ActionMethod.getDelayRanking: 'getDelayRanking',
+  ActionMethod.getDelayHistoryUsage: 'getDelayHistoryUsage',
+  ActionMethod.clearDelayHistory: 'clearDelayHistory',
+  ActionMethod.clearDelayScope: 'clearDelayScope',
   ActionMethod.setState: 'setState',
   ActionMethod.startTun: 'startTun',
   ActionMethod.stopTun: 'stopTun',

@@ -117,6 +117,7 @@ func handleStopListener() bool {
 	listener.StopListener()
 	resetOverlays(tunnel.Proxies(), tunnel.Providers())
 	toolbox.FlushTrafficStats()
+	flushDelayStore(true)
 	return true
 }
 
@@ -151,6 +152,7 @@ func handleForceGc(forceFreeOSMemory, purge bool) bool {
 func handleShutdown() bool {
 	toolbox.FlushTrafficStats()
 	toolbox.FlushKvStore()
+	closeDelayStore()
 	stopListeners()
 	executor.Shutdown()
 	tryUnloadGeoData()
@@ -1044,7 +1046,11 @@ func handleGetMode() string {
 	return tunnel.Mode().String()
 }
 
+var setStateMu sync.Mutex
+
 func handleSetState(params string) {
+	setStateMu.Lock()
+	defer setStateMu.Unlock()
 	_ = json.Unmarshal([]byte(params), state.CurrentState)
 	tunnel.SetBlockQUIC(
 		state.CurrentState.VpnProps.DisableQuic,
@@ -1054,6 +1060,7 @@ func handleSetState(params string) {
 		state.CurrentState.TrafficStats,
 		state.CurrentState.CurrentProfileName,
 	)
+	configureDelayStore(state.CurrentState.DelayHistory)
 }
 
 func configSnippet(rawCfg *config.RawConfig) map[string]any {
@@ -1460,6 +1467,8 @@ var (
 )
 
 func enterSuspend() {
+	markDelayGrace()
+	go flushDelayStore(true)
 	tunnel.OnSuspend()
 	pauseHealthChecks()
 	pauseWireGuard()
@@ -1478,6 +1487,8 @@ func enterSuspend() {
 }
 
 func enterDozeSuspend() {
+	markDelayGrace()
+	go flushDelayStore(true)
 	pauseHealthChecks()
 	closeIdleOutbounds(tunnel.Proxies(), tunnel.Providers())
 	cachefile.FlushPendingFakeIP()
@@ -1514,6 +1525,7 @@ func handleSuspend(mode int) bool {
 			return true
 		}
 		log.Infoln("[APP] Resume from suspend")
+		markDelayGrace()
 		prevMode := currentSuspendMode
 		currentSuspendMode = 0
 		toolbox.SuspendTrafficStats(false)
@@ -1554,6 +1566,7 @@ func init() {
 			value = int32(delay)
 		}
 		pushDelay(Delay{Url: url, Name: name, Value: value})
+		recordDelaySample(url, name, delay)
 	}
 	route.SwitchProxiesCallback = func(string, string) {
 		notifyGroupsChanged()

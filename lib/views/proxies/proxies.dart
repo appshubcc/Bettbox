@@ -15,6 +15,7 @@ import '../profiles/managed_options.dart' show showManagedOptions;
 import '../profiles/script_options.dart'
     show showGroupSwitchOptions, showScriptCustomOptions;
 import 'advanced_settings.dart';
+import 'delay_stability.dart';
 import 'setting.dart';
 import 'tab.dart';
 
@@ -125,6 +126,11 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
                   },
                 );
               },
+            ),
+            PopupMenuItemData(
+              icon: Icons.monitor_heart_outlined,
+              label: appLocalizations.historyHealth,
+              onPressed: () => showDelayHealth(context),
             ),
             if (!_isTab)
               PopupMenuItemData(

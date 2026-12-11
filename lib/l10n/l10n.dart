@@ -13264,6 +13264,326 @@ class AppLocalizations {
       args: [],
     );
   }
+
+  /// `Stability`
+  String get delayStability {
+    return Intl.message(
+      'Stability',
+      name: 'delayStability',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Health`
+  String get stability {
+    return Intl.message('Health', name: 'stability', desc: '', args: []);
+  }
+
+  /// `Health History`
+  String get historyHealth {
+    return Intl.message(
+      'Health History',
+      name: 'historyHealth',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Scored {count} / {total}`
+  String scoredCount(Object count, Object total) {
+    return Intl.message(
+      'Scored $count / $total',
+      name: 'scoredCount',
+      desc: '',
+      args: [count, total],
+    );
+  }
+
+  /// `Quick score`
+  String get quickScore {
+    return Intl.message('Quick score', name: 'quickScore', desc: '', args: []);
+  }
+
+  /// `Score`
+  String get stabilityScore {
+    return Intl.message('Score', name: 'stabilityScore', desc: '', args: []);
+  }
+
+  /// `{grade, select, excellent {Excellent} good {Good} fair {Fair} poor {Poor} other {Pending}}`
+  String stabilityGrade(Object grade) {
+    return Intl.select(
+      grade,
+      {
+        'excellent': 'Excellent',
+        'good': 'Good',
+        'fair': 'Fair',
+        'poor': 'Poor',
+        'other': 'Pending',
+      },
+      name: 'stabilityGrade',
+      desc: '',
+      args: [grade],
+    );
+  }
+
+  /// `{kind, select, high {Reliable} low {Some fails} other {Many fails}}`
+  String stabilityAvailabilityNote(Object kind) {
+    return Intl.select(
+      kind,
+      {'high': 'Reliable', 'low': 'Some fails', 'other': 'Many fails'},
+      name: 'stabilityAvailabilityNote',
+      desc: '',
+      args: [kind],
+    );
+  }
+
+  /// `{kind, select, steady {steady} jittery {variable} other {laggy}}`
+  String stabilityVariationNote(Object kind) {
+    return Intl.select(
+      kind,
+      {'steady': 'steady', 'jittery': 'variable', 'other': 'laggy'},
+      name: 'stabilityVariationNote',
+      desc: '',
+      args: [kind],
+    );
+  }
+
+  /// `Rank {rank}/{total}`
+  String stabilityRank(Object rank, Object total) {
+    return Intl.message(
+      'Rank $rank/$total',
+      name: 'stabilityRank',
+      desc: '',
+      args: [rank, total],
+    );
+  }
+
+  /// `{count} more tests to score`
+  String stabilityPendingHint(Object count) {
+    return Intl.message(
+      '$count more tests to score',
+      name: 'stabilityPendingHint',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Test more to rank`
+  String get stabilityNoRankHint {
+    return Intl.message(
+      'Test more to rank',
+      name: 'stabilityNoRankHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Availability`
+  String get availability {
+    return Intl.message(
+      'Availability',
+      name: 'availability',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Median`
+  String get medianDelay {
+    return Intl.message('Median', name: 'medianDelay', desc: '', args: []);
+  }
+
+  /// `Variation`
+  String get delaySwing {
+    return Intl.message('Variation', name: 'delaySwing', desc: '', args: []);
+  }
+
+  /// `High latency`
+  String get spikeRate {
+    return Intl.message('High latency', name: 'spikeRate', desc: '', args: []);
+  }
+
+  /// `Trend`
+  String get delayTrend {
+    return Intl.message('Trend', name: 'delayTrend', desc: '', args: []);
+  }
+
+  /// `Normal`
+  String get normalRange {
+    return Intl.message('Normal', name: 'normalRange', desc: '', args: []);
+  }
+
+  /// `Median {value}ms`
+  String medianValue(Object value) {
+    return Intl.message(
+      'Median ${value}ms',
+      name: 'medianValue',
+      desc: '',
+      args: [value],
+    );
+  }
+
+  /// `High`
+  String get fluctuation {
+    return Intl.message('High', name: 'fluctuation', desc: '', args: []);
+  }
+
+  /// `Failed`
+  String get testFailed {
+    return Intl.message('Failed', name: 'testFailed', desc: '', args: []);
+  }
+
+  /// `{mode, select, bars {Bars} other {Dots}}`
+  String delayChartMode(Object mode) {
+    return Intl.select(
+      mode,
+      {'bars': 'Bars', 'other': 'Dots'},
+      name: 'delayChartMode',
+      desc: '',
+      args: [mode],
+    );
+  }
+
+  /// `{count} tests · {start} – {end}`
+  String delayHistorySummary(Object count, Object start, Object end) {
+    return Intl.message(
+      '$count tests · $start – $end',
+      name: 'delayHistorySummary',
+      desc: '',
+      args: [count, start, end],
+    );
+  }
+
+  /// `No records yet`
+  String get delayHistoryEmpty {
+    return Intl.message(
+      'No records yet',
+      name: 'delayHistoryEmpty',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `All tests failed`
+  String get delayAllFailed {
+    return Intl.message(
+      'All tests failed',
+      name: 'delayAllFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Scored after 3 tests; then at most one record per minute\nData kept up to 7 days; each finished hour merged into one\nVariation: how much slower the slowest 10% of tests are than the median`
+  String get delayStabilityHint {
+    return Intl.message(
+      'Scored after 3 tests; then at most one record per minute\nData kept up to 7 days; each finished hour merged into one\nVariation: how much slower the slowest 10% of tests are than the median',
+      name: 'delayStabilityHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Now`
+  String get delayChartNow {
+    return Intl.message('Now', name: 'delayChartNow', desc: '', args: []);
+  }
+
+  /// `Latency History`
+  String get delayHistorySettings {
+    return Intl.message(
+      'Latency History',
+      name: 'delayHistorySettings',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Record latency history`
+  String get recordDelayHistory {
+    return Intl.message(
+      'Record latency history',
+      name: 'recordDelayHistory',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Store test results locally to score health, kept up to 7 days. Turning off deletes all records`
+  String get recordDelayHistoryDesc {
+    return Intl.message(
+      'Store test results locally to score health, kept up to 7 days. Turning off deletes all records',
+      name: 'recordDelayHistoryDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Clear history`
+  String get clearDelayHistory {
+    return Intl.message(
+      'Clear history',
+      name: 'clearDelayHistory',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Latency history for all profiles will be deleted. This cannot be undone`
+  String get clearDelayHistoryTip {
+    return Intl.message(
+      'Latency history for all profiles will be deleted. This cannot be undone',
+      name: 'clearDelayHistoryTip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Turn off and delete records?`
+  String get disableDelayHistoryTitle {
+    return Intl.message(
+      'Turn off and delete records?',
+      name: 'disableDelayHistoryTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{size} on disk · {count} records in this profile`
+  String delayHistoryUsage(Object size, Object count) {
+    return Intl.message(
+      '$size on disk · $count records in this profile',
+      name: 'delayHistoryUsage',
+      desc: '',
+      args: [size, count],
+    );
+  }
+
+  /// `Latency history is off`
+  String get delayHistoryOff {
+    return Intl.message(
+      'Latency history is off',
+      name: 'delayHistoryOff',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `When on, each test result is stored locally to draw trends and score health, kept up to 7 days`
+  String get delayHistoryOffDesc {
+    return Intl.message(
+      'When on, each test result is stored locally to draw trends and score health, kept up to 7 days',
+      name: 'delayHistoryOffDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Turn on`
+  String get enable {
+    return Intl.message('Turn on', name: 'enable', desc: '', args: []);
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

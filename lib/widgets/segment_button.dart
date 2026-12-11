@@ -34,6 +34,7 @@ class SegmentButton extends StatelessWidget {
   final bool first;
   final bool last;
   final double? height;
+  final bool dense;
 
   const SegmentButton({
     super.key,
@@ -48,6 +49,7 @@ class SegmentButton extends StatelessWidget {
     this.first = true,
     this.last = true,
     this.height = defaultHeight,
+    this.dense = false,
   });
 
   @override
@@ -98,7 +100,9 @@ class SegmentButton extends StatelessWidget {
                   child: InkWell(
                     onTap: onTap,
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: dense ? 10 : 14,
+                      ),
                       child: IconTheme.merge(
                         data: IconThemeData(color: foreground, size: 16),
                         child: Row(
@@ -112,12 +116,16 @@ class SegmentButton extends StatelessWidget {
                                 label,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: context.textTheme.bodyMedium?.copyWith(
-                                  color: foreground,
-                                  fontWeight: selected
-                                      ? FontWeight.w600
-                                      : FontWeight.w500,
-                                ),
+                                style:
+                                    (dense
+                                            ? context.textTheme.labelMedium
+                                            : context.textTheme.bodyMedium)
+                                        ?.copyWith(
+                                          color: foreground,
+                                          fontWeight: selected
+                                              ? FontWeight.w600
+                                              : FontWeight.w500,
+                                        ),
                               ),
                             ),
                             ?trailing,
@@ -153,6 +161,7 @@ class SegmentButtonGroup<T> extends StatelessWidget {
   final double? maxWidth;
   final bool expand;
   final bool enabled;
+  final bool dense;
   final AlignmentGeometry alignment;
 
   const SegmentButtonGroup({
@@ -164,6 +173,7 @@ class SegmentButtonGroup<T> extends StatelessWidget {
     this.maxWidth,
     this.expand = true,
     this.enabled = true,
+    this.dense = false,
     this.alignment = Alignment.centerLeft,
   });
 
@@ -184,6 +194,7 @@ class SegmentButtonGroup<T> extends StatelessWidget {
         tooltip: option.tooltip,
         first: i == 0,
         last: i == options.length - 1,
+        dense: dense,
       );
       return expand ? Expanded(child: item) : item;
     }

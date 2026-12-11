@@ -118,6 +118,7 @@ func handleStopTun() {
 		handler.close()
 	}
 	toolbox.FlushTrafficStats()
+	flushDelayStore(true)
 	cachefile.FlushPendingFakeIP()
 }
 
@@ -365,7 +366,11 @@ func networkChanged() {
 }
 
 func handleNetworkChanged() {
-	if !isInit || !state.CurrentState.VpnProps.QuickResponse {
+	if !isInit {
+		return
+	}
+	markDelayGrace()
+	if !state.CurrentState.VpnProps.QuickResponse {
 		return
 	}
 	log.Infoln("[APP] Network changed, resetting connections")

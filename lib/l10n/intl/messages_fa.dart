@@ -39,7 +39,7 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m8(value) => "میانگین ${value}";
 
-  static String m9(count) => "${Intl.plural(count, other: '# روز')}";
+  static String m9(count) => "${Intl.plural(count, other: 'روز')}";
 
   static String m10(mode) =>
       "${Intl.select(mode, {'bars': 'ستون', 'other': 'نقطه'})}";
@@ -102,7 +102,7 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m36(count) => "${Intl.plural(count, other: '${count} بار')}";
 
-  static String m37(count) => "${Intl.plural(count, other: '# ساعت')}";
+  static String m37(count) => "${Intl.plural(count, other: 'ساعت')}";
 
   static String m38(count) => "${count} آیکون";
 
@@ -160,9 +160,9 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m61(index) => "اشتراک ادغام‌شده ${index}";
 
-  static String m62(count) => "${Intl.plural(count, other: '# دقیقه')}";
+  static String m62(count) => "${Intl.plural(count, other: 'دقیقه')}";
 
-  static String m63(count) => "${Intl.plural(count, other: '# ماه')}";
+  static String m63(count) => "${Intl.plural(count, other: 'ماه')}";
 
   static String m64(count) => "${count} مورد";
 
@@ -262,7 +262,7 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m105(label) => "${label} باید یک URL معتبر باشد";
 
-  static String m106(count) => "${Intl.plural(count, other: '# سال')}";
+  static String m106(count) => "${Intl.plural(count, other: 'سال')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -386,7 +386,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "ageUseProfileKey": MessageLookupByLibrary.simpleMessage(
       "استفاده از کلید پیکربندی فعلی",
     ),
-    "ago": MessageLookupByLibrary.simpleMessage("قبل"),
+    "ago": MessageLookupByLibrary.simpleMessage(" قبل"),
     "agree": MessageLookupByLibrary.simpleMessage("موافقم"),
     "allApps": MessageLookupByLibrary.simpleMessage("همه برنامه‌ها"),
     "allocatedMemory": MessageLookupByLibrary.simpleMessage("تخصیص‌یافته"),

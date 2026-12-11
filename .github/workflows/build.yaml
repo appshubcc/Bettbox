@@ -43,7 +43,7 @@ jobs:
             arch: amd64
             # sign: true  # 没有 SignPath 私有令牌时保持注释，生成未签名 EXE
 
-          # 如需打开其他构建，取消对应条目的注释即可：
+          # 如需打开其他构建，取消对应条目：
           # - platform: android
           #   os: ubuntu-24.04
           #   arch: universal

@@ -32,7 +32,7 @@ jobs:
             os: ubuntu-24.04
             arch: arm64
             
-          # 当前启用：Android ARM（armeabi-v7a，32位）
+          # 当前启用：Android ARM（armeabi-v7）
           - platform: android
             os: ubuntu-24.04
             arch: arm

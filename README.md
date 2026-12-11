@@ -2,7 +2,7 @@
 
 <h1>Bettbox</h1>
 
-<p><strong>Another Better Network Toolbox</strong> — 轻量高效的跨平台 Mihomo 网络分流与 DNS 调试工具</p>
+<p><strong>Another Better Network Toolbox</strong> — 轻量高效跨平台 Mihomo 网络分流与 DNS 调试工具</p>
 
 <p>
   <a href="https://github.com/appshubcc/Bettbox/releases/latest"><img src="https://img.shields.io/github/v/release/appshubcc/Bettbox?style=flat-square&label=Release&labelColor=1f2328&color=238636" alt="Latest Release" /></a>

@@ -8,7 +8,6 @@ import 'package:bett_box/models/models.dart';
 import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/state.dart';
 import 'package:bett_box/widgets/widgets.dart';
-import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -374,6 +373,9 @@ class _WallpaperSettingsState extends ConsumerState<_WallpaperSettings> {
       }),
     );
     final size = wallpaperAreaOf(MediaQuery.sizeOf(context));
+    // Already-decoded applied wallpaper keeps the effect cards filled while
+    // the per-effect previews are still being prepared (cold cache path).
+    final fallbackFrame = ref.watch(wallpaperProvider);
     final source =
         _pictures[(
           WallpaperEffect.clear.blur,
@@ -393,6 +395,7 @@ class _WallpaperSettingsState extends ConsumerState<_WallpaperSettings> {
         items: [
           _WallpaperEffects(
             pictures: _pictures,
+            fallbackFrame: fallbackFrame,
             selected: effect,
             focus: focus,
             legible: legible,
@@ -774,53 +777,65 @@ class _WallpaperGalleryItem extends ConsumerWidget {
         (state) => (state.wallpaper.file, state.wallpaper.history),
       ),
     );
+    final fallback = ref.watch(
+      wallpaperProvider.select((state) => state?.image),
+    );
     final colorScheme = context.colorScheme;
     final aspectRatio = wallpaperAreaOf(MediaQuery.sizeOf(context)).aspectRatio;
     final size = Size(_height * aspectRatio, _height);
     final decode = _thumbSizeOf(context);
-    final files = [?file, for (final item in history) ?item.file].take(3);
+    final files = [
+      ?file,
+      for (final item in history) ?item.file,
+    ].take(3).toList();
     final borderRadius = BorderRadius.circular(6);
-    final stack = switch (directory) {
-      final directory? when files.isNotEmpty => SizedBox(
-        width: size.width + (files.length - 1) * _shift,
-        height: size.height,
-        child: Stack(
-          children: [
-            for (final (index, name) in files.indexed.toList().reversed)
-              Positioned(
-                left: index * _shift,
-                width: size.width,
-                height: size.height,
-                child: Container(
-                  clipBehavior: Clip.antiAlias,
-                  decoration: ShapeDecoration(
-                    color: colorScheme.pageColor,
-                    shape: RoundedSuperellipseBorder(
-                      borderRadius: borderRadius,
-                    ),
-                  ),
-                  foregroundDecoration: ShapeDecoration(
-                    shape: RoundedSuperellipseBorder(
-                      borderRadius: borderRadius,
-                      side: BorderSide(
-                        color: colorScheme.surfaceContainerLowest,
-                        width: 1.5,
+    // The number of files is known synchronously, so reserve the trailing
+    // area before the directory/path is resolved. Otherwise the row collapses
+    // on the first frame and pops open a moment later.
+    final stack = files.isEmpty
+        ? const SizedBox.shrink()
+        : SizedBox(
+            width: size.width + (files.length - 1) * _shift,
+            height: size.height,
+            child: Stack(
+              children: [
+                for (final (index, name) in files.indexed.toList().reversed)
+                  Positioned(
+                    left: index * _shift,
+                    width: size.width,
+                    height: size.height,
+                    child: Container(
+                      clipBehavior: Clip.antiAlias,
+                      decoration: ShapeDecoration(
+                        color: colorScheme.pageColor,
+                        shape: RoundedSuperellipseBorder(
+                          borderRadius: borderRadius,
+                        ),
                       ),
+                      foregroundDecoration: ShapeDecoration(
+                        shape: RoundedSuperellipseBorder(
+                          borderRadius: borderRadius,
+                          side: BorderSide(
+                            color: colorScheme.surfaceContainerLowest,
+                            width: 1.5,
+                          ),
+                        ),
+                      ),
+                      child: switch (directory) {
+                        final directory? => _WallpaperThumb(
+                          key: ValueKey(name),
+                          thumbs: thumbs,
+                          path: join(directory, name),
+                          size: decode,
+                          fallbackImage: name == file ? fallback : null,
+                        ),
+                        _ => const SizedBox.expand(),
+                      },
                     ),
                   ),
-                  child: _WallpaperThumb(
-                    key: ValueKey(name),
-                    thumbs: thumbs,
-                    path: join(directory, name),
-                    size: decode,
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-      _ => const SizedBox.shrink(),
-    };
+              ],
+            ),
+          );
     return ListItem(
       leading: const AppIcon(Icons.photo_library_outlined),
       title: Text(appLocalizations.wallpaperGallery),
@@ -908,6 +923,9 @@ class _WallpaperGalleryState extends ConsumerState<_WallpaperGallery> {
   Widget _buildGrid(List<String> files, String? file, String? current) {
     final selected = _selected;
     final directory = widget.directory;
+    final fallback = ref.watch(
+      wallpaperProvider.select((state) => state?.image),
+    );
     final colorScheme = context.colorScheme;
     final aspectRatio = wallpaperAreaOf(MediaQuery.sizeOf(context)).aspectRatio;
     final decode = _thumbSizeOf(context);
@@ -935,6 +953,7 @@ class _WallpaperGalleryState extends ConsumerState<_WallpaperGallery> {
                 thumbs: widget.thumbs,
                 path: join(directory, name),
                 size: decode,
+                fallbackImage: name == file ? fallback : null,
               ),
               isCurrent: name == current,
               isChecked: selected?.contains(name),
@@ -1216,12 +1235,14 @@ class _WallpaperThumb extends StatefulWidget {
   final _WallpaperThumbs thumbs;
   final String path;
   final Size size;
+  final ui.Image? fallbackImage;
 
   const _WallpaperThumb({
     super.key,
     required this.thumbs,
     required this.path,
     required this.size,
+    this.fallbackImage,
   });
 
   @override
@@ -1244,9 +1265,17 @@ class _WallpaperThumbState extends State<_WallpaperThumb> {
   @override
   Widget build(BuildContext context) {
     final thumbs = widget.thumbs;
-    if (!thumbs.contains(widget.path)) return const SizedBox.shrink();
     final image = thumbs[widget.path];
     if (image != null) return RawImage(image: image, fit: BoxFit.cover);
+    if (!thumbs.contains(widget.path)) {
+      // Keep the thumbnail card's size stable from the very first frame:
+      // a shrink-wrapped placeholder used to pop the row open once decoded.
+      final fallback = widget.fallbackImage;
+      if (fallback != null) {
+        return RawImage(image: fallback, fit: BoxFit.cover);
+      }
+      return const SizedBox.expand();
+    }
     return Center(
       child: AppIcon(
         Icons.broken_image_outlined,
@@ -1590,6 +1619,7 @@ class _WallpaperSlider extends StatelessWidget {
 
 class _WallpaperEffects extends StatefulWidget {
   final Map<(double, double), WallpaperPicture> pictures;
+  final WallpaperFrame? fallbackFrame;
   final WallpaperEffect selected;
   final Offset focus;
   final bool legible;
@@ -1597,6 +1627,7 @@ class _WallpaperEffects extends StatefulWidget {
 
   const _WallpaperEffects({
     required this.pictures,
+    required this.fallbackFrame,
     required this.selected,
     required this.focus,
     required this.legible,
@@ -1609,38 +1640,34 @@ class _WallpaperEffects extends StatefulWidget {
 
 class _WallpaperEffectsState extends State<_WallpaperEffects> {
   static const _previewArea = 10000;
+  static const _spacing = 10.0;
+  static const _padding = 16.0;
 
-  final _selectedKey = GlobalKey();
   final Map<
     WallpaperEffect,
     (WallpaperPicture, WallpaperRequest, WallpaperFrame)
   >
   _frames = {};
-  final _controller = ScrollController();
+  ScrollController? _controller;
 
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _centerSelected());
-  }
-
-  void _centerSelected() {
-    final box = _selectedKey.currentContext?.findRenderObject();
-    if (box == null || !_controller.hasClients) return;
-    final viewport = RenderAbstractViewport.maybeOf(box);
-    if (viewport == null) return;
-    final position = _controller.position;
-    position.jumpTo(
-      viewport
-          .getOffsetToReveal(box, 0.5)
-          .offset
-          .clamp(position.minScrollExtent, position.maxScrollExtent),
-    );
+  /// Compute the selected effect's centered offset before the first frame so
+  /// the list never has to jump after it has already been shown.
+  void _ensureController(double viewportWidth, double aspectRatio) {
+    if (_controller != null) return;
+    final width = math.sqrt(_previewArea * aspectRatio);
+    final count = WallpaperEffect.values.length;
+    final content = 2 * _padding + count * width + (count - 1) * _spacing;
+    final max = math.max(0.0, content - viewportWidth);
+    final index = WallpaperEffect.values.indexOf(widget.selected);
+    final offset =
+        (_padding + index * (width + _spacing) + width / 2 - viewportWidth / 2)
+            .clamp(0.0, max);
+    _controller = ScrollController(initialScrollOffset: offset);
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _controller?.dispose();
     super.dispose();
   }
 
@@ -1687,30 +1714,39 @@ class _WallpaperEffectsState extends State<_WallpaperEffects> {
     final window = MediaQuery.sizeOf(context);
     final ratio = MediaQuery.devicePixelRatioOf(context);
     final aspectRatio = wallpaperAreaOf(window).aspectRatio;
-    return SizedBox(
-      width: double.infinity,
-      child: SingleChildScrollView(
-        controller: _controller,
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          spacing: 10,
-          children: [
-            for (final effect in WallpaperEffect.values)
-              SizedBox(
-                key: effect == widget.selected ? _selectedKey : null,
-                width: math.sqrt(_previewArea * aspectRatio),
-                child: _WallpaperEffectOption(
-                  label: _labelOf(effect),
-                  aspectRatio: aspectRatio,
-                  frame: _frameOf(effect, window, ratio),
-                  isSelected: effect == widget.selected,
-                  onPressed: () => widget.onSelected(effect),
-                ),
-              ),
-          ],
-        ),
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final viewport = constraints.maxWidth.isFinite
+            ? constraints.maxWidth
+            : window.width;
+        _ensureController(viewport, aspectRatio);
+        return SizedBox(
+          width: double.infinity,
+          child: SingleChildScrollView(
+            controller: _controller,
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.all(_padding),
+            child: Row(
+              spacing: _spacing,
+              children: [
+                for (final effect in WallpaperEffect.values)
+                  SizedBox(
+                    width: math.sqrt(_previewArea * aspectRatio),
+                    child: _WallpaperEffectOption(
+                      label: _labelOf(effect),
+                      aspectRatio: aspectRatio,
+                      frame:
+                          _frameOf(effect, window, ratio) ??
+                          widget.fallbackFrame,
+                      isSelected: effect == widget.selected,
+                      onPressed: () => widget.onSelected(effect),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -1768,6 +1804,8 @@ class _WallpaperEffectOption extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
     final frame = this.frame;
+    final opacity =
+        frame?.opacity ?? WallpaperEffect.clear.opacity(colorScheme.brightness);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onPressed,
@@ -1793,15 +1831,17 @@ class _WallpaperEffectOption extends StatelessWidget {
                       : BorderSide(color: colorScheme.outlineVariant),
                 ),
               ),
-              child: frame == null
-                  ? null
-                  : Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        CustomPaint(painter: WallpaperPainter(frame)),
-                        _buildSample(colorScheme, frame.opacity),
-                      ],
-                    ),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  // The sample layout is always present, so an effect picture
+                  // that is still decoding only fills the background instead
+                  // of turning an empty card into a populated one.
+                  if (frame != null)
+                    CustomPaint(painter: WallpaperPainter(frame)),
+                  _buildSample(colorScheme, opacity),
+                ],
+              ),
             ),
           ),
           Text(

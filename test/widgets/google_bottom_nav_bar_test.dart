@@ -233,4 +233,195 @@ void main() {
 
     await tester.pumpAndSettle();
   });
+
+  testWidgets('拖拽成立后手指移出底栏仍跟手并正确切页', (tester) async {
+    final changes = <int>[];
+    await _pumpBar(tester, selectedIndex: 1, onTabChange: changes.add);
+
+    var fingerX = _slotCenterX(1);
+    final gesture = await tester.startGesture(Offset(fingerX, _barY));
+    await tester.pump(const Duration(milliseconds: 20));
+
+    fingerX += 10;
+    await gesture.moveTo(
+      Offset(fingerX, _barY),
+      timeStamp: const Duration(milliseconds: 100),
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(_pillCenterX(tester), closeTo(fingerX, 0.5), reason: '右移建立拖拽');
+
+    const outsideY = _barY - 70;
+    await gesture.moveTo(
+      Offset(fingerX, outsideY),
+      timeStamp: const Duration(milliseconds: 200),
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(
+      _pillCenterX(tester),
+      closeTo(fingerX, 0.5),
+      reason: '上移 70px 出栏后不应取消拖拽或回弹',
+    );
+
+    var stamp = 300;
+    for (var i = 1; i <= 9; i++) {
+      fingerX += 10;
+      stamp += 100;
+      await gesture.moveTo(
+        Offset(fingerX, outsideY),
+        timeStamp: Duration(milliseconds: stamp),
+      );
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(
+        _pillCenterX(tester),
+        closeTo(fingerX, 0.5),
+        reason: '栏外第 $i 步应继续跟手',
+      );
+    }
+
+    await tester.pump(const Duration(milliseconds: 200));
+    await gesture.up(timeStamp: Duration(milliseconds: stamp + 400));
+    await tester.pumpAndSettle();
+    expect(changes, [2]);
+    expect(_pillCenterX(tester), closeTo(_slotCenterX(2), 0.5));
+  });
+
+  testWidgets('拖拽成立前纯纵向滑动仍被拦截且不切页', (tester) async {
+    final changes = <int>[];
+    await _pumpBar(tester, selectedIndex: 2, onTabChange: changes.add);
+
+    final gesture = await tester.startGesture(
+      Offset(_slotCenterX(2), _barY),
+    );
+    await tester.pump(const Duration(milliseconds: 20));
+
+    await gesture.moveTo(
+      Offset(_slotCenterX(2) + 2, _barY - 60),
+      timeStamp: const Duration(milliseconds: 100),
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(_pillCenterX(tester), closeTo(_slotCenterX(2), 0.5));
+
+    await gesture.up(timeStamp: const Duration(milliseconds: 200));
+    await tester.pumpAndSettle();
+    expect(changes, isEmpty);
+    expect(_pillCenterX(tester), closeTo(_slotCenterX(2), 0.5));
+  });
+
+  testWidgets('pointerCancel 复位按下坐标后下一次拖拽不错位', (tester) async {
+    final changes = <int>[];
+    await _pumpBar(tester, selectedIndex: 0, onTabChange: changes.add);
+
+    final first = await tester.startGesture(Offset(_slotCenterX(0), _barY));
+    await tester.pump(const Duration(milliseconds: 20));
+    await first.moveTo(
+      Offset(_slotCenterX(0) + 10, _barY),
+      timeStamp: const Duration(milliseconds: 100),
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(_pillCenterX(tester), closeTo(_slotCenterX(0) + 10, 0.5));
+
+    await first.cancel(timeStamp: const Duration(milliseconds: 200));
+    await tester.pumpAndSettle();
+    expect(changes, isEmpty);
+    expect(_pillCenterX(tester), closeTo(_slotCenterX(0), 0.5));
+
+    var fingerX = _slotCenterX(1);
+    final second = await tester.startGesture(Offset(fingerX, _barY));
+    await tester.pump(const Duration(milliseconds: 20));
+    fingerX += 60;
+    await second.moveTo(
+      Offset(fingerX, _barY),
+      timeStamp: const Duration(milliseconds: 300),
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(
+      _pillCenterX(tester),
+      closeTo(fingerX, 0.5),
+      reason: '取消后的新拖拽应从新按下点计算位移',
+    );
+
+    await tester.pump(const Duration(milliseconds: 200));
+    await second.up(timeStamp: const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    expect(changes, [2]);
+    expect(_pillCenterX(tester), closeTo(_slotCenterX(2), 0.5));
+  });
+
+  testWidgets('栏外快速甩动按速度投影并 clamp 到边界', (tester) async {
+    final changes = <int>[];
+    await _pumpBar(tester, selectedIndex: 1, onTabChange: changes.add);
+
+    var fingerX = _slotCenterX(1);
+    final gesture = await tester.startGesture(Offset(fingerX, _barY));
+    await tester.pump(const Duration(milliseconds: 16));
+
+    fingerX += 10;
+    await gesture.moveTo(
+      Offset(fingerX, _barY),
+      timeStamp: const Duration(milliseconds: 16),
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+    await gesture.moveTo(
+      Offset(fingerX, _barY - 70),
+      timeStamp: const Duration(milliseconds: 32),
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+
+    for (var i = 1; i <= 3; i++) {
+      fingerX += 15;
+      await gesture.moveTo(
+        Offset(fingerX, _barY - 70),
+        timeStamp: Duration(milliseconds: 32 + i * 16),
+      );
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(_pillCenterX(tester), closeTo(fingerX, 0.8));
+
+    await gesture.up(timeStamp: const Duration(milliseconds: 96));
+    await tester.pumpAndSettle();
+    expect(changes, [3]);
+    expect(_pillCenterX(tester), closeTo(_slotCenterX(3), 0.5));
+  });
+
+  testWidgets('栏外越界拖动受 0.22 格阻尼上限约束', (tester) async {
+    final changes = <int>[];
+    await _pumpBar(tester, selectedIndex: 3, onTabChange: changes.add);
+
+    var fingerX = _slotCenterX(3);
+    final gesture = await tester.startGesture(Offset(fingerX, _barY));
+    await tester.pump(const Duration(milliseconds: 16));
+
+    fingerX += 10;
+    await gesture.moveTo(
+      Offset(fingerX, _barY),
+      timeStamp: const Duration(milliseconds: 100),
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+    await gesture.moveTo(
+      Offset(fingerX, _barY - 70),
+      timeStamp: const Duration(milliseconds: 200),
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+
+    var stamp = 200;
+    for (var i = 0; i < 5; i++) {
+      fingerX += _slotWidth;
+      stamp += 100;
+      await gesture.moveTo(
+        Offset(fingerX, _barY - 70),
+        timeStamp: Duration(milliseconds: stamp),
+      );
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+
+    final pill = _pillCenterX(tester);
+    expect(pill, greaterThan(_slotCenterX(3) + 0.15 * _slotWidth));
+    expect(pill, lessThan(_slotCenterX(3) + 0.23 * _slotWidth));
+
+    await tester.pump(const Duration(milliseconds: 200));
+    await gesture.up(timeStamp: Duration(milliseconds: stamp + 400));
+    await tester.pumpAndSettle();
+    expect(changes, isEmpty);
+    expect(_pillCenterX(tester), closeTo(_slotCenterX(3), 0.5));
+  });
 }

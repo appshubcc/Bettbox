@@ -81,7 +81,7 @@ class _GoogleBottomNavBarState extends ConsumerState<GoogleBottomNavBar>
   int? _activePointerId;
   bool _isDragging = false;
   bool _dragCancel = false;
-  Offset? _downPosition;
+  Offset? _downGlobalPosition;
   VelocityTracker? _velocityTracker;
   double _anchorSlot = 0.0;
   double _barWidth = 0;
@@ -231,9 +231,9 @@ class _GoogleBottomNavBarState extends ConsumerState<GoogleBottomNavBar>
           onPointerDown: (event) {
             if (_activePointerId != null) return;
             _activePointerId = event.pointer;
-            _downPosition = event.localPosition;
+            _downGlobalPosition = event.position;
             _velocityTracker = VelocityTracker.withKind(event.kind)
-              ..addPosition(event.timeStamp, event.localPosition);
+              ..addPosition(event.timeStamp, event.position);
             _dragCancel = false;
             _isDragging = false;
             _dragOffset.value = 0.0;
@@ -258,13 +258,19 @@ class _GoogleBottomNavBarState extends ConsumerState<GoogleBottomNavBar>
           },
           onPointerMove: (event) {
             if (_activePointerId != event.pointer || _dragCancel) return;
-            final downPos = _downPosition;
-            if (downPos == null) return;
-            _velocityTracker?.addPosition(event.timeStamp, event.localPosition);
-            final delta = event.localPosition - downPos;
-            if (delta.dy < -50 || delta.dy > 80) {
+            final downGlobalPos = _downGlobalPosition;
+            if (downGlobalPos == null) return;
+            _velocityTracker?.addPosition(
+              event.timeStamp,
+              event.position,
+            );
+            final delta = event.position - downGlobalPos;
+            if (!_isDragging &&
+                delta.dy.abs() > 48 &&
+                delta.dy.abs() > delta.dx.abs() * 1.5) {
               _dragCancel = true;
               _isDragging = false;
+              _downGlobalPosition = null;
               _velocityTracker = null;
               _pressedIndex.value = null;
               _highlightedIndex.value = widget.selectedIndex;
@@ -297,6 +303,7 @@ class _GoogleBottomNavBarState extends ConsumerState<GoogleBottomNavBar>
           onPointerUp: (event) {
             if (_activePointerId != event.pointer) return;
             _activePointerId = null;
+            _downGlobalPosition = null;
             _pressedIndex.value = null;
             _liftTo(0.0, 180);
             if (_dragCancel) {
@@ -352,6 +359,7 @@ class _GoogleBottomNavBarState extends ConsumerState<GoogleBottomNavBar>
           onPointerCancel: (event) {
             if (_activePointerId != event.pointer) return;
             _activePointerId = null;
+            _downGlobalPosition = null;
             _isDragging = false;
             _dragCancel = false;
             _velocityTracker = null;

@@ -151,12 +151,12 @@ void main() {
     };
 
     final honeycombRect = tester.getRect(find.byType(ContributorHoneycomb));
-    expect(before[_avatars[0]]!.center.dx, closeTo(honeycombRect.center.dx, 0.5));
-    // 默认高度 300、底部胶囊预留 40，蜂窝画布中心在 top + 130。
     expect(
-      before[_avatars[0]]!.center.dy,
-      closeTo(honeycombRect.top + 130, 1),
+      before[_avatars[0]]!.center.dx,
+      closeTo(honeycombRect.center.dx, 0.5),
     );
+    // 默认高度 300、底部胶囊预留 40，蜂窝画布中心在 top + 130。
+    expect(before[_avatars[0]]!.center.dy, closeTo(honeycombRect.top + 130, 1));
 
     for (var round = 0; round < 3; round++) {
       // 新对象、同内容：模拟关于页重建时的 shuffle 结果
@@ -179,7 +179,7 @@ void main() {
     }
   });
 
-  testWidgets('静止态不拦截外层 ListView 的纵向滚动', (tester) async {
+  testWidgets('卡片区域全量接管拖拽：外层 ListView 不滚动，蜂窝跟着平移', (tester) async {
     final controller = ScrollController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(
@@ -199,20 +199,30 @@ void main() {
     await tester.pumpAndSettle();
     expect(controller.offset, 0);
 
+    final before = tester.getRect(_nodeImage(_avatars[0]));
+    expect(_returnButtonOpacity(tester), 0);
+
     await tester.dragFrom(
       tester.getCenter(find.byType(ContributorHoneycomb)),
       const Offset(0, -200),
     );
     await tester.pumpAndSettle();
 
-    expect(controller.offset, greaterThan(100));
+    // 手势全量归蜂窝：页面不动，相机向上平移，回正按钮出现
+    expect(controller.offset, 0);
+    expect(
+      tester.getRect(_nodeImage(_avatars[0])).top,
+      lessThan(before.top - 60),
+    );
+    expect(_returnButtonOpacity(tester), 1);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('点击非中心头像放大 1.45 倍并出现回到中心按钮', (tester) async {
+  testWidgets('点击非中心头像：平移到视口中心并放大，出现回到中心按钮', (tester) async {
     await tester.pumpWidget(_app(_contributors()));
     await tester.pumpAndSettle();
 
+    final canvas = tester.getRect(find.byType(ContributorHoneycomb));
     final target = _nodeImage(_avatars[1]);
     final before = tester.getRect(target);
     expect(_returnButtonOpacity(tester), 0);
@@ -221,11 +231,11 @@ void main() {
     await tester.pumpAndSettle();
 
     final after = tester.getRect(target);
-    expect(after.width / before.width, closeTo(1.45, 0.02));
-    // 只放大节点、不移动相机，中心不应漂移
-    expect(after.center.dx, closeTo(before.center.dx, 0.5));
-    expect(after.center.dy, closeTo(before.center.dy, 0.5));
+    // 相机把被点的节点平移到视口中心（x 与画布中心对齐），同时放大
+    expect(after.center.dx, closeTo(canvas.center.dx, 2));
+    expect(after.width / before.width, greaterThan(1.4));
     expect(_returnButtonOpacity(tester), 1);
+    // 胶囊跟着几何焦点：居中后显示的就是被点的节点
     expect(find.text('contributor-01'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.my_location));
@@ -339,5 +349,4 @@ void main() {
     imageCache.clearLiveImages();
     await tester.pump();
   });
-
 }

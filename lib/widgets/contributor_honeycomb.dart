@@ -4,14 +4,17 @@
 // 直径自适应）移植自 BiliPai：
 // https://github.com/jay3-yy/BiliPai/blob/main/app/src/main/java/com/android/purebilibili/feature/settings/ui/AboutDevelopersHoneycomb.kt
 // BiliPai 与 Bettbox 同为 GPL-3.0。这里只保留「蜂窝」形态，去掉了列表切换与
-// 全屏卡片；交互按「内嵌在设置卡片里、不能吃掉页面滚动」的场景重写。
+// 全屏卡片；交互按「卡片区域内全量接管拖拽」的场景重写：无论是否聚焦、是否
+// 缩放，卡片内的任何拖拽都用于平移蜂窝，页面滚动必须挪到卡片外进行。
 
 import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/state.dart';
+import 'package:bett_box/widgets/wallpaper.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 贡献者信息（头像资源路径 + 昵称 + 可选主页）。
@@ -28,9 +31,14 @@ class Contributor {
 
 /// 蜂窝贡献者墙。
 ///
-/// 静止态整个蜂窝完整可见，且不参与手势竞技场（关于页可以正常上下滚动）；
-/// 点击头像进入聚焦态：只把该节点放大到 1.45x（不移动整簇，避免被卡片裁切），
-/// 可拖拽平移、双指捏合缩放，右上角按钮回到静止态。
+/// 卡片区域全量接管拖拽：卡片内任何拖拽（鼠标只认左键，滚轮不拦）都用来
+/// 平移蜂窝，外层列表不再抢走纵向手势（页面滚动需在卡片外进行）。
+/// 点击头像 → 该节点放大到 1.45x 并平移到视口中心（不改 zoom）；一旦开始拖拽
+/// 就撤销放大；双指捏合缩放 0.72x~1.65x；相机离开静止态或仍有聚焦节点时，
+/// 右上角出现回正按钮。
+///
+/// 跟随关系：底部胶囊与描边跟「几何焦点」——离视口中心最近的节点，拖拽、
+/// 缩放、惯性中每帧重算；1.45x 放大只跟「点击目标」[_focused]，拖拽即清空。
 class ContributorHoneycomb extends StatefulWidget {
   final List<Contributor> contributors;
   final double? height;
@@ -60,8 +68,8 @@ const double _edgeMinAlpha = 0.80;
 const double _minZoom = 0.72;
 const double _maxZoom = 1.65;
 
-/// 聚焦时节点相对自身静止尺寸的目标倍率（1.45x）。
-/// 只放大这一个节点、不动相机，整簇才不会被卡片边界裁切。
+/// 点击目标在自身当前倍率上的额外放大（1.45x）。
+/// 胶囊/高亮不看它，只有「点了但还没拖走」的那个节点吃这个倍率。
 const double _heroScale = 1.45;
 
 // —— 尺寸策略 ——
@@ -85,6 +93,32 @@ const Duration _flingDuration = Duration(milliseconds: 420);
 const Duration _pillDuration = Duration(milliseconds: 200);
 const Duration _returnButtonDuration = Duration(milliseconds: 220);
 const double _haloAlpha = 0.08;
+
+/// 每个轴上至少保留的可见跨度比例（sqrt(0.30) ≈ 0.5477）。
+/// 两轴同时压到下限时，簇外接框仍有 30% 的面积落在卡片内。
+const double _minVisibleSpanRatio = 0.5477;
+
+/// 拖拽上限的下限值：再小的蜂窝也留这么多可拖距离，避免「拖不动等于没改」。
+const double _minPanLimit = 24;
+
+/// 位移超过该值时鼠标光标从 grab 切成 grabbing（点击不触发）。
+const double _dragCursorSlop = 6;
+
+/// 点击防抖：拖拽结束后这段时间内的点击一律丢弃，避免甩动松手后
+/// 手指擦过屏幕误触发聚焦。
+const Duration _clickGuard = Duration(milliseconds: 80);
+
+/// 「已居中」判定：到视口中心的距离不超过 pitch 的这个比例。
+const double _centeredRatio = 0.34;
+
+/// 缩小态（zoom < 1）的 overview 混合：中心不再过度放大、暗角不再过重。
+const double _overviewCenterScale = 0.92;
+const double _overviewScaleWeight = 0.65;
+const double _overviewAlphaWeight = 0.85;
+
+/// 点击居中时若缩得太小，顺手补一点缩放（BiliPai: zoom < 0.96 → 1.04）。
+const double _clickZoomFloor = 0.96;
+const double _clickZoomTarget = 1.04;
 
 /// 六边形环的 6 个方向，从 (0, -ring) 出发绕一圈。
 const List<(int, int)> _ringDirections = [
@@ -246,8 +280,8 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
   final ValueNotifier<_Camera> _camera = ValueNotifier(_Camera.rest);
   late final AnimationController _motion = AnimationController(vsync: this);
 
-  /// 聚焦节点的放大进度（0~1），由 [_heroMotion] 驱动；
-  /// 只放大这一个节点、不动相机，避免整簇被卡片边界裁切。
+  /// 点击目标的放大进度（0~1），由 [_heroMotion] 驱动；
+  /// 只作用在这一个节点上，拖拽开始即归零。
   final ValueNotifier<double> _heroBoost = ValueNotifier(0);
   late final AnimationController _heroMotion = AnimationController(
     vsync: this,
@@ -270,7 +304,15 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
   _Camera _motionTo = _Camera.rest;
   Curve _motionCurve = Curves.easeOutCubic;
 
+  /// 点击目标：只负责 1.45x 放大和「把它移到视口中心」，
+  /// 不参与胶囊/高亮的归属（那两者跟几何焦点）；拖拽开始即清空。
   _HexNode? _focused;
+
+  /// 上一帧的几何焦点，用于拖拽中切换时给一次触觉反馈。
+  _HexNode? _nearest;
+
+  /// 上一次拖拽结束的时刻，点击防抖用。
+  DateTime _lastDragEndedAt = DateTime.fromMillisecondsSinceEpoch(0);
   _HexNode? _hovered;
   bool _reduceMotion = false;
 
@@ -282,7 +324,12 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
   int? _tapPointer;
   Offset? _tapOrigin;
   Offset _gestureFocal = Offset.zero;
+  Offset _gestureStartFocal = Offset.zero;
   double _gestureStartZoom = 1;
+
+  /// 本次手势的最大位移，用来区分「点击」和「拖拽」：点击不触发惯性。
+  double _gestureTravel = 0;
+  bool _dragging = false;
 
   @override
   void initState() {
@@ -369,15 +416,35 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
     _camera.value = _Camera.lerp(_motionFrom, _motionTo, t);
   }
 
+  /// 缩小态（zoom < 1）的 overview 混合量：zoom = 1 时为 0。
+  double _overviewBlend(double zoom) =>
+      clampDouble((1 - zoom) / (1 - _minZoom), 0, 1);
+
+  /// 焦距权重：距离视口中心越近越大，1 表示正中心。
+  double _focusWeight(double norm) => 1 / (1 + norm * norm * _curveFalloff);
+
+  /// pull 收拢系数；缩到 overview 时收拢减弱。
+  double _pullStrength(double zoom) =>
+      _pullInStrength * (1 - _overviewBlend(zoom));
+
   _NodeFrame _resolveFrame(_HexNode node, _Camera camera, double pitch) {
     final raw = node.unit * pitch * camera.zoom + camera.pan;
     final norm = pitch <= 0 ? 0.0 : raw.distance / pitch;
-    final focus = 1 / (1 + norm * norm * _curveFalloff);
+    final focus = _focusWeight(norm);
+    final overviewBlend = _overviewBlend(camera.zoom);
+    // 缩小态把中心节点的倍率往 0.92 拉，避免 overview 下中心头像胖得离谱
+    final positionScale =
+        _edgeFloorScale + (_centerBoostScale - _edgeFloorScale) * focus;
     final scale =
-        (_edgeFloorScale + (_centerBoostScale - _edgeFloorScale) * focus) *
-        camera.zoom;
-    final pull = 1 - _pullInStrength * (1 - focus);
-    final alpha = norm <= _edgeFadeStart
+        (lerpDouble(
+                  positionScale,
+                  _overviewCenterScale,
+                  overviewBlend * _overviewScaleWeight,
+                ) ??
+                positionScale) *
+            camera.zoom;
+    final pull = 1 - _pullStrength(camera.zoom) * (1 - focus);
+    final baseAlpha = norm <= _edgeFadeStart
         ? 1.0
         : lerpDouble(
                 1,
@@ -389,6 +456,10 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
                 ),
               ) ??
               _edgeMinAlpha;
+    // overview 下暗角也回一点，别把边缘节点压得太暗
+    final alpha =
+        lerpDouble(baseAlpha, 1, overviewBlend * _overviewAlphaWeight) ??
+        baseAlpha;
     return _NodeFrame(offset: raw * pull, scale: scale, alpha: alpha);
   }
 
@@ -429,16 +500,56 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
     return _heightDefault;
   }
 
-  /// 拖拽边界：簇整体可以拖出一点，但不会被拖到完全看不见。
+  /// 拖拽边界：簇可以拖出卡片，但外接框至少还有 30% 面积留在卡片内，
+  /// 不会被拖成一张只有背景的空白卡片。
+  ///
+  /// 单轴推导：外接框半跨 s、卡片该轴长度 v、簇中心 c、平移 p（正方向），
+  /// 露出长度 = v - (c + p - s)，要求 ≥ 2s·f，解得 p ≤ (v - c) - s(2f - 1)；
+  /// 反方向同理 p ≤ c - s(2f - 1)。取两个方向里更紧的那个，左右/上下对称。
+  /// 半跨按最大缩放估算（缩放越大，同样的平移露出得越少），因此任意缩放下
+  /// 30% 的可见面积都成立。
+  ///
+  /// 上限还要容纳 [reach]：把边缘节点平移到视口中心所需的距离。否则点击边缘
+  /// 节点时相机到不了位，「点谁就居中谁」不成立（居中时该节点就在视口中心，
+  /// 不存在拖成空白的问题）。
   Offset _resolvePanLimit(
     ({double x, double y}) half,
     double diameter,
     Size size,
+    Offset center,
+    ({double x, double y}) reach,
   ) {
+    final spanX = half.x * diameter * _maxZoom;
+    final spanY = half.y * diameter * _maxZoom;
+    // 2f - 1 ≈ 0.0954：外接框被裁掉的部分占比上限
+    const slack = 2 * _minVisibleSpanRatio - 1;
     return Offset(
-      half.x * diameter + size.width * 0.2,
-      half.y * diameter + size.height * 0.2,
+      math.max(
+        _minPanLimit,
+        math.max(
+          reach.x,
+          math.min(size.width - center.dx, center.dx) - spanX * slack,
+        ),
+      ),
+      math.max(
+        _minPanLimit,
+        math.max(
+          reach.y,
+          math.min(size.height - center.dy, center.dy) - spanY * slack,
+        ),
+      ),
     );
+  }
+
+  /// 把任意节点平移到视口中心所需的最大位移（zoom = 1 时），单位像素。
+  ({double x, double y}) _centeringReach(double pitch) {
+    var x = 0.0;
+    var y = 0.0;
+    for (final node in _nodes) {
+      x = math.max(x, node.unit.dx.abs() * pitch);
+      y = math.max(y, node.unit.dy.abs() * pitch);
+    }
+    return (x: x, y: y);
   }
 
   /// 聚焦放大不能顶出卡片：按节点中心到四条边的最小距离反推最大倍率。
@@ -454,6 +565,11 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
   // —— 手势 ——
 
   void _handlePointerDown(PointerDownEvent event) {
+    // 鼠标只认左键：右键/中键既不拖拽也不触发点击
+    if (event.kind == PointerDeviceKind.mouse &&
+        event.buttons != kPrimaryButton) {
+      return;
+    }
     _downPointers.add(event.pointer);
     if (_downPointers.length > 1) {
       // 多指落下时取消待判定的点击，交给缩放手势
@@ -478,6 +594,7 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
 
   void _handlePointerCancel(PointerCancelEvent event) {
     _downPointers.remove(event.pointer);
+    _setDragging(false);
     if (_tapPointer != event.pointer) return;
     _tapPointer = null;
     _tapOrigin = null;
@@ -503,20 +620,29 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
   }
 
   void _handleTap(Offset position) {
+    // 甩动松手后的擦屏不算点击（BiliPai 的 80ms 防抖）
+    if (_dragging) return;
+    if (DateTime.now().difference(_lastDragEndedAt) < _clickGuard) return;
     final hit = _hitTest(position);
     if (hit == null) {
       // 空白处点击：聚焦态下退出聚焦
       if (_focused != null) _resetToRest();
       return;
     }
-    _activateNode(hit.node);
+    _activateNode(hit);
   }
 
-  /// 点头像：未聚焦时只做放大聚焦；已经聚焦（且 link 不为空）才打开主页。
-  void _activateNode(_HexNode node) {
-    final link = node.contributor.link;
-    if (link != null && identical(node, _focused)) {
-      globalState.openUrl(link);
+  /// 点头像：已经居中（几何判定）才开链接；否则放大并把它送到视口中心。
+  void _activateNode(_NodeEntry entry) {
+    final node = entry.node;
+    final pitch = _metrics?.pitch ?? 0;
+    final alreadyCentered =
+        identical(node, _nearest) &&
+        entry.frame.offset.distance <= pitch * _centeredRatio;
+    if (alreadyCentered) {
+      final link = node.contributor.link;
+      // 已居中的节点再点才打开主页；没有主页就保持原样，不再重放动画
+      if (link != null) globalState.openUrl(link);
       return;
     }
     _focusNode(node);
@@ -525,12 +651,28 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
   void _handleScaleStart(ScaleStartDetails details) {
     _motion.stop();
     _gestureFocal = details.localFocalPoint;
+    _gestureStartFocal = details.localFocalPoint;
     _gestureStartZoom = _camera.value.zoom;
+    _gestureTravel = 0;
+    _setDragging(false);
   }
 
   void _handleScaleUpdate(ScaleUpdateDetails details) {
     final metrics = _metrics;
     if (metrics == null) return;
+    _gestureTravel = math.max(
+      _gestureTravel,
+      (details.localFocalPoint - _gestureStartFocal).distance,
+    );
+    // 只有真正拖起来才切 grabbing 光标，点击（位移很小）保持 grab
+    if (!_dragging &&
+        (details.pointerCount > 1 ||
+            (details.localFocalPoint - _gestureStartFocal).distance >
+                _dragCursorSlop)) {
+      _setDragging(true);
+      // 真的拖起来了：撤销点击放大，胶囊完全交还给几何焦点
+      _clearPicked();
+    }
     final current = _camera.value;
     final focalDelta = details.localFocalPoint - _gestureFocal;
     var zoom = current.zoom;
@@ -548,25 +690,29 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
   }
 
   void _handleScaleEnd(ScaleEndDetails details) {
+    _setDragging(false);
     final metrics = _metrics;
     if (metrics == null) return;
     final current = _camera.value;
     var target = current.pan;
     final velocity = details.velocity.pixelsPerSecond;
-    if (velocity.distance > _flingMinVelocity) {
+    // 位移没超过点击阈值的松手不做惯性：否则快速点击的抖动会把
+    // [_focusNode] 刚发起的居中动画顶掉
+    if (velocity.distance > _flingMinVelocity && _gestureTravel > _tapSlop) {
       target += velocity * _flingFactor;
     }
     _animateTo(
-      _Camera(
-        pan: Offset(
-          clampDouble(target.dx, -metrics.panLimit.dx, metrics.panLimit.dx),
-          clampDouble(target.dy, -metrics.panLimit.dy, metrics.panLimit.dy),
-        ),
-        zoom: current.zoom,
-      ),
+      _Camera(pan: _clampToLimit(target, metrics), zoom: current.zoom),
       duration: _flingDuration,
       curve: Curves.decelerate,
     );
+  }
+
+  /// 光标状态：真正拖起来时切 grabbing，点击不闪；结束时刻用于点击防抖。
+  void _setDragging(bool value) {
+    if (_dragging == value) return;
+    if (!value) _lastDragEndedAt = DateTime.now();
+    setState(() => _dragging = value);
   }
 
   /// 越界时按阻尼外扩，松手再弹回，避免拖拽生硬卡住。
@@ -574,6 +720,14 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
     return Offset(
       _clampAxis(pan.dx, metrics.panLimit.dx),
       _clampAxis(pan.dy, metrics.panLimit.dy),
+    );
+  }
+
+  /// 动画落点用：硬夹进拖拽上限，不带阻尼。
+  Offset _clampToLimit(Offset pan, _Metrics metrics) {
+    return Offset(
+      clampDouble(pan.dx, -metrics.panLimit.dx, metrics.panLimit.dx),
+      clampDouble(pan.dy, -metrics.panLimit.dy, metrics.panLimit.dy),
     );
   }
 
@@ -585,20 +739,45 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
 
   // —— 状态切换 ——
 
+  /// 点节点：放大到 1.45x，并把该节点平移到视口中心（不改 zoom）。
+  /// 居中后几何焦点正好落在它身上，底部胶囊自然显示它的名字。
   void _focusNode(_HexNode node) {
-    if (identical(_focused, node)) {
+    if (!identical(_focused, node)) {
+      setState(() => _focused = node);
+      _heroMotion.stop();
+      if (_reduceMotion) {
+        _heroBoost.value = 1;
+      } else {
+        _heroMotion.forward(from: 0);
+      }
+    } else if (_heroMotion.value < 1) {
       // 重复聚焦同一节点：把放大动画走完即可
-      if (_heroMotion.value < 1) _heroMotion.forward();
-      return;
+      _heroMotion.forward();
     }
-    // 只放大被点的节点，不动相机：整簇始终留在卡片内，不会被边缘裁掉半截
-    setState(() => _focused = node);
+    final metrics = _metrics;
+    if (metrics == null) return;
+    final zoom = _camera.value.zoom;
+    // 缩得太小的话顺手补一点，避免点完还是「一片小点」
+    final targetZoom = zoom < _clickZoomFloor ? _clickZoomTarget : zoom;
+    // 节点偏移 = unit * pitch * zoom + pan，pan 取反即可把它移到视口中心；
+    // 偏移归零时 pull 收拢系数乘的是零向量，所以这个解是精确的
+    final target = Offset(
+      -node.unit.dx * metrics.pitch * targetZoom,
+      -node.unit.dy * metrics.pitch * targetZoom,
+    );
+    _animateTo(
+      _Camera(pan: _clampPan(target, metrics), zoom: targetZoom),
+      duration: _focusDuration,
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  /// 拖拽开始：清掉点击放大（boost），胶囊/描边交还给几何焦点。
+  void _clearPicked() {
+    if (_focused == null) return;
+    setState(() => _focused = null);
     _heroMotion.stop();
-    if (_reduceMotion) {
-      _heroBoost.value = 1;
-      return;
-    }
-    _heroMotion.forward(from: 0);
+    _heroBoost.value = 0;
   }
 
   void _resetToRest() {
@@ -649,11 +828,19 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
         final half = _restingHalfExtents();
         final diameter = _resolveDiameter(width, contentHeight, half);
         final pitch = diameter * _pitchRatio;
+        // 视口中心 = 蜂窝内容区中心（底部胶囊预留之上），几何焦点与点击居中都用它
+        final center = Offset(width / 2, contentHeight / 2);
         final metrics = _Metrics(
-          center: Offset(width / 2, contentHeight / 2),
+          center: center,
           diameter: diameter,
           pitch: pitch,
-          panLimit: _resolvePanLimit(half, diameter, Size(width, height)),
+          panLimit: _resolvePanLimit(
+            half,
+            diameter,
+            Size(width, height),
+            center,
+            _centeringReach(pitch),
+          ),
           size: Size(width, height),
         );
         // 手势回调读取的派生数据，构建期写入、不触发重建
@@ -702,14 +889,21 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
           radius: radius,
         ),
       );
+      // 几何焦点：节点中心到视口中心（metrics.center）的距离最小者
       if (frame.offset.distance < nearestDistance) {
         nearestDistance = frame.offset.distance;
         nearest = node;
       }
     }
     _entries = entries;
-    // 胶囊与高亮跟着「聚焦节点」走，未聚焦时显示正中心的那个
-    final display = focused ?? nearest;
+    // 胶囊与高亮只跟「几何焦点」：离视口中心最近的节点（拖拽/缩放每帧重算），
+    // 1.45x 放大则只跟点击目标
+    final display = nearest;
+    // 拖拽中几何焦点换人时给一次轻反馈（程序性居中动画不触发）
+    if (_dragging && _nearest != null && !identical(nearest, _nearest)) {
+      HapticFeedback.selectionClick();
+    }
+    _nearest = nearest;
     // 小节点先画、大节点后画；聚焦节点始终压在最上层
     final paintOrder = entries.toList()
       ..sort((a, b) {
@@ -732,7 +926,7 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
               context,
               entry,
               diameter: metrics.diameter,
-              // 高亮当前聚焦/居中的节点，与底部胶囊显示的名字保持一致
+              // 高亮当前几何焦点，与底部胶囊显示的名字保持一致
               highlighted: identical(entry.node, display),
             ),
           ),
@@ -749,13 +943,11 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
               onPointerDown: _handlePointerDown,
               onPointerUp: _handlePointerUp,
               onPointerCancel: _handlePointerCancel,
-              // 静止态不挂缩放手势：不参与竞技场，关于页照常上下滚动
-              child: focused == null
-                  ? const SizedBox.expand()
-                  : RawGestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      gestures: _gestures,
-                    ),
+              // 全量接管拖拽：卡片内任何拖拽都用来平移蜂窝，外层列表不再滚动
+              child: RawGestureDetector(
+                behavior: HitTestBehavior.opaque,
+                gestures: _gestures,
+              ),
             ),
           ),
         ),
@@ -772,9 +964,10 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
   }
 
   MouseCursor _resolveCursor() {
-    if (_focused != null) return SystemMouseCursors.grab;
+    // 卡片内始终可拖拽，默认就是 grab；拖动中切 grabbing
+    if (_dragging) return SystemMouseCursors.grabbing;
     if (_hovered != null) return SystemMouseCursors.click;
-    return SystemMouseCursors.basic;
+    return SystemMouseCursors.grab;
   }
 
   Widget _buildHalo(BuildContext context) {
@@ -806,6 +999,12 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
     final cacheWidth = (diameter * _centerBoostScale * dpr).ceil();
     final iconSize = math.max(12.0, entry.radius * 0.9);
     final contributor = entry.node.contributor;
+    // 有壁纸时描边用壁纸约定的亮/暗自适应色，否则维持 Bettbox 的 outlineVariant
+    final borderColor = highlighted
+        ? colorScheme.primary
+        : WallpaperScope.translucencyOf(context) == null
+        ? colorScheme.outlineVariant.withValues(alpha: 0.6)
+        : WallpaperScope.borderSideOf(colorScheme).color;
     return Opacity(
       opacity: entry.frame.alpha,
       child: Semantics(
@@ -813,16 +1012,15 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
             ? contributor.name
             : '${contributor.name}，点击查看 GitHub 主页',
         button: true,
-        onTap: () => _activateNode(entry.node),
+        onTap: () => _activateNode(entry),
         child: DecoratedBox(
           position: DecorationPosition.foreground,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             border: Border.all(
-              color: highlighted
-                  ? colorScheme.primary
-                  : colorScheme.outlineVariant.withValues(alpha: 0.6),
-              width: highlighted ? 2 : 0.5,
+              color: borderColor,
+              // 中心节点保持 2dp primary；其余 0.8dp，比原来的 0.5 更立得住
+              width: highlighted ? 2 : 0.8,
             ),
           ),
           child: ClipOval(
@@ -938,7 +1136,8 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
 
   Widget _buildReturnButton(BuildContext context) {
     final colorScheme = context.colorScheme;
-    final visible = _focused != null;
+    // 相机离开静止态（拖过/缩放过）或有聚焦节点时都可一键回正
+    final visible = _focused != null || !_camera.value.equals(_Camera.rest);
     return IgnorePointer(
       ignoring: !visible,
       child: AnimatedOpacity(
@@ -976,12 +1175,23 @@ class _ContributorHoneycombState extends State<ContributorHoneycomb>
   }
 }
 
-/// 聚焦态专用：指针按下即赢得手势竞技场。
+/// 指针按下即赢得手势竞技场（静止态与聚焦态都挂）。
 ///
 /// 默认的 ScaleGestureRecognizer 要等移动超过 kPanSlop 才接受，
 /// 会被外层 ListView 的纵向拖拽（kTouchSlop 更小）抢先，导致卡片内
-/// 纵向拖拽变成滚动页面。静止态不会挂载这个识别器，页面滚动不受影响。
+/// 纵向拖拽变成滚动页面。这里始终挂着它，卡片区域全量接管拖拽。
+///
+/// 只接管「拖动」：滚轮/触控板双指滚动不拦（照常滚页面），鼠标只有左键
+/// 才认，右键/中键既不拖拽也不触发点击。
 class _HoneycombScaleGestureRecognizer extends ScaleGestureRecognizer {
+  _HoneycombScaleGestureRecognizer()
+    : super(allowedButtonsFilter: _acceptPrimaryButton);
+
+  static bool _acceptPrimaryButton(int buttons) => buttons == kPrimaryButton;
+
+  @override
+  bool isPointerPanZoomAllowed(PointerPanZoomStartEvent event) => false;
+
   @override
   void addAllowedPointer(PointerDownEvent event) {
     super.addAllowedPointer(event);

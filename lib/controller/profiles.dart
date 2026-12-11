@@ -362,6 +362,7 @@ extension AppControllerProfiles on AppController {
 
   Future<void> clearEffect(String profileId) async {
     final profilePath = await appPath.getProfilePath(profileId);
+    await clashCore.clearDelayScope(profilePath).catchError((_) {});
     final providersDirPath = await appPath.getProvidersDirPath(profileId);
     final relayPath = await appPath.relayPath;
     await Isolate.run(() async {

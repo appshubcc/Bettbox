@@ -23,6 +23,7 @@ class ProxiesSetting extends StatelessWidget {
       ProxiesSortType.none => Icons.sort,
       ProxiesSortType.delay => Icons.network_ping,
       ProxiesSortType.name => Icons.sort_by_alpha,
+      ProxiesSortType.stability => Icons.timeline,
     };
   }
 
@@ -31,6 +32,7 @@ class ProxiesSetting extends StatelessWidget {
       ProxiesSortType.none => appLocalizations.defaultText,
       ProxiesSortType.delay => appLocalizations.delay,
       ProxiesSortType.name => appLocalizations.name,
+      ProxiesSortType.stability => appLocalizations.stability,
     };
   }
 
@@ -100,28 +102,31 @@ class ProxiesSetting extends StatelessWidget {
           scrollDirection: Axis.horizontal,
           child: Consumer(
             builder: (_, ref, _) {
-              final sortType = ref.watch(
-                proxiesStyleSettingProvider.select((state) => state.sortType),
+              final (sortType, delayStability) = ref.watch(
+                proxiesStyleSettingProvider.select(
+                  (state) => (state.sortType, state.delayStability),
+                ),
               );
               return Wrap(
                 spacing: 16,
                 children: [
                   for (final item in ProxiesSortType.values)
-                    SettingInfoCard(
-                      Info(
-                        label: _getStringProxiesSortType(item),
-                        iconData: _getIconWithProxiesSortType(item),
+                    if (item != ProxiesSortType.stability || delayStability)
+                      SettingInfoCard(
+                        Info(
+                          label: _getStringProxiesSortType(item),
+                          iconData: _getIconWithProxiesSortType(item),
+                        ),
+                        isSelected: sortType == item,
+                        onPressed: () {
+                          ref
+                              .read(proxiesStyleSettingProvider.notifier)
+                              .updateState((state) {
+                                return state.copyWith(sortType: item);
+                              });
+                          ref.read(sortNumProvider.notifier).add();
+                        },
                       ),
-                      isSelected: sortType == item,
-                      onPressed: () {
-                        ref
-                            .read(proxiesStyleSettingProvider.notifier)
-                            .updateState((state) {
-                              return state.copyWith(sortType: item);
-                            });
-                        ref.read(sortNumProvider.notifier).add();
-                      },
-                    ),
                 ],
               );
             },

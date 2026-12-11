@@ -174,7 +174,17 @@ class Tray {
       }
       menuItems.add(MenuItem.separator());
       if (trayState.trayEnhancement) {
-        for (final group in trayState.groups) {
+        final sortType = globalState.config.proxiesStyle.sortType;
+        final sortedProxies = await Future.wait([
+          for (final group in trayState.groups)
+            globalState.appController.getSortProxies(
+              proxies: group.all,
+              sortType: sortType,
+              groupName: group.name,
+              testUrl: group.testUrl,
+            ),
+        ]);
+        for (final (index, group) in trayState.groups.indexed) {
           List<MenuItem> subMenuItems = [];
 
           final isTestingThisGroup = delayTestCoordinator.isTestingGroup(
@@ -194,12 +204,7 @@ class Tray {
 
           subMenuItems.add(MenuItem.separator());
 
-          final proxies = globalState.appController.getSortProxies(
-            proxies: group.all,
-            sortType: globalState.config.proxiesStyle.sortType,
-            testUrl: group.testUrl,
-          );
-          for (final proxy in proxies) {
+          for (final proxy in sortedProxies[index]) {
             final delay = globalState.appController.getTrayProxyDelay(
               proxyName: proxy.name,
               testUrl: group.testUrl,

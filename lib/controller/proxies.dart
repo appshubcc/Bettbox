@@ -244,11 +244,22 @@ extension AppControllerProxies on AppController {
     return _ref.read(getDelayProvider(proxyName: proxyName, testUrl: testUrl));
   }
 
-  List<Proxy> getSortProxies({
+  Future<List<Proxy>> getSortProxies({
     required List<Proxy> proxies,
     required ProxiesSortType sortType,
+    required String groupName,
     String? testUrl,
-  }) {
+  }) async {
+    if (sortType == ProxiesSortType.stability) {
+      try {
+        final ranking = await clashCore
+            .getDelayRanking(_ref.read(delayRankTargetsProvider(groupName)))
+            .timeout(const Duration(seconds: 2));
+        return sortProxiesByRanking(proxies, ranking);
+      } catch (_) {
+        return proxies;
+      }
+    }
     if (sortType != ProxiesSortType.delay) {
       return sortProxies(proxies, sortType);
     }

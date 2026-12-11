@@ -71,6 +71,9 @@ class _ClashContainerState extends ConsumerState<ClashManager>
     ref.listenManual(coreStateProvider, (prev, next) async {
       if (prev != next) {
         await clashCore.setState(next);
+        if (prev?.delayHistory == true && !next.delayHistory) {
+          await clashCore.clearDelayHistory();
+        }
       }
     });
     ref.listenManual(updateParamsProvider, (prev, next) {
@@ -123,6 +126,7 @@ class _ClashContainerState extends ConsumerState<ClashManager>
     if (!mounted || delayTestCoordinator.isTesting) return;
     final proxiesStyle = ref.read(proxiesStyleSettingProvider);
     if (proxiesStyle.sortType != ProxiesSortType.delay &&
+        proxiesStyle.sortType != ProxiesSortType.stability &&
         !proxiesStyle.hideTimeoutProxies) {
       return;
     }

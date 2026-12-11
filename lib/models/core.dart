@@ -88,6 +88,7 @@ abstract class CoreState with _$CoreState {
     @JsonKey(name: 'current-profile-name') required String currentProfileName,
     @JsonKey(name: 'bypass-domain') @Default([]) List<String> bypassDomain,
     @JsonKey(name: 'traffic-stats') required TrafficStatsOptions trafficStats,
+    @JsonKey(name: 'delay-history') @Default(false) bool delayHistory,
   }) = _CoreState;
 
   factory CoreState.fromJson(Map<String, Object?> json) =>

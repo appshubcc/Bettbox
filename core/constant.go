@@ -207,6 +207,11 @@ const (
 	startToolProxyMethod                 Method = "startToolProxy"
 	stopToolProxyMethod                  Method = "stopToolProxy"
 	ageCryptMethod                       Method = "ageCrypt"
+	getDelayHistoryMethod                Method = "getDelayHistory"
+	getDelayRankingMethod                Method = "getDelayRanking"
+	getDelayHistoryUsageMethod           Method = "getDelayHistoryUsage"
+	clearDelayHistoryMethod              Method = "clearDelayHistory"
+	clearDelayScopeMethod                Method = "clearDelayScope"
 )
 
 type Method string

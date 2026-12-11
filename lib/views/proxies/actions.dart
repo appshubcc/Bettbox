@@ -9,6 +9,7 @@ import 'package:bett_box/pages/media_unlock.dart';
 import 'package:bett_box/pages/speed_test.dart';
 import 'package:bett_box/state.dart';
 import 'package:bett_box/views/profiles/nodes.dart';
+import 'package:bett_box/views/proxies/delay_stability.dart';
 import 'package:bett_box/widgets/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -44,11 +45,17 @@ Future<void> showProxyActions(
   final anchor = position == null ? _anchorOf(context) : null;
   if (position == null && anchor == null) return;
   if (proxyGroup != null) {
+    final items = await _groupProxyItems(
+      context,
+      proxyGroup,
+      proxyGroupSelected,
+    );
+    if (!context.mounted) return;
     await showContextMenu(
       context,
       position: position,
       anchor: anchor,
-      items: _groupProxyItems(context, proxyGroup, proxyGroupSelected),
+      items: items,
       header: _ProxyMenuHeader(
         proxyGroup.name,
         type: proxyGroup.type.name,
@@ -91,6 +98,20 @@ Future<void> showProxyActions(
       label: appLocalizations.ipRiskCheck,
       onPressed: coreRunning ? () => _checkIpRisk(context, proxy.name) : null,
     ),
+    if (!delayAddresslessTypes.contains(proxy.type))
+      PopupMenuItemData(
+        icon: Icons.timeline,
+        label: appLocalizations.delayStability,
+        onPressed: () {
+          if (!context.mounted) return;
+          showDelayStability(
+            context,
+            proxy: proxy,
+            groupName: groupName,
+            testUrl: testUrl,
+          );
+        },
+      ),
     if (groupType.isComputedSelected)
       PopupMenuItemData(
         icon: locked ? Icons.lock_open_rounded : Icons.lock_outline_rounded,
@@ -114,19 +135,20 @@ Future<void> showProxyActions(
   );
 }
 
-List<PopupMenuItemData> _groupProxyItems(
+Future<List<PopupMenuItemData>> _groupProxyItems(
   BuildContext context,
   Group group,
   String selectedName,
-) {
+) async {
   final textTheme = context.textTheme;
   final appController = globalState.appController;
   final current = group.getCurrentSelectedName(selectedName);
   final selectable =
       group.type == GroupType.Selector || group.type.isComputedSelected;
-  final proxies = appController.getSortProxies(
+  final proxies = await appController.getSortProxies(
     proxies: group.all,
     sortType: globalState.config.proxiesStyle.sortType,
+    groupName: group.name,
     testUrl: group.testUrl,
   );
   final delayStyle = textTheme.labelSmall?.copyWith(

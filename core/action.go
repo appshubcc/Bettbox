@@ -76,6 +76,24 @@ func (result ActionResult) error(data interface{}) {
 	result.send()
 }
 
+var stateActions = make(chan func(), 64)
+
+func init() {
+	go func() {
+		for run := range stateActions {
+			run()
+		}
+	}()
+}
+
+func dispatchAction(action *Action, result ActionResult) {
+	if action.Method == setStateMethod {
+		stateActions <- func() { handleAction(action, result) }
+		return
+	}
+	go handleAction(action, result)
+}
+
 func handleAction(action *Action, result ActionResult) {
 	defer func() {
 		if r := recover(); r != nil {
@@ -285,6 +303,23 @@ func handleAction(action *Action, result ActionResult) {
 		return
 	case ageCryptMethod:
 		result.success(toolbox.HandleAgeCrypt(action.Data.(string)))
+		return
+	case getDelayHistoryMethod:
+		result.success(handleGetDelayHistory(action.Data.(string)))
+		return
+	case getDelayRankingMethod:
+		result.success(handleGetDelayRanking(action.Data.(string)))
+		return
+	case getDelayHistoryUsageMethod:
+		result.success(handleGetDelayHistoryUsage())
+		return
+	case clearDelayHistoryMethod:
+		clearDelayStore()
+		result.success("true")
+		return
+	case clearDelayScopeMethod:
+		clearDelayScope(action.Data.(string))
+		result.success("true")
 		return
 	case getConnectionsMethod:
 		result.success(handleGetConnections())

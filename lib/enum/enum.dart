@@ -105,7 +105,9 @@ enum NavigationItemMode { mobile, desktop, more }
 
 enum Network { tcp, udp }
 
-enum ProxiesSortType { none, delay, name }
+enum ProxiesSortType { none, delay, stability, name }
+
+enum DelayChartMode { bars, scatter }
 
 enum TunStack { gvisor, system, mixed, mips }
 
@@ -320,6 +322,11 @@ enum ActionMethod {
   testNode,
   getOverlayStatus,
   pruneOverlay,
+  getDelayHistory,
+  getDelayRanking,
+  getDelayHistoryUsage,
+  clearDelayHistory,
+  clearDelayScope,
 
   ///Android,
   setState,

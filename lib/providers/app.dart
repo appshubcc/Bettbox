@@ -10,7 +10,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path/path.dart' show join;
+import 'package:path/path.dart' show basename, join;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'generated/app.g.dart';
@@ -699,6 +699,12 @@ class Wallpaper extends _$Wallpaper {
   Future<void> setReduced(bool reduced) {
     _reduced = reduced;
     return _apply();
+  }
+
+  Size? sourceSizeOf(String file) {
+    final spec = _spec;
+    if (spec == null || basename(spec.path) != file) return null;
+    return _picture?.sourceSize;
   }
 
   Future<void> settle() async {

@@ -94,13 +94,15 @@ class _WallpaperSliders extends StatelessWidget {
 }
 
 class _WallpaperFocus extends StatefulWidget {
-  final WallpaperPicture picture;
+  final Size source;
+  final ui.Image? image;
   final Size target;
   final Offset focus;
   final ValueChanged<Offset> onChanged;
 
   const _WallpaperFocus({
-    required this.picture,
+    required this.source,
+    required this.image,
     required this.target,
     required this.focus,
     required this.onChanged,
@@ -118,7 +120,7 @@ class _WallpaperFocusState extends State<_WallpaperFocus> {
 
   @override
   Widget build(BuildContext context) {
-    final source = widget.picture.sourceSize;
+    final source = widget.source;
     final colorScheme = context.colorScheme;
     return Container(
       width: double.infinity,
@@ -171,14 +173,19 @@ class _WallpaperFocusState extends State<_WallpaperFocus> {
                         size: size,
                         foregroundPainter: _WallpaperFocusPainter(
                           frame: frame,
-                          scrim: colorScheme.scrim.withValues(alpha: 0.5),
+                          scrim: colorScheme.scrim.withValues(
+                            alpha: widget.image == null ? 0 : 0.5,
+                          ),
                           border: colorScheme.brightness == Brightness.light
                               ? colorScheme.surfaceContainerLowest
                               : colorScheme.onSurface,
                         ),
-                        child: RawImage(
-                          image: widget.picture.image,
-                          fit: BoxFit.fill,
+                        child: ColoredBox(
+                          color: colorScheme.pageColor,
+                          child: RawImage(
+                            image: widget.image,
+                            fit: BoxFit.fill,
+                          ),
                         ),
                       ),
                     ),

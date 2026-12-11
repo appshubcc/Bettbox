@@ -8,7 +8,6 @@ import 'package:bett_box/models/models.dart';
 import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/state.dart';
 import 'package:bett_box/widgets/widgets.dart';
-import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -367,7 +366,12 @@ class _WallpaperSettingsState extends ConsumerState<_WallpaperSettings> {
           WallpaperEffect.clear.blur,
           WallpaperEffect.clear.saturation,
         )];
-    final sourceSize = source?.sourceSize ?? size;
+    ref.watch(wallpaperProvider.select((frame) => frame?.image));
+    final applied = ref
+        .read(wallpaperProvider.notifier)
+        .sourceSizeOf(widget.file);
+    final hasSource = applied != null || source != null;
+    final sourceSize = applied ?? source?.sourceSize ?? size;
     final view = wallpaperSourceRect(sourceSize, size, focus);
     final fraction =
         view.width * view.height / (sourceSize.width * sourceSize.height);
@@ -391,12 +395,13 @@ class _WallpaperSettingsState extends ConsumerState<_WallpaperSettings> {
           ),
         ],
       ),
-      if (source != null && fraction < _fullFraction)
+      if (hasSource && fraction < _fullFraction)
         ...generateSection(
           title: appLocalizations.wallpaperFocus,
           items: [
             _WallpaperFocus(
-              picture: source,
+              source: sourceSize,
+              image: source?.image,
               target: size,
               focus: focus,
               onChanged: (focus) => _updateProps(

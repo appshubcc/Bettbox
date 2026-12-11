@@ -718,6 +718,7 @@ class Wallpaper extends _$Wallpaper {
   Future<void>? _applying;
   WallpaperSpec? _spec;
   WallpaperPicture? _picture;
+  String? _preparedPreviewKey;
 
   @override
   WallpaperFrame? build() {
@@ -773,7 +774,28 @@ class Wallpaper extends _$Wallpaper {
     if (isChanged) _replace(spec, await _prepare(spec));
     final picture = _picture;
     state = picture == null ? null : layoutWallpaper(picture, request);
+    if (picture != null && !reduced) _warmPreviews(file, request.size);
     if (reduced && isChanged) SchedulerBinding.instance.scheduleForcedFrame();
+  }
+
+  /// Decode the settings page's effect previews ahead of navigation so the
+  /// page can show its effect cards and framing box on the first frame.
+  /// Only a changed wallpaper (not every slider tweak) triggers the work.
+  void _warmPreviews(String file, Size size) {
+    final ratio = size.aspectRatio;
+    final key = '$file@${ratio.toStringAsFixed(3)}';
+    if (_preparedPreviewKey == key) return;
+    _preparedPreviewKey = key;
+    // Keep the wallpaper's own first frame free of preview decoding work.
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      unawaited(
+        WallpaperPreviewCache.prepare(
+          file,
+          ratio,
+          bounds: wallpaperPreviewBoundsOf(ratio),
+        ),
+      );
+    });
   }
 
   void _replace(WallpaperSpec? spec, WallpaperPicture? picture) {

@@ -35,6 +35,10 @@ extension on WallpaperProps {
 
 enum _WallpaperPreview { navBar, veil }
 
+// The wallpaper directory is stable for the lifetime of the app. Caching it
+// avoids a frame with an empty gallery row right after entering the page.
+String? _wallpaperDirectory;
+
 class WallpaperView extends ConsumerStatefulWidget {
   const WallpaperView({super.key});
 
@@ -45,7 +49,7 @@ class WallpaperView extends ConsumerStatefulWidget {
 class _WallpaperViewState extends ConsumerState<WallpaperView> {
   _WallpaperPreview? _preview;
   bool _isPicking = false;
-  String? _directory;
+  String? _directory = _wallpaperDirectory;
   final _thumbs = _WallpaperThumbs();
 
   @override
@@ -62,7 +66,8 @@ class _WallpaperViewState extends ConsumerState<WallpaperView> {
 
   Future<void> _loadDirectory() async {
     final directory = await appPath.wallpaperPath;
-    if (!mounted) return;
+    _wallpaperDirectory = directory;
+    if (!mounted || _directory == directory) return;
     setState(() => _directory = directory);
   }
 
@@ -283,57 +288,58 @@ class _WallpaperSettings extends ConsumerStatefulWidget {
 }
 
 class _WallpaperSettingsState extends ConsumerState<_WallpaperSettings> {
-  static const _previewArea = 512 * 512;
   static const _fullFraction = 0.97;
 
   final Map<(double, double), WallpaperPicture> _pictures = {};
+  bool _isLoading = false;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      context.afterRouteTransition(() => unawaited(_load()));
-    });
+    final cached = _cachedPictures();
+    if (cached != null && cached.isNotEmpty) {
+      // Prepared by the wallpaper provider or a previous visit. Populate
+      // before the first build so the effect cards and framing box are
+      // already correct in the very first frame.
+      _pictures.addAll(cached);
+      return;
+    }
+    // Decode immediately instead of waiting for the route transition to end:
+    // the work now overlaps the transition and the page arrives with content.
+    unawaited(_load());
+  }
+
+  Map<(double, double), WallpaperPicture>? _cachedPictures() {
+    final ratio = wallpaperAreaOf(MediaQuery.sizeOf(context)).aspectRatio;
+    return WallpaperPreviewCache.of(widget.file, ratio);
   }
 
   Future<void> _load() async {
-    if (!mounted) return;
-    final path = join(await appPath.wallpaperPath, widget.file);
-    if (!mounted) return;
-    final ratio = wallpaperAreaOf(MediaQuery.sizeOf(context)).aspectRatio;
-    final bounds = Size(
-      math.sqrt(_previewArea * ratio),
-      math.sqrt(_previewArea / ratio),
-    );
+    if (!mounted || _isLoading) return;
+    _isLoading = true;
     try {
-      for (final effect in WallpaperEffect.values) {
-        final key = (effect.blur, effect.saturation);
-        if (_pictures.containsKey(key)) continue;
-        final picture = await prepareWallpaper((
-          path: path,
-          blur: effect.blur,
-          saturation: effect.saturation,
-          bounds: bounds,
-          crop: false,
-          focus: const Offset(0.5, 0.5),
-        ));
-        if (!mounted) {
-          picture.image.dispose();
-          return;
-        }
-        setState(() => _pictures[key] = picture);
-      }
+      final ratio = wallpaperAreaOf(MediaQuery.sizeOf(context)).aspectRatio;
+      final pictures = await WallpaperPreviewCache.prepare(
+        widget.file,
+        ratio,
+        bounds: wallpaperPreviewBoundsOf(ratio),
+      );
+      if (!mounted) return;
+      // Commit every effect at once, avoiding half-filled cards and a late
+      // framing-section insertion that shift the layout mid-transition.
+      setState(() => _pictures.addAll(pictures));
     } catch (e) {
       commonPrint.warn('Render wallpaper preview failed: $e');
+    } finally {
+      _isLoading = false;
     }
   }
 
   @override
   void dispose() {
-    for (final picture in _pictures.values) {
-      picture.image.dispose();
-    }
+    // Pictures belong to WallpaperPreviewCache, which disposes evicted
+    // entries after the frame that still references them has been painted.
+    _pictures.clear();
     super.dispose();
   }
 

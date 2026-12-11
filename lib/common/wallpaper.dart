@@ -91,6 +91,121 @@ typedef WallpaperSpec = ({
   Offset focus,
 });
 
+/// Area used to decode the small effect-preview pictures on the settings page.
+const wallpaperPreviewArea = 512 * 512;
+
+/// Decode bounds for effect previews at a given wallpaper aspect ratio.
+Size wallpaperPreviewBoundsOf(double aspectRatio) => Size(
+  math.sqrt(wallpaperPreviewArea * aspectRatio),
+  math.sqrt(wallpaperPreviewArea / aspectRatio),
+);
+
+/// Bounded cache of decoded effect previews.
+///
+/// The settings page needs these pictures to paint its effect cards and its
+/// framing box. Decoding them is asynchronous, so without the cache every
+/// visit starts with empty cards and no framing box, which is visible as a
+/// flash. Preparing them when the wallpaper is applied and keeping the result
+/// here lets the page use them synchronously on its very first frame.
+final class WallpaperPreviewCache {
+  WallpaperPreviewCache._();
+
+  static const _maxEntries = 3;
+
+  static final Map<String, Map<(double, double), WallpaperPicture>> _entries =
+      {};
+  static final Map<String, Future<Map<(double, double), WallpaperPicture>>>
+  _pending = {};
+
+  static String _keyOf(String file, double aspectRatio) =>
+      '$file@${aspectRatio.toStringAsFixed(3)}';
+
+  /// Returns an already prepared set of pictures, if available.
+  static Map<(double, double), WallpaperPicture>? of(
+    String file,
+    double aspectRatio,
+  ) => _entries[_keyOf(file, aspectRatio)];
+
+  /// Prepares (or reuses) all distinct effect pictures for [file].
+  ///
+  /// Concurrent callers with the same key share one pending future, so
+  /// navigation and background warm-up never decode the same image twice.
+  static Future<Map<(double, double), WallpaperPicture>> prepare(
+    String file,
+    double aspectRatio, {
+    required Size bounds,
+  }) {
+    final key = _keyOf(file, aspectRatio);
+    final pending = _pending[key];
+    if (pending != null) return pending;
+    final future = _prepare(file, bounds).then(
+      (pictures) {
+        _pending.remove(key);
+        // A completely failed decode must not poison the cache: the page
+        // should be able to retry on its next visit.
+        if (pictures.isEmpty) return pictures;
+        // Refresh insertion order for the bounded LRU eviction below.
+        _entries
+          ..remove(key)
+          ..[key] = pictures;
+        while (_entries.length > _maxEntries) {
+          final oldest = _entries.keys.first;
+          final removed = _entries.remove(oldest);
+          if (removed != null) _disposeLater(removed);
+        }
+        return pictures;
+      },
+      onError: (Object error, StackTrace stack) {
+        _pending.remove(key);
+        Error.throwWithStackTrace(error, stack);
+      },
+    );
+    _pending[key] = future;
+    return future;
+  }
+
+  static Future<Map<(double, double), WallpaperPicture>> _prepare(
+    String file,
+    Size bounds,
+  ) async {
+    final path = join(await appPath.wallpaperPath, file);
+    // Several effects share the same (blur, saturation) pair; decode each
+    // distinct pair only once, matching the settings page's picture map.
+    final effects = <(double, double), WallpaperEffect>{};
+    for (final effect in WallpaperEffect.values) {
+      effects.putIfAbsent((effect.blur, effect.saturation), () => effect);
+    }
+    final pictures = <(double, double), WallpaperPicture>{};
+    await Future.wait(
+      effects.entries.map((entry) async {
+        final effect = entry.value;
+        try {
+          pictures[entry.key] = await prepareWallpaper((
+            path: path,
+            blur: effect.blur,
+            saturation: effect.saturation,
+            bounds: bounds,
+            crop: false,
+            focus: const Offset(0.5, 0.5),
+          ));
+        } catch (e) {
+          commonPrint.warn('Render wallpaper preview failed: $e');
+        }
+      }),
+    );
+    return pictures;
+  }
+
+  // Images may still be referenced by the frame currently being painted.
+  static void _disposeLater(Map<(double, double), WallpaperPicture> pictures) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      for (final picture in pictures.values) {
+        picture.image.dispose();
+      }
+    });
+  }
+}
+
 extension WallpaperEffectExt on WallpaperEffect {
   double fade(Brightness brightness) {
     final isLight = brightness == Brightness.light;

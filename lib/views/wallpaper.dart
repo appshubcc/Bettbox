@@ -292,10 +292,21 @@ class _WallpaperSettingsState extends ConsumerState<_WallpaperSettings> {
 
   final Map<(double, double), WallpaperPicture> _pictures = {};
   bool _isLoading = false;
+  bool _initialized = false;
 
   @override
   void initState() {
     super.initState();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // MediaQuery is an inherited widget and must not be read from initState.
+    // didChangeDependencies runs after initState but before the first build,
+    // so the cache can still be applied synchronously for the first frame.
+    if (_initialized) return;
+    _initialized = true;
     final cached = _cachedPictures();
     if (cached != null && cached.isNotEmpty) {
       // Prepared by the wallpaper provider or a previous visit. Populate

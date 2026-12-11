@@ -262,7 +262,7 @@ class _GoogleBottomNavBarState extends ConsumerState<GoogleBottomNavBar>
             if (downPos == null) return;
             _velocityTracker?.addPosition(event.timeStamp, event.localPosition);
             final delta = event.localPosition - downPos;
-            if (delta.dy < -50 || delta.dy > 80) {
+            if (!_isDragging && (delta.dy < -50 || delta.dy > 80)) {
               _dragCancel = true;
               _isDragging = false;
               _velocityTracker = null;
@@ -275,7 +275,9 @@ class _GoogleBottomNavBarState extends ConsumerState<GoogleBottomNavBar>
             }
 
             final slotWidth = _slotWidth;
-            if (!_isDragging && delta.dx.abs() > 4) {
+            if (!_isDragging &&
+                delta.dx.abs() > 4 &&
+                delta.dx.abs() >= delta.dy.abs()) {
               _isDragging = true;
               _jumpFromIndex = null;
               _jumpToIndex = null;

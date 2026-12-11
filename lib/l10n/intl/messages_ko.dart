@@ -39,7 +39,7 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m8(value) => "평균 ${value}";
 
-  static String m9(count) => "${Intl.plural(count, other: '#일')}";
+  static String m9(count) => "${Intl.plural(count, other: '일')}";
 
   static String m10(mode) =>
       "${Intl.select(mode, {'bars': '막대', 'other': '점'})}";
@@ -98,7 +98,7 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m36(count) => "${Intl.plural(count, other: '${count}회')}";
 
-  static String m37(count) => "${Intl.plural(count, other: '#시간')}";
+  static String m37(count) => "${Intl.plural(count, other: '시간')}";
 
   static String m38(count) => "아이콘 ${count}개";
 
@@ -153,9 +153,9 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m61(index) => "병합 구독 ${index}";
 
-  static String m62(count) => "${Intl.plural(count, other: '#분')}";
+  static String m62(count) => "${Intl.plural(count, other: '분')}";
 
-  static String m63(count) => "${Intl.plural(count, other: '#개월')}";
+  static String m63(count) => "${Intl.plural(count, other: '개월')}";
 
   static String m64(count) => "${count}개";
 
@@ -251,7 +251,7 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m105(label) => "${label} 항목은 올바른 URL이어야 합니다";
 
-  static String m106(count) => "${Intl.plural(count, other: '#년')}";
+  static String m106(count) => "${Intl.plural(count, other: '년')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -351,7 +351,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "ageUseForEncrypt": MessageLookupByLibrary.simpleMessage("암호화에 사용"),
     "ageUseProfileKey": MessageLookupByLibrary.simpleMessage("현재 설정의 개인 키 사용"),
-    "ago": MessageLookupByLibrary.simpleMessage("전"),
+    "ago": MessageLookupByLibrary.simpleMessage(" 전"),
     "agree": MessageLookupByLibrary.simpleMessage("동의함"),
     "allApps": MessageLookupByLibrary.simpleMessage("모든 앱"),
     "allocatedMemory": MessageLookupByLibrary.simpleMessage("할당됨"),

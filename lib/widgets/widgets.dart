@@ -7,6 +7,7 @@ export 'card.dart';
 export 'chip.dart';
 export 'segment_button.dart';
 export 'color_scheme_box.dart';
+export 'contributor_honeycomb.dart';
 export 'disabled_mask.dart';
 export 'fade_box.dart';
 export 'float_layout.dart';

@@ -3080,11 +3080,11 @@ class AppLocalizations {
     );
   }
 
-  /// `Other Contributors (Random Order)`
-  String get otherContributors {
+  /// `Contributors (Random Order)`
+  String get contributors {
     return Intl.message(
-      'Other Contributors (Random Order)',
-      name: 'otherContributors',
+      'Contributors (Random Order)',
+      name: 'contributors',
       desc: '',
       args: [],
     );

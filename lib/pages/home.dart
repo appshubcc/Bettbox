@@ -171,10 +171,13 @@ class _HomePageState extends State<HomePage> {
                     left: 0,
                     right: 0,
                     bottom: 0,
-                    child: RepaintBoundary(
-                      child: WallpaperGate(
-                        isEnabled: isTabShown,
-                        child: navBar,
+                    child: Listener(
+                      behavior: HitTestBehavior.opaque,
+                      child: RepaintBoundary(
+                        child: WallpaperGate(
+                          isEnabled: isTabShown,
+                          child: navBar,
+                        ),
                       ),
                     ),
                   ),

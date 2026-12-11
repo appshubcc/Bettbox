@@ -533,9 +533,6 @@ class AppController {
 
   Future<void> _updateClashConfig() async {
     await _initCore();
-    if (await vpn_service.service?.isSmartStopped() ?? false) {
-      await vpn_service.service?.resumeCore();
-    }
     final updateParams = _ref.read(updateParamsProvider);
     final tunResult = await _requestAdmin(updateParams.tun.enable);
     if (tunResult.isError) return;

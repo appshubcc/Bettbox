@@ -1436,16 +1436,21 @@ func handleSetupConfig(bytes []byte) *SetupResult {
 		log.Errorln("unmarshalRawConfig error %v", err)
 		return &SetupResult{Message: err.Error()}
 	}
-	clearSuspendedHealthChecks()
-	clearSuspendedWireGuard()
-	suspendModeLock.Lock()
-	currentSuspendMode = 0
-	toolbox.SuspendTrafficStats(false)
-	suspendModeLock.Unlock()
 	global, err := setupConfig(params)
 	if err != nil {
 		return &SetupResult{Message: err.Error()}
 	}
+	suspendModeLock.Lock()
+	switch currentSuspendMode {
+	case 1:
+		clearSuspendedHealthChecks()
+		clearSuspendedWireGuard()
+		enterSuspend()
+	case 2:
+		clearSuspendedHealthChecks()
+		enterDozeSuspend()
+	}
+	suspendModeLock.Unlock()
 	return &SetupResult{Global: global}
 }
 
@@ -1453,6 +1458,32 @@ var (
 	currentSuspendMode = 0
 	suspendModeLock    sync.Mutex
 )
+
+func enterSuspend() {
+	tunnel.OnSuspend()
+	pauseHealthChecks()
+	pauseWireGuard()
+
+	mihomoNtp.ReCreateNTPService("", 0, "", nil, false)
+
+	statistic.DefaultManager.Range(func(c statistic.Tracker) bool {
+		_ = c.Close()
+		return true
+	})
+	resetOverlays(tunnel.Proxies(), tunnel.Providers())
+	closeIdleOutbounds(tunnel.Proxies(), tunnel.Providers())
+	cachefile.FlushPendingFakeIP()
+
+	freeCoreMemory(true)
+}
+
+func enterDozeSuspend() {
+	pauseHealthChecks()
+	closeIdleOutbounds(tunnel.Proxies(), tunnel.Providers())
+	cachefile.FlushPendingFakeIP()
+	toolbox.SuspendTrafficStats(true)
+	freeCoreMemory(true)
+}
 
 func handleSuspend(mode int) bool {
 	if !isInit {
@@ -1467,21 +1498,7 @@ func handleSuspend(mode int) bool {
 			return true
 		}
 		log.Infoln("[APP] Suspend mode enabled")
-		tunnel.OnSuspend()
-		pauseHealthChecks()
-		pauseWireGuard()
-
-		mihomoNtp.ReCreateNTPService("", 0, "", nil, false)
-
-		statistic.DefaultManager.Range(func(c statistic.Tracker) bool {
-			_ = c.Close()
-			return true
-		})
-		resetOverlays(tunnel.Proxies(), tunnel.Providers())
-		closeIdleOutbounds(tunnel.Proxies(), tunnel.Providers())
-		cachefile.FlushPendingFakeIP()
-
-		freeCoreMemory(true)
+		enterSuspend()
 		currentSuspendMode = 1
 
 	case 2:
@@ -1489,11 +1506,7 @@ func handleSuspend(mode int) bool {
 			return true
 		}
 		log.Infoln("[APP] Doze suspend mode enabled")
-		pauseHealthChecks()
-		closeIdleOutbounds(tunnel.Proxies(), tunnel.Providers())
-		cachefile.FlushPendingFakeIP()
-		toolbox.SuspendTrafficStats(true)
-		freeCoreMemory(true)
+		enterDozeSuspend()
 		currentSuspendMode = 2
 
 	case 0:

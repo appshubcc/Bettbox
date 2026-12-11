@@ -49,7 +49,15 @@ class _SmartAutoStopManagerState extends ConsumerState<SmartAutoStopManager> {
     try {
       final isStopped = await service?.isSmartStopped() ?? false;
       if (mounted) {
+        final wasStopped = ref.read(isSmartStoppedProvider);
         ref.read(isSmartStoppedProvider.notifier).set(isStopped);
+        if (isStopped && !wasStopped) {
+          globalState.stopUpdateTasks();
+          globalState.startTime = null;
+          if (ref.read(runTimeProvider) != null) {
+            ref.read(runTimeProvider.notifier).value = null;
+          }
+        }
       }
     } catch (_) {}
   }

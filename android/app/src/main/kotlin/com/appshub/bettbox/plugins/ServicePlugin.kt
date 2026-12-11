@@ -74,12 +74,6 @@ class ServicePlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                 VpnPlugin.handleStop(force = true)
                 result.success(true)
             }
-            "resumeCore" -> {
-                Thread {
-                    VpnPlugin.resumeCore()
-                    mainHandler.post { result.success(true) }
-                }.start()
-            }
             "isSmartStopped" -> result.success(GlobalState.isSmartStopped)
             "requestSmartAutoStopCheck" -> {
                 VpnPlugin.requestSmartAutoStopCheck()

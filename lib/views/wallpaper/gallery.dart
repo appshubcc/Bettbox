@@ -39,7 +39,7 @@ class _WallpaperGalleryItem extends ConsumerWidget {
     final files = [?file, for (final item in history) ?item.file].take(3);
     final borderRadius = BorderRadius.circular(6);
     final stack = switch (directory) {
-      final directory? when files.isNotEmpty => SizedBox(
+      _ when files.isNotEmpty => SizedBox(
         width: size.width + (files.length - 1) * _shift,
         height: size.height,
         child: Stack(
@@ -66,12 +66,15 @@ class _WallpaperGalleryItem extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  child: _WallpaperThumb(
-                    key: ValueKey(name),
-                    thumbs: thumbs,
-                    path: join(directory, name),
-                    size: decode,
-                  ),
+                  child: switch (directory) {
+                    final directory? => _WallpaperThumb(
+                      key: ValueKey(name),
+                      thumbs: thumbs,
+                      path: join(directory, name),
+                      size: decode,
+                    ),
+                    null => null,
+                  },
                 ),
               ),
           ],

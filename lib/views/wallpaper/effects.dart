@@ -21,38 +21,33 @@ class _WallpaperEffects extends StatefulWidget {
 
 class _WallpaperEffectsState extends State<_WallpaperEffects> {
   static const _previewArea = 10000;
+  static const _padding = 16.0;
+  static const _spacing = 10.0;
 
-  final _selectedKey = GlobalKey();
   final Map<
     WallpaperEffect,
     (WallpaperPicture, WallpaperRequest, WallpaperFrame)
   >
   _frames = {};
-  final _controller = ScrollController();
+  ScrollController? _controller;
 
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _centerSelected());
-  }
-
-  void _centerSelected() {
-    final box = _selectedKey.currentContext?.findRenderObject();
-    if (box == null || !_controller.hasClients) return;
-    final viewport = RenderAbstractViewport.maybeOf(box);
-    if (viewport == null) return;
-    final position = _controller.position;
-    position.jumpTo(
-      viewport
-          .getOffsetToReveal(box, 0.5)
-          .offset
-          .clamp(position.minScrollExtent, position.maxScrollExtent),
+  ScrollController _controllerOf(double viewport, double width) {
+    if (_controller case final controller?) return controller;
+    final count = WallpaperEffect.values.length;
+    final content = 2 * _padding + count * width + (count - 1) * _spacing;
+    final index = WallpaperEffect.values.indexOf(widget.selected);
+    final center = _padding + index * (width + _spacing) + width / 2;
+    return _controller = ScrollController(
+      initialScrollOffset: (center - viewport / 2).clamp(
+        0.0,
+        math.max(0.0, content - viewport),
+      ),
     );
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _controller?.dispose();
     super.dispose();
   }
 
@@ -99,28 +94,31 @@ class _WallpaperEffectsState extends State<_WallpaperEffects> {
     final window = MediaQuery.sizeOf(context);
     final ratio = MediaQuery.devicePixelRatioOf(context);
     final aspectRatio = wallpaperAreaOf(window).aspectRatio;
+    final width = math.sqrt(_previewArea * aspectRatio);
     return SizedBox(
       width: double.infinity,
-      child: SingleChildScrollView(
-        controller: _controller,
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          spacing: 10,
-          children: [
-            for (final effect in WallpaperEffect.values)
-              SizedBox(
-                key: effect == widget.selected ? _selectedKey : null,
-                width: math.sqrt(_previewArea * aspectRatio),
-                child: _WallpaperEffectOption(
-                  label: _labelOf(effect),
-                  aspectRatio: aspectRatio,
-                  frame: _frameOf(effect, window, ratio),
-                  isSelected: effect == widget.selected,
-                  onPressed: () => widget.onSelected(effect),
+      child: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          controller: _controllerOf(constraints.maxWidth, width),
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.all(_padding),
+          child: Row(
+            spacing: _spacing,
+            children: [
+              for (final effect in WallpaperEffect.values)
+                SizedBox(
+                  width: width,
+                  child: _WallpaperEffectOption(
+                    effect: effect,
+                    label: _labelOf(effect),
+                    aspectRatio: aspectRatio,
+                    frame: _frameOf(effect, window, ratio),
+                    isSelected: effect == widget.selected,
+                    onPressed: () => widget.onSelected(effect),
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -128,6 +126,7 @@ class _WallpaperEffectsState extends State<_WallpaperEffects> {
 }
 
 class _WallpaperEffectOption extends StatelessWidget {
+  final WallpaperEffect effect;
   final String label;
   final double aspectRatio;
   final WallpaperFrame? frame;
@@ -135,6 +134,7 @@ class _WallpaperEffectOption extends StatelessWidget {
   final VoidCallback onPressed;
 
   const _WallpaperEffectOption({
+    required this.effect,
     required this.label,
     required this.aspectRatio,
     required this.frame,
@@ -205,15 +205,17 @@ class _WallpaperEffectOption extends StatelessWidget {
                       : BorderSide(color: colorScheme.outlineVariant),
                 ),
               ),
-              child: frame == null
-                  ? null
-                  : Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        CustomPaint(painter: WallpaperPainter(frame)),
-                        _buildSample(colorScheme, frame.opacity),
-                      ],
-                    ),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (frame != null)
+                    CustomPaint(painter: WallpaperPainter(frame)),
+                  _buildSample(
+                    colorScheme,
+                    frame?.opacity ?? effect.opacity(colorScheme.brightness),
+                  ),
+                ],
+              ),
             ),
           ),
           Text(

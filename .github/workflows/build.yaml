@@ -1,5 +1,4 @@
 name: Build
-# run-name: ${{ github.ref_name }}
 
 on:
   push:

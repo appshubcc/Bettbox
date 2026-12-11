@@ -656,6 +656,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "content": MessageLookupByLibrary.simpleMessage("محتوا"),
     "contentScheme": MessageLookupByLibrary.simpleMessage("پوسته محتوا"),
     "continent": MessageLookupByLibrary.simpleMessage("قاره"),
+    "contributors": MessageLookupByLibrary.simpleMessage(
+      "مشارکت‌کنندگان (ترتیب تصادفی)",
+    ),
     "controlSecret": MessageLookupByLibrary.simpleMessage("رمز عبور کنترل"),
     "controlSecretDesc": MessageLookupByLibrary.simpleMessage(
       "رمز عبور دسترسی به RESTful API",
@@ -1922,9 +1925,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "سازمان / دامنه",
     ),
     "other": MessageLookupByLibrary.simpleMessage("سایر"),
-    "otherContributors": MessageLookupByLibrary.simpleMessage(
-      "مشارکت‌کنندگان دیگر (ترتیب تصادفی)",
-    ),
     "otherSettings": MessageLookupByLibrary.simpleMessage("ابزارهای پیشرفته"),
     "otherSettingsDesc": MessageLookupByLibrary.simpleMessage(
       "تغییر تنظیمات ابزارهای پیشرفته",

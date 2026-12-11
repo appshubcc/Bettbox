@@ -1,6 +1,4 @@
 import 'dart:async';
-import 'dart:math';
-import 'dart:ui';
 
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/providers/config.dart';
@@ -9,13 +7,146 @@ import 'package:bett_box/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-@immutable
-class Contributor {
-  final String avatar;
-  final String name;
-
-  const Contributor({required this.avatar, required this.name});
-}
+/// 新增贡献者：头像放到 assets/images/avatars/，在 others 列表末尾追加一条
+/// Contributor(avatar/name/link)；link 不确定时留 null（不显示跳转入口）。
+/// 首位 appshubcc 为主开发，固定落在中心节点；其余每次启动只洗牌一次，
+/// 避免父级重建导致蜂窝整体重排。
+final List<Contributor> _contributors = () {
+  final list = <Contributor>[
+    const Contributor(
+      avatar: 'assets/images/avatars/appshubcc.jpg',
+      name: 'appshubcc',
+      link: 'https://github.com/appshubcc',
+    ),
+    const Contributor(avatar: 'assets/images/avatars/june2.jpg', name: 'June2'),
+    const Contributor(avatar: 'assets/images/avatars/arue.jpg', name: 'Arue'),
+    const Contributor(avatar: 'assets/images/avatars/dabaozi.jpg', name: '大包子'),
+    const Contributor(avatar: 'assets/images/avatars/xiaolou.png', name: '小楼'),
+    const Contributor(avatar: 'assets/images/avatars/www.jpg', name: 'Www'),
+    const Contributor(
+      avatar: 'assets/images/avatars/AIsouler.jpg',
+      name: 'AIsouler',
+      link: 'https://github.com/AIsouler',
+    ),
+    const Contributor(
+      avatar: 'assets/images/avatars/songchenwen.jpg',
+      name: 'songchenwen',
+      link: 'https://github.com/songchenwen',
+    ),
+    const Contributor(
+      avatar: 'assets/images/avatars/EriDeLee.jpg',
+      name: 'EriDeLee',
+      link: 'https://github.com/EriDeLee',
+    ),
+    const Contributor(
+      avatar: 'assets/images/avatars/AdySnowflake.png',
+      name: 'AdySnowflake',
+      link: 'https://github.com/AdySnowflake',
+    ),
+    const Contributor(
+      avatar: 'assets/images/avatars/CyberVacation.jpg',
+      name: 'CyberVacation',
+    ),
+    const Contributor(
+      avatar: 'assets/images/avatars/VillagerTom.png',
+      name: 'VillagerTom',
+      link: 'https://github.com/VillagerTom',
+    ),
+    const Contributor(
+      avatar: 'assets/images/avatars/ZeonX.jpg',
+      name: 'ZeonX',
+      link: 'https://github.com/ZeonXr',
+    ),
+    const Contributor(
+      avatar: 'assets/images/avatars/feitianmoo.png',
+      name: 'feitianmoo',
+      link: 'https://github.com/feitianmoo',
+    ),
+    const Contributor(
+      avatar: 'assets/images/avatars/kouhe3.jpg',
+      name: 'kouhe3',
+      link: 'https://github.com/kouhe3',
+    ),
+    const Contributor(
+      avatar: 'assets/images/avatars/soffchen.png',
+      name: 'soffchen',
+    ),
+    const Contributor(
+      avatar: 'assets/images/avatars/utafrali.jpg',
+      name: 'utafrali',
+      link: 'https://github.com/utafrali',
+    ),
+    const Contributor(
+      avatar: 'assets/images/avatars/wfion.png',
+      name: 'wfion',
+      link: 'https://github.com/wfion',
+    ),
+    const Contributor(
+      avatar: 'assets/images/avatars/uclort.jpg',
+      name: 'uclort',
+      link: 'https://github.com/uclort',
+    ),
+    const Contributor(
+      avatar: 'assets/images/avatars/Catapult291.jpg',
+      name: 'Catapult291',
+      link: 'https://github.com/Catapult291',
+    ),
+    const Contributor(
+      avatar: 'assets/images/avatars/fig0ut.jpg',
+      name: 'fig0ut',
+      link: 'https://github.com/fig0ut',
+    ),
+    const Contributor(
+      avatar: 'assets/images/avatars/HarwoodKinnav.jpg',
+      name: 'HarwoodKinnav',
+      link: 'https://github.com/HarwoodKinnav',
+    ),
+    const Contributor(
+      avatar: 'assets/images/avatars/aaANDkk.jpg',
+      name: 'aaANDkk',
+      link: 'https://github.com/aaANDkk',
+    ),
+    const Contributor(
+      avatar: 'assets/images/avatars/YumeYuka.jpg',
+      name: 'YumeYuka',
+      link: 'https://github.com/YumeYuka',
+    ),
+    const Contributor(
+      avatar: 'assets/images/avatars/jasonsamtago.jpg',
+      name: 'jasonsamtago',
+      link: 'https://github.com/jasonsamtago',
+    ),
+    const Contributor(
+      avatar: 'assets/images/avatars/argsno.jpg',
+      name: 'argsno',
+      link: 'https://github.com/argsno',
+    ),
+    const Contributor(
+      avatar: 'assets/images/avatars/suplzzz.jpg',
+      name: 'suplzzz',
+      link: 'https://github.com/suplzzz',
+    ),
+    const Contributor(
+      avatar: 'assets/images/avatars/LancelotRar.jpg',
+      name: 'LancelotRar',
+      link: 'https://github.com/LancelotRar',
+    ),
+    const Contributor(
+      avatar: 'assets/images/avatars/iuuuuuuuu.jpg',
+      name: 'iuuuuuuuu',
+      link: 'https://github.com/iuuuuuuuuu',
+    ),
+    const Contributor(
+      avatar: 'assets/images/avatars/1290000.jpg',
+      name: '1290000',
+      link: 'https://github.com/1290000',
+    ),
+  ];
+  // 首位固定居中，其余每次启动随机一次：sublist 是副本，原地 shuffle 不影响原列表；
+  // 顶层 final 惰性初始化只跑一次，页面重建时顺序不变
+  final shuffled = list.sublist(1)..shuffle();
+  return <Contributor>[list.first, ...shuffled];
+}();
 
 class AboutView extends StatelessWidget {
   const AboutView({super.key});
@@ -84,118 +215,12 @@ class AboutView extends StatelessWidget {
   }
 
   List<Widget> _buildContributorsSection() {
-    final contributors = [
-      const Contributor(
-        avatar: 'assets/images/avatars/june2.jpg',
-        name: 'June2',
-      ),
-      const Contributor(avatar: 'assets/images/avatars/arue.jpg', name: 'Arue'),
-      const Contributor(
-        avatar: 'assets/images/avatars/dabaozi.jpg',
-        name: '大包子',
-      ),
-      const Contributor(
-        avatar: 'assets/images/avatars/xiaolou.png',
-        name: '小楼',
-      ),
-      const Contributor(avatar: 'assets/images/avatars/www.jpg', name: 'Www'),
-      const Contributor(
-        avatar: 'assets/images/avatars/AIsouler.jpg',
-        name: 'AIsouler',
-      ),
-      const Contributor(
-        avatar: 'assets/images/avatars/songchenwen.jpg',
-        name: 'songchenwen',
-      ),
-      const Contributor(
-        avatar: 'assets/images/avatars/EriDeLee.jpg',
-        name: 'EriDeLee',
-      ),
-      const Contributor(
-        avatar: 'assets/images/avatars/AdySnowflake.png',
-        name: 'AdySnowflake',
-      ),
-      const Contributor(
-        avatar: 'assets/images/avatars/CyberVacation.jpg',
-        name: 'CyberVacation',
-      ),
-      const Contributor(
-        avatar: 'assets/images/avatars/VillagerTom.png',
-        name: 'VillagerTom',
-      ),
-      const Contributor(
-        avatar: 'assets/images/avatars/ZeonX.jpg',
-        name: 'ZeonX',
-      ),
-      const Contributor(
-        avatar: 'assets/images/avatars/feitianmoo.png',
-        name: 'feitianmoo',
-      ),
-      const Contributor(
-        avatar: 'assets/images/avatars/kouhe3.jpg',
-        name: 'kouhe3',
-      ),
-      const Contributor(
-        avatar: 'assets/images/avatars/soffchen.png',
-        name: 'soffchen',
-      ),
-      const Contributor(
-        avatar: 'assets/images/avatars/utafrali.jpg',
-        name: 'utafrali',
-      ),
-      const Contributor(
-        avatar: 'assets/images/avatars/wfion.png',
-        name: 'wfion',
-      ),
-      const Contributor(
-        avatar: 'assets/images/avatars/uclort.jpg',
-        name: 'uclort',
-      ),
-      const Contributor(
-        avatar: 'assets/images/avatars/Catapult291.jpg',
-        name: 'Catapult291',
-      ),
-      const Contributor(
-        avatar: 'assets/images/avatars/fig0ut.jpg',
-        name: 'fig0ut',
-      ),
-      const Contributor(
-        avatar: 'assets/images/avatars/HarwoodKinnav.jpg',
-        name: 'HarwoodKinnav',
-      ),
-      const Contributor(
-        avatar: 'assets/images/avatars/aaANDkk.jpg',
-        name: 'aaANDkk',
-      ),
-      const Contributor(
-        avatar: 'assets/images/avatars/YumeYuka.jpg',
-        name: 'YumeYuka',
-      ),
-      const Contributor(
-        avatar: 'assets/images/avatars/jasonsamtago.jpg',
-        name: 'jasonsamtago',
-      ),
-      const Contributor(
-        avatar: 'assets/images/avatars/argsno.jpg',
-        name: 'argsno',
-      ),
-      const Contributor(
-        avatar: 'assets/images/avatars/suplzzz.jpg',
-        name: 'suplzzz',
-      ),
-      const Contributor(
-        avatar: 'assets/images/avatars/LancelotRar.jpg',
-        name: 'LancelotRar',
-      ),
-      const Contributor(
-        avatar: 'assets/images/avatars/iuuuuuuuu.jpg',
-        name: 'iuuuuuuuu',
-      ),
-    ]..shuffle();
     return generateSection(
       separated: false,
-      title: appLocalizations.otherContributors,
-      items: [ListItem(title: _ContributorsWall(contributors: contributors))],
+      title: appLocalizations.contributors,
+      items: [
+        ListItem(title: ContributorHoneycomb(contributors: _contributors)),
+      ],
     );
   }
 
@@ -340,172 +365,6 @@ class _DeveloperModeDetectorState extends State<_DeveloperModeDetector> {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(onTap: _handleTap, child: widget.child);
-  }
-}
-
-class _ContributorsWall extends StatefulWidget {
-  final List<Contributor> contributors;
-
-  const _ContributorsWall({required this.contributors});
-
-  @override
-  State<_ContributorsWall> createState() => _ContributorsWallState();
-}
-
-class _ContributorsWallState extends State<_ContributorsWall> {
-  static const _rows = 4;
-  static const _spacing = 54.0;
-  static const _base = 56.0;
-
-  ScrollController? _controller;
-  Contributor? _selected;
-
-  @override
-  void dispose() {
-    _controller?.dispose();
-    super.dispose();
-  }
-
-  Widget _buildBubble(Contributor contributor, double opacity) {
-    final colorScheme = context.colorScheme;
-    final selected = identical(contributor, _selected);
-    return Opacity(
-      opacity: opacity,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        child: GestureDetector(
-          onTap: () => setState(() {
-            _selected = selected ? null : contributor;
-          }),
-          child: DecoratedBox(
-            position: DecorationPosition.foreground,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: selected
-                    ? colorScheme.primary
-                    : colorScheme.outlineVariant.withValues(alpha: 0.6),
-                width: selected ? 2 : 0.5,
-              ),
-            ),
-            child: ClipOval(
-              child: Image.asset(
-                contributor.avatar,
-                fit: BoxFit.cover,
-                cacheWidth: (_base * MediaQuery.devicePixelRatioOf(context))
-                    .ceil(),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = context.colorScheme;
-    final contributors = widget.contributors;
-    final columns = (contributors.length / _rows).ceil();
-    final rowHeight = _spacing * sqrt(3) / 2;
-    final height = rowHeight * (_rows - 1) + _base + 8;
-    final selected = _selected;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final viewport = constraints.maxWidth;
-        final padding = max(_base, viewport / 2 - _spacing);
-        final width = (columns - 0.5) * _spacing + padding * 2;
-        final reachX = viewport / 2;
-        final reachY = height / 2;
-        final controller = _controller ??= ScrollController(
-          initialScrollOffset: max(0, (width - viewport) / 2),
-        );
-        return Column(
-          children: [
-            ScrollConfiguration(
-              behavior: ScrollConfiguration.of(context).copyWith(
-                scrollbars: false,
-                dragDevices: PointerDeviceKind.values.toSet(),
-              ),
-              child: SingleChildScrollView(
-                controller: controller,
-                scrollDirection: Axis.horizontal,
-                child: SizedBox(
-                  width: width,
-                  height: height,
-                  child: ListenableBuilder(
-                    listenable: controller,
-                    builder: (context, _) {
-                      final scroll = controller.hasClients
-                          ? controller.offset
-                          : controller.initialScrollOffset;
-                      final focus = scroll + viewport / 2;
-                      final bubbles = <(double, Widget)>[];
-                      for (var i = 0; i < contributors.length; i++) {
-                        final column = i ~/ _rows;
-                        final row = i % _rows;
-                        final x =
-                            padding +
-                            column * _spacing +
-                            (row.isOdd ? _spacing / 2 : 0);
-                        final y = _base / 2 + 4 + row * rowHeight;
-                        final dx = (x - focus) / reachX;
-                        final dy = (y - height / 2) / reachY;
-                        final t = sqrt(dx * dx + dy * dy * 0.5).clamp(0.0, 1.4);
-                        final scale = (1 - 0.7 * pow(t, 1.4)).clamp(0.22, 1.0);
-                        final size = _base * scale;
-                        bubbles.add((
-                          scale,
-                          Positioned(
-                            left: x - size / 2,
-                            top: y - size / 2,
-                            width: size,
-                            height: size,
-                            child: _buildBubble(
-                              contributors[i],
-                              (1.25 - t * 0.9).clamp(0.0, 1.0),
-                            ),
-                          ),
-                        ));
-                      }
-                      bubbles.sort((a, b) => a.$1.compareTo(b.$1));
-                      return Stack(
-                        children: [for (final bubble in bubbles) bubble.$2],
-                      );
-                    },
-                  ),
-                ),
-              ),
-            ),
-            SizedBox(
-              height: 32,
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 200),
-                child: selected == null
-                    ? const SizedBox.shrink()
-                    : Container(
-                        key: ValueKey(selected),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colorScheme.secondaryContainer,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Text(
-                          '❤️ ${selected.name}',
-                          style: context.textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSecondaryContainer,
-                          ),
-                        ),
-                      ),
-              ),
-            ),
-          ],
-        );
-      },
-    );
   }
 }
 

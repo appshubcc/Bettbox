@@ -1552,7 +1552,7 @@
   "stabilityAvailabilityNote": "{kind, select, high {Надёжно} low {Есть сбои} other {Много сбоев}}",
   "stabilityVariationNote": "{kind, select, steady {ровно} jittery {скачет} other {лаги}}",
   "stabilityRank": "Место {rank}/{total}",
-  "stabilityPendingHint": "Ещё {count} проверок",
+  "stabilityPendingHint": "{count, plural, one{Ещё {count} проверка} few{Ещё {count} проверки} many{Ещё {count} проверок} other{Ещё {count} проверки}}",
   "stabilityNoRankHint": "Проверяйте дальше",
   "availability": "Доступно",
   "medianDelay": "Медиана",

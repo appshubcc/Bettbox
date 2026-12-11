@@ -1548,7 +1548,7 @@
   "stabilityAvailabilityNote": "{kind, select, high {실패 적음} low {가끔 실패} other {실패 잦음}}",
   "stabilityVariationNote": "{kind, select, steady {안정} jittery {변동 큼} other {고지연 잦음}}",
   "stabilityRank": "순위 {rank}/{total}",
-  "stabilityPendingHint": "{count}회 더 측정 시 점수",
+  "stabilityPendingHint": "{count, plural, other{{count}회 더 필요}}",
   "stabilityNoRankHint": "더 측정하면 순위 표시",
   "availability": "가용률",
   "medianDelay": "중앙값",

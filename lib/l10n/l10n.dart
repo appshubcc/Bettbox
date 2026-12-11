@@ -13359,10 +13359,12 @@ class AppLocalizations {
     );
   }
 
-  /// `{count} more tests to score`
-  String stabilityPendingHint(Object count) {
-    return Intl.message(
-      '$count more tests to score',
+  /// `{count, plural, one{{count} more test} other{{count} more tests}}`
+  String stabilityPendingHint(num count) {
+    return Intl.plural(
+      count,
+      one: '$count more test',
+      other: '$count more tests',
       name: 'stabilityPendingHint',
       desc: '',
       args: [count],

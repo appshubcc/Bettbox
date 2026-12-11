@@ -1548,7 +1548,7 @@
   "stabilityAvailabilityNote": "{kind, select, high {پایدار} low {گاهی خطا} other {خطای زیاد}}",
   "stabilityVariationNote": "{kind, select, steady {یکنواخت} jittery {پرنوسان} other {کُند}}",
   "stabilityRank": "رتبه {rank}/{total}",
-  "stabilityPendingHint": "{count} آزمون دیگر",
+  "stabilityPendingHint": "{count, plural, other{{count} آزمون دیگر}}",
   "stabilityNoRankHint": "آزمون را ادامه دهید",
   "availability": "دسترسی",
   "medianDelay": "میانه",

@@ -12,7 +12,7 @@ class SliverStickyHeader extends MultiChildRenderObjectWidget {
     this.pinned = true,
     this.pinnedInset = 0.0,
     this.pinnedShadow,
-    this.pinnedFill,
+    this.pinnedFade = 0.0,
     this.headerRadius = 0.0,
   }) : super(children: [header, sliver]);
 
@@ -20,7 +20,7 @@ class SliverStickyHeader extends MultiChildRenderObjectWidget {
   final bool pinned;
   final double pinnedInset;
   final BoxShadow? pinnedShadow;
-  final ({Color color, double radius})? pinnedFill;
+  final double pinnedFade;
   final double headerRadius;
 
   @override
@@ -30,7 +30,7 @@ class SliverStickyHeader extends MultiChildRenderObjectWidget {
       pinned: pinned,
       pinnedInset: pinnedInset,
       pinnedShadow: pinnedShadow,
-      pinnedFill: pinnedFill,
+      pinnedFade: pinnedFade,
       headerRadius: headerRadius,
     );
   }
@@ -45,7 +45,7 @@ class SliverStickyHeader extends MultiChildRenderObjectWidget {
       ..pinned = pinned
       ..pinnedInset = pinnedInset
       ..pinnedShadow = pinnedShadow
-      ..pinnedFill = pinnedFill
+      ..pinnedFade = pinnedFade
       ..headerRadius = headerRadius;
   }
 }
@@ -64,7 +64,7 @@ class RenderSliverStickyHeader extends RenderSliver
     this._pinned = true,
     this._pinnedInset = 0.0,
     this._pinnedShadow,
-    this._pinnedFill,
+    this._pinnedFade = 0.0,
     this._headerRadius = 0.0,
   });
 
@@ -100,11 +100,12 @@ class RenderSliverStickyHeader extends RenderSliver
     markNeedsPaint();
   }
 
-  ({Color color, double radius})? _pinnedFill;
-  ({Color color, double radius})? get pinnedFill => _pinnedFill;
-  set pinnedFill(({Color color, double radius})? value) {
-    if (_pinnedFill == value) return;
-    _pinnedFill = value;
+  double _pinnedFade;
+  double get pinnedFade => _pinnedFade;
+  set pinnedFade(double value) {
+    if (_pinnedFade == value) return;
+    _pinnedFade = value;
+    markNeedsCompositingBitsUpdate();
     markNeedsPaint();
   }
 
@@ -115,6 +116,9 @@ class RenderSliverStickyHeader extends RenderSliver
     _headerRadius = value;
     markNeedsPaint();
   }
+
+  @override
+  bool get alwaysNeedsCompositing => _pinnedFade > 0.0;
 
   RenderBox get header => firstChild! as RenderBox;
   RenderSliver get content => lastChild! as RenderSliver;
@@ -242,16 +246,41 @@ class RenderSliverStickyHeader extends RenderSliver
   @override
   void paint(PaintingContext context, Offset offset) {
     if (geometry == null || !geometry!.visible) return;
-    if (content.geometry!.visible) {
-      final contentParentData =
-          content.parentData! as SliverStickyHeaderParentData;
-      context.paintChild(content, offset + contentParentData.paintOffset);
-    }
     final headerOffset = offset + Offset(0.0, _headerPaintOffset);
     final shadow = _pinnedShadow;
     final strength = _pinnedInset > 0.0
         ? (_headerOffset / _pinnedInset).clamp(0.0, 1.0)
         : (_headerOffset > 0.0 ? 1.0 : 0.0);
+    if (content.geometry!.visible) {
+      final contentParentData =
+          content.parentData! as SliverStickyHeaderParentData;
+      void paintContent(PaintingContext context, Offset offset) =>
+          context.paintChild(content, offset + contentParentData.paintOffset);
+      if (_pinnedFade > 0.0 && strength > 0.0) {
+        final size = Size(constraints.crossAxisExtent, geometry!.paintExtent);
+        final top = _headerPaintOffset + _headerExtent;
+        final fadeLayer = (layer as ShaderMaskLayer?) ?? ShaderMaskLayer();
+        layer = fadeLayer
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color.fromRGBO(0, 0, 0, 1.0 - strength),
+              const Color(0xFF000000),
+            ],
+            stops: [
+              (top / size.height).clamp(0.0, 1.0),
+              ((top + _pinnedFade) / size.height).clamp(0.0, 1.0),
+            ],
+          ).createShader(Offset.zero & size)
+          ..maskRect = offset & size
+          ..blendMode = BlendMode.dstIn;
+        context.pushLayer(fadeLayer, paintContent, offset);
+      } else {
+        layer = null;
+        paintContent(context, offset);
+      }
+    }
     if (shadow != null && strength > 0.0) {
       context.canvas.drawRRect(
         RRect.fromRectAndRadius(
@@ -263,15 +292,6 @@ class RenderSliverStickyHeader extends RenderSliver
               color: shadow.color.withValues(alpha: shadow.color.a * strength),
             )
             .toPaint(),
-      );
-    }
-    if (_pinnedFill case (:final color, :final radius) when strength > 0.0) {
-      context.canvas.drawRSuperellipse(
-        RSuperellipse.fromRectAndRadius(
-          headerOffset & header.size,
-          Radius.circular(radius),
-        ),
-        Paint()..color = color.withValues(alpha: color.a * strength),
       );
     }
     context.paintChild(header, headerOffset);

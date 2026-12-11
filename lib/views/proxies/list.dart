@@ -368,6 +368,7 @@ class _ProxyGroupsListState extends ConsumerState<_ProxyGroupsList>
       return cached.$3;
     }
     final sortedProxies = isExpand ? group.all : const <Proxy>[];
+    final isTranslucent = WallpaperScope.translucencyOf(context) != null;
     final rowCount = (sortedProxies.length / widget.columns).ceil();
 
     final sliver = SliverPadding(
@@ -378,18 +379,18 @@ class _ProxyGroupsListState extends ConsumerState<_ProxyGroupsList>
         spacing: 8,
         pinnedInset: _pinnedInset,
         headerRadius: 16,
-        pinnedShadow: BoxShadow(
-          color: Colors.black.withValues(
-            alpha: context.colorScheme.brightness == Brightness.light
-                ? 0.10
-                : 0.32,
-          ),
-          blurRadius: 14,
-          offset: const Offset(0, 4),
-        ),
-        pinnedFill: WallpaperScope.translucencyOf(context) == null
+        pinnedShadow: isTranslucent
             ? null
-            : (color: context.colorScheme.cardColor, radius: 20),
+            : BoxShadow(
+                color: Colors.black.withValues(
+                  alpha: context.colorScheme.brightness == Brightness.light
+                      ? 0.10
+                      : 0.32,
+                ),
+                blurRadius: 14,
+                offset: const Offset(0, 4),
+              ),
+        pinnedFade: isTranslucent ? 36 : 0,
         header: SizedBox(
           height: headerHeight,
           child: _GroupHeader(

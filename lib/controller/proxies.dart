@@ -268,6 +268,7 @@ extension AppControllerProxies on AppController {
       selectedMap: _ref.read(selectedMapProvider),
       delayMap: _ref.read(delayDataSourceProvider),
       defaultTestUrl: _ref.read(appSettingProvider).testUrl,
+      overrideTestUrl: _ref.read(appSettingProvider).overrideTestUrl,
     );
     return sortProxies(
       proxies,

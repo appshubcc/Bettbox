@@ -212,6 +212,7 @@ abstract class AppSettingProps with _$AppSettingProps {
     @Default(true) bool closeConnections,
     @Default(true) bool logAiSearch,
     @Default(defaultTestUrl) String testUrl,
+    @Default(false) bool overrideTestUrl,
     @Default(true) bool showStartSwitch,
     @Default(StartSwitchStyle.outlined) StartSwitchStyle startSwitchStyle,
     String? startSwitchOnLabel,

@@ -1774,6 +1774,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "overrideSnifferDesc": MessageLookupByLibrary.simpleMessage(
       "プロファイル内のスニッファー設定を上書き",
     ),
+    "overrideTestUrl": MessageLookupByLibrary.simpleMessage("テストURL上書き"),
     "overrideTunnel": MessageLookupByLibrary.simpleMessage("トンネルオーバーライド"),
     "overrideTunnelDesc": MessageLookupByLibrary.simpleMessage(
       "プロファイル内のトンネル設定を上書き",

@@ -13,8 +13,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class Contributor {
   final String avatar;
   final String name;
+  final String? link;
 
-  const Contributor({required this.avatar, required this.name});
+  const Contributor({required this.avatar, required this.name, this.link});
 }
 
 class AboutView extends StatelessWidget {
@@ -102,18 +103,22 @@ class AboutView extends StatelessWidget {
       const Contributor(
         avatar: 'assets/images/avatars/AIsouler.jpg',
         name: 'AIsouler',
+        link: 'https://github.com/AIsouler',
       ),
       const Contributor(
         avatar: 'assets/images/avatars/songchenwen.jpg',
         name: 'songchenwen',
+        link: 'https://github.com/songchenwen',
       ),
       const Contributor(
         avatar: 'assets/images/avatars/EriDeLee.jpg',
         name: 'EriDeLee',
+        link: 'https://github.com/EriDeLee',
       ),
       const Contributor(
         avatar: 'assets/images/avatars/AdySnowflake.png',
         name: 'AdySnowflake',
+        link: 'https://github.com/AdySnowflake',
       ),
       const Contributor(
         avatar: 'assets/images/avatars/CyberVacation.jpg',
@@ -122,79 +127,127 @@ class AboutView extends StatelessWidget {
       const Contributor(
         avatar: 'assets/images/avatars/VillagerTom.png',
         name: 'VillagerTom',
+        link: 'https://github.com/VillagerTom',
       ),
       const Contributor(
         avatar: 'assets/images/avatars/ZeonX.jpg',
         name: 'ZeonX',
+        link: 'https://github.com/ZeonXr',
       ),
       const Contributor(
         avatar: 'assets/images/avatars/feitianmoo.png',
         name: 'feitianmoo',
+        link: 'https://github.com/feitianmoo',
       ),
       const Contributor(
         avatar: 'assets/images/avatars/kouhe3.jpg',
         name: 'kouhe3',
+        link: 'https://github.com/kouhe3',
       ),
       const Contributor(
         avatar: 'assets/images/avatars/soffchen.png',
         name: 'soffchen',
+        link: 'https://github.com/soffchen',
       ),
       const Contributor(
         avatar: 'assets/images/avatars/utafrali.jpg',
         name: 'utafrali',
+        link: 'https://github.com/utafrali',
       ),
       const Contributor(
         avatar: 'assets/images/avatars/wfion.png',
         name: 'wfion',
+        link: 'https://github.com/wfion',
       ),
       const Contributor(
         avatar: 'assets/images/avatars/uclort.jpg',
         name: 'uclort',
+        link: 'https://github.com/uclort',
       ),
       const Contributor(
         avatar: 'assets/images/avatars/Catapult291.jpg',
         name: 'Catapult291',
+        link: 'https://github.com/Catapult291',
       ),
       const Contributor(
         avatar: 'assets/images/avatars/fig0ut.jpg',
         name: 'fig0ut',
+        link: 'https://github.com/fig0ut',
       ),
       const Contributor(
         avatar: 'assets/images/avatars/HarwoodKinnav.jpg',
         name: 'HarwoodKinnav',
+        link: 'https://github.com/HarwoodKinnav',
       ),
       const Contributor(
         avatar: 'assets/images/avatars/aaANDkk.jpg',
         name: 'aaANDkk',
+        link: 'https://github.com/aaANDkk',
       ),
       const Contributor(
         avatar: 'assets/images/avatars/YumeYuka.jpg',
         name: 'YumeYuka',
+        link: 'https://github.com/YumeYuka',
       ),
       const Contributor(
         avatar: 'assets/images/avatars/jasonsamtago.jpg',
         name: 'jasonsamtago',
+        link: 'https://github.com/jasonsamtago',
       ),
       const Contributor(
         avatar: 'assets/images/avatars/argsno.jpg',
         name: 'argsno',
+        link: 'https://github.com/argsno',
       ),
       const Contributor(
         avatar: 'assets/images/avatars/suplzzz.jpg',
         name: 'suplzzz',
+        link: 'https://github.com/suplzzz',
       ),
       const Contributor(
         avatar: 'assets/images/avatars/LancelotRar.jpg',
         name: 'LancelotRar',
+        link: 'https://github.com/LancelotRar',
       ),
       const Contributor(
         avatar: 'assets/images/avatars/iuuuuuuuu.jpg',
         name: 'iuuuuuuuu',
+        link: 'https://github.com/iuuuuuuuu',
+      ),
+      const Contributor(
+        avatar: 'assets/images/avatars/appshubcc.jpg',
+        name: 'LITES',
+        link: 'https://github.com/appshubcc',
+      ),
+      const Contributor(
+        avatar: 'assets/images/avatars/1290000.jpg',
+        name: '1290000',
+        link: 'https://github.com/1290000',
+      ),
+      const Contributor(
+        avatar: 'assets/images/avatars/SainoNamkho.jpg',
+        name: 'SainoNamkho',
+        link: 'https://github.com/SainoNamkho',
+      ),
+      const Contributor(
+        avatar: 'assets/images/avatars/ICEY16360.jpg',
+        name: 'ICEY16360',
+        link: 'https://github.com/ICEY16360',
+      ),
+      const Contributor(
+        avatar: 'assets/images/avatars/IsoLeyN.jpg',
+        name: 'IsoLeyN',
+        link: 'https://github.com/IsoLeyN',
+      ),
+      const Contributor(
+        avatar: 'assets/images/avatars/miloyes.jpg',
+        name: 'miloyes',
+        link: 'https://github.com/miloyes',
       ),
     ]..shuffle();
     return generateSection(
       separated: false,
-      title: appLocalizations.otherContributors,
+      title: appLocalizations.contributors,
       items: [ListItem(title: _ContributorsWall(contributors: contributors))],
     );
   }
@@ -481,10 +534,19 @@ class _ContributorsWallState extends State<_ContributorsWall> {
               height: 32,
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 200),
-                child: selected == null
-                    ? const SizedBox.shrink()
-                    : Container(
-                        key: ValueKey(selected),
+                child: switch (selected) {
+                  null => const SizedBox.shrink(),
+                  final selected => MouseRegion(
+                    key: ValueKey(selected),
+                    cursor: selected.link == null
+                        ? MouseCursor.defer
+                        : SystemMouseCursors.click,
+                    child: GestureDetector(
+                      onTap: switch (selected.link) {
+                        final link? => () => globalState.openUrl(link),
+                        null => null,
+                      },
+                      child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 4,
@@ -493,13 +555,29 @@ class _ContributorsWallState extends State<_ContributorsWall> {
                           color: colorScheme.secondaryContainer,
                           borderRadius: BorderRadius.circular(14),
                         ),
-                        child: Text(
-                          '❤️ ${selected.name}',
-                          style: context.textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSecondaryContainer,
-                          ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              '❤️ ${selected.name}',
+                              style: context.textTheme.bodySmall?.copyWith(
+                                color: colorScheme.onSecondaryContainer,
+                              ),
+                            ),
+                            if (selected.link != null) ...[
+                              const SizedBox(width: 4),
+                              AppIcon(
+                                Icons.arrow_outward,
+                                size: 12,
+                                color: colorScheme.onSecondaryContainer,
+                              ),
+                            ],
+                          ],
                         ),
                       ),
+                    ),
+                  ),
+                },
               ),
             ),
           ],

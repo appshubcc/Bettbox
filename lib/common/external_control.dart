@@ -7,6 +7,17 @@ import 'package:bett_box/common/control_cli.dart';
 import 'package:bett_box/state.dart';
 import 'package:bett_box/utils/platform_check.dart';
 
+/// 命令已经写出去了但没拿到回执。调用方**不能**重试：重试等于重复执行
+/// （`core --restart`、`profiles --update` 这类动作不是幂等的）。
+class ControlCommandInFlightError implements Exception {
+  ControlCommandInFlightError(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
 class ExternalControl {
   static ServerSocket? _server;
   static TransportType? _transportType;
@@ -67,7 +78,13 @@ class ExternalControl {
 
   static Future<void> _handleLine(String line, Socket socket) async {
     final command = line.trim();
-    if (command.isEmpty) return;
+    if (command.isEmpty) {
+      // 空行不是命令，但连接得关掉，否则客户端要等到超时。
+      try {
+        socket.destroy();
+      } catch (_) {}
+      return;
+    }
     String? response;
     try {
       response = await _dispatch(command);
@@ -183,6 +200,7 @@ class ExternalControl {
   static Future<String?> _exchange(Socket socket, String command) async {
     final buffer = StringBuffer();
     final received = Completer<void>();
+    var sent = false;
     final subscription = socket
         .cast<List<int>>()
         .transform(utf8.decoder)
@@ -201,10 +219,19 @@ class ExternalControl {
     try {
       socket.write('$command\n');
       await socket.flush();
-      // 服务端处理完会主动断开；这里留足切换订阅/重启内核的时间。
-      await received.future.timeout(const Duration(seconds: 10));
+      sent = true;
+      // 服务端处理完会主动断开；这里留足切换订阅/重启内核的时间
+      // （服务端最久等 20s，见 controller.controlSwitchProfile）。
+      await received.future.timeout(const Duration(seconds: 25));
     } on SocketException catch (e) {
-      if (!_isConnectionReset(e)) rethrow;
+      if (!_isConnectionReset(e)) {
+        if (sent) {
+          throw ControlCommandInFlightError(
+            'command sent but response failed: $e',
+          );
+        }
+        rethrow;
+      }
     } finally {
       await subscription.cancel();
       try {
@@ -237,7 +264,13 @@ class ExternalControl {
     try {
       command = ControlCli.parse(line);
     } on ControlCliError catch (e) {
-      return 'error: ${e.message}';
+      // 语法错也要遵守 `--json` 契约；此时还没解析出 ControlCommand，从原文嗅探。
+      final wantsJson = line
+          .split(RegExp(r'\s+'))
+          .contains('--json');
+      return wantsJson
+          ? json.encode({'ok': false, 'error': e.message})
+          : 'error: ${e.message}';
     }
     if (command.help) return ControlCli.help(command.scope);
 
@@ -332,8 +365,8 @@ class ExternalControl {
             return _data(command, all, ControlCli.formatSettings(all));
           }
           if (!all.containsKey(field)) {
-            return 'error: unknown field: $field '
-                '(fields: ${all.keys.join(', ')})';
+            return _error(command, 'unknown field: $field '
+                '(fields: ${all.keys.join(', ')})');
           }
           final data = {field: all[field]};
           return _data(command, data, ControlCli.formatSettings(data));
@@ -348,8 +381,10 @@ class ExternalControl {
             ),
           );
         default:
-          return 'error: unsupported command: ${command.key}'
-              ' (try: Bettbox --help)';
+          return _error(
+            command,
+            'unsupported command: ${command.key} (try: Bettbox --help)',
+          );
       }
     } catch (e) {
       commonPrint.warn('ExternalControl command failed [${command.key}]: $e');
@@ -358,6 +393,12 @@ class ExternalControl {
           : 'error: $e';
     }
   }
+
+  /// 失败回执：`--json` 下必须是 `{"ok":false,"error":...}`，否则脚本解析会崩。
+  static String _error(ControlCommand command, String message) =>
+      command.json
+          ? json.encode({'ok': false, 'error': message})
+          : 'error: $message';
 
   /// 查询类回执：`--json` 出单行 JSON，默认出对齐后的文本。
   static String _data(ControlCommand command, Object? data, String human) =>

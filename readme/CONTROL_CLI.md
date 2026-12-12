@@ -4,7 +4,14 @@
 执行结果走 GUI 自己的路径（切订阅 → 重新下发配置，开关 TUN → 走原有提权逻辑），
 因此状态与界面、`config.json` 始终一致。
 
-安装包会把可执行文件放到 `PATH`（`/usr/bin/Bettbox`），直接带参数运行即可。
+安装包把可执行文件放在 `/usr/share/Bettbox/Bettbox`（Windows / macOS 同理在安装目录里）。
+目前发行包**没有**再往 `/usr/bin` 放一份，想直接敲 `Bettbox` 可以自己加一条软链：
+
+```bash
+sudo ln -sfn /usr/share/Bettbox/Bettbox /usr/bin/Bettbox
+```
+
+下文一律写 `Bettbox`，实际路径换掉即可。
 
 ## 语法
 
@@ -85,7 +92,7 @@ Bettbox [<scope>] <option> [<value>...] [--json]
 
 ```bash
 $ Bettbox --status
-version    1.19.8+20261111
+version    1.20.4+2026120901
 core       running
 mode       rule
 tun        on (real-tun off)
@@ -106,7 +113,9 @@ $ echo $?
 - 结果写 stdout、错误写 stderr；返回码 `0` 成功 / `1` 失败。
 - `--json` 模式下失败输出 `{"ok":false,"error":"..."}`，返回码同样是 `1`。
 - 实例没在跑时报 `error: Bettbox is not running (no control socket: ...)`，返回码 1，
-  **不会**顺手拉起一个界面；`--help` 是唯一例外，它会打印离线用法提示。
+  **不会**顺手拉起一个界面；`--help` / `-h` 是唯一例外，它会打印离线用法提示。
+- 服务端处理一条命令最久等 20s（切换订阅要重新下发配置），客户端读回执上限 25s；
+  超时只报错、**不重试**（命令可能已经生效）。
 
 ## 兼容性
 

@@ -62,15 +62,27 @@ Future<void> main(List<String> args) async {
 /// 没有参数、或参数是桌面文件里的 `%U` 路径/URL 时返回 `null`，走正常 GUI 启动。
 String? _commandLineCommand(List<String> args) {
   final tokens = args
-      .where((arg) => arg.isNotEmpty && !arg.startsWith('--gapplication'))
+      .where(
+        (arg) =>
+            arg.isNotEmpty &&
+            !arg.startsWith('--gapplication') &&
+            // macOS Finder/LaunchServices 启动时可能带 `-psn_0_12345`，不是命令。
+            !arg.startsWith('-psn_'),
+      )
       .toList();
   if (tokens.isEmpty) return null;
-  if (tokens.any(_looksLikePathOrUrl)) return null;
+  // 桌面文件（%U/%F）会把路径或 URL 当参数传进来；**全部**参数都像路径/URL
+  // 时按正常 GUI 启动，只要有一个不像就走 CLI（否则 `settings --set secret /x`
+  // 这类合法值会被误判成 GUI，而 `Bettbox foo.yaml` 也不会被当成命令）。
+  if (tokens.every(_looksLikePathOrUrl)) return null;
   return tokens.join(' ');
 }
 
 bool _looksLikePathOrUrl(String arg) =>
-    arg.startsWith('/') || arg.startsWith('./') || arg.contains('://');
+    arg.startsWith('/') ||
+    arg.startsWith('./') ||
+    arg.startsWith('../') ||
+    arg.contains('://');
 
 /// 失败判定：文本模式看 `error:` 前缀，`--json` 模式看 `"ok":false`。
 bool _isFailure(String? response) {
@@ -96,6 +108,11 @@ Future<(bool, String?)> _sendControlCommand(String command) async {
       // 命令已经发出去了，重试会重复执行；直接报错。
       commonPrint.warn('Timed out waiting for $command response: $e');
       stderr.writeln('error: timed out waiting for response');
+      return (false, null);
+    } on ControlCommandInFlightError catch (e) {
+      // 同上：命令已写出，重试 = 重复执行（`core --restart`、`profiles --update`）。
+      commonPrint.warn('Control command already sent: $e');
+      stderr.writeln('error: $e');
       return (false, null);
     } catch (e) {
       if (i == 4) {

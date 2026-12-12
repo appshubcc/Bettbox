@@ -170,7 +170,8 @@ usage: Bettbox [<scope>] <option> [<value>] [--json]
   实例没在跑时直接报错，不会拉起界面。
   --json 输出单行 JSON；失败时为 {"ok":false,"error":"..."}。''';
 
-  /// 实例没在跑时原生层用的极简提示，避免为了 --help 也依赖实例。
+  /// 实例没在跑时由原生层（linux/my_application.cc）直接打印的精简提示，
+  /// 这里只作口径备份：Dart 侧永远要求实例在运行。
   static const String offlineUsage =
       'usage: Bettbox [--status|--show|--restart|--exit|--refresh-dns] '
       '[<scope> <option> ...] [--json]\n'
@@ -191,7 +192,27 @@ usage: Bettbox [<scope>] <option> [<value>] [--json]
       throw const ControlCliError('empty command (try: Bettbox --help)');
     }
 
-    var expanded = _expandLegacy(tokens);
+    // `--json` / `-h` 是全局开关，先摘出来再展开别名，这样
+    // `Bettbox --json status` 与 `Bettbox status --json` 等价。
+    final json = tokens.contains('--json');
+    final help = tokens.contains('-h') || tokens.contains('--help');
+    final bare = tokens
+        .where((e) => e != '--json' && e != '-h' && e != '--help')
+        .toList();
+    if (bare.isEmpty) {
+      if (help) {
+        return const ControlCommand(
+          scope: '',
+          option: '--status',
+          args: [],
+          json: false,
+          help: true,
+        );
+      }
+      throw const ControlCliError('empty command (try: Bettbox --help)');
+    }
+
+    var expanded = _expandLegacy(bare);
     var scope = '';
     if (_scopes.containsKey(expanded.first)) {
       scope = expanded.removeAt(0);
@@ -206,24 +227,12 @@ usage: Bettbox [<scope>] <option> [<value>] [--json]
     }
 
     final options = _scopes[scope]!.options;
-    var json = false;
-    var help = false;
     String? option;
     final args = <String>[];
 
     var i = 0;
     while (i < expanded.length) {
       final token = expanded[i];
-      if (token == '-h' || token == '--help') {
-        help = true;
-        i++;
-        continue;
-      }
-      if (token == '--json') {
-        json = true;
-        i++;
-        continue;
-      }
       if (!token.startsWith('-')) {
         throw ControlCliError('unexpected argument: $token');
       }

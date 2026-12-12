@@ -41,27 +41,42 @@ static gboolean _looks_like_path_or_url(const gchar* arg) {
 }
 
 // 把命令行参数原样拼成一条控制命令（语法由 Dart 侧的 ControlCli 解释）。
-// 只在「有参数」时才当 CLI 调用，空参数 = 普通 GUI 启动。
+// 只在「有参数且不全是路径/URL」时才当 CLI 调用：空参数 = 普通 GUI 启动；
+// 桌面文件（%U/%F）传来的全路径/URL 也是 GUI。规则与 Dart 侧
+// lib/main.dart 的 `_commandLineCommand` 保持一致。
 static gchar* _get_control_command(gchar** arguments) {
   GString* command = g_string_new(nullptr);
+  gboolean has_token = FALSE;
+  gboolean all_paths = TRUE;
   for (gchar** arg = arguments; arg != nullptr && *arg != nullptr; arg++) {
     if (**arg == '\0' || g_str_has_prefix(*arg, "--gapplication")) {
       continue;
     }
-    if (_looks_like_path_or_url(*arg)) {
-      g_string_free(command, TRUE);
-      return nullptr;
+    has_token = TRUE;
+    if (!_looks_like_path_or_url(*arg)) {
+      all_paths = FALSE;
     }
     if (command->len > 0) {
       g_string_append_c(command, ' ');
     }
     g_string_append(command, *arg);
   }
-  if (command->len == 0) {
+  if (!has_token || all_paths) {
     g_string_free(command, TRUE);
     return nullptr;
   }
   return g_string_free(command, FALSE);
+}
+
+// `--help` 与 `-h` 都算求助：实例没在跑时也要能打印用法。
+static gboolean _wants_help(const char* command) {
+  g_auto(GStrv) tokens = g_strsplit(command, " ", -1);
+  for (gchar** token = tokens; token != nullptr && *token != nullptr; token++) {
+    if (g_strcmp0(*token, "--help") == 0 || g_strcmp0(*token, "-h") == 0) {
+      return TRUE;
+    }
+  }
+  return FALSE;
 }
 
 // 把命令写进控制 socket，回执打到 stdout；返回进程退出码。
@@ -81,7 +96,7 @@ static int _run_control_command(const char* command) {
   strncpy(addr.sun_path, socket_path, sizeof(addr.sun_path) - 1);
 
   if (connect(client_fd, (struct sockaddr*)&addr, sizeof(addr)) != 0) {
-    const gboolean wants_help = strstr(command, "--help") != nullptr;
+    const gboolean wants_help = _wants_help(command);
     close(client_fd);
     if (wants_help) {
       // 帮助不该依赖实例：退化成顶层用法提示。
@@ -93,9 +108,9 @@ static int _run_control_command(const char* command) {
     return 1;
   }
 
-  // 切换订阅/重启内核可能要等几秒，读超时留够余量。
+  // 切换订阅/重启内核可能要等几秒（服务端最久等 20s），读超时留够余量。
   struct timeval timeout;
-  timeout.tv_sec = 10;
+  timeout.tv_sec = 25;
   timeout.tv_usec = 0;
   setsockopt(client_fd, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout));
 

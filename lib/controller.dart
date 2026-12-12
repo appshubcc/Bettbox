@@ -2938,6 +2938,7 @@ class AppController {
     final name = profile.label ?? profile.id;
     _ref.read(currentProfileIdProvider.notifier).value = profile.id;
     if (!globalState.isStart) {
+      await savePreferences();
       return 'ok: profile=$name (core stopped, applies on next start)';
     }
     // 真正的切换由 needSetupProvider 的监听器（manager/clash_manager.dart）
@@ -2945,11 +2946,13 @@ class AppController {
     final deadline = DateTime.now().add(const Duration(seconds: 20));
     while (DateTime.now().isBefore(deadline)) {
       if (_loadedProfileId == profile.id) {
+        await savePreferences();
         return 'ok: profile=$name';
       }
       await Future.delayed(const Duration(milliseconds: 200));
     }
     await handleChangeProfile();
+    await savePreferences();
     return 'ok: profile=$name (fallback apply)';
   }
 
@@ -2972,6 +2975,8 @@ class AppController {
       return 'error: unknown mode: $value (rule|global|direct)';
     }
     changeMode(mode);
+    // 命令行调用后往往马上就退出，不等 GUI 的 debounce 兜底。
+    await savePreferences();
     return 'ok: mode=${mode.name}';
   }
 
@@ -2987,6 +2992,7 @@ class AppController {
     final current = _ref.read(patchClashConfigProvider).tun.enable;
     if (current == target) return 'ok: tun=$target (already)';
     updateTun();
+    await savePreferences();
     return 'ok: tun=$target (applying)';
   }
 

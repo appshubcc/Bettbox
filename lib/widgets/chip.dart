@@ -50,6 +50,7 @@ class CommonChip extends StatelessWidget {
       labelPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 4),
       clipBehavior: Clip.antiAlias,
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      deleteIcon: const AppIcon(Icons.cancel),
       onDeleted: onPressed ?? () {},
       labelStyle: labelStyle,
       label: EmojiText(label),

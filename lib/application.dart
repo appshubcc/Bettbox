@@ -389,20 +389,25 @@ class ApplicationState extends ConsumerState<Application>
                 builder: (_, child) {
                   return Directionality(
                     textDirection: TextDirection.ltr,
-                    child: ValueListenableBuilder<bool>(
-                      valueListenable: globalState.animationEnabled,
-                      builder: (_, enabled, _) {
-                        return TickerMode(
-                          enabled: enabled,
-                          child: _buildApp(
-                            WallpaperHost(
-                              child: AppSidebarContainer(
-                                child: _buildPlatformApp(child!),
+                    child: ActionIconTheme(
+                      data: themeProps.usePhosphorIcons
+                          ? phosphorActionIconTheme
+                          : const ActionIconThemeData(),
+                      child: ValueListenableBuilder<bool>(
+                        valueListenable: globalState.animationEnabled,
+                        builder: (_, enabled, _) {
+                          return TickerMode(
+                            enabled: enabled,
+                            child: _buildApp(
+                              WallpaperHost(
+                                child: AppSidebarContainer(
+                                  child: _buildPlatformApp(child!),
+                                ),
                               ),
                             ),
-                          ),
-                        );
-                      },
+                          );
+                        },
+                      ),
                     ),
                   );
                 },

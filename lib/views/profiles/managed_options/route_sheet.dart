@@ -645,6 +645,7 @@ class _RouteSheetState extends State<_RouteSheet> {
                         ),
                       },
                       label: Text(labels[key] ?? key),
+                      deleteIcon: const AppIcon(Icons.clear, size: 18),
                       onDeleted: () =>
                           _change(() => _sets = List.of(_sets)..remove(key)),
                     ),

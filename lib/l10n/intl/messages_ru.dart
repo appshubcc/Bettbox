@@ -742,6 +742,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "coreMountNosuid": MessageLookupByLibrary.simpleMessage(
       "Ядро находится на файловой системе, смонтированной с nosuid, поэтому file capabilities и setuid не действуют",
     ),
+    "coreMountNosuidAppImage": MessageLookupByLibrary.simpleMessage(
+      "Ядро находится на файловой системе, смонтированной с nosuid, поэтому AppImage не может включить TUN. Установите пакет deb или rpm",
+    ),
     "coreStatus": MessageLookupByLibrary.simpleMessage("Статус ядра"),
     "coreSuspended": MessageLookupByLibrary.simpleMessage("Приостановлено"),
     "country": MessageLookupByLibrary.simpleMessage("Регион"),

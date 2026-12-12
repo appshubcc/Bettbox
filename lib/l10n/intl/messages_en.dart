@@ -718,6 +718,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "coreMountNosuid": MessageLookupByLibrary.simpleMessage(
       "The core is on a filesystem mounted with nosuid, so file capabilities and setuid cannot take effect",
     ),
+    "coreMountNosuidAppImage": MessageLookupByLibrary.simpleMessage(
+      "The core is on a filesystem mounted with nosuid, so the AppImage cannot enable TUN. Install the deb or rpm package instead",
+    ),
     "coreStatus": MessageLookupByLibrary.simpleMessage("Core Status"),
     "coreSuspended": MessageLookupByLibrary.simpleMessage("Suspended"),
     "country": MessageLookupByLibrary.simpleMessage("Country"),

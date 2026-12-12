@@ -7575,6 +7575,16 @@ class AppLocalizations {
     );
   }
 
+  /// `The core is on a filesystem mounted with nosuid, so the AppImage cannot enable TUN. Install the deb or rpm package instead`
+  String get coreMountNosuidAppImage {
+    return Intl.message(
+      'The core is on a filesystem mounted with nosuid, so the AppImage cannot enable TUN. Install the deb or rpm package instead',
+      name: 'coreMountNosuidAppImage',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Core authorization did not take effect: the running core lacks CAP_NET_ADMIN, TUN may fail`
   String get coreCapabilityNotEffective {
     return Intl.message(

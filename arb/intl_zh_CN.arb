@@ -906,6 +906,7 @@
   "xattrUnsupportedFallback": "文件系统不支持文件能力（xattr），已回退到 setuid",
   "setcapFailedFallback": "无法授予文件能力，已回退到 setuid",
   "coreMountNosuid": "内核所在文件系统以 nosuid 挂载，文件能力与 setuid 均无法生效",
+  "coreMountNosuidAppImage": "内核所在文件系统以 nosuid 挂载，AppImage 无法开启 TUN，请改用 deb 或 rpm 安装包",
   "coreCapabilityNotEffective": "内核授权未生效：运行中的内核缺少 CAP_NET_ADMIN，TUN 可能无法工作",
   "speedTest": "网速测试",
   "speedTestStart": "开始测速",

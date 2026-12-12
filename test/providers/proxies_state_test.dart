@@ -279,6 +279,7 @@ void main() {
           'u': {for (var i = 0; i < 9000; i++) 'node-$i': 9000 - i},
         },
         defaultTestUrl: 'u',
+        overrideTestUrl: false,
       );
       final sorted = sortProxies(
         nodes,
@@ -494,6 +495,7 @@ void main() {
           selectedMap: const {},
           delayMap: delayMap,
           defaultTestUrl: url,
+          overrideTestUrl: false,
         ).getGroup(group)!.all.map((proxy) => proxy.name).toList();
 
     test('隐藏超时节点，保留当前选中、未测速与不可测速类型', () {
@@ -521,6 +523,7 @@ void main() {
             url: {'a': -1, 'b': -1},
           },
           defaultTestUrl: url,
+          overrideTestUrl: false,
         ).getGroup('H')!.all.map((proxy) => proxy.name).toList(),
         ['a', 'b'],
       );

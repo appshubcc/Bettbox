@@ -313,6 +313,7 @@
   "copy": "کپی",
   "paste": "جایگذاری",
   "testUrl": "آدرس تست",
+  "overrideTestUrl": "جایگزینی آدرس تست",
   "startTest": "تست تاخیر",
   "addProfile": "افزودن پروفایل",
   "customUrl": "آدرس URL سفارشی",

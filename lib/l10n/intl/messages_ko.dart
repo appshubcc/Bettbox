@@ -1778,6 +1778,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "overrideSnifferDesc": MessageLookupByLibrary.simpleMessage(
       "프로필의 스니퍼 설정을 덮어씁니다",
     ),
+    "overrideTestUrl": MessageLookupByLibrary.simpleMessage("테스트 URL 덮어쓰기"),
     "overrideTunnel": MessageLookupByLibrary.simpleMessage("터널 오버라이드"),
     "overrideTunnelDesc": MessageLookupByLibrary.simpleMessage(
       "프로필의 터널 설정을 덮어씁니다",

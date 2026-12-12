@@ -313,6 +313,7 @@
   "copy": "複製",
   "paste": "貼上",
   "testUrl": "測試連結",
+  "overrideTestUrl": "覆蓋配置",
   "startTest": "延遲測試",
   "addProfile": "新增配置",
   "customUrl": "自訂 URL",

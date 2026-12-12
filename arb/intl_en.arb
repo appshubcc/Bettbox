@@ -313,6 +313,7 @@
   "copy": "Copy",
   "paste": "Paste",
   "testUrl": "Test URL",
+  "overrideTestUrl": "Override Config",
   "startTest": "Delay Test",
   "addProfile": "Add Profile",
   "customUrl": "Custom URL",

@@ -1602,6 +1602,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "overrideSnifferDesc": MessageLookupByLibrary.simpleMessage(
       "开启后将覆盖配置中的 Sniffer 选项",
     ),
+    "overrideTestUrl": MessageLookupByLibrary.simpleMessage("覆盖配置"),
     "overrideTunnel": MessageLookupByLibrary.simpleMessage("覆写 Tunnel"),
     "overrideTunnelDesc": MessageLookupByLibrary.simpleMessage(
       "开启后将覆盖配置中的 Tunnel 选项",

@@ -43,6 +43,7 @@ _AppSettingProps _$AppSettingPropsFromJson(
   closeConnections: json['closeConnections'] as bool? ?? true,
   logAiSearch: json['logAiSearch'] as bool? ?? true,
   testUrl: json['testUrl'] as String? ?? defaultTestUrl,
+  overrideTestUrl: json['overrideTestUrl'] as bool? ?? false,
   showStartSwitch: json['showStartSwitch'] as bool? ?? true,
   startSwitchStyle:
       $enumDecodeNullable(
@@ -163,6 +164,7 @@ Map<String, dynamic> _$AppSettingPropsToJson(_AppSettingProps instance) =>
       'closeConnections': instance.closeConnections,
       'logAiSearch': instance.logAiSearch,
       'testUrl': instance.testUrl,
+      'overrideTestUrl': instance.overrideTestUrl,
       'showStartSwitch': instance.showStartSwitch,
       'startSwitchStyle': _$StartSwitchStyleEnumMap[instance.startSwitchStyle]!,
       'startSwitchOnLabel': instance.startSwitchOnLabel,

@@ -2185,6 +2185,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "overrideSnifferDesc": MessageLookupByLibrary.simpleMessage(
       "Включить переопределение настроек сниффера в конфигурации",
     ),
+    "overrideTestUrl": MessageLookupByLibrary.simpleMessage(
+      "Переопределить конфигурацию",
+    ),
     "overrideTunnel": MessageLookupByLibrary.simpleMessage(
       "Переопределить туннель",
     ),

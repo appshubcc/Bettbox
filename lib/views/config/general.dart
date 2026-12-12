@@ -161,6 +161,9 @@ class _TestUrlDialog extends ConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     final isPresetUrl = presetTestUrls.contains(currentUrl);
+    final overrideTestUrl = ref.watch(
+      appSettingProvider.select((state) => state.overrideTestUrl),
+    );
 
     return CommonDialog(
       title: appLocalizations.testUrl,
@@ -168,6 +171,27 @@ class _TestUrlDialog extends ConsumerWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  appLocalizations.overrideTestUrl,
+                  style: context.textTheme.bodyMedium,
+                ),
+                Switch(
+                  value: overrideTestUrl,
+                  onChanged: (value) => ref
+                      .read(appSettingProvider.notifier)
+                      .updateState(
+                        (state) => state.copyWith(overrideTestUrl: value),
+                      ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
           for (final url in presetTestUrls)
             OptionItem(
               text: url,

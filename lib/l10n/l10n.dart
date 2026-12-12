@@ -2670,6 +2670,16 @@ class AppLocalizations {
     return Intl.message('Test URL', name: 'testUrl', desc: '', args: []);
   }
 
+  /// `Override Config`
+  String get overrideTestUrl {
+    return Intl.message(
+      'Override Config',
+      name: 'overrideTestUrl',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Delay Test`
   String get startTest {
     return Intl.message('Delay Test', name: 'startTest', desc: '', args: []);

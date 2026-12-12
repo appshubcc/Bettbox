@@ -313,6 +313,7 @@
   "copy": "复制",
   "paste": "粘贴",
   "testUrl": "测试链接",
+  "overrideTestUrl": "覆盖配置",
   "startTest": "延迟测试",
   "addProfile": "添加配置",
   "customUrl": "自定义URL",

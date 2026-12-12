@@ -2123,6 +2123,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "overrideSnifferDesc": MessageLookupByLibrary.simpleMessage(
       "جایگزینی تنظیمات Sniffer پروفایل",
     ),
+    "overrideTestUrl": MessageLookupByLibrary.simpleMessage(
+      "جایگزینی آدرس تست",
+    ),
     "overrideTunnel": MessageLookupByLibrary.simpleMessage("اورراید تونل"),
     "overrideTunnelDesc": MessageLookupByLibrary.simpleMessage(
       "جایگزینی تنظیمات تونل پروفایل",

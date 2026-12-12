@@ -313,6 +313,7 @@
   "copy": "コピー",
   "paste": "貼り付け",
   "testUrl": "テストURL",
+  "overrideTestUrl": "テストURL上書き",
   "startTest": "レイテンシテスト",
   "addProfile": "プロファイル追加",
   "customUrl": "カスタムURL",

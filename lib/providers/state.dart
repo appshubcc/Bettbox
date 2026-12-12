@@ -443,6 +443,7 @@ List<DelayRankTarget> buildDelayRankTargets({
   required SelectedMap selectedMap,
   required Group group,
   required String defaultTestUrl,
+  required bool overrideTestUrl,
 }) {
   final targets = <DelayRankTarget>[];
   for (final proxy in group.all) {
@@ -457,7 +458,7 @@ List<DelayRankTarget> buildDelayRankTargets({
       DelayRankTarget(
         name: proxy.name,
         proxy: state.proxyName,
-        url: url.isEmpty ? defaultTestUrl : url,
+        url: overrideTestUrl || url.isEmpty ? defaultTestUrl : url,
       ),
     );
   }
@@ -475,6 +476,9 @@ List<DelayRankTarget> delayRankTargets(Ref ref, String groupName) {
     group: group,
     defaultTestUrl: ref.watch(
       appSettingProvider.select((state) => state.testUrl),
+    ),
+    overrideTestUrl: ref.watch(
+      appSettingProvider.select((state) => state.overrideTestUrl),
     ),
   );
 }
@@ -524,6 +528,7 @@ List<Group> hideTimeoutProxies({
   required SelectedMap selectedMap,
   required DelayMap delayMap,
   required String defaultTestUrl,
+  required bool overrideTestUrl,
 }) {
   final proxyTypes = {
     for (final group in allGroups)
@@ -550,7 +555,7 @@ List<Group> hideTimeoutProxies({
         return false;
       }
       final testUrl = state.testUrl.getSafeValue(group.testUrl ?? '');
-      final url = testUrl.isEmpty ? defaultTestUrl : testUrl;
+      final url = overrideTestUrl || testUrl.isEmpty ? defaultTestUrl : testUrl;
       final delay = delayMap[url]?[state.proxyName];
       return delay != null && delay < 0;
     }
@@ -585,6 +590,9 @@ GroupsState _hideTimeoutGroups(Ref ref, List<Group> groups) {
       delayMap: ref.watch(delaySortSnapshotProvider),
       defaultTestUrl: ref.watch(
         appSettingProvider.select((state) => state.testUrl),
+      ),
+      overrideTestUrl: ref.watch(
+        appSettingProvider.select((state) => state.overrideTestUrl),
       ),
     ),
   );
@@ -683,6 +691,9 @@ class SortedGroupProxies extends _$SortedGroupProxies {
         delayMap: ref.watch(delaySortSnapshotProvider),
         defaultTestUrl: ref.watch(
           appSettingProvider.select((state) => state.testUrl),
+        ),
+        overrideTestUrl: ref.watch(
+          appSettingProvider.select((state) => state.overrideTestUrl),
         ),
       );
       delayOf = (proxyName) => lookup(proxyName, group.testUrl);
@@ -846,11 +857,13 @@ MoreToolsSelectorState moreToolsSelectorState(Ref ref) {
 
 @riverpod
 String getRealTestUrl(Ref ref, [String? testUrl]) {
-  final currentTestUrl = ref.watch(
-    appSettingProvider.select((state) => state.testUrl),
+  final (currentTestUrl, overrideTestUrl) = ref.watch(
+    appSettingProvider.select(
+      (state) => (state.testUrl, state.overrideTestUrl),
+    ),
   );
 
-  if (testUrl == null || testUrl.isEmpty) {
+  if (overrideTestUrl || testUrl == null || testUrl.isEmpty) {
     return currentTestUrl;
   }
 
@@ -955,6 +968,7 @@ int? Function(String proxyName, String? testUrl) createDelayLookup({
   required SelectedMap selectedMap,
   required DelayMap delayMap,
   required String defaultTestUrl,
+  required bool overrideTestUrl,
 }) {
   final cache = <(String, String?), int?>{};
   return (proxyName, testUrl) => cache.putIfAbsent((proxyName, testUrl), () {
@@ -964,7 +978,9 @@ int? Function(String proxyName, String? testUrl) createDelayLookup({
       ProxyCardState(proxyName: proxyName),
     );
     final realTestUrl = state.testUrl.getSafeValue(testUrl ?? '');
-    final url = realTestUrl.isEmpty ? defaultTestUrl : realTestUrl;
+    final url = overrideTestUrl || realTestUrl.isEmpty
+        ? defaultTestUrl
+        : realTestUrl;
     return delayMap[url]?[state.proxyName];
   });
 }

@@ -42,7 +42,7 @@ class _TvQrImportDialogState extends State<TvQrImportDialog> {
 
   Future<void> _startServer() async {
     try {
-      final ip = await utils.getLocalIpAddress();
+      final ip = (await utils.getNetworkInfo()).ip;
       if (!mounted) return;
 
       HttpServer? server;

@@ -229,6 +229,7 @@ class _CascadeMenuState extends State<_CascadeMenu> {
   final _menuKey = GlobalKey();
   PopupMenuItemData? _submenu;
   Rect? _submenuAnchor;
+  bool _forward = true;
 
   Rect? _settledRect(Rect? rect) {
     final box = _menuKey.currentContext?.findRenderObject();
@@ -239,9 +240,38 @@ class _CascadeMenuState extends State<_CascadeMenu> {
   void _handleSubmenu(PopupMenuItemData? item, Rect? anchor) {
     if (identical(item, _submenu)) return;
     setState(() {
+      _forward = item != null;
       _submenu = item;
       _submenuAnchor = item == null ? null : _settledRect(anchor);
     });
+  }
+
+  Widget _drillTransition(
+    Widget child,
+    Animation<double> animation,
+    Key? currentKey,
+  ) {
+    final incoming = child.key == currentKey;
+    final shift = (_forward == incoming) ? 0.15 : -0.15;
+    return FadeTransition(
+      opacity: animation.drive(
+        CurveTween(
+          curve: incoming
+              ? const Interval(0.4, 1, curve: Curves.easeOut)
+              : const Interval(0.6, 1, curve: Curves.easeIn),
+        ),
+      ),
+      child: SlideTransition(
+        position: animation.drive(
+          Tween(begin: Offset(shift, 0), end: Offset.zero).chain(
+            CurveTween(
+              curve: incoming ? Curves.easeOutCubic : Curves.easeInCubic,
+            ),
+          ),
+        ),
+        child: child,
+      ),
+    );
   }
 
   Widget _buildBackHeader(PopupMenuItemData item) {
@@ -304,6 +334,7 @@ class _CascadeMenuState extends State<_CascadeMenu> {
             onSubmenu: _handleSubmenu,
           );
     final submenuAnchor = _submenuAnchor;
+    final alignment = Alignment(_placement.alignment.x, -1);
     return Stack(
       children: [
         Positioned.fill(
@@ -322,17 +353,32 @@ class _CascadeMenuState extends State<_CascadeMenu> {
                 key: _menuKey,
                 context,
                 AnimatedSize(
-                  duration: const Duration(milliseconds: 180),
+                  duration: _drillDuration,
                   curve: Curves.easeOutCubic,
-                  alignment: _placement.alignment,
+                  alignment: alignment,
                   clipBehavior: Clip.none,
                   child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 120),
-                    switchInCurve: Curves.easeOut,
-                    switchOutCurve: Curves.easeIn,
-                    layoutBuilder: (current, previous) => Stack(
-                      alignment: Alignment.topLeft,
-                      children: [...previous, ?current],
+                    duration: _drillDuration,
+                    transitionBuilder: (child, animation) =>
+                        _drillTransition(child, animation, menu.key),
+                    layoutBuilder: (current, previous) => LayoutBuilder(
+                      builder: (_, constraints) => Stack(
+                        alignment: alignment,
+                        clipBehavior: Clip.none,
+                        children: [
+                          for (final child in previous)
+                            Positioned(
+                              top: 0,
+                              left: alignment.x < 0 ? 0 : null,
+                              right: alignment.x < 0 ? null : 0,
+                              child: ConstrainedBox(
+                                constraints: constraints.loosen(),
+                                child: child,
+                              ),
+                            ),
+                          ?current,
+                        ],
+                      ),
                     ),
                     child: menu,
                   ),
@@ -381,6 +427,7 @@ class _MenuPlacement {
 }
 
 const _menuMargin = 8.0;
+const _drillDuration = Duration(milliseconds: 240);
 const _menuMinHeight = 160.0;
 
 class _ContextMenuLayoutDelegate extends SingleChildLayoutDelegate {

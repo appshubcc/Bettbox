@@ -277,20 +277,6 @@ jobs:
         if: matrix.platform == 'macos'
         run: flutter config --no-enable-swift-package-manager
 
-      - name: Patch for Windows
-        if: matrix.platform == 'windows'
-        shell: bash
-        run: |
-          cd core
-          SING_TUN_VERSION=$(grep -E 'github\.com/metacubex/sing-tun\s+v[^[:space:]]+' go.mod | awk '{print $2}')
-          echo "Detected sing-tun version: ${SING_TUN_VERSION}"
-          go mod download github.com/metacubex/sing-tun@${SING_TUN_VERSION}
-          MOD_CACHE=$(go env GOMODCACHE | tr '\\' '/')
-          FILE="${MOD_CACHE}/github.com/metacubex/sing-tun@${SING_TUN_VERSION}/tun_windows.go"
-          echo "Patching ${FILE}"
-          chmod +w "${FILE}"
-          perl -pi -e 's/inetIf\.ForwardingEnabled = true/inetIf.ForwardingEnabled = false/g' "${FILE}"
-
       - name: Build Bettbox (Non-Windows)
         if: matrix.platform != 'windows'
         shell: bash

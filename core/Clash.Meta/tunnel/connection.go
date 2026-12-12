@@ -173,6 +173,7 @@ func handleUDPToLocal(writeBack C.WriteBack, pc C.PacketConn, sender C.PacketSen
 		natTable.Delete(key)
 	}()
 
+	writeBackAddrPort, _ := writeBack.(C.WriteBackAddrPort)
 	for {
 		_ = pc.SetReadDeadline(time.Now().Add(udpTimeout))
 		data, put, from, err := pc.WaitReadFrom()
@@ -197,7 +198,11 @@ func handleUDPToLocal(writeBack C.WriteBack, pc C.PacketConn, sender C.PacketSen
 
 		fromAddrPort = netip.AddrPortFrom(fromAddr, fromAddrPort.Port())
 
-		_, err = writeBack.WriteBack(data, net.UDPAddrFromAddrPort(fromAddrPort))
+		if writeBackAddrPort != nil {
+			_, err = writeBackAddrPort.WriteBackAddrPort(data, fromAddrPort)
+		} else {
+			_, err = writeBack.WriteBack(data, net.UDPAddrFromAddrPort(fromAddrPort))
+		}
 		if put != nil {
 			put()
 		}

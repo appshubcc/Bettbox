@@ -613,6 +613,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "coreMountNosuid": MessageLookupByLibrary.simpleMessage(
       "コアが nosuid でマウントされたファイルシステム上にあるため、ファイルケーパビリティと setuid は有効になりません",
     ),
+    "coreMountNosuidAppImage": MessageLookupByLibrary.simpleMessage(
+      "コアが nosuid でマウントされたファイルシステム上にあるため、AppImage では TUN を有効にできません。deb または rpm パッケージを使用してください",
+    ),
     "coreStatus": MessageLookupByLibrary.simpleMessage("コア負荷詳細"),
     "coreSuspended": MessageLookupByLibrary.simpleMessage("一時停止中"),
     "country": MessageLookupByLibrary.simpleMessage("地域"),

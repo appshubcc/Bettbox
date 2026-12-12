@@ -910,6 +910,7 @@
   "xattrUnsupportedFallback": "Файловая система не поддерживает file capabilities (xattr), выполнен откат на setuid",
   "setcapFailedFallback": "Не удалось выдать file capabilities, выполнен откат на setuid",
   "coreMountNosuid": "Ядро находится на файловой системе, смонтированной с nosuid, поэтому file capabilities и setuid не действуют",
+  "coreMountNosuidAppImage": "Ядро находится на файловой системе, смонтированной с nosuid, поэтому AppImage не может включить TUN. Установите пакет deb или rpm",
   "coreCapabilityNotEffective": "Авторизация ядра не применилась: у запущенного ядра нет CAP_NET_ADMIN, TUN может не работать",
   "speedTest": "Тест скорости",
   "speedTestStart": "Начать тест",

@@ -158,8 +158,10 @@ class System {
     ]) {
       try {
         final result = await Process.run(getcap, [appPath.corePath]);
+        final output = result.stdout.toString();
         return result.exitCode == 0 &&
-            result.stdout.toString().contains('cap_net_admin');
+            output.contains('cap_net_admin') &&
+            output.contains('cap_sys_ptrace');
       } catch (_) {}
     }
     return false;
@@ -256,12 +258,21 @@ class System {
     }
     final corePath = appPath.corePath;
     if (await _isOnNosuidMount(corePath)) {
-      globalState.showNotifier(appLocalizations.coreMountNosuid);
+      globalState.showNotifier(
+        appPath.isAppImage
+            ? appLocalizations.coreMountNosuidAppImage
+            : appLocalizations.coreMountNosuid,
+      );
       return AuthorizeCode.error;
     }
     if (await _isSetuidRootOwned(corePath, 'root:')) return AuthorizeCode.none;
 
     final needCapabilities = !await _hasCoreCapabilities();
+    final gid = await _idField('-g');
+    if (needCapabilities && gid == null) {
+      globalState.showNotifier(appLocalizations.tunEnableRequireAdmin);
+      return AuthorizeCode.error;
+    }
     final dataDirRepair = await _dataDirRepairScript;
     final stagedRule = await _stagePolkitRule();
     if (!needCapabilities && dataDirRepair == null && stagedRule == null) {
@@ -272,7 +283,8 @@ class System {
       _legacyPolkitRuleCleanupScript,
       ?dataDirRepair,
       if (stagedRule != null) _polkitRuleInstallScript(stagedRule.path),
-      if (needCapabilities) _linuxCapabilityScript(corePath),
+      if (needCapabilities && gid != null)
+        _linuxCapabilityScript(corePath, gid),
     ].join('\n');
     final result = await _runPrivileged(script);
     await stagedRule?.delete();
@@ -323,9 +335,10 @@ class System {
   static const _polkitRuleSystemPath =
       '/usr/share/polkit-1/rules.d/$_polkitRuleFileName';
 
-  static String _linuxCapabilityScript(String corePath) {
+  static String _linuxCapabilityScript(String corePath, int gid) {
     final core = _shellEscape(corePath);
-    const capabilities = 'cap_net_admin,cap_net_bind_service,cap_net_raw=+ep';
+    const capabilities =
+        'cap_net_admin,cap_net_bind_service,cap_net_raw,cap_sys_ptrace=+ep';
     return [
       'export PATH="/usr/sbin:/sbin:/usr/bin:/bin:\$PATH"',
       'if command -v setcap >/dev/null 2>&1; then',
@@ -341,7 +354,7 @@ class System {
       'else',
       '  fallback=$_setcapNotInstalledExit',
       'fi',
-      'chown root:root $core && chmod u+s $core && sync || exit 1',
+      'chown root:$gid $core && chmod 4750 $core && sync || exit 1',
       'exit "\$fallback"',
     ].join('\n');
   }

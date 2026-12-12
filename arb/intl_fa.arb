@@ -906,6 +906,7 @@
   "xattrUnsupportedFallback": "سیستم فایل از قابلیت‌های فایل (xattr) پشتیبانی نمی‌کند؛ به setuid بازگشت داده شد",
   "setcapFailedFallback": "اعطای قابلیت‌های فایل ممکن نشد؛ به setuid بازگشت داده شد",
   "coreMountNosuid": "هسته روی سیستم فایلی با گزینه nosuid قرار دارد، بنابراین قابلیت‌های فایل و setuid اعمال نمی‌شوند",
+  "coreMountNosuidAppImage": "هسته روی سیستم فایلی با گزینه nosuid قرار دارد، بنابراین AppImage نمی‌تواند TUN را فعال کند. به‌جای آن بسته deb یا rpm را نصب کنید",
   "coreCapabilityNotEffective": "مجوز هسته اعمال نشد: هسته در حال اجرا CAP_NET_ADMIN ندارد و TUN ممکن است کار نکند",
   "speedTest": "تست سرعت",
   "speedTestStart": "شروع تست",

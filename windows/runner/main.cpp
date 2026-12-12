@@ -129,13 +129,28 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   std::vector<std::string> command_line_arguments =
       GetCommandLineArguments();
 
-  const bool is_control_command =
-      std::find(command_line_arguments.begin(),
-                command_line_arguments.end(), "--exit") !=
-          command_line_arguments.end() ||
-      std::find(command_line_arguments.begin(),
-                command_line_arguments.end(), "--restart") !=
-          command_line_arguments.end();
+  // 有参数且不全是路径/URL = 控制命令（Bettbox --status、Bettbox profiles --list……）：不显示
+  // 窗口，由 Dart 侧转发给正在运行的实例并打印回执后退出。
+  // GLib 内部开关、桌面文件传来的路径 / URL 仍按正常 GUI 启动处理。
+  // 规则与 Dart 侧 lib/main.dart 的 `_commandLineCommand` 保持一致。
+  bool has_argument = false;
+  bool all_paths = true;
+  for (const auto &argument : command_line_arguments) {
+    if (argument.empty() || argument.rfind("--gapplication", 0) == 0 ||
+        argument.rfind("-psn_", 0) == 0) {
+      continue;
+    }
+    has_argument = true;
+    const bool path_like =
+        argument[0] == '/' || argument.rfind("./", 0) == 0 ||
+        argument.rfind("../", 0) == 0 ||
+        argument.find("://") != std::string::npos ||
+        (argument.size() >= 2 && argument[1] == ':');  // C:\path
+    if (!path_like) {
+      all_paths = false;
+    }
+  }
+  const bool is_control_command = has_argument && !all_paths;
 
   project.set_dart_entrypoint_arguments(std::move(command_line_arguments));
 

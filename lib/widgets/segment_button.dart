@@ -2,6 +2,8 @@ import 'package:bett_box/common/common.dart';
 import 'package:bett_box/state.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'builder.dart';
+
 class SegmentOption<T> {
   final T value;
   final String label;
@@ -70,77 +72,72 @@ class SegmentButton extends StatelessWidget {
           right: selected || last ? full : inner,
         ),
       );
-      return Focus(
-        child: Builder(
-          builder: (context) {
-            final isFocused =
-                globalState.isAndroidTV && Focus.of(context).hasFocus;
-            final button = Opacity(
-              opacity: faded && !selected ? 0.5 : 1,
-              child: AnimatedContainer(
-                duration: midDuration,
-                curve: Curves.easeOutCubic,
-                height: height,
-                decoration: ShapeDecoration(
-                  color: selected
-                      ? accent.withValues(alpha: isLight ? 0.12 : 0.20)
-                      : colorScheme.onSurface.withValues(
-                          alpha: isLight ? 0.04 : 0.06,
-                        ),
-                  shape: shape.copyWith(
-                    side: isFocused
-                        ? BorderSide(color: accent, width: 2)
-                        : BorderSide.none,
-                  ),
-                ),
-                child: Material(
-                  color: Colors.transparent,
-                  shape: shape,
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: onTap,
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: dense ? 10 : 14,
+      return FocusStateBuilder(
+        builder: (context, focused) {
+          final isFocused = globalState.isAndroidTV && focused;
+          final button = Opacity(
+            opacity: faded && !selected ? 0.5 : 1,
+            child: AnimatedContainer(
+              duration: midDuration,
+              curve: Curves.easeOutCubic,
+              height: height,
+              decoration: ShapeDecoration(
+                color: selected
+                    ? accent.withValues(alpha: isLight ? 0.12 : 0.20)
+                    : colorScheme.onSurface.withValues(
+                        alpha: isLight ? 0.04 : 0.06,
                       ),
-                      child: IconTheme.merge(
-                        data: IconThemeData(color: foreground, size: 16),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          spacing: 6,
-                          children: [
-                            ?leading,
-                            Flexible(
-                              child: Text(
-                                label,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style:
-                                    (dense
-                                            ? context.textTheme.labelMedium
-                                            : context.textTheme.bodyMedium)
-                                        ?.copyWith(
-                                          color: foreground,
-                                          fontWeight: selected
-                                              ? FontWeight.w600
-                                              : FontWeight.w500,
-                                        ),
-                              ),
+                shape: shape.copyWith(
+                  side: isFocused
+                      ? BorderSide(color: accent, width: 2)
+                      : BorderSide.none,
+                ),
+              ),
+              child: Material(
+                color: Colors.transparent,
+                shape: shape,
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: onTap,
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: dense ? 10 : 14),
+                    child: IconTheme.merge(
+                      data: IconThemeData(color: foreground, size: 16),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        spacing: 6,
+                        children: [
+                          ?leading,
+                          Flexible(
+                            child: Text(
+                              label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style:
+                                  (dense
+                                          ? context.textTheme.labelMedium
+                                          : context.textTheme.bodyMedium)
+                                      ?.copyWith(
+                                        color: foreground,
+                                        fontWeight: selected
+                                            ? FontWeight.w600
+                                            : FontWeight.w500,
+                                      ),
                             ),
-                            ?trailing,
-                          ],
-                        ),
+                          ),
+                          ?trailing,
+                        ],
                       ),
                     ),
                   ),
                 ),
               ),
-            );
-            if (tooltip == null) return button;
-            return Tooltip(message: tooltip, child: button);
-          },
-        ),
+            ),
+          );
+          if (tooltip == null) return button;
+          return Tooltip(message: tooltip, child: button);
+        },
       );
     }
 

@@ -37,6 +37,8 @@ import (
 	"github.com/metacubex/mihomo/tunnel"
 )
 
+const healthCheckStartHold = 5 * time.Second
+
 var (
 	currentConfig    *config.Config
 	currentRawConfig *config.RawConfig
@@ -106,6 +108,22 @@ func sideUpdateExternalProvider(p cp.Provider, bytes []byte) error {
 	default:
 		return errors.New("not external provider")
 	}
+}
+
+func renewInboundListeners() {
+	if currentConfig == nil || currentRawConfig == nil || len(currentConfig.Listeners) == 0 {
+		return
+	}
+	listeners := make(map[string]constant.InboundListener, len(currentRawConfig.Listeners))
+	for _, mapping := range currentRawConfig.Listeners {
+		inbound, err := listener.ParseListener(mapping)
+		if err != nil {
+			log.Warnln("[APP] renew listener failed: %v", err)
+			continue
+		}
+		listeners[inbound.Name()] = inbound
+	}
+	currentConfig.Listeners = listeners
 }
 
 func updateListeners() {
@@ -192,6 +210,9 @@ func updateConfig(params *UpdateParams) {
 	wasDebug := general.LogLevel == log.DEBUG
 	if params.MixedPort != nil {
 		general.MixedPort = *params.MixedPort
+	}
+	if params.AllowLan != nil {
+		general.AllowLan = *params.AllowLan
 	}
 	if params.Sniffing != nil {
 		general.Sniffing = *params.Sniffing
@@ -521,6 +542,9 @@ func setupConfig(params *SetupParams) (global string, err error) {
 	geoDataLock.Unlock()
 	currentTunInet6 = prepared.tunInet6
 	rememberGroupNows(nil)
+	if !isRunning {
+		provider.HoldHealthChecks(healthCheckStartHold)
+	}
 	hub.ApplyConfig(currentConfig)
 	closeIdleOutbounds(oldProxies, oldProviders)
 	closeStaleWireGuards(oldProxies, oldProviders)

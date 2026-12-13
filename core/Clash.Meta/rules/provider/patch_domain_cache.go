@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/metacubex/mihomo/component/trie"
@@ -32,18 +33,36 @@ var errInvalidFlatRuleSet = errors.New("invalid flat domain ruleset")
 type flatDomainStrategy struct {
 	domainStrategy
 	release func()
+	path    string
+	broken  atomic.Bool
 }
 
-func (d *flatDomainStrategy) Match(metadata *C.Metadata, helper C.RuleMatchHelper) bool {
-	matched := d.domainStrategy.Match(metadata, helper)
+func (d *flatDomainStrategy) Match(metadata *C.Metadata, helper C.RuleMatchHelper) (matched bool) {
+	if d.broken.Load() {
+		return false
+	}
+	defer d.recoverCorrupt()
+	matched = d.domainStrategy.Match(metadata, helper)
 	runtime.KeepAlive(d)
-	return matched
+	return
 }
 
-func (d *flatDomainStrategy) WriteMrs(w io.Writer) error {
-	err := d.domainStrategy.WriteMrs(w)
+func (d *flatDomainStrategy) WriteMrs(w io.Writer) (err error) {
+	err = errInvalidFlatRuleSet
+	if d.broken.Load() {
+		return
+	}
+	defer d.recoverCorrupt()
+	err = d.domainStrategy.WriteMrs(w)
 	runtime.KeepAlive(d)
-	return err
+	return
+}
+
+func (d *flatDomainStrategy) recoverCorrupt() {
+	if r := recover(); r != nil && d.broken.CompareAndSwap(false, true) {
+		log.Warnln("[RuleSet] cache %s is corrupted: %v", d.path, r)
+		_ = os.Remove(d.path)
+	}
 }
 
 func (d *flatDomainStrategy) DumpMrs(f func(key string) bool) {
@@ -193,6 +212,7 @@ func openFlatDomainStrategy(path string, name string) (*flatDomainStrategy, erro
 		}
 		return nil, err
 	}
+	strategy.path = path
 	if release != nil {
 		strategy.release = release
 		runtime.SetFinalizer(strategy, func(s *flatDomainStrategy) {

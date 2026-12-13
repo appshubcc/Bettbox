@@ -2523,6 +2523,7 @@ final class NeedSetupProvider
             String f,
             String g,
             String h,
+            bool i,
           }),
           ({
             String? a,
@@ -2533,6 +2534,7 @@ final class NeedSetupProvider
             String f,
             String g,
             String h,
+            bool i,
           }),
           ({
             String? a,
@@ -2543,6 +2545,7 @@ final class NeedSetupProvider
             String f,
             String g,
             String h,
+            bool i,
           })
         >
     with
@@ -2556,6 +2559,7 @@ final class NeedSetupProvider
             String f,
             String g,
             String h,
+            bool i,
           })
         > {
   NeedSetupProvider._()
@@ -2584,6 +2588,7 @@ final class NeedSetupProvider
       String f,
       String g,
       String h,
+      bool i,
     })
   >
   $createElement($ProviderPointer pointer) => $ProviderElement(pointer);
@@ -2598,6 +2603,7 @@ final class NeedSetupProvider
     String f,
     String g,
     String h,
+    bool i,
   })
   create(Ref ref) {
     return needSetup(ref);
@@ -2614,6 +2620,7 @@ final class NeedSetupProvider
       String f,
       String g,
       String h,
+      bool i,
     })
     value,
   ) {
@@ -2630,13 +2637,14 @@ final class NeedSetupProvider
               String f,
               String g,
               String h,
+              bool i,
             })
           >(value),
     );
   }
 }
 
-String _$needSetupHash() => r'59e9a0f6bbc7e3c4c224082b81c18efccbdbbe50';
+String _$needSetupHash() => r'3d7306c6535ee6c844a14810271ddb39e87d4031';
 
 @ProviderFor(currentBrightness)
 final currentBrightnessProvider = CurrentBrightnessProvider._();

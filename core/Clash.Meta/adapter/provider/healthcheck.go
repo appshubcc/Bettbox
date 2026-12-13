@@ -122,6 +122,9 @@ func (hc *HealthCheck) touch() {
 }
 
 func (hc *HealthCheck) checkWith(reuse time.Duration) {
+	if !hc.waitHold() {
+		return
+	}
 	if len(hc.proxies) == 0 {
 		return
 	}

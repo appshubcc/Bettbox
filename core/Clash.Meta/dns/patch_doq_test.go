@@ -29,6 +29,8 @@ type doqTestServer struct {
 	accepted  atomic.Int64
 	live      atomic.Int64
 	cancelled atomic.Int64
+	holdName  atomic.Pointer[string]
+	held      chan struct{}
 	mu        sync.Mutex
 	conns     []*quic.Conn
 }
@@ -60,8 +62,13 @@ func (s *doqTestServer) serveStream(stream *quic.Stream) {
 	reply := new(D.Msg)
 	reply.SetReply(query)
 	out, _ := reply.Pack()
+	delay := time.After(doqTestReplyDelay)
+	if name := s.holdName.Load(); name != nil && len(query.Question) == 1 && query.Question[0].Name == *name {
+		delay = nil
+		s.held <- struct{}{}
+	}
 	select {
-	case <-time.After(doqTestReplyDelay):
+	case <-delay:
 	case <-stream.Context().Done():
 		s.cancelled.Add(1)
 		return
@@ -99,7 +106,7 @@ func newDoQTestServer(t *testing.T) *doqTestServer {
 	}
 	t.Cleanup(func() { _ = listener.Close() })
 
-	server := &doqTestServer{addr: listener.Addr().String()}
+	server := &doqTestServer{addr: listener.Addr().String(), held: make(chan struct{}, 1)}
 	go func() {
 		for {
 			conn, err := listener.Accept(context.Background())
@@ -207,13 +214,21 @@ func TestDoQCancelKeepsConnection(t *testing.T) {
 	if failed, err := doqTestBurst(client, 1, nil); failed != 0 {
 		t.Fatal(err)
 	}
+	hold := doqTestQuery(0).Question[0].Name
+	server.holdName.Store(&hold)
 	for round := 0; round < 20; round++ {
 		failed, err := doqTestBurst(client, 20, func(index int) (context.Context, context.CancelFunc) {
 			if index != 0 {
 				return nil, nil
 			}
-			ctx, cancel := context.WithCancel(context.Background())
-			time.AfterFunc(doqTestReplyDelay/3, cancel)
+			ctx, cancel := context.WithTimeout(context.Background(), DefaultTimeout)
+			go func() {
+				select {
+				case <-server.held:
+				case <-ctx.Done():
+				}
+				cancel()
+			}()
 			return ctx, cancel
 		})
 		if failed != 0 {

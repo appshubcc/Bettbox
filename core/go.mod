@@ -149,6 +149,6 @@ require (
 
 replace google.golang.org/protobuf => github.com/metacubex/protobuf-go v0.0.0-20260306035419-7ceee0674686
 
-replace github.com/metacubex/mipstack => github.com/appshubcc/mipstack v0.0.0-20261212161604-37ad462a1189
+replace github.com/metacubex/mipstack => github.com/appshubcc/mipstack v0.0.0-20261214061043-2b886d75aca3
 
 replace github.com/metacubex/sing-tun => github.com/appshubcc/sing-tun v0.4.31-0.20261212161653-0874ab60ddf6

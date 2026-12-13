@@ -16,7 +16,13 @@ import (
 type packetSender struct {
 	ctx    context.Context
 	cancel context.CancelFunc
-	ch     chan C.PacketAdapter
+
+	mu       sync.Mutex
+	pc       C.PacketConn
+	proxy    C.WriteBackProxy
+	queue    []C.PacketAdapter
+	draining bool
+	closed   bool
 
 	// destination NAT mapping
 	originToTarget map[string]netip.Addr
@@ -24,15 +30,13 @@ type packetSender struct {
 	mappingMutex   sync.RWMutex
 }
 
-// newPacketSender return a chan based C.PacketSender
+// newPacketSender return a C.PacketSender
 // It ensures that packets can be sent sequentially and without blocking
 func newPacketSender() C.PacketSender {
 	ctx, cancel := context.WithCancel(context.Background())
-	ch := make(chan C.PacketAdapter, senderCapacity)
 	return &packetSender{
 		ctx:    ctx,
 		cancel: cancel,
-		ch:     ch,
 
 		originToTarget: make(map[string]netip.Addr),
 		targetToOrigin: make(map[netip.Addr]netip.Addr),
@@ -102,51 +106,68 @@ func (s *packetSender) processPacket(pc C.PacketConn, packet C.PacketAdapter) {
 }
 
 func (s *packetSender) Process(pc C.PacketConn, proxy C.WriteBackProxy) {
+	s.mu.Lock()
+	s.pc, s.proxy = pc, proxy
+	start := !s.closed && !s.draining && len(s.queue) != 0
+	s.draining = s.draining || start
+	s.mu.Unlock()
+	if start {
+		s.drain()
+	}
+}
+
+func (s *packetSender) drain() {
+	var spare []C.PacketAdapter
 	for {
-		select {
-		case <-s.ctx.Done():
-			return // sender closed
-		case packet := <-s.ch:
+		s.mu.Lock()
+		batch, pc, proxy := s.queue, s.pc, s.proxy
+		if s.closed || len(batch) == 0 {
+			s.queue, s.draining = nil, false
+			s.mu.Unlock()
+			return
+		}
+		s.queue = spare
+		s.mu.Unlock()
+		for index, packet := range batch {
+			batch[index] = nil
+			if s.ctx.Err() != nil {
+				packet.Drop()
+				continue
+			}
 			if proxy != nil {
 				proxy.UpdateWriteBack(packet)
 			}
 			s.processPacket(pc, packet)
 		}
-	}
-}
-
-func (s *packetSender) dropAll() {
-	for {
-		select {
-		case data := <-s.ch:
-			data.Drop() // drop all data still in chan
-		default:
-			return // no data, exit goroutine
-		}
+		spare = batch[:0]
 	}
 }
 
 func (s *packetSender) Send(packet C.PacketAdapter) {
-	select {
-	case <-s.ctx.Done():
-		packet.Drop() // sender closed before Send()
+	s.mu.Lock()
+	if s.closed || len(s.queue) >= senderCapacity {
+		s.mu.Unlock()
+		packet.Drop()
 		return
-	default:
 	}
-
-	select {
-	case s.ch <- packet:
-		// put ok, so don't drop packet, will process by other side of chan
-	case <-s.ctx.Done():
-		packet.Drop() // sender closed when putting data to chan
-	default:
-		packet.Drop() // chan is full
+	s.queue = append(s.queue, packet)
+	start := s.pc != nil && !s.draining
+	s.draining = s.draining || start
+	s.mu.Unlock()
+	if start {
+		go s.drain()
 	}
 }
 
 func (s *packetSender) Close() {
 	s.cancel()
-	s.dropAll()
+	s.mu.Lock()
+	queue := s.queue
+	s.queue, s.closed = nil, true
+	s.mu.Unlock()
+	for _, packet := range queue {
+		packet.Drop()
+	}
 }
 
 func (s *packetSender) DoSniff(metadata *C.Metadata) error { return nil }

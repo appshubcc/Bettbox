@@ -178,6 +178,7 @@ func startIPv6Monitor() {
 		go func() {
 			for range ipv6CheckChan {
 				syncRunningTunInet6()
+				checkTunForwarding()
 			}
 		}()
 	})

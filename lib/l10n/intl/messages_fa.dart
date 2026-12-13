@@ -257,12 +257,15 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m103(round, count) => "دور ${round} از ${count}";
 
-  static String m104(appName) =>
+  static String m104(name) =>
+      "هدایت IPv4 روی آداپتور «${name}» فعال است (معمولاً هات‌اسپات موبایل ویندوز آن را فعال می‌کند)، بنابراین در حالت TUN اتصال‌های IPv4 برقرار نمی‌شوند. هات‌اسپات موبایل را خاموش کنید؛ اگر مشکل حل نشد، این دستور را در PowerShell با دسترسی مدیریت (Admin) اجرا کنید:";
+
+  static String m105(appName) =>
       "بسته نسخه جدید آماده است. برای حفظ عملکرد سرویس، پیش از ارتقا ${appName} در حال اجرا بسته می‌شود. برای شروع نصب تأیید کنید.";
 
-  static String m105(label) => "${label} باید یک URL معتبر باشد";
+  static String m106(label) => "${label} باید یک URL معتبر باشد";
 
-  static String m106(count) => "${Intl.plural(count, other: 'سال')}";
+  static String m107(count) => "${Intl.plural(count, other: 'سال')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -2915,6 +2918,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tunEnableRequireAdmin": MessageLookupByLibrary.simpleMessage(
       "استفاده از حالت TUN نیازمند دسترسی Admin یا ROOT است",
     ),
+    "tunForwardingConflict": m104,
     "tunVirtualAddress": MessageLookupByLibrary.simpleMessage(
       "آدرس کارت شبکه مجازی TUN",
     ),
@@ -2995,7 +2999,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "updateInstallFailed": MessageLookupByLibrary.simpleMessage(
       "نصب به‌روزرسانی ناموفق بود",
     ),
-    "updateReadyAppTip": m104,
+    "updateReadyAppTip": m105,
     "updateTime": MessageLookupByLibrary.simpleMessage("زمان به‌روزرسانی"),
     "updateTip": MessageLookupByLibrary.simpleMessage("اعلان ارتقا"),
     "upload": MessageLookupByLibrary.simpleMessage("آپلود"),
@@ -3006,7 +3010,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "urlDesc": MessageLookupByLibrary.simpleMessage(
       "دریافت پروفایل از طریق آدرس URL",
     ),
-    "urlTip": m105,
+    "urlTip": m106,
     "usageStyle": MessageLookupByLibrary.simpleMessage("سبک نمایش مصرف"),
     "usageStyleBar": MessageLookupByLibrary.simpleMessage("نواری"),
     "usageStyleConcentric": MessageLookupByLibrary.simpleMessage(
@@ -3147,7 +3151,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "xattrUnsupportedFallback": MessageLookupByLibrary.simpleMessage(
       "سیستم فایل از قابلیت‌های فایل (xattr) پشتیبانی نمی‌کند؛ به setuid بازگشت داده شد",
     ),
-    "years": m106,
+    "years": m107,
     "zerotierDesc": MessageLookupByLibrary.simpleMessage(
       "با شناسه شبکه به شبکه ZeroTier بپیوندید",
     ),

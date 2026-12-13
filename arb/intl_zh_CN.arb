@@ -908,6 +908,7 @@
   "coreMountNosuid": "内核所在文件系统以 nosuid 挂载，文件能力与 setuid 均无法生效",
   "coreMountNosuidAppImage": "内核所在文件系统以 nosuid 挂载，AppImage 无法开启 TUN，请改用 deb 或 rpm 安装包",
   "coreCapabilityNotEffective": "内核授权未生效：运行中的内核缺少 CAP_NET_ADMIN，TUN 可能无法工作",
+  "tunForwardingConflict": "网卡「{name}」已开启 IPv4 转发（通常是 Windows 移动热点所致），TUN 模式下 IPv4 连接会失败。请关闭移动热点；如仍无效，请在管理员 PowerShell 中运行：",
   "speedTest": "网速测试",
   "speedTestStart": "开始测速",
   "speedTestAgain": "重新测速",

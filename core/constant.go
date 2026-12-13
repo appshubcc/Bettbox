@@ -234,6 +234,7 @@ const (
 	DelaysMessage        MessageType = "delays"
 	GroupsChangedMessage MessageType = "groupsChanged"
 	RequestMessage       MessageType = "request"
+	TunForwardingMessage MessageType = "tunForwarding"
 )
 
 func (message *Message) Json() (string, error) {

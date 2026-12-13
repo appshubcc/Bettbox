@@ -25,6 +25,8 @@ abstract mixin class AppMessageListener {
   void onLocalPing(LocalPingState state) {}
 
   void onTraceroute(TracerouteState state) {}
+
+  void onTunForwarding(String interfaceName) {}
 }
 
 @freezed

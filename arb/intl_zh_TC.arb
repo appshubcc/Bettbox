@@ -908,6 +908,7 @@
   "coreMountNosuid": "核心所在檔案系統以 nosuid 掛載，檔案能力與 setuid 均無法生效",
   "coreMountNosuidAppImage": "核心所在檔案系統以 nosuid 掛載，AppImage 無法開啟 TUN，請改用 deb 或 rpm 安裝包",
   "coreCapabilityNotEffective": "核心授權未生效：執行中的核心缺少 CAP_NET_ADMIN，TUN 可能無法運作",
+  "tunForwardingConflict": "網卡「{name}」已開啟 IPv4 轉發（通常是 Windows 行動熱點所致），TUN 模式下 IPv4 連線會失敗。請關閉行動熱點；如仍無效，請在管理員 PowerShell 中執行：",
   "speedTest": "網速測試",
   "speedTestStart": "開始測速",
   "speedTestAgain": "重新測速",

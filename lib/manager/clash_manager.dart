@@ -159,6 +159,23 @@ class _ClashContainerState extends ConsumerState<ClashManager>
   }
 
   @override
+  void onTunForwarding(String interfaceName) {
+    final command =
+        'Set-NetIPInterface -InterfaceAlias "$interfaceName" -AddressFamily IPv4 -Forwarding Disabled';
+    unawaited(
+      globalState.showMessage(
+        message: TextSpan(
+          text:
+              '${appLocalizations.tunForwardingConflict(interfaceName)}\n$command',
+        ),
+        cancelable: false,
+        copyText: command,
+      ),
+    );
+    super.onTunForwarding(interfaceName);
+  }
+
+  @override
   void onRequest(TrackerInfo trackerInfo) async {
     _pendingRequests.add(trackerInfo);
     throttler.call(

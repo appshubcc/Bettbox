@@ -262,12 +262,15 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m103(round, count) => "Раунд ${round} / ${count}";
 
-  static String m104(appName) =>
+  static String m104(name) =>
+      "На адаптере «${name}» включена пересылка IPv4 (обычно её включает мобильный хот-спот Windows), поэтому в режиме TUN IPv4-подключения не работают. Отключите мобильный хот-спот; если не поможет, выполните в PowerShell от имени администратора:";
+
+  static String m105(appName) =>
       "Пакет новой версии готов. Для корректной работы перед обновлением запущенный ${appName} будет закрыт. Подтвердите, чтобы начать установку.";
 
-  static String m105(label) => "${label} должен быть URL";
+  static String m106(label) => "${label} должен быть URL";
 
-  static String m106(count) =>
+  static String m107(count) =>
       "${Intl.plural(count, one: 'год', few: 'года', many: 'лет', other: 'лет')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -2999,6 +3002,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tunEnableRequireAdmin": MessageLookupByLibrary.simpleMessage(
       "Для включения режима TUN требуются права администратора или ROOT.",
     ),
+    "tunForwardingConflict": m104,
     "tunVirtualAddress": MessageLookupByLibrary.simpleMessage(
       "Адрес виртуального сетевого адаптера TUN",
     ),
@@ -3087,7 +3091,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "updateInstallFailed": MessageLookupByLibrary.simpleMessage(
       "Не удалось установить обновление",
     ),
-    "updateReadyAppTip": m104,
+    "updateReadyAppTip": m105,
     "updateTime": MessageLookupByLibrary.simpleMessage("Время обновления"),
     "updateTip": MessageLookupByLibrary.simpleMessage("Обновление"),
     "upload": MessageLookupByLibrary.simpleMessage("Отправка"),
@@ -3096,7 +3100,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlDesc": MessageLookupByLibrary.simpleMessage("Получить профиль по URL"),
-    "urlTip": m105,
+    "urlTip": m106,
     "usageStyle": MessageLookupByLibrary.simpleMessage("Стиль трафика"),
     "usageStyleBar": MessageLookupByLibrary.simpleMessage("Полосы"),
     "usageStyleConcentric": MessageLookupByLibrary.simpleMessage(
@@ -3253,7 +3257,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "xattrUnsupportedFallback": MessageLookupByLibrary.simpleMessage(
       "Файловая система не поддерживает file capabilities (xattr), выполнен откат на setuid",
     ),
-    "years": m106,
+    "years": m107,
     "zerotierDesc": MessageLookupByLibrary.simpleMessage(
       "Подключиться к сети ZeroTier по ID сети",
     ),

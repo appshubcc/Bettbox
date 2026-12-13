@@ -908,6 +908,7 @@
   "coreMountNosuid": "コアが nosuid でマウントされたファイルシステム上にあるため、ファイルケーパビリティと setuid は有効になりません",
   "coreMountNosuidAppImage": "コアが nosuid でマウントされたファイルシステム上にあるため、AppImage では TUN を有効にできません。deb または rpm パッケージを使用してください",
   "coreCapabilityNotEffective": "コアの権限付与が有効になっていません：実行中のコアに CAP_NET_ADMIN がなく、TUN が動作しない可能性があります",
+  "tunForwardingConflict": "ネットワークアダプター「{name}」で IPv4 転送が有効になっています（通常は Windows のモバイル ホットスポットが有効にします）。TUN モードでは IPv4 接続が失敗します。モバイル ホットスポットをオフにしてください。改善しない場合は、管理者として PowerShell で次を実行してください：",
   "speedTest": "速度テスト",
   "speedTestStart": "測定開始",
   "speedTestAgain": "再測定",

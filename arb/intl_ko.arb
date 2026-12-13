@@ -908,6 +908,7 @@
   "coreMountNosuid": "코어가 nosuid로 마운트된 파일 시스템에 있어 파일 capability와 setuid가 적용되지 않습니다",
   "coreMountNosuidAppImage": "코어가 nosuid로 마운트된 파일 시스템에 있어 AppImage에서는 TUN을 켤 수 없습니다. deb 또는 rpm 패키지를 사용하세요",
   "coreCapabilityNotEffective": "코어 권한 부여가 적용되지 않았습니다: 실행 중인 코어에 CAP_NET_ADMIN이 없어 TUN이 작동하지 않을 수 있습니다",
+  "tunForwardingConflict": "네트워크 어댑터 \"{name}\"에 IPv4 포워딩이 켜져 있어(보통 Windows 모바일 핫스팟이 켭니다) TUN 모드에서 IPv4 연결이 실패합니다. 모바일 핫스팟을 끄고, 그래도 안 되면 관리자 권한 PowerShell에서 다음을 실행하세요:",
   "speedTest": "속도 테스트",
   "speedTestStart": "측정 시작",
   "speedTestAgain": "다시 측정",

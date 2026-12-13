@@ -45,6 +45,8 @@ class ClashMessage {
             listener.onTraceroute(
               TracerouteState.fromJson(m.data as Map<String, Object?>),
             );
+          case AppMessageType.tunForwarding:
+            listener.onTunForwarding(m.data as String);
         }
       }
     });

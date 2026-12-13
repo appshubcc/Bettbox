@@ -7,6 +7,7 @@ extension GlobalStateDialogs on GlobalState {
     String? confirmText,
     String? cancelText,
     bool cancelable = true,
+    String? copyText,
   }) async {
     return await showCommonDialog<bool>(
       child: Builder(
@@ -14,6 +15,14 @@ extension GlobalStateDialogs on GlobalState {
           return CommonDialog(
             title: title ?? appLocalizations.tip,
             actions: [
+              if (copyText != null)
+                TextButton(
+                  onPressed: () async {
+                    await Clipboard.setData(ClipboardData(text: copyText));
+                    showNotifier(appLocalizations.copySuccess);
+                  },
+                  child: Text(appLocalizations.copy),
+                ),
               if (cancelable)
                 TextButton(
                   onPressed: () {

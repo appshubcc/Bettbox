@@ -7595,6 +7595,16 @@ class AppLocalizations {
     );
   }
 
+  /// `IPv4 forwarding is enabled on "{name}" (usually by Windows Mobile Hotspot), so IPv4 connections will fail in TUN mode. Turn off Mobile Hotspot; if that does not help, run this in an administrator PowerShell:`
+  String tunForwardingConflict(Object name) {
+    return Intl.message(
+      'IPv4 forwarding is enabled on "$name" (usually by Windows Mobile Hotspot), so IPv4 connections will fail in TUN mode. Turn off Mobile Hotspot; if that does not help, run this in an administrator PowerShell:',
+      name: 'tunForwardingConflict',
+      desc: '',
+      args: [name],
+    );
+  }
+
   /// `Speed Test`
   String get speedTest {
     return Intl.message('Speed Test', name: 'speedTest', desc: '', args: []);

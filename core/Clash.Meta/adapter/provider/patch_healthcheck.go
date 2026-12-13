@@ -4,6 +4,7 @@ import (
 	"context"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/dlclark/regexp2"
@@ -159,7 +160,11 @@ func testedWithin(proxy C.Proxy, url string, window time.Duration) bool {
 		return false
 	}
 	last := tested.LastTestTime(url)
-	return !last.IsZero() && time.Since(last) < window
+	if last.IsZero() {
+		return false
+	}
+	elapsed := time.Since(last)
+	return elapsed >= 0 && elapsed < window
 }
 
 func (hc *HealthCheck) urlTest(proxy C.Proxy, url string, expectedStatus utils.IntRanges[uint16], status string, reuse time.Duration) {
@@ -198,4 +203,32 @@ func (hc *HealthCheck) urlTest(proxy C.Proxy, url string, expectedStatus utils.I
 	ctx, cancel := context.WithTimeout(hc.ctx, hc.timeout)
 	defer cancel()
 	_, _ = proxy.URLTest(ctx, url, expectedStatus)
+}
+
+var healthCheckHold atomic.Int64
+
+func HoldHealthChecks(d time.Duration) {
+	until := time.Now().Add(d).UnixNano()
+	for {
+		current := healthCheckHold.Load()
+		if current >= until || healthCheckHold.CompareAndSwap(current, until) {
+			return
+		}
+	}
+}
+
+func (hc *HealthCheck) waitHold() bool {
+	for {
+		wait := time.Until(time.Unix(0, healthCheckHold.Load()))
+		if wait <= 0 {
+			return true
+		}
+		timer := time.NewTimer(wait)
+		select {
+		case <-timer.C:
+		case <-hc.ctx.Done():
+			timer.Stop()
+			return false
+		}
+	}
 }

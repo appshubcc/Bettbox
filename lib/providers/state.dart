@@ -1146,6 +1146,7 @@ bool currentProfileScriptActive(Ref ref) {
   String f,
   String g,
   String h,
+  bool i,
 })
 needSetup(Ref ref) {
   final profileId = ref.watch(currentProfileIdProvider);
@@ -1186,6 +1187,9 @@ needSetup(Ref ref) {
   final interfaceName = ref.watch(
     patchClashConfigProvider.select((state) => state.interfaceName),
   );
+  final allowLan = ref.watch(
+    patchClashConfigProvider.select((state) => state.allowLan),
+  );
   final scripted =
       script != null &&
       ref.watch(
@@ -1225,6 +1229,7 @@ needSetup(Ref ref) {
     f: nodes,
     g: hosts,
     h: dns,
+    i: allowLan,
   );
 }
 

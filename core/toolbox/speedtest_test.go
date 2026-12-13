@@ -18,6 +18,7 @@ import (
 	"time"
 
 	mhttp "github.com/metacubex/http"
+	"github.com/metacubex/quic-go"
 	"github.com/metacubex/quic-go/http3"
 	mtls "github.com/metacubex/tls"
 )
@@ -236,9 +237,14 @@ func newQuicTestServer(t *testing.T) string {
 			_, _ = w.Write([]byte("ok"))
 		}),
 	}
-	go func() { _ = server.Serve(conn) }()
+	listener, err := quic.ListenEarly(conn, server.TLSConfig, &quic.Config{Allow0RTT: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	go func() { _ = server.ServeListener(listener) }()
 	t.Cleanup(func() {
 		_ = server.Close()
+		_ = listener.Close()
 		_ = conn.Close()
 	})
 	return "https://" + conn.LocalAddr().String()

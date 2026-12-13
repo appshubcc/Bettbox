@@ -53,6 +53,7 @@ type dnsOverHTTPS struct {
 	client   *http.Client
 	clientMu sync.Mutex
 	closed   bool
+	dohClientState
 
 	// quicConfig is the QUIC configuration that is used if HTTP/3 is enabled
 	// for this upstream.
@@ -173,6 +174,8 @@ func (doh *dnsOverHTTPS) ResetConnection() {
 	doh.clientMu.Lock()
 	defer doh.clientMu.Unlock()
 
+	doh.clientEpoch++
+	doh.clientGroup.Forget("")
 	if doh.client == nil {
 		return
 	}
@@ -289,14 +292,16 @@ func (doh *dnsOverHTTPS) shouldRetry(err error) (ok bool) {
 // depending on the error we may also reset the QUIC config.
 func (doh *dnsOverHTTPS) resetClient(ctx context.Context, failed *http.Client, resetErr error) (client *http.Client, err error) {
 	doh.clientMu.Lock()
-	defer doh.clientMu.Unlock()
 
 	if doh.closed {
+		doh.clientMu.Unlock()
 		return nil, net.ErrClosed
 	}
 
 	if doh.client != nil && doh.client != failed {
-		return doh.client, nil
+		client = doh.client
+		doh.clientMu.Unlock()
+		return client, nil
 	}
 
 	if errors.Is(resetErr, quic.Err0RTTRejected) {
@@ -306,16 +311,16 @@ func (doh *dnsOverHTTPS) resetClient(ctx context.Context, failed *http.Client, r
 
 	oldClient := doh.client
 	if oldClient != nil {
+		doh.client = nil
 		closeErr := doh.closeClient(oldClient)
 		if closeErr != nil {
 			log.Warnln("warning: failed to close the old http client: %v", closeErr)
 		}
 	}
+	doh.clientMu.Unlock()
 
 	log.Debugln("re-creating the http client due to %v", resetErr)
-	doh.client, err = doh.createClient(ctx)
-
-	return doh.client, err
+	return doh.waitClient(ctx)
 }
 
 // getQUICConfig returns the QUIC config in a thread-safe manner.  Note, that
@@ -343,13 +348,16 @@ func (doh *dnsOverHTTPS) getClient(ctx context.Context) (c *http.Client, isCache
 	startTime := time.Now()
 
 	doh.clientMu.Lock()
-	defer doh.clientMu.Unlock()
 	if doh.closed {
+		doh.clientMu.Unlock()
 		return nil, false, net.ErrClosed
 	}
 	if doh.client != nil {
-		return doh.client, true, nil
+		c = doh.client
+		doh.clientMu.Unlock()
+		return c, true, nil
 	}
+	doh.clientMu.Unlock()
 
 	// Timeout can be exceeded while waiting for the lock. This happens quite
 	// often on mobile devices.
@@ -358,17 +366,15 @@ func (doh *dnsOverHTTPS) getClient(ctx context.Context) (c *http.Client, isCache
 		return nil, false, fmt.Errorf("timeout exceeded: %s", elapsed)
 	}
 
-	log.Debugln("creating a new http client")
-	doh.client, err = doh.createClient(ctx)
-
-	return doh.client, false, err
+	c, err = doh.waitClient(ctx)
+	return c, false, err
 }
 
 // createClient creates a new *http.Client instance.  The HTTP protocol version
 // will depend on whether HTTP3 is allowed and provided by this upstream.  Note,
 // that we'll attempt to establish a QUIC connection when creating the client in
 // order to check whether HTTP3 is supported.
-func (doh *dnsOverHTTPS) createClient(_ context.Context) (*http.Client, error) {
+func (doh *dnsOverHTTPS) createClient() (*http.Client, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), DefaultTimeout)
 	defer cancel()
 	transport, err := doh.createTransport(ctx)
@@ -382,9 +388,7 @@ func (doh *dnsOverHTTPS) createClient(_ context.Context) (*http.Client, error) {
 		Jar:       nil,
 	}
 
-	doh.client = client
-
-	return doh.client, nil
+	return client, nil
 }
 
 // createTransport initializes an HTTP transport that will be used specifically
@@ -465,6 +469,7 @@ func (doh *dnsOverHTTPS) createTransport(ctx context.Context) (t http.RoundTripp
 // helps mitigate race issues with quic-go.
 type http3Transport struct {
 	baseTransport *http3.Transport
+	cancelDial    context.CancelFunc
 
 	closed atomic.Bool
 }
@@ -495,6 +500,7 @@ var _ io.Closer = (*http3Transport)(nil)
 // Close implements the io.Closer interface for *http3Transport.
 func (h *http3Transport) Close() (err error) {
 	h.closed.Store(true)
+	h.cancelDial()
 
 	return h.baseTransport.Close()
 }
@@ -521,6 +527,7 @@ func (doh *dnsOverHTTPS) createTransportH3(
 		return nil, err
 	}
 
+	dialCtx, cancelDial := context.WithCancel(context.Background())
 	rt := &http3.Transport{
 		Dial: func(
 			ctx context.Context,
@@ -531,7 +538,7 @@ func (doh *dnsOverHTTPS) createTransportH3(
 			tlsCfg *tls.Config,
 			cfg *quic.Config,
 		) (c *quic.Conn, err error) {
-			ctx, cancel := context.WithTimeout(context.Background(), dialTimeout)
+			ctx, cancel := context.WithTimeout(dialCtx, dialTimeout)
 			defer cancel()
 			return doh.dialQuic(ctx, addr, tlsCfg, cfg)
 		},
@@ -540,7 +547,7 @@ func (doh *dnsOverHTTPS) createTransportH3(
 		QUICConfig:         doh.getQUICConfig(),
 	}
 
-	return &http3Transport{baseTransport: rt}, nil
+	return &http3Transport{baseTransport: rt, cancelDial: cancelDial}, nil
 }
 
 func (doh *dnsOverHTTPS) dialQuic(ctx context.Context, addr string, tlsCfg *tls.Config, cfg *quic.Config) (*quic.Conn, error) {

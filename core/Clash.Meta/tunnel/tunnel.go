@@ -546,8 +546,11 @@ func handleTCPConn(connCtx C.ConnContext) {
 		return
 	}
 
+	handedOff := false
 	defer func(conn net.Conn) {
-		_ = conn.Close()
+		if !handedOff {
+			_ = conn.Close()
+		}
 	}(connCtx.Conn())
 
 	metadata := connCtx.Metadata()
@@ -655,13 +658,19 @@ func handleTCPConn(connCtx C.ConnContext) {
 
 	remoteConn = statistic.NewTCPTracker(remoteConn, statistic.DefaultManager, metadata, rule, int64(peekLen), 0, true)
 	defer func(remoteConn C.Conn) {
-		_ = remoteConn.Close()
+		if !handedOff {
+			_ = remoteConn.Close()
+		}
 	}(remoteConn)
 
 	_ = conn.SetReadDeadline(time.Now()) // stop unfinished peek
 	peekMutex.Lock()
 	defer peekMutex.Unlock()
 	_ = conn.SetReadDeadline(time.Time{}) // reset
+	if metadata.Type == C.TUN && N.RelayAsync(conn, remoteConn) {
+		handedOff = true
+		return
+	}
 	handleSocket(conn, remoteConn)
 }
 

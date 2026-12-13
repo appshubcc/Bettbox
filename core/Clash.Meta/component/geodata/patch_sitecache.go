@@ -15,6 +15,10 @@ import (
 
 const siteCacheDir = "geosite-cache"
 
+func init() {
+	router.OnFlatMatcherCorrupt = ClearGeoSiteCache
+}
+
 type siteCache struct {
 	name   string
 	dir    string

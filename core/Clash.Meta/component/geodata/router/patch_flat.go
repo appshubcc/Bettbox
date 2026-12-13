@@ -3,10 +3,13 @@ package router
 import (
 	"encoding/binary"
 	"errors"
+	"os"
 	"runtime"
+	"sync/atomic"
 
 	"github.com/metacubex/mihomo/component/geodata/strmatcher"
 	"github.com/metacubex/mihomo/component/trie"
+	"github.com/metacubex/mihomo/log"
 )
 
 const (
@@ -16,15 +19,33 @@ const (
 
 var errInvalidFlatMatcher = errors.New("invalid flat geosite matcher")
 
+var OnFlatMatcherCorrupt func()
+
 type flatDomainMatcher struct {
 	succinctDomainMatcher
 	release func()
+	path    string
+	broken  atomic.Bool
 }
 
-func (m *flatDomainMatcher) ApplyDomain(domain string) bool {
-	matched := m.succinctDomainMatcher.ApplyDomain(domain)
+func (m *flatDomainMatcher) ApplyDomain(domain string) (matched bool) {
+	if m.broken.Load() {
+		return false
+	}
+	defer m.recoverCorrupt()
+	matched = m.succinctDomainMatcher.ApplyDomain(domain)
 	runtime.KeepAlive(m)
-	return matched
+	return
+}
+
+func (m *flatDomainMatcher) recoverCorrupt() {
+	if r := recover(); r != nil && m.broken.CompareAndSwap(false, true) {
+		log.Warnln("[GeoSite] cache %s is corrupted: %v", m.path, r)
+		_ = os.Remove(m.path)
+		if hook := OnFlatMatcherCorrupt; hook != nil {
+			hook()
+		}
+	}
 }
 
 func WriteFlatMatcher(path string, name string, matcher DomainMatcher, domains []*Domain) error {
@@ -62,6 +83,7 @@ func OpenFlatMatcher(path string, name string) (DomainMatcher, error) {
 		}
 		return nil, err
 	}
+	m.path = path
 	if release != nil {
 		m.release = release
 		runtime.SetFinalizer(m, func(m *flatDomainMatcher) {

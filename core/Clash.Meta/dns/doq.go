@@ -160,6 +160,7 @@ func (doq *dnsOverQUIC) ResetConnection() {
 	doq.conn = nil
 	doq.dialEpoch++
 	doq.connMu.Unlock()
+	doq.dialGroup.Forget("")
 
 	if conn != nil {
 		_ = conn.CloseWithError(QUICCodeNoError, "")

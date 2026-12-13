@@ -45,7 +45,7 @@ func waitSpeedTestReleased(baseline speedTestResources) speedTestResources {
 	deadline := time.Now().Add(5 * time.Second)
 	for {
 		current := collectSpeedTestResources()
-		if (current.goroutines <= baseline.goroutines && current.connections == 0) || time.Now().After(deadline) {
+		if (current.goroutines <= baseline.goroutines && current.connections == 0 && current.heapInuse <= baseline.heapInuse+4<<20) || time.Now().After(deadline) {
 			return current
 		}
 		time.Sleep(100 * time.Millisecond)

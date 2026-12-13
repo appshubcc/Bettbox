@@ -10,6 +10,8 @@ import (
 	bridge "core/dart-bridge"
 	"encoding/json"
 	"unsafe"
+
+	"github.com/metacubex/mihomo/tunnel/statistic"
 )
 
 var messagePort int64 = -1
@@ -75,6 +77,13 @@ func sendMessage(message Message) {
 		Data:   message,
 	}
 	result.send()
+}
+
+func sendRequestMessage(info *statistic.TrackerInfo) {
+	sendMessage(Message{
+		Type: RequestMessage,
+		Data: info,
+	})
 }
 
 //export getConfig

@@ -16,7 +16,6 @@ import (
 const (
 	fakeipFlushInterval   = time.Second
 	fakeipFlushBatchLimit = 256
-	fakeipMaxRetryEntries = 4096
 )
 
 var cacheReady atomic.Bool
@@ -374,16 +373,10 @@ func (b *fakeipBatch) flushOnce() error {
 	if err != nil {
 		log.Warnln("[CacheFile] write cache to %s failed: %s", db.Path(), err.Error())
 		if !b.closed && !errors.Is(err, bbolt.ErrDatabaseNotOpen) {
-			if b.pending == nil && len(batch) <= fakeipMaxRetryEntries {
+			if b.pending == nil {
 				b.pending = batch
 			} else {
-				if b.pending == nil {
-					b.pending = make(map[string]fakeipEntry, fakeipMaxRetryEntries)
-				}
 				for k, v := range batch {
-					if len(b.pending) >= fakeipMaxRetryEntries {
-						break
-					}
 					if _, exists := b.pending[k]; !exists {
 						b.pending[k] = v
 					}

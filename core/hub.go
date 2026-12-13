@@ -104,6 +104,7 @@ func handleStartListener() bool {
 	runLock.Lock()
 	defer runLock.Unlock()
 	isRunning = true
+	adapterProvider.HoldHealthChecks(healthCheckStartHold)
 	updateListeners()
 	resolver.ResetConnection()
 	activateAutoOverlays()
@@ -115,6 +116,7 @@ func handleStopListener() bool {
 	defer runLock.Unlock()
 	isRunning = false
 	listener.StopListener()
+	renewInboundListeners()
 	resetOverlays(tunnel.Proxies(), tunnel.Providers())
 	toolbox.FlushTrafficStats()
 	flushDelayStore(true)
@@ -1560,6 +1562,7 @@ func handleSuspend(mode int) bool {
 }
 
 func init() {
+	route.SetEmbedMode(true)
 	adapter.UrlTestHook = func(url string, name string, delay uint16) {
 		value := int32(-1)
 		if delay != 0 {
@@ -1583,10 +1586,7 @@ func init() {
 		if !isStreamingRequests.Load() {
 			return
 		}
-		sendMessage(Message{
-			Type: RequestMessage,
-			Data: info,
-		})
+		sendRequestMessage(info)
 	}
 }
 

@@ -135,7 +135,10 @@ func (npc nopPacketConn) SetWriteDeadline(time.Time) error { return nil }
 
 type dropConn struct{}
 
-func (rw dropConn) Read(b []byte) (int, error) { return 0, io.EOF }
+func (rw dropConn) Read(b []byte) (int, error) {
+	time.Sleep(C.DefaultDropTime)
+	return 0, io.EOF
+}
 func (rw dropConn) ReadBuffer(buffer *buf.Buffer) error {
 	time.Sleep(C.DefaultDropTime)
 	return io.EOF

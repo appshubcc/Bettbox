@@ -243,7 +243,7 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m103(round, count) => "第 ${round} / ${count} 輪";
 
   static String m104(name) =>
-      "網卡「${name}」已開啟 IPv4 轉發（通常是 Windows 行動熱點所致），TUN 模式下 IPv4 連線會失敗。請關閉行動熱點；如仍無效，請在管理員 PowerShell 中執行：";
+      "網卡「${name}」已開啟 IPv4 轉發（通常為開啟 Windows 行動熱點），TUN 模式下 IPv4 連線預期失敗。請先關閉行動熱點，如無法生效，請在管理員 PowerShell 中執行：";
 
   static String m105(appName) =>
       "新版本安裝包已下載就緒，為保障服務正常，升級前將會主動關閉正在執行中的 ${appName}，點擊確認後開始安裝";

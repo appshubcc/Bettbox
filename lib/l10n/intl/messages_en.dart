@@ -261,7 +261,7 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m103(round, count) => "Round ${round} / ${count}";
 
   static String m104(name) =>
-      "IPv4 forwarding is enabled on \"${name}\" (usually by Windows Mobile Hotspot), so IPv4 connections will fail in TUN mode. Turn off Mobile Hotspot; if that does not help, run this in an administrator PowerShell:";
+      "IPv4 forwarding is enabled on \"${name}\" (usually because Windows Mobile Hotspot is on), so IPv4 connections are expected to fail in TUN mode. Turn off Mobile Hotspot first; if that does not help, run this in an administrator PowerShell:";
 
   static String m105(appName) =>
       "The new version package is ready. To keep the service safe, the running ${appName} will be closed before upgrading. Confirm to start the installation.";

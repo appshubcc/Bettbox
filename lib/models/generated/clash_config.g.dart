@@ -366,7 +366,7 @@ Map<String, dynamic> _$NtpToJson(_Ntp instance) => <String, dynamic>{
 
 _Experimental _$ExperimentalFromJson(Map<String, dynamic> json) =>
     _Experimental(
-      quicGoDisableGso: json['quic-go-disable-gso'] as bool? ?? true,
+      quicGoDisableGso: json['quic-go-disable-gso'] as bool? ?? false,
       quicGoDisableEcn: json['quic-go-disable-ecn'] as bool? ?? true,
       dialerIp4pConvert: json['dialer-ip4p-convert'] as bool? ?? false,
     );

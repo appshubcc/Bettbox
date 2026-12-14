@@ -3013,7 +3013,7 @@ return $default(_that.quicGoDisableGso,_that.quicGoDisableEcn,_that.dialerIp4pCo
 @JsonSerializable()
 
 class _Experimental implements Experimental {
-  const _Experimental({@JsonKey(name: 'quic-go-disable-gso') this.quicGoDisableGso = true, @JsonKey(name: 'quic-go-disable-ecn') this.quicGoDisableEcn = true, @JsonKey(name: 'dialer-ip4p-convert') this.dialerIp4pConvert = false});
+  const _Experimental({@JsonKey(name: 'quic-go-disable-gso') this.quicGoDisableGso = false, @JsonKey(name: 'quic-go-disable-ecn') this.quicGoDisableEcn = true, @JsonKey(name: 'dialer-ip4p-convert') this.dialerIp4pConvert = false});
   factory _Experimental.fromJson(Map<String, dynamic> json) => _$ExperimentalFromJson(json);
 
 @override@JsonKey(name: 'quic-go-disable-gso') final  bool quicGoDisableGso;

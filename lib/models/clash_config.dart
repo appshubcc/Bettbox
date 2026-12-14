@@ -506,7 +506,7 @@ abstract class Ntp with _$Ntp {
 @freezed
 abstract class Experimental with _$Experimental {
   const factory Experimental({
-    @Default(true) @JsonKey(name: 'quic-go-disable-gso') bool quicGoDisableGso,
+    @Default(false) @JsonKey(name: 'quic-go-disable-gso') bool quicGoDisableGso,
     @Default(true) @JsonKey(name: 'quic-go-disable-ecn') bool quicGoDisableEcn,
     @Default(false)
     @JsonKey(name: 'dialer-ip4p-convert')

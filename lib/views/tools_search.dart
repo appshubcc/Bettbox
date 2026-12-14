@@ -708,7 +708,7 @@ extension _ToolsSearchItems on _ToolViewState {
             const NetworkListView(),
           ),
         ),
-      if (!system.isAndroid)
+      if (system.isWindows || system.isLinux)
         _SearchItem(
           title: appLocalizations.strictRoute,
           subtitle: appLocalizations.strictRouteDesc,

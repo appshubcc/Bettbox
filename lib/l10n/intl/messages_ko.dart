@@ -247,7 +247,7 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m103(round, count) => "${round} / ${count} 라운드";
 
   static String m104(name) =>
-      "네트워크 어댑터 \"${name}\"에 IPv4 포워딩이 켜져 있어(보통 Windows 모바일 핫스팟이 켭니다) TUN 모드에서 IPv4 연결이 실패합니다. 모바일 핫스팟을 끄고, 그래도 안 되면 관리자 권한 PowerShell에서 다음을 실행하세요:";
+      "네트워크 어댑터 \"${name}\"에 IPv4 포워딩이 켜져 있어(보통 Windows 모바일 핫스팟을 켠 경우) TUN 모드에서 IPv4 연결이 실패할 것으로 예상됩니다. 먼저 모바일 핫스팟을 끄고, 그래도 안 되면 관리자 권한 PowerShell에서 다음을 실행하세요:";
 
   static String m105(appName) =>
       "새 버전 설치 패키지가 준비되었습니다. 서비스 보호를 위해 업그레이드 전에 실행 중인 ${appName}을(를) 종료합니다. 확인을 누르면 설치를 시작합니다.";

@@ -76,7 +76,7 @@ void showTunSheet(BuildContext context) {
             items: [
               if (system.isDesktop) const TUNItem(),
               if (system.isDesktop) const DnsHijackItem(),
-              if (!system.isAndroid) const StrictRouteItem(),
+              if (system.isWindows || system.isLinux) const StrictRouteItem(),
               const IcmpForwardingItem(),
               if (system.isDesktop) const NetworkInterfaceItem(),
               if (AppIdentity.isStandard) const TunStackItem(),
@@ -101,7 +101,7 @@ void showVpnSheet(BuildContext context) {
           generateSection(
             items: [
               const VPNItem(),
-              if (!system.isAndroid) const StrictRouteItem(),
+              if (system.isWindows || system.isLinux) const StrictRouteItem(),
               const IcmpForwardingItem(),
               if (AppIdentity.isStandard) const TunStackItem(),
             ],

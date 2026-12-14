@@ -243,7 +243,7 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m103(round, count) => "第 ${round} / ${count} 轮";
 
   static String m104(name) =>
-      "网卡「${name}」已开启 IPv4 转发（通常是 Windows 移动热点所致），TUN 模式下 IPv4 连接会失败。请关闭移动热点；如仍无效，请在管理员 PowerShell 中运行：";
+      "网卡「${name}」已开启 IPv4 转发（通常为开启 Windows 移动热点），TUN 模式下 IPv4 连接预期失败。请先关闭移动热点，如无法生效，请在管理员 PowerShell 中运行：";
 
   static String m105(appName) =>
       "新版本安装包已下载就绪，为保障服务正常，升级前将会主动关闭正在运行中的 ${appName}，点击确认后开始安装";

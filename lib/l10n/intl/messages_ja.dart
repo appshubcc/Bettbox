@@ -247,7 +247,7 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m103(round, count) => "ラウンド ${round} / ${count}";
 
   static String m104(name) =>
-      "ネットワークアダプター「${name}」で IPv4 転送が有効になっています（通常は Windows のモバイル ホットスポットが有効にします）。TUN モードでは IPv4 接続が失敗します。モバイル ホットスポットをオフにしてください。改善しない場合は、管理者として PowerShell で次を実行してください：";
+      "ネットワークアダプター「${name}」で IPv4 転送が有効になっています（通常は Windows のモバイル ホットスポットをオンにしたことが原因です）。TUN モードでは IPv4 接続が失敗する見込みです。まずモバイル ホットスポットをオフにしてください。改善しない場合は、管理者として PowerShell で次を実行してください：";
 
   static String m105(appName) =>
       "新しいバージョンのパッケージの準備ができました。サービスを保護するため、アップグレード前に実行中の ${appName} を終了します。確認するとインストールを開始します。";

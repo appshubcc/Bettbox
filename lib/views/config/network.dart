@@ -736,7 +736,7 @@ class NetworkListView extends ConsumerWidget {
         title: appLocalizations.options,
         items: [
           if (system.isDesktop) const TUNItem(),
-          if (!system.isAndroid) const StrictRouteItem(),
+          if (system.isWindows || system.isLinux) const StrictRouteItem(),
           const IcmpForwardingItem(),
           if (system.isDesktop) const DnsHijackItem(),
           const EndpointIndependentNatItem(),

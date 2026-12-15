@@ -1,3 +1,4 @@
+use crate::killswitch::{self, EnableParams, KillSwitchStatus, LockdownParams, UpdateTunParams};
 use crate::ops;
 
 use hmac::{Hmac, Mac};
@@ -80,7 +81,7 @@ async fn handle_request(request: HelperRequest) -> HelperResponse {
             ));
             std::thread::spawn(|| {
                 std::thread::sleep(std::time::Duration::from_millis(100));
-                ops::core::stop_core();
+                crate::service::hub::stop();
                 std::process::exit(0);
             });
             HelperResponse::empty_success(&request.id)
@@ -91,6 +92,12 @@ async fn handle_request(request: HelperRequest) -> HelperResponse {
         }
         "core.stop" => result_to_response(&request.id, ops::core::stop_core(), "CORE_STOP_FAILED"),
         "process.set_priority" => handle_set_priority(&request).await,
+        "killswitch.enable" => handle_killswitch(&request, KillSwitchCommand::Enable).await,
+        "killswitch.disable" => handle_killswitch(&request, KillSwitchCommand::Disable).await,
+        "killswitch.lockdown" => handle_killswitch(&request, KillSwitchCommand::Lockdown).await,
+        "killswitch.update_tun" => handle_killswitch(&request, KillSwitchCommand::UpdateTun).await,
+        "killswitch.status" => handle_killswitch(&request, KillSwitchCommand::Status).await,
+        "killswitch.reset" => handle_killswitch(&request, KillSwitchCommand::Reset).await,
         _ => HelperResponse::error(
             &request.id,
             HelperError::new(
@@ -135,6 +142,130 @@ async fn handle_set_priority(request: &HelperRequest) -> HelperResponse {
     .await
     .unwrap_or_else(|e| e.to_string());
     result_to_response(&request.id, result, "PROCESS_PRIORITY_FAILED")
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum KillSwitchCommand {
+    Enable,
+    Disable,
+    Lockdown,
+    UpdateTun,
+    Status,
+    Reset,
+}
+
+impl KillSwitchCommand {
+    fn method(self) -> &'static str {
+        match self {
+            KillSwitchCommand::Enable => "killswitch.enable",
+            KillSwitchCommand::Disable => "killswitch.disable",
+            KillSwitchCommand::Lockdown => "killswitch.lockdown",
+            KillSwitchCommand::UpdateTun => "killswitch.update_tun",
+            KillSwitchCommand::Status => "killswitch.status",
+            KillSwitchCommand::Reset => "killswitch.reset",
+        }
+    }
+
+    fn error_code(self) -> &'static str {
+        match self {
+            KillSwitchCommand::Enable => "KILLSWITCH_ENABLE_FAILED",
+            KillSwitchCommand::Disable => "KILLSWITCH_DISABLE_FAILED",
+            KillSwitchCommand::Lockdown => "KILLSWITCH_LOCKDOWN_FAILED",
+            KillSwitchCommand::UpdateTun => "KILLSWITCH_UPDATE_TUN_FAILED",
+            KillSwitchCommand::Status => "KILLSWITCH_STATUS_FAILED",
+            KillSwitchCommand::Reset => "KILLSWITCH_RESET_FAILED",
+        }
+    }
+}
+
+/// Why a Kill Switch command could not be carried out.
+#[derive(Debug)]
+enum KillSwitchFailure {
+    /// The request body was missing or malformed: nothing was attempted.
+    InvalidBody(anyhow::Error),
+    /// The command itself failed (WFP, verification, unsupported platform).
+    Failed(anyhow::Error),
+}
+
+impl std::fmt::Display for KillSwitchFailure {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            KillSwitchFailure::InvalidBody(error) | KillSwitchFailure::Failed(error) => {
+                write!(f, "{error:#}")
+            }
+        }
+    }
+}
+
+fn parse_body<T: serde::de::DeserializeOwned>(body: &str) -> Result<T, KillSwitchFailure> {
+    if body.trim().is_empty() {
+        return Err(KillSwitchFailure::InvalidBody(anyhow::anyhow!(
+            "request body is required"
+        )));
+    }
+    serde_json::from_str(body).map_err(|e| KillSwitchFailure::InvalidBody(anyhow::anyhow!(e)))
+}
+
+fn run_killswitch(
+    command: KillSwitchCommand,
+    body: &str,
+) -> Result<KillSwitchStatus, KillSwitchFailure> {
+    let failed = KillSwitchFailure::Failed;
+    Ok(match command {
+        KillSwitchCommand::Enable => {
+            let params = parse_body::<EnableParams>(body)?;
+            killswitch::enable(params).map_err(failed)?
+        }
+        KillSwitchCommand::Disable => killswitch::disable().map_err(failed)?,
+        KillSwitchCommand::Lockdown => {
+            let params = parse_body::<LockdownParams>(body)?;
+            killswitch::set_lockdown(params.enabled).map_err(failed)?
+        }
+        KillSwitchCommand::UpdateTun => {
+            let params = parse_body::<UpdateTunParams>(body)?;
+            killswitch::update_tun(params).map_err(failed)?
+        }
+        KillSwitchCommand::Status => killswitch::status(),
+        KillSwitchCommand::Reset => killswitch::reset().map_err(failed)?,
+    })
+}
+
+/// Kill Switch commands run on a blocking thread: WFP transactions are
+/// synchronous and must not stall the IPC runtime.
+async fn handle_killswitch(request: &HelperRequest, command: KillSwitchCommand) -> HelperResponse {
+    ops::logs::log_message(format!(
+        "Received {} request [{}]",
+        command.method(),
+        request.id
+    ));
+
+    let body = request.body.clone();
+    let result = tokio::task::spawn_blocking(move || run_killswitch(command, &body))
+        .await
+        .unwrap_or_else(|e| {
+            Err(KillSwitchFailure::Failed(anyhow::anyhow!(
+                "kill switch task failed: {}",
+                e
+            )))
+        });
+
+    match result {
+        Ok(status) => match serde_json::to_value(status) {
+            Ok(data) => HelperResponse::success(&request.id, data),
+            Err(e) => {
+                HelperResponse::error(&request.id, HelperError::new("ENCODE_ERROR", e.to_string()))
+            }
+        },
+        Err(failure) => {
+            let code = match failure {
+                KillSwitchFailure::InvalidBody(_) => "INVALID_BODY",
+                KillSwitchFailure::Failed(_) => command.error_code(),
+            };
+            let message = failure.to_string();
+            ops::logs::log_message(format!("{} failed: {}", command.method(), message));
+            HelperResponse::error(&request.id, HelperError::new(code, message))
+        }
+    }
 }
 
 fn result_to_response(id: &str, result: String, code: &str) -> HelperResponse {
@@ -262,5 +393,71 @@ impl HelperError {
             code: code.to_string(),
             message: message.into(),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn kill_switch_bodies_are_validated_before_any_side_effect() {
+        let failure = run_killswitch(KillSwitchCommand::Enable, "{}").expect_err("missing field");
+        assert!(matches!(failure, KillSwitchFailure::InvalidBody(_)));
+        assert!(failure.to_string().contains("core_exe_path"), "{failure}");
+
+        let failure = run_killswitch(KillSwitchCommand::Lockdown, "").expect_err("empty body");
+        assert!(matches!(failure, KillSwitchFailure::InvalidBody(_)));
+        assert_eq!(failure.to_string(), "request body is required");
+
+        let failure = run_killswitch(KillSwitchCommand::Lockdown, r#"{"enabled":"yes"}"#)
+            .expect_err("wrong type");
+        assert!(matches!(failure, KillSwitchFailure::InvalidBody(_)));
+        assert!(failure.to_string().contains("invalid type"), "{failure}");
+
+        let failure =
+            run_killswitch(KillSwitchCommand::UpdateTun, "{").expect_err("malformed json");
+        assert!(matches!(failure, KillSwitchFailure::InvalidBody(_)));
+    }
+
+    #[test]
+    fn every_command_has_a_distinct_error_code() {
+        let commands = [
+            KillSwitchCommand::Enable,
+            KillSwitchCommand::Disable,
+            KillSwitchCommand::Lockdown,
+            KillSwitchCommand::UpdateTun,
+            KillSwitchCommand::Status,
+            KillSwitchCommand::Reset,
+        ];
+        let mut codes: Vec<&str> = commands.iter().map(|c| c.error_code()).collect();
+        codes.sort_unstable();
+        codes.dedup();
+        assert_eq!(codes.len(), commands.len());
+        for command in commands {
+            assert!(command.method().starts_with("killswitch."));
+        }
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn unsupported_platform_is_reported_as_a_command_error() {
+        let status = run_killswitch(KillSwitchCommand::Status, "").expect("status never fails");
+        assert!(!status.supported);
+        assert!(!status.active);
+
+        let failure = run_killswitch(
+            KillSwitchCommand::Enable,
+            r#"{"core_exe_path":"C:\\Bettbox\\BettboxCore.exe"}"#,
+        )
+        .expect_err("windows only");
+        assert!(matches!(failure, KillSwitchFailure::Failed(_)));
+        assert!(
+            failure.to_string().contains("only supported on Windows"),
+            "{failure}"
+        );
+
+        let failure = run_killswitch(KillSwitchCommand::Disable, "").expect_err("windows only");
+        assert!(matches!(failure, KillSwitchFailure::Failed(_)));
     }
 }

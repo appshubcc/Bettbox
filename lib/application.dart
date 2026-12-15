@@ -334,6 +334,9 @@ class ApplicationState extends ConsumerState<Application>
             }
             unawaited(globalState.appController.updateLocalNetwork());
             globalState.appController.addCheckIpNumDebounce();
+            // Give the proxy a moment to re-establish itself before the
+            // Kill Switch watchdog judges it.
+            killSwitchManager.onNetworkChanged();
           },
           child: child,
         ),

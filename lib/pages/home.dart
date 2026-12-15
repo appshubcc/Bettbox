@@ -3,6 +3,7 @@ import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/models/models.dart';
 import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/state.dart';
+import 'package:bett_box/views/config/kill_switch.dart';
 import 'package:bett_box/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart';
@@ -180,6 +181,16 @@ class _HomePageState extends State<HomePage> {
                   ),
                 ],
               ),
+            );
+          }
+          if (system.isWindows) {
+            // Visible from every page while the Kill Switch has cut off
+            // internet access.
+            bodyWidget = Column(
+              children: [
+                const KillSwitchBanner(),
+                Expanded(child: bodyWidget),
+              ],
             );
           }
           return Material(

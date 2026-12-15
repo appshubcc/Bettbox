@@ -1193,6 +1193,92 @@ class MessageLookup extends MessageLookupByLibrary {
       "Dock にアプリアイコンを表示",
     ),
     "key": MessageLookupByLibrary.simpleMessage("キー"),
+    "killSwitch": MessageLookupByLibrary.simpleMessage("キルスイッチ (Windows)"),
+    "killSwitchAllowLan": MessageLookupByLibrary.simpleMessage("LAN 通信を許可"),
+    "killSwitchAllowLanDesc": MessageLookupByLibrary.simpleMessage(
+      "キルスイッチが有効な間もプライベート ネットワーク (10/8、172.16/12、192.168/16、リンクローカル) にアクセスできます",
+    ),
+    "killSwitchArmFailed": MessageLookupByLibrary.simpleMessage(
+      "キルスイッチを有効にできませんでした。",
+    ),
+    "killSwitchAutoCutoff": MessageLookupByLibrary.simpleMessage(
+      "プロキシ切断時に自動遮断",
+    ),
+    "killSwitchAutoCutoffDesc": MessageLookupByLibrary.simpleMessage(
+      "上流プロキシが応答しなくなるとインターネット接続を遮断し、プロキシが復旧すると自動的に解除します",
+    ),
+    "killSwitchDesc": MessageLookupByLibrary.simpleMessage(
+      "VPN トンネルを通らない通信をすべてブロックします (Windows フィルタリング プラットフォーム)",
+    ),
+    "killSwitchDisable": MessageLookupByLibrary.simpleMessage("キルスイッチを無効にする"),
+    "killSwitchEnabledTip": MessageLookupByLibrary.simpleMessage(
+      "キルスイッチが有効です: トンネルを通らない通信はブロックされます。",
+    ),
+    "killSwitchHelperInstallFailed": MessageLookupByLibrary.simpleMessage(
+      "Bettbox Helper Service を起動できなかったため、キルスイッチは無効のままです。",
+    ),
+    "killSwitchHelperUnavailable": MessageLookupByLibrary.simpleMessage(
+      "キルスイッチには Bettbox Helper Service が必要ですが、このビルド (デバッグ版またはポータブル版) では利用できません。",
+    ),
+    "killSwitchLockdownDesc": MessageLookupByLibrary.simpleMessage(
+      "プロキシ接続が切断されたため、漏えいを防ぐためにキルスイッチがすべての通信をブロックしました。プロキシが応答すると自動的に解除されます。",
+    ),
+    "killSwitchLockdownReleased": MessageLookupByLibrary.simpleMessage(
+      "プロキシ接続が復旧し、キルスイッチの遮断を解除しました",
+    ),
+    "killSwitchLockdownTitle": MessageLookupByLibrary.simpleMessage(
+      "インターネット接続を遮断しました",
+    ),
+    "killSwitchReconnect": MessageLookupByLibrary.simpleMessage("再接続"),
+    "killSwitchRequireTun": MessageLookupByLibrary.simpleMessage(
+      "キルスイッチには TUN モードが必要です",
+    ),
+    "killSwitchRequireTunDesc": MessageLookupByLibrary.simpleMessage(
+      "キルスイッチは Bettbox トンネルを通らない接続をすべてブロックするため、TUN モードを有効にする必要があります。今すぐ TUN を有効にしますか?",
+    ),
+    "killSwitchReset": MessageLookupByLibrary.simpleMessage("ネットワーク規則を緊急リセット"),
+    "killSwitchResetConfirm": MessageLookupByLibrary.simpleMessage(
+      "Bettbox のネットワーク規則をすべて削除しますか? キルスイッチを再度有効にするまで、通信はフィルタリングされません。",
+    ),
+    "killSwitchResetDesc": MessageLookupByLibrary.simpleMessage(
+      "Bettbox のネットワーク規則をすべて強制的に削除します。ネットワークに接続できない場合に使用してください",
+    ),
+    "killSwitchResetDone": MessageLookupByLibrary.simpleMessage(
+      "ネットワーク規則を削除しました",
+    ),
+    "killSwitchRulesLost": MessageLookupByLibrary.simpleMessage(
+      "キルスイッチの規則が失われました (Helper Service が再起動しました)。復元できませんでした。",
+    ),
+    "killSwitchStatusArmed": MessageLookupByLibrary.simpleMessage("有効"),
+    "killSwitchStatusInactive": MessageLookupByLibrary.simpleMessage("無効"),
+    "killSwitchStatusLockedDown": MessageLookupByLibrary.simpleMessage("遮断中"),
+    "killSwitchStrictActiveTip": MessageLookupByLibrary.simpleMessage(
+      "厳格モードが有効です: キルスイッチを無効にするまでインターネットは遮断されたままです。",
+    ),
+    "killSwitchStrictExitDesc": MessageLookupByLibrary.simpleMessage(
+      "Bettbox を終了しても、キルスイッチを無効にするまでインターネットは遮断されたままです。終了しますか?",
+    ),
+    "killSwitchStrictExitTitle": MessageLookupByLibrary.simpleMessage(
+      "厳格モードが有効です",
+    ),
+    "killSwitchStrictMode": MessageLookupByLibrary.simpleMessage(
+      "厳格モード (アプリを閉じても遮断を維持)",
+    ),
+    "killSwitchStrictModeConfirm": MessageLookupByLibrary.simpleMessage(
+      "厳格モードでは、Bettbox を閉じたりクラッシュ・再起動した後も、キルスイッチを無効にするまですべての通信が遮断されます。アプリを起動できない場合は、管理者権限のコマンド プロンプトで “BettboxHelperService.exe reset-killswitch” を実行してください。厳格モードを有効にしますか?",
+    ),
+    "killSwitchStrictModeDesc": MessageLookupByLibrary.simpleMessage(
+      "ネットワーク規則を再起動やクラッシュ後も維持します。キルスイッチを無効にするまでインターネットは遮断されたままです",
+    ),
+    "killSwitchTunOffTip": MessageLookupByLibrary.simpleMessage(
+      "TUN モードが無効のため、キルスイッチは動作していません。",
+    ),
+    "killSwitchTunUnbound": MessageLookupByLibrary.simpleMessage(
+      "TUN アダプター未バインド",
+    ),
+    "killSwitchWaitingTip": MessageLookupByLibrary.simpleMessage(
+      "キルスイッチはプロキシの起動前に自動的に有効になります。",
+    ),
     "lanFirewallTip": MessageLookupByLibrary.simpleMessage(
       "システムのファイアウォールで許可されるまで、LAN 上のデバイスは Bettbox コアに接続できません。ローカルサブネットのデバイスのみを許可するファイアウォール規則を追加しますか？管理者の承認が必要です。",
     ),

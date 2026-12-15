@@ -13204,6 +13204,346 @@ class AppLocalizations {
       args: [],
     );
   }
+
+  /// `Kill Switch (Windows)`
+  String get killSwitch {
+    return Intl.message(
+      'Kill Switch (Windows)',
+      name: 'killSwitch',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Block all traffic outside the VPN tunnel (Windows Filtering Platform)`
+  String get killSwitchDesc {
+    return Intl.message(
+      'Block all traffic outside the VPN tunnel (Windows Filtering Platform)',
+      name: 'killSwitchDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Inactive`
+  String get killSwitchStatusInactive {
+    return Intl.message(
+      'Inactive',
+      name: 'killSwitchStatusInactive',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Armed`
+  String get killSwitchStatusArmed {
+    return Intl.message(
+      'Armed',
+      name: 'killSwitchStatusArmed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Locked Down`
+  String get killSwitchStatusLockedDown {
+    return Intl.message(
+      'Locked Down',
+      name: 'killSwitchStatusLockedDown',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Allow LAN Traffic`
+  String get killSwitchAllowLan {
+    return Intl.message(
+      'Allow LAN Traffic',
+      name: 'killSwitchAllowLan',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Keep private networks (10/8, 172.16/12, 192.168/16, link-local) reachable while the Kill Switch is armed`
+  String get killSwitchAllowLanDesc {
+    return Intl.message(
+      'Keep private networks (10/8, 172.16/12, 192.168/16, link-local) reachable while the Kill Switch is armed',
+      name: 'killSwitchAllowLanDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Auto-Cutoff on Proxy Disconnect`
+  String get killSwitchAutoCutoff {
+    return Intl.message(
+      'Auto-Cutoff on Proxy Disconnect',
+      name: 'killSwitchAutoCutoff',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Cut off internet access when the upstream proxy stops responding, and restore it automatically once the proxy is healthy again`
+  String get killSwitchAutoCutoffDesc {
+    return Intl.message(
+      'Cut off internet access when the upstream proxy stops responding, and restore it automatically once the proxy is healthy again',
+      name: 'killSwitchAutoCutoffDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Strict Mode (Block even when app closes)`
+  String get killSwitchStrictMode {
+    return Intl.message(
+      'Strict Mode (Block even when app closes)',
+      name: 'killSwitchStrictMode',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Persist the network rules across restarts and crashes. Internet stays blocked until the Kill Switch is disabled`
+  String get killSwitchStrictModeDesc {
+    return Intl.message(
+      'Persist the network rules across restarts and crashes. Internet stays blocked until the Kill Switch is disabled',
+      name: 'killSwitchStrictModeDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Strict Mode keeps blocking all traffic after Bettbox closes, crashes or restarts, until you disable the Kill Switch. If the app can no longer be reached, run “BettboxHelperService.exe reset-killswitch” from an elevated prompt. Enable Strict Mode?`
+  String get killSwitchStrictModeConfirm {
+    return Intl.message(
+      'Strict Mode keeps blocking all traffic after Bettbox closes, crashes or restarts, until you disable the Kill Switch. If the app can no longer be reached, run “BettboxHelperService.exe reset-killswitch” from an elevated prompt. Enable Strict Mode?',
+      name: 'killSwitchStrictModeConfirm',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Emergency Reset Network Rules`
+  String get killSwitchReset {
+    return Intl.message(
+      'Emergency Reset Network Rules',
+      name: 'killSwitchReset',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Force-remove every Bettbox network rule. Use this if you lost network access`
+  String get killSwitchResetDesc {
+    return Intl.message(
+      'Force-remove every Bettbox network rule. Use this if you lost network access',
+      name: 'killSwitchResetDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Remove all Bettbox network rules now? Traffic will no longer be filtered until the Kill Switch is enabled again.`
+  String get killSwitchResetConfirm {
+    return Intl.message(
+      'Remove all Bettbox network rules now? Traffic will no longer be filtered until the Kill Switch is enabled again.',
+      name: 'killSwitchResetConfirm',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Network rules removed`
+  String get killSwitchResetDone {
+    return Intl.message(
+      'Network rules removed',
+      name: 'killSwitchResetDone',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Kill Switch requires TUN mode`
+  String get killSwitchRequireTun {
+    return Intl.message(
+      'Kill Switch requires TUN mode',
+      name: 'killSwitchRequireTun',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The Kill Switch blocks every connection that does not go through the Bettbox tunnel, so TUN mode must be enabled. Enable TUN now?`
+  String get killSwitchRequireTunDesc {
+    return Intl.message(
+      'The Kill Switch blocks every connection that does not go through the Bettbox tunnel, so TUN mode must be enabled. Enable TUN now?',
+      name: 'killSwitchRequireTunDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The Kill Switch needs the Bettbox Helper Service, which is not available in this build (debug or portable mode).`
+  String get killSwitchHelperUnavailable {
+    return Intl.message(
+      'The Kill Switch needs the Bettbox Helper Service, which is not available in this build (debug or portable mode).',
+      name: 'killSwitchHelperUnavailable',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The Bettbox Helper Service could not be started, so the Kill Switch stays off.`
+  String get killSwitchHelperInstallFailed {
+    return Intl.message(
+      'The Bettbox Helper Service could not be started, so the Kill Switch stays off.',
+      name: 'killSwitchHelperInstallFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The Kill Switch could not be armed.`
+  String get killSwitchArmFailed {
+    return Intl.message(
+      'The Kill Switch could not be armed.',
+      name: 'killSwitchArmFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Internet access was cut off`
+  String get killSwitchLockdownTitle {
+    return Intl.message(
+      'Internet access was cut off',
+      name: 'killSwitchLockdownTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The proxy connection is down, so the Kill Switch blocked all traffic to prevent leaks. Access is restored automatically once the proxy responds again.`
+  String get killSwitchLockdownDesc {
+    return Intl.message(
+      'The proxy connection is down, so the Kill Switch blocked all traffic to prevent leaks. Access is restored automatically once the proxy responds again.',
+      name: 'killSwitchLockdownDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Proxy connection restored, Kill Switch lockdown released`
+  String get killSwitchLockdownReleased {
+    return Intl.message(
+      'Proxy connection restored, Kill Switch lockdown released',
+      name: 'killSwitchLockdownReleased',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Reconnect`
+  String get killSwitchReconnect {
+    return Intl.message(
+      'Reconnect',
+      name: 'killSwitchReconnect',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Disable Kill Switch`
+  String get killSwitchDisable {
+    return Intl.message(
+      'Disable Kill Switch',
+      name: 'killSwitchDisable',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Strict Mode is on: internet stays blocked until the Kill Switch is disabled.`
+  String get killSwitchStrictActiveTip {
+    return Intl.message(
+      'Strict Mode is on: internet stays blocked until the Kill Switch is disabled.',
+      name: 'killSwitchStrictActiveTip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Strict Mode is active`
+  String get killSwitchStrictExitTitle {
+    return Intl.message(
+      'Strict Mode is active',
+      name: 'killSwitchStrictExitTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Internet access stays blocked after Bettbox exits until the Kill Switch is disabled. Exit anyway?`
+  String get killSwitchStrictExitDesc {
+    return Intl.message(
+      'Internet access stays blocked after Bettbox exits until the Kill Switch is disabled. Exit anyway?',
+      name: 'killSwitchStrictExitDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The Kill Switch is inactive because TUN mode is off.`
+  String get killSwitchTunOffTip {
+    return Intl.message(
+      'The Kill Switch is inactive because TUN mode is off.',
+      name: 'killSwitchTunOffTip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Kill Switch armed: traffic outside the tunnel is blocked.`
+  String get killSwitchEnabledTip {
+    return Intl.message(
+      'Kill Switch armed: traffic outside the tunnel is blocked.',
+      name: 'killSwitchEnabledTip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `TUN adapter not bound`
+  String get killSwitchTunUnbound {
+    return Intl.message(
+      'TUN adapter not bound',
+      name: 'killSwitchTunUnbound',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The Kill Switch arms automatically before the proxy starts.`
+  String get killSwitchWaitingTip {
+    return Intl.message(
+      'The Kill Switch arms automatically before the proxy starts.',
+      name: 'killSwitchWaitingTip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The Kill Switch rules were lost (helper service restarted) and could not be restored.`
+  String get killSwitchRulesLost {
+    return Intl.message(
+      'The Kill Switch rules were lost (helper service restarted) and could not be restored.',
+      name: 'killSwitchRulesLost',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

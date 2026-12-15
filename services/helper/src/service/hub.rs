@@ -8,10 +8,22 @@ fn pipe_name() -> String {
 
 pub async fn run_service() -> anyhow::Result<()> {
     crate::rpc::init_auth_key();
-    ipc::named_pipe::run(&pipe_name()).await
+    #[cfg(windows)]
+    {
+        ipc::named_pipe::run(&pipe_name()).await
+    }
+    #[cfg(not(windows))]
+    {
+        ipc::unsupported::run(&pipe_name()).await
+    }
 }
 
-#[cfg(all(feature = "windows-service", target_os = "windows"))]
+/// Stop the managed core and tear the Kill Switch down.
+///
+/// Standard mode removes the WFP objects here; strict mode keeps its
+/// persistent filters so traffic stays blocked until the user disables it.
 pub fn stop() -> String {
-    crate::ops::core::stop_core()
+    let result = crate::ops::core::stop_core();
+    crate::killswitch::shutdown();
+    result
 }

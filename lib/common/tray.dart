@@ -317,7 +317,7 @@ class Tray {
       final exitMenuItem = MenuItem(
         label: appLocalizations.exit,
         onClick: (_) async {
-          await globalState.appController.handleExit();
+          await globalState.appController.handleExit(confirmStrictMode: true);
         },
       );
       menuItems.add(exitMenuItem);

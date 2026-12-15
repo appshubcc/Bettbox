@@ -1422,6 +1422,102 @@ class MessageLookup extends MessageLookupByLibrary {
       "Keep the app icon in the Dock",
     ),
     "key": MessageLookupByLibrary.simpleMessage("Key"),
+    "killSwitch": MessageLookupByLibrary.simpleMessage("Kill Switch (Windows)"),
+    "killSwitchAllowLan": MessageLookupByLibrary.simpleMessage(
+      "Allow LAN Traffic",
+    ),
+    "killSwitchAllowLanDesc": MessageLookupByLibrary.simpleMessage(
+      "Keep private networks (10/8, 172.16/12, 192.168/16, link-local) reachable while the Kill Switch is armed",
+    ),
+    "killSwitchArmFailed": MessageLookupByLibrary.simpleMessage(
+      "The Kill Switch could not be armed.",
+    ),
+    "killSwitchAutoCutoff": MessageLookupByLibrary.simpleMessage(
+      "Auto-Cutoff on Proxy Disconnect",
+    ),
+    "killSwitchAutoCutoffDesc": MessageLookupByLibrary.simpleMessage(
+      "Cut off internet access when the upstream proxy stops responding, and restore it automatically once the proxy is healthy again",
+    ),
+    "killSwitchDesc": MessageLookupByLibrary.simpleMessage(
+      "Block all traffic outside the VPN tunnel (Windows Filtering Platform)",
+    ),
+    "killSwitchDisable": MessageLookupByLibrary.simpleMessage(
+      "Disable Kill Switch",
+    ),
+    "killSwitchEnabledTip": MessageLookupByLibrary.simpleMessage(
+      "Kill Switch armed: traffic outside the tunnel is blocked.",
+    ),
+    "killSwitchHelperInstallFailed": MessageLookupByLibrary.simpleMessage(
+      "The Bettbox Helper Service could not be started, so the Kill Switch stays off.",
+    ),
+    "killSwitchHelperUnavailable": MessageLookupByLibrary.simpleMessage(
+      "The Kill Switch needs the Bettbox Helper Service, which is not available in this build (debug or portable mode).",
+    ),
+    "killSwitchLockdownDesc": MessageLookupByLibrary.simpleMessage(
+      "The proxy connection is down, so the Kill Switch blocked all traffic to prevent leaks. Access is restored automatically once the proxy responds again.",
+    ),
+    "killSwitchLockdownReleased": MessageLookupByLibrary.simpleMessage(
+      "Proxy connection restored, Kill Switch lockdown released",
+    ),
+    "killSwitchLockdownTitle": MessageLookupByLibrary.simpleMessage(
+      "Internet access was cut off",
+    ),
+    "killSwitchReconnect": MessageLookupByLibrary.simpleMessage("Reconnect"),
+    "killSwitchRequireTun": MessageLookupByLibrary.simpleMessage(
+      "Kill Switch requires TUN mode",
+    ),
+    "killSwitchRequireTunDesc": MessageLookupByLibrary.simpleMessage(
+      "The Kill Switch blocks every connection that does not go through the Bettbox tunnel, so TUN mode must be enabled. Enable TUN now?",
+    ),
+    "killSwitchReset": MessageLookupByLibrary.simpleMessage(
+      "Emergency Reset Network Rules",
+    ),
+    "killSwitchResetConfirm": MessageLookupByLibrary.simpleMessage(
+      "Remove all Bettbox network rules now? Traffic will no longer be filtered until the Kill Switch is enabled again.",
+    ),
+    "killSwitchResetDesc": MessageLookupByLibrary.simpleMessage(
+      "Force-remove every Bettbox network rule. Use this if you lost network access",
+    ),
+    "killSwitchResetDone": MessageLookupByLibrary.simpleMessage(
+      "Network rules removed",
+    ),
+    "killSwitchRulesLost": MessageLookupByLibrary.simpleMessage(
+      "The Kill Switch rules were lost (helper service restarted) and could not be restored.",
+    ),
+    "killSwitchStatusArmed": MessageLookupByLibrary.simpleMessage("Armed"),
+    "killSwitchStatusInactive": MessageLookupByLibrary.simpleMessage(
+      "Inactive",
+    ),
+    "killSwitchStatusLockedDown": MessageLookupByLibrary.simpleMessage(
+      "Locked Down",
+    ),
+    "killSwitchStrictActiveTip": MessageLookupByLibrary.simpleMessage(
+      "Strict Mode is on: internet stays blocked until the Kill Switch is disabled.",
+    ),
+    "killSwitchStrictExitDesc": MessageLookupByLibrary.simpleMessage(
+      "Internet access stays blocked after Bettbox exits until the Kill Switch is disabled. Exit anyway?",
+    ),
+    "killSwitchStrictExitTitle": MessageLookupByLibrary.simpleMessage(
+      "Strict Mode is active",
+    ),
+    "killSwitchStrictMode": MessageLookupByLibrary.simpleMessage(
+      "Strict Mode (Block even when app closes)",
+    ),
+    "killSwitchStrictModeConfirm": MessageLookupByLibrary.simpleMessage(
+      "Strict Mode keeps blocking all traffic after Bettbox closes, crashes or restarts, until you disable the Kill Switch. If the app can no longer be reached, run “BettboxHelperService.exe reset-killswitch” from an elevated prompt. Enable Strict Mode?",
+    ),
+    "killSwitchStrictModeDesc": MessageLookupByLibrary.simpleMessage(
+      "Persist the network rules across restarts and crashes. Internet stays blocked until the Kill Switch is disabled",
+    ),
+    "killSwitchTunOffTip": MessageLookupByLibrary.simpleMessage(
+      "The Kill Switch is inactive because TUN mode is off.",
+    ),
+    "killSwitchTunUnbound": MessageLookupByLibrary.simpleMessage(
+      "TUN adapter not bound",
+    ),
+    "killSwitchWaitingTip": MessageLookupByLibrary.simpleMessage(
+      "The Kill Switch arms automatically before the proxy starts.",
+    ),
     "lanFirewallTip": MessageLookupByLibrary.simpleMessage(
       "LAN devices can\'t reach the Bettbox core until the system firewall allows it. Add a firewall rule that only allows devices on the local subnet? Administrator approval is required.",
     ),

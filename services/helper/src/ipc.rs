@@ -1,3 +1,4 @@
+#[cfg(windows)]
 pub mod named_pipe {
     use tokio::net::windows::named_pipe::{PipeMode, ServerOptions};
 
@@ -176,6 +177,15 @@ pub mod named_pipe {
                 )
             }
         }
+    }
+}
+
+/// Non-Windows builds have no named pipe transport; the helper only ships on
+/// Windows, this keeps the crate compiling (and testable) on other hosts.
+#[cfg(not(windows))]
+pub mod unsupported {
+    pub async fn run(_pipe_name: &str) -> anyhow::Result<()> {
+        anyhow::bail!("Bettbox helper IPC is only available on Windows")
     }
 }
 

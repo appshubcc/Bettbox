@@ -1074,6 +1074,82 @@ class MessageLookup extends MessageLookupByLibrary {
     "keepDockIcon": MessageLookupByLibrary.simpleMessage("常駐DOCK"),
     "keepDockIconDesc": MessageLookupByLibrary.simpleMessage("在 Dock 欄保留應用圖標"),
     "key": MessageLookupByLibrary.simpleMessage("鍵"),
+    "killSwitch": MessageLookupByLibrary.simpleMessage("斷網保護 (Windows)"),
+    "killSwitchAllowLan": MessageLookupByLibrary.simpleMessage("允許區域網路流量"),
+    "killSwitchAllowLanDesc": MessageLookupByLibrary.simpleMessage(
+      "斷網保護啟用時，仍可存取內網網段（10/8、172.16/12、192.168/16、連結本機）",
+    ),
+    "killSwitchArmFailed": MessageLookupByLibrary.simpleMessage("斷網保護啟用失敗。"),
+    "killSwitchAutoCutoff": MessageLookupByLibrary.simpleMessage("代理斷線時自動斷網"),
+    "killSwitchAutoCutoffDesc": MessageLookupByLibrary.simpleMessage(
+      "上游代理無回應時切斷網路存取，代理恢復後自動解除",
+    ),
+    "killSwitchDesc": MessageLookupByLibrary.simpleMessage(
+      "封鎖所有未經過 VPN 隧道的流量（Windows 篩選平台）",
+    ),
+    "killSwitchDisable": MessageLookupByLibrary.simpleMessage("關閉斷網保護"),
+    "killSwitchEnabledTip": MessageLookupByLibrary.simpleMessage(
+      "斷網保護已布防：未經過隧道的流量將被封鎖。",
+    ),
+    "killSwitchHelperInstallFailed": MessageLookupByLibrary.simpleMessage(
+      "無法啟動 Bettbox Helper Service，斷網保護保持關閉。",
+    ),
+    "killSwitchHelperUnavailable": MessageLookupByLibrary.simpleMessage(
+      "斷網保護需要 Bettbox Helper Service，目前版本（除錯版或可攜版）無法使用。",
+    ),
+    "killSwitchLockdownDesc": MessageLookupByLibrary.simpleMessage(
+      "代理連線已中斷，斷網保護已封鎖所有流量以防止外洩。代理恢復回應後會自動解除。",
+    ),
+    "killSwitchLockdownReleased": MessageLookupByLibrary.simpleMessage(
+      "代理連線已恢復，斷網保護鎖定已解除",
+    ),
+    "killSwitchLockdownTitle": MessageLookupByLibrary.simpleMessage("網路存取已被切斷"),
+    "killSwitchReconnect": MessageLookupByLibrary.simpleMessage("重新連線"),
+    "killSwitchRequireTun": MessageLookupByLibrary.simpleMessage(
+      "斷網保護需要 TUN 模式",
+    ),
+    "killSwitchRequireTunDesc": MessageLookupByLibrary.simpleMessage(
+      "斷網保護會封鎖所有未經過 Bettbox 隧道的連線，因此必須啟用 TUN 模式。是否立即啟用 TUN？",
+    ),
+    "killSwitchReset": MessageLookupByLibrary.simpleMessage("緊急重設網路規則"),
+    "killSwitchResetConfirm": MessageLookupByLibrary.simpleMessage(
+      "立即移除所有 Bettbox 網路規則？在重新啟用斷網保護之前，流量不會再被篩選。",
+    ),
+    "killSwitchResetDesc": MessageLookupByLibrary.simpleMessage(
+      "強制移除所有 Bettbox 網路規則，無法存取網路時可使用",
+    ),
+    "killSwitchResetDone": MessageLookupByLibrary.simpleMessage("網路規則已移除"),
+    "killSwitchRulesLost": MessageLookupByLibrary.simpleMessage(
+      "斷網保護規則已遺失（Helper Service 已重新啟動）且無法復原。",
+    ),
+    "killSwitchStatusArmed": MessageLookupByLibrary.simpleMessage("已布防"),
+    "killSwitchStatusInactive": MessageLookupByLibrary.simpleMessage("未啟用"),
+    "killSwitchStatusLockedDown": MessageLookupByLibrary.simpleMessage("已鎖定"),
+    "killSwitchStrictActiveTip": MessageLookupByLibrary.simpleMessage(
+      "嚴格模式已開啟：在關閉斷網保護之前，網路將保持封鎖。",
+    ),
+    "killSwitchStrictExitDesc": MessageLookupByLibrary.simpleMessage(
+      "結束 Bettbox 後網路仍會保持封鎖，直到關閉斷網保護。仍要結束嗎？",
+    ),
+    "killSwitchStrictExitTitle": MessageLookupByLibrary.simpleMessage(
+      "嚴格模式已啟用",
+    ),
+    "killSwitchStrictMode": MessageLookupByLibrary.simpleMessage(
+      "嚴格模式（關閉應用程式後仍保持封鎖）",
+    ),
+    "killSwitchStrictModeConfirm": MessageLookupByLibrary.simpleMessage(
+      "嚴格模式會在 Bettbox 關閉、崩潰或重新啟動後繼續封鎖所有流量，直到您關閉斷網保護。如果無法再開啟應用程式，請在系統管理員命令提示字元中執行 “BettboxHelperService.exe reset-killswitch”。是否啟用嚴格模式？",
+    ),
+    "killSwitchStrictModeDesc": MessageLookupByLibrary.simpleMessage(
+      "網路規則在重新啟動或崩潰後依然生效，直到關閉斷網保護為止",
+    ),
+    "killSwitchTunOffTip": MessageLookupByLibrary.simpleMessage(
+      "TUN 模式未開啟，斷網保護未生效。",
+    ),
+    "killSwitchTunUnbound": MessageLookupByLibrary.simpleMessage("TUN 網卡未綁定"),
+    "killSwitchWaitingTip": MessageLookupByLibrary.simpleMessage(
+      "斷網保護會在代理啟動前自動布防。",
+    ),
     "lanFirewallTip": MessageLookupByLibrary.simpleMessage(
       "系統防火牆放行後，區域網路裝置才能連線 Bettbox 核心。是否新增僅允許本機子網路裝置存取的防火牆規則？需要系統管理員授權。",
     ),

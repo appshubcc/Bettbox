@@ -5,6 +5,7 @@ import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/models/models.dart';
 import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/state.dart';
+import 'package:bett_box/views/config/kill_switch.dart';
 import 'package:bett_box/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -747,6 +748,7 @@ class NetworkListView extends ConsumerWidget {
           const BypassPrivateRouteItem(),
         ],
       ),
+      if (system.isWindows) ...killSwitchSection(),
     ];
     return generateListView(networkItems);
   }

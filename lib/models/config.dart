@@ -352,6 +352,10 @@ abstract class VpnProps with _$VpnProps {
     @Default(true) bool alwaysShowTitleBar,
     @Default(true) bool quickResponse,
     @Default(defaultAccessControl) AccessControl accessControl,
+    @Default(false) bool killSwitchEnabled,
+    @Default(true) bool killSwitchAllowLan,
+    @Default(false) bool killSwitchStrictMode,
+    @Default(true) bool killSwitchAutoCutoff,
   }) = _VpnProps;
 
   factory VpnProps.fromJson(Map<String, Object?> json) =>

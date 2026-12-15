@@ -435,6 +435,10 @@ _VpnProps _$VpnPropsFromJson(Map<String, dynamic> json) => _VpnProps(
   accessControl: json['accessControl'] == null
       ? defaultAccessControl
       : AccessControl.fromJson(json['accessControl'] as Map<String, dynamic>),
+  killSwitchEnabled: json['killSwitchEnabled'] as bool? ?? false,
+  killSwitchAllowLan: json['killSwitchAllowLan'] as bool? ?? true,
+  killSwitchStrictMode: json['killSwitchStrictMode'] as bool? ?? false,
+  killSwitchAutoCutoff: json['killSwitchAutoCutoff'] as bool? ?? true,
 );
 
 Map<String, dynamic> _$VpnPropsToJson(_VpnProps instance) => <String, dynamic>{
@@ -461,6 +465,10 @@ Map<String, dynamic> _$VpnPropsToJson(_VpnProps instance) => <String, dynamic>{
   'alwaysShowTitleBar': instance.alwaysShowTitleBar,
   'quickResponse': instance.quickResponse,
   'accessControl': instance.accessControl,
+  'killSwitchEnabled': instance.killSwitchEnabled,
+  'killSwitchAllowLan': instance.killSwitchAllowLan,
+  'killSwitchStrictMode': instance.killSwitchStrictMode,
+  'killSwitchAutoCutoff': instance.killSwitchAutoCutoff,
 };
 
 const _$TrayClickBehaviorEnumMap = {

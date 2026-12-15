@@ -8,6 +8,7 @@ import 'package:archive/archive_io.dart';
 import 'package:bett_box/clash/clash.dart';
 import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/helper/helper.dart';
+import 'package:bett_box/manager/kill_switch_manager.dart';
 
 import 'package:bett_box/plugins/app.dart';
 import 'package:bett_box/plugins/service.dart' as vpn_service;
@@ -223,6 +224,12 @@ class AppController {
       _scheduleCheckIpRefresh();
       _backgroundLoad();
     }
+
+    if (_ref.read(patchClashConfigProvider).tun.enable) {
+      // The Wintun adapter is recreated with a new interface LUID: re-bind
+      // the Kill Switch permit to it.
+      unawaited(killSwitchManager.onCoreRestarted());
+    }
   }
 
   Future<void> updateStatus(bool isStart) {
@@ -242,6 +249,9 @@ class AppController {
       }
       unawaited(_autoDownloadAppUpdate());
     } else {
+      // Release the Kill Switch before the tunnel goes away, unless Strict
+      // Mode keeps its persistent rules.
+      await killSwitchManager.onIntentionalStop();
       await globalState.handleStop();
       commonPrint.log('Proxy stopped');
       clashCore.resetTraffic();
@@ -258,6 +268,10 @@ class AppController {
       commonPrint.warn('Start skipped, no profile selected');
       return;
     }
+
+    // Arm the Kill Switch first so there is no leak window while the proxy
+    // and TUN come up.
+    await killSwitchManager.beforeStart();
 
     final patchConfig = _ref.read(patchClashConfigProvider);
     final isDesktop = system.isDesktop;
@@ -1338,6 +1352,9 @@ class AppController {
       updateParams.copyWith.tun(enable: realTunEnable),
     );
     if (message.isNotEmpty) throw message;
+    if (realTunEnable) {
+      unawaited(killSwitchManager.onCoreRestarted());
+    }
     final previousMode = _appliedMode;
     _appliedMode = updateParams.mode;
     if (previousMode != null &&
@@ -1768,9 +1785,12 @@ class AppController {
     }
   }
 
-  Future<void> handleExit() async {
+  Future<void> handleExit({bool confirmStrictMode = false}) async {
     if (_exitLock != null) {
       return _exitLock!.future;
+    }
+    if (confirmStrictMode && !await killSwitchManager.confirmExit()) {
+      return;
     }
 
     final exitLock = Completer<void>();
@@ -1778,6 +1798,7 @@ class AppController {
     globalState.isExiting = true;
 
     try {
+      await killSwitchManager.onExit();
       if (system.isAndroid) {
         final isSmartStopped =
             await vpn_service.service?.isSmartStopped().catchError(
@@ -2245,6 +2266,10 @@ class AppController {
     }
 
     await updateTray(true);
+
+    // Before the proxy can start: arm Strict Mode rules and clean up stale
+    // ones left behind by a previous session.
+    await killSwitchManager.initialize();
 
     await _initCore();
     try {

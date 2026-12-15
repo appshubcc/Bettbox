@@ -1193,6 +1193,92 @@ class MessageLookup extends MessageLookupByLibrary {
     "keepDockIcon": MessageLookupByLibrary.simpleMessage("Dock에 고정"),
     "keepDockIconDesc": MessageLookupByLibrary.simpleMessage("Dock에 앱 아이콘 유지"),
     "key": MessageLookupByLibrary.simpleMessage("키"),
+    "killSwitch": MessageLookupByLibrary.simpleMessage("킬 스위치 (Windows)"),
+    "killSwitchAllowLan": MessageLookupByLibrary.simpleMessage("LAN 트래픽 허용"),
+    "killSwitchAllowLanDesc": MessageLookupByLibrary.simpleMessage(
+      "킬 스위치가 활성화된 동안에도 사설 네트워크(10/8, 172.16/12, 192.168/16, 링크 로컬)에 접근할 수 있습니다",
+    ),
+    "killSwitchArmFailed": MessageLookupByLibrary.simpleMessage(
+      "킬 스위치를 활성화할 수 없습니다.",
+    ),
+    "killSwitchAutoCutoff": MessageLookupByLibrary.simpleMessage(
+      "프록시 연결 끊김 시 자동 차단",
+    ),
+    "killSwitchAutoCutoffDesc": MessageLookupByLibrary.simpleMessage(
+      "업스트림 프록시가 응답하지 않으면 인터넷 연결을 차단하고, 프록시가 복구되면 자동으로 해제합니다",
+    ),
+    "killSwitchDesc": MessageLookupByLibrary.simpleMessage(
+      "VPN 터널을 거치지 않는 모든 트래픽을 차단합니다 (Windows 필터링 플랫폼)",
+    ),
+    "killSwitchDisable": MessageLookupByLibrary.simpleMessage("킬 스위치 비활성화"),
+    "killSwitchEnabledTip": MessageLookupByLibrary.simpleMessage(
+      "킬 스위치가 활성화되었습니다: 터널을 거치지 않는 트래픽은 차단됩니다.",
+    ),
+    "killSwitchHelperInstallFailed": MessageLookupByLibrary.simpleMessage(
+      "Bettbox Helper Service를 시작할 수 없어 킬 스위치가 꺼진 상태로 유지됩니다.",
+    ),
+    "killSwitchHelperUnavailable": MessageLookupByLibrary.simpleMessage(
+      "킬 스위치에는 Bettbox Helper Service가 필요하지만 이 빌드(디버그 또는 휴대용)에서는 사용할 수 없습니다.",
+    ),
+    "killSwitchLockdownDesc": MessageLookupByLibrary.simpleMessage(
+      "프록시 연결이 끊어져 킬 스위치가 유출을 방지하기 위해 모든 트래픽을 차단했습니다. 프록시가 다시 응답하면 자동으로 해제됩니다.",
+    ),
+    "killSwitchLockdownReleased": MessageLookupByLibrary.simpleMessage(
+      "프록시 연결이 복구되어 킬 스위치 차단이 해제되었습니다",
+    ),
+    "killSwitchLockdownTitle": MessageLookupByLibrary.simpleMessage(
+      "인터넷 연결이 차단되었습니다",
+    ),
+    "killSwitchReconnect": MessageLookupByLibrary.simpleMessage("다시 연결"),
+    "killSwitchRequireTun": MessageLookupByLibrary.simpleMessage(
+      "킬 스위치에는 TUN 모드가 필요합니다",
+    ),
+    "killSwitchRequireTunDesc": MessageLookupByLibrary.simpleMessage(
+      "킬 스위치는 Bettbox 터널을 거치지 않는 모든 연결을 차단하므로 TUN 모드를 활성화해야 합니다. 지금 TUN을 활성화할까요?",
+    ),
+    "killSwitchReset": MessageLookupByLibrary.simpleMessage("네트워크 규칙 긴급 초기화"),
+    "killSwitchResetConfirm": MessageLookupByLibrary.simpleMessage(
+      "Bettbox 네트워크 규칙을 모두 제거할까요? 킬 스위치를 다시 활성화할 때까지 트래픽이 필터링되지 않습니다.",
+    ),
+    "killSwitchResetDesc": MessageLookupByLibrary.simpleMessage(
+      "Bettbox 네트워크 규칙을 모두 강제로 제거합니다. 네트워크에 연결할 수 없을 때 사용하세요",
+    ),
+    "killSwitchResetDone": MessageLookupByLibrary.simpleMessage(
+      "네트워크 규칙을 제거했습니다",
+    ),
+    "killSwitchRulesLost": MessageLookupByLibrary.simpleMessage(
+      "킬 스위치 규칙이 유실되었습니다(Helper Service 재시작). 복원할 수 없습니다.",
+    ),
+    "killSwitchStatusArmed": MessageLookupByLibrary.simpleMessage("활성"),
+    "killSwitchStatusInactive": MessageLookupByLibrary.simpleMessage("비활성"),
+    "killSwitchStatusLockedDown": MessageLookupByLibrary.simpleMessage("차단됨"),
+    "killSwitchStrictActiveTip": MessageLookupByLibrary.simpleMessage(
+      "엄격 모드가 켜져 있습니다: 킬 스위치를 비활성화할 때까지 인터넷이 차단된 상태로 유지됩니다.",
+    ),
+    "killSwitchStrictExitDesc": MessageLookupByLibrary.simpleMessage(
+      "Bettbox를 종료해도 킬 스위치를 비활성화할 때까지 인터넷이 차단된 상태로 유지됩니다. 종료할까요?",
+    ),
+    "killSwitchStrictExitTitle": MessageLookupByLibrary.simpleMessage(
+      "엄격 모드가 활성화되어 있습니다",
+    ),
+    "killSwitchStrictMode": MessageLookupByLibrary.simpleMessage(
+      "엄격 모드 (앱을 닫아도 차단 유지)",
+    ),
+    "killSwitchStrictModeConfirm": MessageLookupByLibrary.simpleMessage(
+      "엄격 모드에서는 Bettbox를 닫거나 충돌·재시작한 후에도 킬 스위치를 비활성화할 때까지 모든 트래픽이 차단됩니다. 앱을 열 수 없게 되면 관리자 권한 명령 프롬프트에서 “BettboxHelperService.exe reset-killswitch”를 실행하세요. 엄격 모드를 활성화할까요?",
+    ),
+    "killSwitchStrictModeDesc": MessageLookupByLibrary.simpleMessage(
+      "재시작이나 충돌 후에도 네트워크 규칙을 유지합니다. 킬 스위치를 비활성화할 때까지 인터넷이 차단된 상태로 유지됩니다",
+    ),
+    "killSwitchTunOffTip": MessageLookupByLibrary.simpleMessage(
+      "TUN 모드가 꺼져 있어 킬 스위치가 동작하지 않습니다.",
+    ),
+    "killSwitchTunUnbound": MessageLookupByLibrary.simpleMessage(
+      "TUN 어댑터 미바인딩",
+    ),
+    "killSwitchWaitingTip": MessageLookupByLibrary.simpleMessage(
+      "킬 스위치는 프록시가 시작되기 전에 자동으로 활성화됩니다.",
+    ),
     "lanFirewallTip": MessageLookupByLibrary.simpleMessage(
       "시스템 방화벽에서 허용하기 전에는 LAN 기기가 Bettbox 코어에 연결할 수 없습니다. 로컬 서브넷 기기만 허용하는 방화벽 규칙을 추가할까요? 관리자 승인이 필요합니다.",
     ),

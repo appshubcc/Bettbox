@@ -1430,6 +1430,102 @@ class MessageLookup extends MessageLookupByLibrary {
       "نمایش آیکون برنامه در Dock",
     ),
     "key": MessageLookupByLibrary.simpleMessage("کلید"),
+    "killSwitch": MessageLookupByLibrary.simpleMessage(
+      "کلید قطع اضطراری (Windows)",
+    ),
+    "killSwitchAllowLan": MessageLookupByLibrary.simpleMessage(
+      "اجازهٔ ترافیک شبکهٔ محلی",
+    ),
+    "killSwitchAllowLanDesc": MessageLookupByLibrary.simpleMessage(
+      "با فعال بودن کلید قطع، شبکه‌های خصوصی (10/8، 172.16/12، 192.168/16، لینک محلی) همچنان در دسترس بمانند",
+    ),
+    "killSwitchArmFailed": MessageLookupByLibrary.simpleMessage(
+      "کلید قطع فعال نشد.",
+    ),
+    "killSwitchAutoCutoff": MessageLookupByLibrary.simpleMessage(
+      "قطع خودکار هنگام قطع پروکسی",
+    ),
+    "killSwitchAutoCutoffDesc": MessageLookupByLibrary.simpleMessage(
+      "وقتی پروکسی بالادستی پاسخ نمی‌دهد دسترسی اینترنت قطع شود و پس از بهبود پروکسی به‌طور خودکار برقرار گردد",
+    ),
+    "killSwitchDesc": MessageLookupByLibrary.simpleMessage(
+      "مسدودسازی همهٔ ترافیک خارج از تونل VPN (پلتفرم فیلترینگ ویندوز)",
+    ),
+    "killSwitchDisable": MessageLookupByLibrary.simpleMessage(
+      "غیرفعال کردن کلید قطع",
+    ),
+    "killSwitchEnabledTip": MessageLookupByLibrary.simpleMessage(
+      "کلید قطع فعال است: ترافیک خارج از تونل مسدود می‌شود.",
+    ),
+    "killSwitchHelperInstallFailed": MessageLookupByLibrary.simpleMessage(
+      "سرویس Bettbox Helper Service اجرا نشد، بنابراین کلید قطع خاموش می‌ماند.",
+    ),
+    "killSwitchHelperUnavailable": MessageLookupByLibrary.simpleMessage(
+      "کلید قطع به سرویس Bettbox Helper Service نیاز دارد که در این نسخه (اشکال‌زدایی یا قابل‌حمل) در دسترس نیست.",
+    ),
+    "killSwitchLockdownDesc": MessageLookupByLibrary.simpleMessage(
+      "اتصال پروکسی قطع شده است، بنابراین کلید قطع برای جلوگیری از نشت، همهٔ ترافیک را مسدود کرد. پس از پاسخ دوبارهٔ پروکسی، دسترسی به‌طور خودکار برقرار می‌شود.",
+    ),
+    "killSwitchLockdownReleased": MessageLookupByLibrary.simpleMessage(
+      "اتصال پروکسی برقرار شد و قفل کلید قطع برداشته شد",
+    ),
+    "killSwitchLockdownTitle": MessageLookupByLibrary.simpleMessage(
+      "دسترسی اینترنت قطع شد",
+    ),
+    "killSwitchReconnect": MessageLookupByLibrary.simpleMessage("اتصال دوباره"),
+    "killSwitchRequireTun": MessageLookupByLibrary.simpleMessage(
+      "کلید قطع به حالت TUN نیاز دارد",
+    ),
+    "killSwitchRequireTunDesc": MessageLookupByLibrary.simpleMessage(
+      "کلید قطع همهٔ اتصال‌هایی را که از تونل Bettbox عبور نمی‌کنند مسدود می‌کند، بنابراین حالت TUN باید فعال باشد. اکنون TUN فعال شود؟",
+    ),
+    "killSwitchReset": MessageLookupByLibrary.simpleMessage(
+      "بازنشانی اضطراری قوانین شبکه",
+    ),
+    "killSwitchResetConfirm": MessageLookupByLibrary.simpleMessage(
+      "همهٔ قوانین شبکهٔ Bettbox اکنون حذف شوند؟ تا فعال‌سازی دوبارهٔ کلید قطع، ترافیک فیلتر نخواهد شد.",
+    ),
+    "killSwitchResetDesc": MessageLookupByLibrary.simpleMessage(
+      "حذف اجباری همهٔ قوانین شبکهٔ Bettbox. در صورت قطع دسترسی به شبکه استفاده کنید",
+    ),
+    "killSwitchResetDone": MessageLookupByLibrary.simpleMessage(
+      "قوانین شبکه حذف شدند",
+    ),
+    "killSwitchRulesLost": MessageLookupByLibrary.simpleMessage(
+      "قوانین کلید قطع از دست رفتند (سرویس Helper Service دوباره راه‌اندازی شد) و بازیابی نشدند.",
+    ),
+    "killSwitchStatusArmed": MessageLookupByLibrary.simpleMessage("فعال"),
+    "killSwitchStatusInactive": MessageLookupByLibrary.simpleMessage("غیرفعال"),
+    "killSwitchStatusLockedDown": MessageLookupByLibrary.simpleMessage(
+      "قفل‌شده",
+    ),
+    "killSwitchStrictActiveTip": MessageLookupByLibrary.simpleMessage(
+      "حالت سخت‌گیرانه فعال است: اینترنت تا غیرفعال کردن کلید قطع مسدود می‌ماند.",
+    ),
+    "killSwitchStrictExitDesc": MessageLookupByLibrary.simpleMessage(
+      "پس از خروج از Bettbox اینترنت تا غیرفعال کردن کلید قطع مسدود می‌ماند. با این حال خارج می‌شوید؟",
+    ),
+    "killSwitchStrictExitTitle": MessageLookupByLibrary.simpleMessage(
+      "حالت سخت‌گیرانه فعال است",
+    ),
+    "killSwitchStrictMode": MessageLookupByLibrary.simpleMessage(
+      "حالت سخت‌گیرانه (مسدودسازی حتی پس از بستن برنامه)",
+    ),
+    "killSwitchStrictModeConfirm": MessageLookupByLibrary.simpleMessage(
+      "در حالت سخت‌گیرانه، پس از بستن، خطا یا راه‌اندازی مجدد Bettbox همهٔ ترافیک مسدود می‌ماند تا زمانی که کلید قطع را غیرفعال کنید. اگر برنامه دیگر باز نشد، دستور «BettboxHelperService.exe reset-killswitch» را در خط فرمان با دسترسی مدیر اجرا کنید. حالت سخت‌گیرانه فعال شود؟",
+    ),
+    "killSwitchStrictModeDesc": MessageLookupByLibrary.simpleMessage(
+      "قوانین شبکه پس از راه‌اندازی مجدد یا خطا نیز باقی می‌مانند. اینترنت تا غیرفعال کردن کلید قطع مسدود می‌ماند",
+    ),
+    "killSwitchTunOffTip": MessageLookupByLibrary.simpleMessage(
+      "کلید قطع غیرفعال است زیرا حالت TUN خاموش است.",
+    ),
+    "killSwitchTunUnbound": MessageLookupByLibrary.simpleMessage(
+      "آداپتور TUN متصل نیست",
+    ),
+    "killSwitchWaitingTip": MessageLookupByLibrary.simpleMessage(
+      "کلید قطع پیش از شروع پروکسی به‌طور خودکار فعال می‌شود.",
+    ),
     "lanFirewallTip": MessageLookupByLibrary.simpleMessage(
       "تا زمانی که دیوارهٔ آتش سیستم اجازه ندهد، دستگاه‌های شبکهٔ محلی نمی‌توانند به هستهٔ Bettbox وصل شوند. قانونی اضافه شود که فقط به دستگاه‌های زیرشبکهٔ محلی اجازه دهد؟ تأیید مدیر لازم است.",
     ),

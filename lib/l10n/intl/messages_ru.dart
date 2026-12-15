@@ -1478,6 +1478,104 @@ class MessageLookup extends MessageLookupByLibrary {
       "Сохранять иконку приложения в Dock",
     ),
     "key": MessageLookupByLibrary.simpleMessage("Ключ"),
+    "killSwitch": MessageLookupByLibrary.simpleMessage("Kill Switch (Windows)"),
+    "killSwitchAllowLan": MessageLookupByLibrary.simpleMessage(
+      "Разрешить трафик LAN",
+    ),
+    "killSwitchAllowLanDesc": MessageLookupByLibrary.simpleMessage(
+      "Оставить доступ к частным сетям (10/8, 172.16/12, 192.168/16, link-local) при включённом Kill Switch",
+    ),
+    "killSwitchArmFailed": MessageLookupByLibrary.simpleMessage(
+      "Не удалось включить Kill Switch.",
+    ),
+    "killSwitchAutoCutoff": MessageLookupByLibrary.simpleMessage(
+      "Автоотключение при обрыве прокси",
+    ),
+    "killSwitchAutoCutoffDesc": MessageLookupByLibrary.simpleMessage(
+      "Отключать доступ к интернету, когда вышестоящий прокси не отвечает, и восстанавливать его автоматически после восстановления прокси",
+    ),
+    "killSwitchDesc": MessageLookupByLibrary.simpleMessage(
+      "Блокировать весь трафик вне VPN-туннеля (Windows Filtering Platform)",
+    ),
+    "killSwitchDisable": MessageLookupByLibrary.simpleMessage(
+      "Отключить Kill Switch",
+    ),
+    "killSwitchEnabledTip": MessageLookupByLibrary.simpleMessage(
+      "Kill Switch активен: трафик вне туннеля заблокирован.",
+    ),
+    "killSwitchHelperInstallFailed": MessageLookupByLibrary.simpleMessage(
+      "Не удалось запустить службу Bettbox Helper Service, Kill Switch остаётся выключенным.",
+    ),
+    "killSwitchHelperUnavailable": MessageLookupByLibrary.simpleMessage(
+      "Для Kill Switch нужна служба Bettbox Helper Service, недоступная в этой сборке (отладочная или портативная).",
+    ),
+    "killSwitchLockdownDesc": MessageLookupByLibrary.simpleMessage(
+      "Соединение с прокси прервано, поэтому Kill Switch заблокировал весь трафик для защиты от утечек. Доступ восстановится автоматически, когда прокси снова ответит.",
+    ),
+    "killSwitchLockdownReleased": MessageLookupByLibrary.simpleMessage(
+      "Соединение с прокси восстановлено, блокировка Kill Switch снята",
+    ),
+    "killSwitchLockdownTitle": MessageLookupByLibrary.simpleMessage(
+      "Доступ к интернету отключён",
+    ),
+    "killSwitchReconnect": MessageLookupByLibrary.simpleMessage(
+      "Переподключить",
+    ),
+    "killSwitchRequireTun": MessageLookupByLibrary.simpleMessage(
+      "Kill Switch требует режим TUN",
+    ),
+    "killSwitchRequireTunDesc": MessageLookupByLibrary.simpleMessage(
+      "Kill Switch блокирует все соединения, которые не проходят через туннель Bettbox, поэтому режим TUN должен быть включён. Включить TUN сейчас?",
+    ),
+    "killSwitchReset": MessageLookupByLibrary.simpleMessage(
+      "Экстренный сброс сетевых правил",
+    ),
+    "killSwitchResetConfirm": MessageLookupByLibrary.simpleMessage(
+      "Удалить все сетевые правила Bettbox сейчас? Трафик не будет фильтроваться, пока Kill Switch не будет включён снова.",
+    ),
+    "killSwitchResetDesc": MessageLookupByLibrary.simpleMessage(
+      "Принудительно удалить все сетевые правила Bettbox. Используйте, если пропал доступ к сети",
+    ),
+    "killSwitchResetDone": MessageLookupByLibrary.simpleMessage(
+      "Сетевые правила удалены",
+    ),
+    "killSwitchRulesLost": MessageLookupByLibrary.simpleMessage(
+      "Правила Kill Switch были потеряны (служба Helper Service перезапущена) и не могут быть восстановлены.",
+    ),
+    "killSwitchStatusArmed": MessageLookupByLibrary.simpleMessage("Активен"),
+    "killSwitchStatusInactive": MessageLookupByLibrary.simpleMessage(
+      "Неактивен",
+    ),
+    "killSwitchStatusLockedDown": MessageLookupByLibrary.simpleMessage(
+      "Заблокирован",
+    ),
+    "killSwitchStrictActiveTip": MessageLookupByLibrary.simpleMessage(
+      "Включён строгий режим: интернет остаётся заблокированным, пока Kill Switch не отключён.",
+    ),
+    "killSwitchStrictExitDesc": MessageLookupByLibrary.simpleMessage(
+      "После выхода из Bettbox интернет останется заблокированным, пока Kill Switch не отключён. Всё равно выйти?",
+    ),
+    "killSwitchStrictExitTitle": MessageLookupByLibrary.simpleMessage(
+      "Активен строгий режим",
+    ),
+    "killSwitchStrictMode": MessageLookupByLibrary.simpleMessage(
+      "Строгий режим (блокировка сохраняется после закрытия приложения)",
+    ),
+    "killSwitchStrictModeConfirm": MessageLookupByLibrary.simpleMessage(
+      "В строгом режиме весь трафик остаётся заблокированным после закрытия, сбоя или перезапуска Bettbox, пока вы не отключите Kill Switch. Если приложение больше не открывается, выполните “BettboxHelperService.exe reset-killswitch” в командной строке от имени администратора. Включить строгий режим?",
+    ),
+    "killSwitchStrictModeDesc": MessageLookupByLibrary.simpleMessage(
+      "Правила сети сохраняются после перезапуска и сбоев. Интернет остаётся заблокированным, пока Kill Switch не отключён",
+    ),
+    "killSwitchTunOffTip": MessageLookupByLibrary.simpleMessage(
+      "Kill Switch неактивен, потому что режим TUN выключен.",
+    ),
+    "killSwitchTunUnbound": MessageLookupByLibrary.simpleMessage(
+      "Адаптер TUN не привязан",
+    ),
+    "killSwitchWaitingTip": MessageLookupByLibrary.simpleMessage(
+      "Kill Switch активируется автоматически перед запуском прокси.",
+    ),
     "lanFirewallTip": MessageLookupByLibrary.simpleMessage(
       "Устройства в локальной сети не смогут подключиться к ядру Bettbox, пока это не разрешит брандмауэр. Добавить правило, разрешающее доступ только устройствам локальной подсети? Потребуются права администратора.",
     ),

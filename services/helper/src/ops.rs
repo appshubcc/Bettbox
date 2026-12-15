@@ -260,7 +260,7 @@ pub mod core {
             .unwrap_or(false)
     }
 
-    fn validate_absolute_path(path: &str) -> Result<(), String> {
+    pub(crate) fn validate_absolute_path(path: &str) -> Result<(), String> {
         let path = std::path::Path::new(path);
         if !path.is_absolute() {
             return Err("path must be absolute".to_string());
@@ -270,6 +270,48 @@ pub mod core {
             .any(|c| matches!(c, std::path::Component::ParentDir))
         {
             return Err("path must not contain '..'".to_string());
+        }
+        Ok(())
+    }
+
+    /// Verify that `path` is the core binary this helper was built for.
+    ///
+    /// The Kill Switch uses this before it permits a process by application ID:
+    /// only the hash-pinned `BettboxCore.exe` may be granted outbound access.
+    pub fn verify_core_binary(path: &str) -> Result<(), String> {
+        validate_absolute_path(path)?;
+
+        let file_name = std::path::Path::new(path)
+            .file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or_default()
+            .to_string();
+        if !["BettboxCore.exe", "BettboxDevCore.exe"]
+            .iter()
+            .any(|name| name.eq_ignore_ascii_case(&file_name))
+        {
+            return Err(format!("{} is not a Bettbox core binary", file_name));
+        }
+
+        let file = OpenOptions::new()
+            .read(true)
+            .open(path)
+            .map_err(|e| format!("Failed to open file: {}", e))?;
+        file.lock_shared()
+            .map_err(|e| format!("Failed to lock file: {}", e))?;
+
+        let sha256 = sha256_file_with_lock(&file, path).map_err(|e| {
+            let _ = file.unlock();
+            format!("Failed to calculate SHA256: {}", e)
+        })?;
+        let _ = file.unlock();
+
+        if sha256 != env!("TOKEN") {
+            return Err(format!(
+                "The SHA256 hash of the program requesting execution is: {}. The helper program only allows execution of applications with the SHA256 hash: {}.",
+                sha256,
+                env!("TOKEN")
+            ));
         }
         Ok(())
     }
@@ -369,6 +411,15 @@ pub mod process {
         pub enable: bool,
     }
 
+    #[cfg(not(windows))]
+    pub fn set_process_priority(process_name: &str, _enable: bool) -> String {
+        format!(
+            "Process priority is not supported on this platform: {}",
+            process_name
+        )
+    }
+
+    #[cfg(windows)]
     pub fn set_process_priority(process_name: &str, enable: bool) -> String {
         if !["BettboxCore.exe", "BettboxDevCore.exe"]
             .iter()

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi';
 import 'dart:io';
@@ -15,6 +16,7 @@ const helperProtocolVersion = 1;
 const helperPipeName = WindowsHelperIdentity.pipeName;
 const helperMaxFrameSize = 1024 * 1024;
 const helperDefaultTimeout = Duration(seconds: 5);
+const _killSwitchTimeout = Duration(seconds: 10);
 
 abstract class HelperTransport {
   Future<String> send(
@@ -116,6 +118,73 @@ class HelperRpcException implements Exception {
   String toString() => '$code: $message';
 }
 
+/// Snapshot of the Kill Switch as reported by the helper service.
+class KillSwitchStatus {
+  const KillSwitchStatus({
+    required this.supported,
+    required this.active,
+    required this.mode,
+    required this.lockdown,
+    required this.filterCount,
+    required this.tunBound,
+    this.tunInterface,
+    this.allowLan = false,
+    this.coreExePath,
+    this.lastError,
+  });
+
+  /// The helper is not available (non-Windows, debug or portable build).
+  static const unsupported = KillSwitchStatus(
+    supported: false,
+    active: false,
+    mode: 'none',
+    lockdown: false,
+    filterCount: 0,
+    tunBound: false,
+  );
+
+  factory KillSwitchStatus.fromData(Object? data) {
+    if (data is! Map) {
+      return unsupported;
+    }
+    return KillSwitchStatus(
+      supported: data['supported'] == true,
+      active: data['active'] == true,
+      mode: data['mode'] as String? ?? 'none',
+      lockdown: data['lockdown'] == true,
+      filterCount: (data['filter_count'] as num?)?.toInt() ?? 0,
+      tunBound: data['tun_bound'] == true,
+      tunInterface: data['tun_interface'] as String?,
+      allowLan: data['allow_lan'] == true,
+      coreExePath: data['core_exe_path'] as String?,
+      lastError: data['last_error'] as String?,
+    );
+  }
+
+  final bool supported;
+
+  /// WFP filters are installed.
+  final bool active;
+
+  /// `standard`, `strict` or `none`.
+  final String mode;
+
+  /// Full lockdown (upstream proxy confirmed dead).
+  final bool lockdown;
+
+  final int filterCount;
+
+  /// The TUN adapter is currently bound to a permit filter.
+  final bool tunBound;
+
+  final String? tunInterface;
+  final bool allowLan;
+  final String? coreExePath;
+  final String? lastError;
+
+  bool get isStrict => mode == 'strict';
+}
+
 class HelperClient {
   HelperClient({required this._transport});
 
@@ -195,6 +264,71 @@ class HelperClient {
     return const [];
   }
 
+  /// Arm the Kill Switch. The helper verifies the core binary against its
+  /// embedded hash and installs the whole filter set in one WFP transaction.
+  Future<KillSwitchStatus> enableKillSwitch({
+    required String corePath,
+    required String? tunInterface,
+    required bool allowLan,
+    required bool strictMode,
+    required String guiPath,
+    required List<int> proxyPorts,
+    bool lockdown = false,
+  }) async {
+    final response = await _killSwitchRequest(
+      'killswitch.enable',
+      body: {
+        'core_exe_path': corePath,
+        if (tunInterface != null && tunInterface.isNotEmpty)
+          'tun_interface': tunInterface,
+        'allow_lan': allowLan,
+        'strict_mode': strictMode,
+        'gui_exe_path': guiPath,
+        'proxy_ports': proxyPorts,
+        'lockdown': lockdown,
+      },
+    );
+    return KillSwitchStatus.fromData(response.data);
+  }
+
+  /// Disarm the Kill Switch and remove every Bettbox WFP object.
+  Future<KillSwitchStatus> disableKillSwitch() async {
+    final response = await _killSwitchRequest('killswitch.disable');
+    return KillSwitchStatus.fromData(response.data);
+  }
+
+  /// Enter or leave the full lockdown state.
+  Future<KillSwitchStatus> setKillSwitchLockdown(bool enabled) async {
+    final response = await _killSwitchRequest(
+      'killswitch.lockdown',
+      body: {'enabled': enabled},
+    );
+    return KillSwitchStatus.fromData(response.data);
+  }
+
+  /// Re-resolve the TUN adapter after a core restart (new interface LUID).
+  Future<KillSwitchStatus> updateKillSwitchTun(String? tunInterface) async {
+    final response = await _killSwitchRequest(
+      'killswitch.update_tun',
+      body: {
+        if (tunInterface != null && tunInterface.isNotEmpty)
+          'tun_interface': tunInterface,
+      },
+    );
+    return KillSwitchStatus.fromData(response.data);
+  }
+
+  Future<KillSwitchStatus> getKillSwitchStatus() async {
+    final response = await _killSwitchRequest('killswitch.status');
+    return KillSwitchStatus.fromData(response.data);
+  }
+
+  /// Emergency recovery: force-remove all Bettbox WFP rules.
+  Future<KillSwitchStatus> resetKillSwitch() async {
+    final response = await _killSwitchRequest('killswitch.reset');
+    return KillSwitchStatus.fromData(response.data);
+  }
+
   Future<HelperResponse> _request(
     String method, {
     Map<String, dynamic>? body,
@@ -230,6 +364,27 @@ class HelperClient {
       );
     }
     return response;
+  }
+
+  /// Kill Switch commands must never block the caller forever: the proxy start
+  /// and the lockdown path both wait on them. The pipe transport only bounds
+  /// the connect step, so the whole exchange is bounded here as well.
+  Future<HelperResponse> _killSwitchRequest(
+    String method, {
+    Map<String, dynamic>? body,
+  }) async {
+    try {
+      return await _request(
+        method,
+        body: body,
+        timeout: _killSwitchTimeout,
+      ).timeout(_killSwitchTimeout);
+    } on TimeoutException {
+      throw const HelperRpcException(
+        'HELPER_TIMEOUT',
+        'The helper service did not answer in time',
+      );
+    }
   }
 
   String _nextId() {

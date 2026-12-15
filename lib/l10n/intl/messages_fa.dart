@@ -3026,6 +3026,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "حلقه‌های هم‌مرکز",
     ),
     "usageStyleRing": MessageLookupByLibrary.simpleMessage("حلقه‌ای"),
+    "usageStyleSingle": MessageLookupByLibrary.simpleMessage("تک‌خطی"),
     "useCustomUa": MessageLookupByLibrary.simpleMessage(
       "استفاده از UA مشخص‌شده",
     ),

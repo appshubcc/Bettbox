@@ -2519,6 +2519,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "usageStyleBar": MessageLookupByLibrary.simpleMessage("バー"),
     "usageStyleConcentric": MessageLookupByLibrary.simpleMessage("同心リング"),
     "usageStyleRing": MessageLookupByLibrary.simpleMessage("リング"),
+    "usageStyleSingle": MessageLookupByLibrary.simpleMessage("1行"),
     "useCustomUa": MessageLookupByLibrary.simpleMessage("指定した UA を使用"),
     "useGlobalScriptOverride": MessageLookupByLibrary.simpleMessage(
       "プロファイルごとのスクリプト",

@@ -1302,6 +1302,7 @@
   "remainingTraffic": "Remaining",
   "providersCount": "{count, plural, one{{count} provider} other{{count} providers}}",
   "usageStyle": "Usage Style",
+  "usageStyleSingle": "Single row",
   "usageStyleBar": "Bars",
   "usageStyleRing": "Rings",
   "usageStyleConcentric": "Concentric Rings",

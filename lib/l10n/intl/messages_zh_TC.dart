@@ -2253,6 +2253,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "usageStyleBar": MessageLookupByLibrary.simpleMessage("條形"),
     "usageStyleConcentric": MessageLookupByLibrary.simpleMessage("同心環"),
     "usageStyleRing": MessageLookupByLibrary.simpleMessage("圓環"),
+    "usageStyleSingle": MessageLookupByLibrary.simpleMessage("單行"),
     "useCustomUa": MessageLookupByLibrary.simpleMessage("使用指定 UA"),
     "useGlobalScriptOverride": MessageLookupByLibrary.simpleMessage("按配置指定腳本"),
     "useHosts": MessageLookupByLibrary.simpleMessage("使用 Hosts"),

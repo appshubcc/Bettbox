@@ -11099,6 +11099,16 @@ class AppLocalizations {
     return Intl.message('Usage Style', name: 'usageStyle', desc: '', args: []);
   }
 
+  /// `Single row`
+  String get usageStyleSingle {
+    return Intl.message(
+      'Single row',
+      name: 'usageStyleSingle',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Bars`
   String get usageStyleBar {
     return Intl.message('Bars', name: 'usageStyleBar', desc: '', args: []);

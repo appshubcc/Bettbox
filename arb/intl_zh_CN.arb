@@ -1303,6 +1303,7 @@
   "remainingTraffic": "剩余流量",
   "providersCount": "{count} 个提供者",
   "usageStyle": "用量样式",
+  "usageStyleSingle": "单行",
   "usageStyleBar": "条形",
   "usageStyleRing": "圆环",
   "usageStyleConcentric": "同心环",

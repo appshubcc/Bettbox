@@ -1303,6 +1303,7 @@
   "remainingTraffic": "残りデータ量",
   "providersCount": "{count} 件のプロバイダー",
   "usageStyle": "使用量の表示",
+  "usageStyleSingle": "1行",
   "usageStyleBar": "バー",
   "usageStyleRing": "リング",
   "usageStyleConcentric": "同心リング",

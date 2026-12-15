@@ -1303,6 +1303,7 @@
   "remainingTraffic": "باقی‌مانده",
   "providersCount": "{count} ارائه‌دهنده",
   "usageStyle": "سبک نمایش مصرف",
+  "usageStyleSingle": "تک‌خطی",
   "usageStyleBar": "نواری",
   "usageStyleRing": "حلقه‌ای",
   "usageStyleConcentric": "حلقه‌های هم‌مرکز",

@@ -3116,6 +3116,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Концентрические кольца",
     ),
     "usageStyleRing": MessageLookupByLibrary.simpleMessage("Кольца"),
+    "usageStyleSingle": MessageLookupByLibrary.simpleMessage("В строку"),
     "useCustomUa": MessageLookupByLibrary.simpleMessage(
       "Использовать указанный UA",
     ),

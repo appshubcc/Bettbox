@@ -213,12 +213,27 @@ class CodeForgeController implements DeltaTextInputClient {
     _rebuildFoldSortedCache();
   }
 
-  List<SearchHighlight> get searchHighlights => _searchHighlights;
-  List<SearchHighlight> _searchHighlights = const [];
+  List<SearchHighlight> get searchHighlights =>
+      _CompactSearchHighlights(_searchMatchOffsets, _currentSearchMatchIndex);
+
+  Uint32List _searchMatchOffsets = Uint32List(0);
+  int _currentSearchMatchIndex = -1;
+
+  Uint32List get searchMatchOffsets => _searchMatchOffsets;
+
+  int get currentSearchMatchIndex => _currentSearchMatchIndex;
 
   /// In document order.
-  set searchHighlights(List<SearchHighlight> value) {
-    _searchHighlights = value;
+  void setSearchMatches(Uint32List offsets, int currentIndex) {
+    _searchMatchOffsets = offsets;
+    _currentSearchMatchIndex = currentIndex;
+    _change._searchHighlights = true;
+    notifyListeners();
+  }
+
+  void setCurrentSearchMatch(int currentIndex) {
+    if (_currentSearchMatchIndex == currentIndex) return;
+    _currentSearchMatchIndex = currentIndex;
     _change._searchHighlights = true;
     notifyListeners();
   }
@@ -1990,6 +2005,34 @@ extension CodeForgeControllerCompletion on CodeForgeController {
   Future<Set<String>> _extractWords() async {
     return (await wordsExtract(rope: _rope.core)).toSet();
   }
+}
+
+class _CompactSearchHighlights extends ListBase<SearchHighlight> {
+  final Uint32List _offsets;
+  final int _currentIndex;
+
+  _CompactSearchHighlights(this._offsets, this._currentIndex);
+
+  @override
+  int get length => _offsets.length >> 1;
+
+  @override
+  set length(int value) => throw UnsupportedError('Read-only');
+
+  @override
+  SearchHighlight operator [](int index) {
+    RangeError.checkValidIndex(index, this);
+    final base = index << 1;
+    return SearchHighlight(
+      start: _offsets[base],
+      end: _offsets[base + 1],
+      isCurrentMatch: index == _currentIndex,
+    );
+  }
+
+  @override
+  void operator []=(int index, SearchHighlight value) =>
+      throw UnsupportedError('Read-only');
 }
 
 class _DocumentLines extends ListBase<String> {

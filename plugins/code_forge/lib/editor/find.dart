@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 
@@ -13,21 +14,25 @@ class FindController extends ChangeNotifier {
   // A regex can match across the lines an edit touched, so once typing
   // pauses it searches the whole text again.
   static const _regexResearchDelay = Duration(milliseconds: 300);
+  static const _inputDebounceDelay = Duration(milliseconds: 80);
   static const _maxResearchedLines = 2000;
+  static final _emptyMatches = Uint32List(0);
 
   final CodeForgeController _codeController;
 
-  List<TextRange> _matches = [];
+  Uint32List _matches = _emptyMatches;
   int _currentMatchIndex = -1;
   bool _isRegex = false;
   bool _caseSensitive = false;
   bool _matchWholeWord = false;
   String _lastQuery = '';
+  String _lastInputText = '';
   bool _isActive = false;
   bool _isReplaceMode = false;
 
   TextRange? _edited;
   Timer? _researchTimer;
+  Timer? _inputDebounceTimer;
 
   // An empty match, as `$` finds, is found at the caret again once replaced.
   int? _emptyMatchReplacedAt;
@@ -46,13 +51,38 @@ class FindController extends ChangeNotifier {
   }
 
   void _onFindInputChanged() {
+    final text = findInputController.text;
+    if (text == _lastInputText) return;
+    _lastInputText = text;
     _emptyMatchReplacedAt = null;
+    _inputDebounceTimer?.cancel();
+    _inputDebounceTimer = null;
+    if (!_isActive) {
+      _lastQuery = text;
+      return;
+    }
+    if (text.isEmpty) {
+      find('');
+      return;
+    }
+    _inputDebounceTimer = Timer(_inputDebounceDelay, () {
+      _inputDebounceTimer = null;
+      if (_isActive) find(text);
+    });
+  }
+
+  void flushPendingSearch() {
+    final timer = _inputDebounceTimer;
+    if (timer == null) return;
+    timer.cancel();
+    _inputDebounceTimer = null;
     find(findInputController.text);
   }
 
   @override
   void dispose() {
     _researchTimer?.cancel();
+    _inputDebounceTimer?.cancel();
     _codeController
       ..removeEditListener(_onEdit)
       ..removeListener(_onCodeControllerChanged);
@@ -72,13 +102,34 @@ class FindController extends ChangeNotifier {
     if (!_tracksEdits) return;
     final delta = inserted - removed;
     final oldEnd = offset + removed;
-    _matches = [
-      for (final match in _matches)
-        if (match.end <= offset)
-          match
-        else if (match.start >= oldEnd)
-          TextRange(start: match.start + delta, end: match.end + delta),
-    ];
+    final old = _matches;
+    final oldLen = old.length;
+    if (oldLen > 0) {
+      var kept = 0;
+      for (var i = 0; i < oldLen; i += 2) {
+        if (old[i + 1] <= offset || old[i] >= oldEnd) {
+          kept += 2;
+        }
+      }
+      if (kept == 0) {
+        _matches = _emptyMatches;
+      } else {
+        final next = Uint32List(kept);
+        var out = 0;
+        for (var i = 0; i < oldLen; i += 2) {
+          final start = old[i];
+          final end = old[i + 1];
+          if (end <= offset) {
+            next[out++] = start;
+            next[out++] = end;
+          } else if (start >= oldEnd) {
+            next[out++] = start + delta;
+            next[out++] = end + delta;
+          }
+        }
+        _matches = next;
+      }
+    }
     int moved(int position) => position <= offset
         ? position
         : position >= oldEnd
@@ -119,28 +170,48 @@ class FindController extends ChangeNotifier {
     final end = lastLine + 1 < controller.lineCount
         ? controller.getLineStartOffset(lastLine + 1) - 1
         : controller.length;
-    final ranges = _searchRange(start, end);
-    if (ranges == null) return true;
-    final found = [
-      for (final range in ranges)
-        TextRange(start: start + range.start, end: start + range.end),
-    ];
+    final ends = _searchRange(start, end);
+    if (ends == null) return true;
     final from = _firstMatchFrom(start);
+    final count = matchCount;
     var to = from;
-    while (to < _matches.length && _matches[to].start <= end) {
+    while (to < count && _matches[to << 1] <= end) {
       to++;
     }
-    _matches = [..._matches.take(from), ...found, ..._matches.skip(to)];
+    final prefixLen = from << 1;
+    final suffixStart = to << 1;
+    final suffixLen = _matches.length - suffixStart;
+    final totalLen = prefixLen + ends.length + suffixLen;
+    if (totalLen == 0) {
+      _matches = _emptyMatches;
+    } else {
+      final merged = Uint32List(totalLen);
+      if (prefixLen > 0) {
+        merged.setRange(0, prefixLen, _matches, 0);
+      }
+      for (var i = 0; i < ends.length; i++) {
+        merged[prefixLen + i] = start + ends[i];
+      }
+      if (suffixLen > 0) {
+        merged.setRange(
+          prefixLen + ends.length,
+          totalLen,
+          _matches,
+          suffixStart,
+        );
+      }
+      _matches = merged;
+    }
     _selectMatchAtCaret();
     _updateHighlights();
     return firstLine == 0 && lastLine == controller.lineCount - 1;
   }
 
   int _firstMatchFrom(int offset) {
-    var low = 0, high = _matches.length;
+    var low = 0, high = matchCount;
     while (low < high) {
       final mid = (low + high) >> 1;
-      if (_matches[mid].start < offset) {
+      if (_matches[mid << 1] < offset) {
         low = mid + 1;
       } else {
         high = mid;
@@ -150,7 +221,8 @@ class FindController extends ChangeNotifier {
   }
 
   void _selectMatchAtCaret() {
-    if (_matches.isEmpty) {
+    final count = matchCount;
+    if (count == 0) {
       _currentMatchIndex = -1;
       return;
     }
@@ -158,12 +230,12 @@ class FindController extends ChangeNotifier {
     final index = _firstMatchFrom(
       caret == _emptyMatchReplacedAt ? caret + 1 : caret,
     );
-    _currentMatchIndex = index < _matches.length ? index : 0;
+    _currentMatchIndex = index < count ? index : 0;
   }
 
   /// The matches in scalar values, or null when the query is no valid regex.
-  List<TextRange>? _searchRange(int start, int end) {
-    final ends = _codeController.findMatchesInRange(
+  Uint32List? _searchRange(int start, int end) {
+    return _codeController.findMatchesInRange(
       start,
       end,
       pattern: _lastQuery,
@@ -171,15 +243,10 @@ class FindController extends ChangeNotifier {
       caseSensitive: _caseSensitive,
       wholeWord: _matchWholeWord,
     );
-    if (ends == null) return null;
-    return [
-      for (var i = 0; i < ends.length; i += 2)
-        TextRange(start: ends[i], end: ends[i + 1]),
-    ];
   }
 
   /// The number of matches found for the current query.
-  int get matchCount => _matches.length;
+  int get matchCount => _matches.length >> 1;
 
   /// The current match index (0-based) or -1 if no match is selected.
   int get currentMatchIndex => _currentMatchIndex;
@@ -227,6 +294,7 @@ class FindController extends ChangeNotifier {
   set isActive(bool value) {
     if (_isActive == value) return;
     _isActive = value;
+    _adoptPendingInput();
     if (_isActive) {
       Future.microtask(() => findInputFocusNode.requestFocus());
       if (_lastQuery.isNotEmpty) {
@@ -248,11 +316,20 @@ class FindController extends ChangeNotifier {
   /// Opens the panel, or focuses its field again when it is already open.
   void show({bool replace = false}) {
     final selected = _codeController.selectedText;
-    if (selected.isNotEmpty && !selected.contains('\n')) {
+    final hasSelection = selected.isNotEmpty && !selected.contains('\n');
+    if (hasSelection) {
+      _lastInputText = selected;
+      _lastQuery = selected;
+      _inputDebounceTimer?.cancel();
+      _inputDebounceTimer = null;
       findInputController.text = selected;
     }
-    if (_isActive) findInputFocusNode.requestFocus();
-    isActive = true;
+    if (_isActive) {
+      findInputFocusNode.requestFocus();
+      if (hasSelection) find(selected);
+    } else {
+      isActive = true;
+    }
     isReplaceMode = replace;
   }
 
@@ -273,7 +350,16 @@ class FindController extends ChangeNotifier {
     isRegex = !isRegex;
   }
 
+  void _adoptPendingInput() {
+    final timer = _inputDebounceTimer;
+    if (timer == null) return;
+    timer.cancel();
+    _inputDebounceTimer = null;
+    _lastQuery = findInputController.text;
+  }
+
   void _reperformSearch() {
+    _adoptPendingInput();
     if (_lastQuery.isNotEmpty) {
       find(_lastQuery, scrollToMatch: false);
     }
@@ -285,6 +371,8 @@ class FindController extends ChangeNotifier {
   /// [scrollToMatch] determines if the editor should scroll to the selected match.
   void find(String query, {bool scrollToMatch = true}) {
     _lastQuery = query;
+    _inputDebounceTimer?.cancel();
+    _inputDebounceTimer = null;
     _researchTimer?.cancel();
     _edited = null;
 
@@ -293,7 +381,7 @@ class FindController extends ChangeNotifier {
       return;
     }
 
-    _matches = _searchRange(0, _codeController.length) ?? [];
+    _matches = _searchRange(0, _codeController.length) ?? _emptyMatches;
     _selectMatchAtCaret();
     if (scrollToMatch) _scrollToCurrentMatch();
     _updateHighlights();
@@ -301,42 +389,47 @@ class FindController extends ChangeNotifier {
 
   /// Moves to the next match.
   void next() {
-    if (_matches.isEmpty) return;
-    _currentMatchIndex = (_currentMatchIndex + 1) % _matches.length;
+    flushPendingSearch();
+    final count = matchCount;
+    if (count == 0) return;
+    _currentMatchIndex = (_currentMatchIndex + 1) % count;
     _scrollToCurrentMatch();
-    _updateHighlights();
+    _updateCurrentMatch();
   }
 
   /// Moves to the previous match.
   void previous() {
-    if (_matches.isEmpty) return;
-    _currentMatchIndex =
-        (_currentMatchIndex - 1 + _matches.length) % _matches.length;
+    flushPendingSearch();
+    final count = matchCount;
+    if (count == 0) return;
+    _currentMatchIndex = (_currentMatchIndex - 1 + count) % count;
     _scrollToCurrentMatch();
-    _updateHighlights();
+    _updateCurrentMatch();
   }
 
   /// Replaces the currently selected match with the text in [replaceInputController].
   void replace() {
+    flushPendingSearch();
     _codeController.commitComposition();
-    if (_currentMatchIndex < 0 || _currentMatchIndex >= _matches.length) return;
+    final count = matchCount;
+    if (_currentMatchIndex < 0 || _currentMatchIndex >= count) return;
 
-    final match = _matches[_currentMatchIndex];
+    final start = _matches[_currentMatchIndex << 1];
+    final end = _matches[(_currentMatchIndex << 1) + 1];
     final replacement = CodeForgeController.normalizeLineBreaks(
       replaceInputController.text,
     );
-    final isEmpty = match.start == match.end;
+    final isEmpty = start == end;
     if (isEmpty && replacement.isEmpty) return next();
-    _emptyMatchReplacedAt = isEmpty
-        ? match.start + replacement.runes.length
-        : null;
-    _codeController.replaceRange(match.start, match.end, replacement);
+    _emptyMatchReplacedAt = isEmpty ? start + replacement.runes.length : null;
+    _codeController.replaceRange(start, end, replacement);
   }
 
   /// Replaces all matches with the text in [replaceInputController].
   void replaceAll() {
+    flushPendingSearch();
     _codeController.commitComposition();
-    if (_matches.isEmpty) return;
+    if (matchCount == 0) return;
     _codeController.replaceAllMatches(
       pattern: _lastQuery,
       isRegex: _isRegex,
@@ -348,16 +441,17 @@ class FindController extends ChangeNotifier {
   }
 
   void _clearMatches() {
-    _matches = [];
+    _matches = _emptyMatches;
     _currentMatchIndex = -1;
     _updateHighlights();
   }
 
   void _scrollToCurrentMatch() {
-    if (_currentMatchIndex >= 0 && _currentMatchIndex < _matches.length) {
-      final match = _matches[_currentMatchIndex];
-      final matchLine = _codeController.getLineAtOffset(match.start);
-      _codeController.selection = TextSelection.collapsed(offset: match.start);
+    final count = matchCount;
+    if (_currentMatchIndex >= 0 && _currentMatchIndex < count) {
+      final start = _matches[_currentMatchIndex << 1];
+      final matchLine = _codeController.getLineAtOffset(start);
+      _codeController.selection = TextSelection.collapsed(offset: start);
 
       try {
         _codeController.scrollToLine(matchLine);
@@ -368,14 +462,12 @@ class FindController extends ChangeNotifier {
   }
 
   void _updateHighlights() {
-    _codeController.searchHighlights = [
-      for (final (index, match) in _matches.indexed)
-        SearchHighlight(
-          start: match.start,
-          end: match.end,
-          isCurrentMatch: index == _currentMatchIndex,
-        ),
-    ];
+    _codeController.setSearchMatches(_matches, _currentMatchIndex);
+    notifyListeners();
+  }
+
+  void _updateCurrentMatch() {
+    _codeController.setCurrentSearchMatch(_currentMatchIndex);
     notifyListeners();
   }
 }

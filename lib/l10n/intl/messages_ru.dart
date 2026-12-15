@@ -2361,6 +2361,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Расшифровано и восстановлено с текущим паролем",
     ),
     "recoveryProfiles": MessageLookupByLibrary.simpleMessage("Только профили"),
+    "recoverySkipInvalidProfiles": MessageLookupByLibrary.simpleMessage(
+      "Следующие профили не прошли проверку. Подтвердите, чтобы пропустить их и восстановить остальное:",
+    ),
     "recoveryStrategy": MessageLookupByLibrary.simpleMessage(
       "Режим восстановления",
     ),

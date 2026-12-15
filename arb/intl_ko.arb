@@ -1542,6 +1542,7 @@
   "backupFileInvalid": "백업 파일이 손상되었거나 유효하지 않습니다",
   "recoveredProfiles": "프로필 {count}개를 복구했습니다",
   "recoveredProfilesNoUrl": "백업에 프로필 URL이 포함되어 있지 않습니다. 자동 업데이트하려면 프로필을 편집해 URL을 추가하세요",
+  "recoverySkipInvalidProfiles": "다음 프로필이 검증에 실패했습니다. 확인하면 이 프로필을 건너뛰고 나머지를 복구합니다:",
   "delayStability": "지연 안정성",
   "stability": "건강도",
   "historyHealth": "건강도 기록",

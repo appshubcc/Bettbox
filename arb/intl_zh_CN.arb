@@ -1542,6 +1542,7 @@
   "backupFileInvalid": "备份文件已损坏或无效",
   "recoveredProfiles": "已恢复 {count} 个配置",
   "recoveredProfilesNoUrl": "备份中不含配置链接，如需自动更新，请编辑配置补充链接",
+  "recoverySkipInvalidProfiles": "以下配置未通过校验，确定后将跳过它们并恢复其余数据：",
   "delayStability": "延迟稳定性",
   "stability": "健康度",
   "historyHealth": "历史健康度",

@@ -1541,6 +1541,7 @@
   "backupFileInvalid": "Backup file is corrupted or invalid",
   "recoveredProfiles": "Restored {count} profiles",
   "recoveredProfilesNoUrl": "Profile URLs were not included in the backup. Edit the profiles to add URLs for auto-update",
+  "recoverySkipInvalidProfiles": "These profiles failed validation. Confirm to skip them and restore the rest:",
   "delayStability": "Stability",
   "stability": "Health",
   "historyHealth": "Health History",

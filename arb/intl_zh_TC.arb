@@ -1542,6 +1542,7 @@
   "backupFileInvalid": "備份檔案已損毀或無效",
   "recoveredProfiles": "已還原 {count} 個設定檔",
   "recoveredProfilesNoUrl": "備份中不含設定檔連結，如需自動更新，請編輯設定檔補上連結",
+  "recoverySkipInvalidProfiles": "以下設定檔未通過校驗，確定後將略過它們並還原其餘資料：",
   "delayStability": "延遲穩定性",
   "stability": "健康度",
   "historyHealth": "歷史健康度",

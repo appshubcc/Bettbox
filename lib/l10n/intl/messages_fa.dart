@@ -2303,6 +2303,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "recoveryProfiles": MessageLookupByLibrary.simpleMessage(
       "فقط بازیابی پروفایل‌ها",
     ),
+    "recoverySkipInvalidProfiles": MessageLookupByLibrary.simpleMessage(
+      "پروفایل‌های زیر اعتبارسنجی نشدند. با تأیید، از آن‌ها صرف‌نظر شده و بقیه بازیابی می‌شوند:",
+    ),
     "recoveryStrategy": MessageLookupByLibrary.simpleMessage(
       "استراتژی بازیابی",
     ),

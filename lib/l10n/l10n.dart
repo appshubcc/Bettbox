@@ -13305,6 +13305,16 @@ class AppLocalizations {
     );
   }
 
+  /// `These profiles failed validation. Confirm to skip them and restore the rest:`
+  String get recoverySkipInvalidProfiles {
+    return Intl.message(
+      'These profiles failed validation. Confirm to skip them and restore the rest:',
+      name: 'recoverySkipInvalidProfiles',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Stability`
   String get delayStability {
     return Intl.message(

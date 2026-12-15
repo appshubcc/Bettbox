@@ -1916,6 +1916,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "현재 비밀번호로 복호화하여 복구했습니다",
     ),
     "recoveryProfiles": MessageLookupByLibrary.simpleMessage("프로필만 복구"),
+    "recoverySkipInvalidProfiles": MessageLookupByLibrary.simpleMessage(
+      "다음 프로필이 검증에 실패했습니다. 확인하면 이 프로필을 건너뛰고 나머지를 복구합니다:",
+    ),
     "recoveryStrategy": MessageLookupByLibrary.simpleMessage("복구 전략"),
     "recoveryStrategyDesc_compatible": MessageLookupByLibrary.simpleMessage(
       "기존 항목 유지 및 ID 기준 백업 병합",

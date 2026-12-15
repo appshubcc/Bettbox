@@ -1730,6 +1730,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "recoveryAll": MessageLookupByLibrary.simpleMessage("恢复所有数据"),
     "recoveryDecryptedTip": MessageLookupByLibrary.simpleMessage("已使用当前密码解密恢复"),
     "recoveryProfiles": MessageLookupByLibrary.simpleMessage("仅恢复配置文件"),
+    "recoverySkipInvalidProfiles": MessageLookupByLibrary.simpleMessage(
+      "以下配置未通过校验，确定后将跳过它们并恢复其余数据：",
+    ),
     "recoveryStrategy": MessageLookupByLibrary.simpleMessage("恢复策略"),
     "recoveryStrategyDesc_compatible": MessageLookupByLibrary.simpleMessage(
       "保留本机已有的配置和脚本，按 ID 合并备份中的内容",

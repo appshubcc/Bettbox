@@ -78,7 +78,7 @@ extension AppControllerRecovery on AppController {
       throw e.error;
     } catch (e) {
       commonPrint.error('Restore failed: $e', module: 'Backup');
-      throw appLocalizations.backupFileInvalid;
+      throw '${appLocalizations.backupFileInvalid}\n${e.formatError}';
     } finally {
       debouncer.cancel(FunctionTag.autoBackup);
       _isAutoBackupPending = false;

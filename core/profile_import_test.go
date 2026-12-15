@@ -123,10 +123,10 @@ func TestImportProfileKeepsUnchangedFile(t *testing.T) {
 	if info, _ := os.Stat(output); !info.ModTime().Equal(stamp) {
 		t.Fatalf("unchanged content rewrote the file: %v", info.ModTime())
 	}
-	if message := importProfileForTest(t, params, []byte("proxies: []\n\trules: []\n")); message != "" {
+	if message := importProfileForTest(t, params, []byte("dns:\n\tenable: true\n")); message != "" {
 		t.Fatal(message)
 	}
-	if data, _ := os.ReadFile(output); string(data) != "proxies: []\n  rules: []\n" {
+	if data, _ := os.ReadFile(output); string(data) != "dns:\n  enable: true\n" {
 		t.Fatalf("content = %q", data)
 	}
 	if matches, _ := filepath.Glob(output + ".*.tmp"); len(matches) != 0 {
@@ -174,7 +174,7 @@ func TestImportProfileDecryptsAndDecompresses(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	encrypted, err := age.EncryptBytes([]byte("mode: rule\n\tproxies: []\n"), publicKey)
+	encrypted, err := age.EncryptBytes([]byte("mode: rule\ndns:\n\tenable: true\n"), publicKey)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -183,7 +183,7 @@ func TestImportProfileDecryptsAndDecompresses(t *testing.T) {
 	if message := importProfileForTest(t, params, compress(t, "gzip", encrypted)); message != "" {
 		t.Fatal(message)
 	}
-	if data, _ := os.ReadFile(output); string(data) != "mode: rule\n  proxies: []\n" {
+	if data, _ := os.ReadFile(output); string(data) != "mode: rule\ndns:\n  enable: true\n" {
 		t.Fatalf("content = %q", data)
 	}
 	params.AgeSecretKey = "AGE-SECRET-KEY-1INVALID"

@@ -342,6 +342,10 @@ func commitTempProfile(temp, output string) error {
 }
 
 func validateProfileContent(data []byte, ageSecretKey string) string {
+	return checkProfileContent(data, ageSecretKey, true)
+}
+
+func checkProfileContent(data []byte, ageSecretKey string, parse bool) string {
 	ageMutex.Lock()
 	defer ageMutex.Unlock()
 	if ageSecretKey != "" {
@@ -351,6 +355,9 @@ func validateProfileContent(data []byte, ageSecretKey string) string {
 	rawCfg, err := config.UnmarshalRawConfig(patchYamlShortID(patchJsonSlashEscapes(data)))
 	if err != nil {
 		return err.Error()
+	}
+	if !parse {
+		return ""
 	}
 	rawCfg.ExternalUI = ""
 	rawCfg.ExternalUIURL = ""
@@ -426,6 +433,8 @@ func handleImportProfile(params *ImportProfileParams) string {
 			}
 			data = patched
 		}
+	} else if message := checkProfileContent(data, params.AgeSecretKey, false); message != "" {
+		return message
 	}
 	return writeProfile(params.Output, data)
 }

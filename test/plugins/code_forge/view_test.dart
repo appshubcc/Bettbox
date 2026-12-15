@@ -2262,7 +2262,11 @@ void _painting() {
     await tester.pump();
 
     final lineStart = _paintedParagraphs(tester).first.$2.dx;
-    final rects = _rectsOf(tester, {0xFF01A2FF, 0xA348D7FF});
+    const amber = Color(0xFFFFB300);
+    final rects = _rectsOf(tester, {
+      amber.withValues(alpha: 0.50).toARGB32(),
+      amber.withValues(alpha: 0.22).toARGB32(),
+    });
     expect(rects, isNotEmpty);
     expect(rects.length, lessThan(4 * viewWidth / (3 * _glyphWidth)));
     final inView = rects.where((r) => r.left >= 0 && r.right <= viewWidth);

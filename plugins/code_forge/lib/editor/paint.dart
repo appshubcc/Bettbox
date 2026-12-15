@@ -931,8 +931,15 @@ extension _RendererHighlights on _CodeFieldRenderer {
     final count = offsets.length >> 1;
     if (count == 0) return;
     final currentIndex = controller.currentSearchMatchIndex;
-    final current = Paint()..color = const Color(0xFF01A2FF);
-    final other = Paint()..color = const Color.fromARGB(163, 72, 215, 255);
+    final dark =
+        ThemeData.estimateBrightnessForColor(
+          editorTheme['root']?.backgroundColor ?? Colors.white,
+        ) ==
+        Brightness.dark;
+    const amber = Color(0xFFFFB300);
+    final current = Paint()
+      ..color = amber.withValues(alpha: dark ? 0.40 : 0.50);
+    final other = Paint()..color = amber.withValues(alpha: dark ? 0.16 : 0.22);
     for (final line in _paintLines) {
       if (line < firstVisibleLine || line > lastVisibleLine) continue;
       final text = _lineText(line);

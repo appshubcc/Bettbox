@@ -431,14 +431,18 @@ class TrackerInfoDetailView extends ConsumerWidget
           children: [
             CommonCard(
               type: CommonCardType.filled,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (var i = 0; i < items.length; i++) ...[
-                    items[i],
-                    if (i != items.length - 1) divider,
+              child: Theme(
+                data: Theme.of(context)
+                    .copyWith(canvasColor: Colors.transparent),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var i = 0; i < items.length; i++) ...[
+                      items[i],
+                      if (i != items.length - 1) divider,
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ],

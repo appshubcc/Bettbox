@@ -138,6 +138,13 @@ Java_com_appshub_bettbox_core_Core_updateDns(JNIEnv *env, jobject, jstring dns) 
 
 extern "C"
 JNIEXPORT void JNICALL
+Java_com_appshub_bettbox_core_Core_updateNetworkKey(JNIEnv *env, jobject, jstring key) {
+    scoped_string key_chars = get_string(key);
+    updateNetworkKey(key_chars);
+}
+
+extern "C"
+JNIEXPORT void JNICALL
 Java_com_appshub_bettbox_core_Core_startListener(JNIEnv *, jobject) {
     startListener();
 }

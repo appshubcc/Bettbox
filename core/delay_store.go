@@ -134,6 +134,8 @@ var delayStore struct {
 	dbMu       sync.Mutex
 	pending    []delaySample
 	timer      *time.Timer
+	profile    string
+	network    string
 	scope      string
 	graceUntil time.Time
 	enabled    bool
@@ -160,6 +162,7 @@ func configureDelayStore(enable bool) {
 
 func clearDelayStore() {
 	resetDelayStore(true)
+	clearSmartPick()
 }
 
 func resetDelayStore(remove bool) {
@@ -195,10 +198,24 @@ func resetDelayStore(remove bool) {
 	}
 }
 
+func delayScopeWith(profile, network string) string {
+	if profile == "" || network == "" {
+		return profile
+	}
+	return profile + "\x00" + network
+}
+
+func delayScopeOwned(profile, name string) bool {
+	return name == profile || strings.HasPrefix(name, profile+"\x00")
+}
+
 func clearDelayScope(profilePath string) {
 	scope := delayScopeOf(profilePath)
 	if scope == "" {
 		return
+	}
+	owned := func(name string) bool {
+		return delayScopeOwned(scope, name)
 	}
 	s := &delayStore
 	s.flushMu.Lock()
@@ -206,21 +223,37 @@ func clearDelayScope(profilePath string) {
 	s.mu.Lock()
 	pending := s.pending[:0]
 	for _, sample := range s.pending {
-		if sample.scope != scope {
+		if !owned(sample.scope) {
 			pending = append(pending, sample)
 		}
 	}
 	s.pending = pending
+	current := s.profile == scope
 	s.mu.Unlock()
+	if current {
+		defer clearSmartPick()
+	}
 	db := openDelayDB(false)
 	if db == nil {
 		return
 	}
 	err := db.Update(func(tx *bbolt.Tx) error {
-		if tx.Bucket([]byte(scope)) == nil {
+		var names [][]byte
+		err := tx.ForEach(func(name []byte, _ *bbolt.Bucket) error {
+			if owned(string(name)) {
+				names = append(names, append([]byte(nil), name...))
+			}
 			return nil
+		})
+		if err != nil {
+			return err
 		}
-		return tx.DeleteBucket([]byte(scope))
+		for _, name := range names {
+			if err := tx.DeleteBucket(name); err != nil {
+				return err
+			}
+		}
+		return nil
 	})
 	if err != nil {
 		log.Warnln("[DelayStore] clear scope failed: %v", err)
@@ -235,9 +268,23 @@ func beginDelayReload() {
 func setDelayScope(profilePath string) {
 	s := &delayStore
 	s.mu.Lock()
-	s.scope = delayScopeOf(profilePath)
+	s.profile = delayScopeOf(profilePath)
+	s.scope = delayScopeWith(s.profile, s.network)
 	s.graceUntil = time.Now().Add(delayStoreGrace)
 	s.mu.Unlock()
+}
+
+func setDelayNetwork(network string) bool {
+	s := &delayStore
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.network = network
+	scope := delayScopeWith(s.profile, network)
+	if scope == s.scope {
+		return false
+	}
+	s.scope = scope
+	return true
 }
 
 func markDelayGrace() {
@@ -914,7 +961,7 @@ func computeDelayStats(buckets []delayBucket, now int64) delayStats {
 		return stats
 	}
 	weights := make([]float64, len(buckets))
-	var points []weighted
+	points := make([]weighted, 0, 2*len(buckets))
 	var okWeight, totalWeight float64
 	for i, bucket := range buckets {
 		age := math.Max(0, float64(now-bucket.start()-delayHourSpan/2))
@@ -1139,10 +1186,10 @@ func handleGetDelayHistoryUsage() string {
 	s.flushMu.RLock()
 	defer s.flushMu.RUnlock()
 	s.mu.Lock()
-	scope := s.scope
+	profile := s.profile
 	usage := delayHistoryUsage{}
 	for _, sample := range s.pending {
-		if sample.scope == scope {
+		if profile != "" && delayScopeOwned(profile, sample.scope) {
 			usage.Points++
 		}
 	}
@@ -1152,17 +1199,18 @@ func handleGetDelayHistoryUsage() string {
 			usage.Size = info.Size()
 		}
 	}
-	if db := openDelayDB(false); db != nil && scope != "" {
+	if db := openDelayDB(false); db != nil && profile != "" {
 		_ = db.View(func(tx *bbolt.Tx) error {
-			bucket := tx.Bucket([]byte(scope))
-			if bucket == nil {
-				return nil
-			}
-			return bucket.ForEach(func(_, value []byte) error {
-				if len(value) >= delayHeaderSize {
-					usage.Points += (len(value) - delayHeaderSize) / 8
+			return tx.ForEach(func(name []byte, bucket *bbolt.Bucket) error {
+				if !delayScopeOwned(profile, string(name)) {
+					return nil
 				}
-				return nil
+				return bucket.ForEach(func(_, value []byte) error {
+					if len(value) >= delayHeaderSize {
+						usage.Points += (len(value) - delayHeaderSize) / 8
+					}
+					return nil
+				})
 			})
 		})
 	}

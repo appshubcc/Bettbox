@@ -357,6 +357,14 @@ func updateDns(s *C.char) {
 	handleUpdateDns(dnsList)
 }
 
+//export updateNetworkKey
+func updateNetworkKey(s *C.char) {
+	defer func() {
+		_ = recover()
+	}()
+	setNetworkKey(C.GoString(s))
+}
+
 //export networkChanged
 func networkChanged() {
 	defer func() {

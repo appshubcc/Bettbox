@@ -333,6 +333,16 @@ class ApplicationState extends ConsumerState<Application>
               await system.updateDns(!ref.read(systemDnsTakeoverProvider));
             }
             unawaited(globalState.appController.updateLocalNetwork());
+            if (system.isDesktop) {
+              unawaited(
+                Future.delayed(
+                  const Duration(seconds: 5),
+                  () => globalState.appController.updateLocalNetwork(
+                    silent: true,
+                  ),
+                ),
+              );
+            }
             globalState.appController.addCheckIpNumDebounce();
           },
           child: child,

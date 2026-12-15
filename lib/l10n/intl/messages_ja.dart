@@ -663,7 +663,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "delayHistoryOffDesc": MessageLookupByLibrary.simpleMessage(
       "オンにすると測定結果をローカルに記録し、推移の表示と健全度の算出に使います（最大 7 日）",
     ),
-    "delayHistorySettings": MessageLookupByLibrary.simpleMessage("遅延履歴の設定"),
+    "delayHistorySettings": MessageLookupByLibrary.simpleMessage("健全度の設定"),
     "delayHistorySummary": m11,
     "delayHistoryUsage": m12,
     "delaySort": MessageLookupByLibrary.simpleMessage("レイテンシ順"),
@@ -2143,6 +2143,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "smartDelayLaunch": MessageLookupByLibrary.simpleMessage("遅延起動"),
     "smartDelayLaunchDesc": MessageLookupByLibrary.simpleMessage(
       "ネットワーク接続完了後に起動",
+    ),
+    "smartGroupType": MessageLookupByLibrary.simpleMessage("Smart"),
+    "smartNetwork": MessageLookupByLibrary.simpleMessage("ネットワーク別に記録"),
+    "smartNetworkDesc": MessageLookupByLibrary.simpleMessage(
+      "オンにすると、現在のネットワーク種別ごとに記録を分け、より正確な Smart の引き継ぎを行います",
+    ),
+    "smartTakeover": MessageLookupByLibrary.simpleMessage("Smart 引き継ぎモード"),
+    "smartTakeoverDesc": MessageLookupByLibrary.simpleMessage(
+      "オンにすると、Smart が算出した健全度でコアの url-test の切り替えを引き継ぎます",
     ),
     "sniffHost": MessageLookupByLibrary.simpleMessage("スニッフィングしたホスト"),
     "sniffer": MessageLookupByLibrary.simpleMessage("スニッファー"),

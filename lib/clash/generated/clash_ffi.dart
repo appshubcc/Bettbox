@@ -2738,6 +2738,17 @@ class ClashFFI {
   late final _updateDns = _updateDnsPtr
       .asFunction<void Function(ffi.Pointer<ffi.Char>)>();
 
+  void updateNetworkKey(ffi.Pointer<ffi.Char> s) {
+    return _updateNetworkKey(s);
+  }
+
+  late final _updateNetworkKeyPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Char>)>>(
+        'updateNetworkKey',
+      );
+  late final _updateNetworkKey = _updateNetworkKeyPtr
+      .asFunction<void Function(ffi.Pointer<ffi.Char>)>();
+
   void networkChanged() {
     return _networkChanged();
   }

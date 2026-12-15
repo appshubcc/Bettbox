@@ -10,6 +10,15 @@ extension GlobalStateParams on GlobalState {
       bypassDomain: config.networkProps.bypassDomain,
       trafficStats: TrafficStatsOptions.fromProps(config.trafficStatsProps),
       delayHistory: config.proxiesStyle.delayStability,
+      smartPick:
+          config.proxiesStyle.delayStability &&
+          config.proxiesStyle.smartTakeover,
+      smartNetwork:
+          config.proxiesStyle.delayStability &&
+          config.proxiesStyle.smartNetwork,
+      networkKey: system.isAndroid
+          ? ''
+          : appState.localNetwork?.networkKey ?? '',
     );
   }
 

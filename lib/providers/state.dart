@@ -167,9 +167,17 @@ CoreState coreState(Ref ref) {
     appSettingProvider.select((state) => state.onlyStatisticsProxy),
   );
   final trafficStatsProps = ref.watch(trafficStatsSettingProvider);
-  final delayHistory = ref.watch(
-    proxiesStyleSettingProvider.select((state) => state.delayStability),
+  final (delayHistory, smartTakeover, smartNetwork) = ref.watch(
+    proxiesStyleSettingProvider.select(
+      (state) =>
+          (state.delayStability, state.smartTakeover, state.smartNetwork),
+    ),
   );
+  final networkKey = system.isAndroid
+      ? ''
+      : ref.watch(
+          localNetworkProvider.select((state) => state?.networkKey ?? ''),
+        );
   return CoreState(
     vpnProps: vpnProps.copyWith(bypassPrivateRoute: bypassPrivateRoute),
     onlyStatisticsProxy: onlyStatisticsProxy,
@@ -177,6 +185,9 @@ CoreState coreState(Ref ref) {
     bypassDomain: bypassDomain,
     trafficStats: TrafficStatsOptions.fromProps(trafficStatsProps),
     delayHistory: delayHistory,
+    smartPick: delayHistory && smartTakeover,
+    smartNetwork: delayHistory && smartNetwork,
+    networkKey: networkKey,
   );
 }
 

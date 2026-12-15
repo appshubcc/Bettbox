@@ -102,6 +102,7 @@ Map<String, dynamic> _$ProfileToJson(_Profile instance) => <String, dynamic>{
 };
 
 const _$ProfileUsageStyleEnumMap = {
+  ProfileUsageStyle.single: 'single',
   ProfileUsageStyle.bar: 'bar',
   ProfileUsageStyle.ring: 'ring',
   ProfileUsageStyle.concentric: 'concentric',

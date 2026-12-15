@@ -1303,6 +1303,7 @@
   "remainingTraffic": "남은 데이터",
   "providersCount": "제공자 {count}개",
   "usageStyle": "사용량 스타일",
+  "usageStyleSingle": "한 줄",
   "usageStyleBar": "막대",
   "usageStyleRing": "링",
   "usageStyleConcentric": "동심원",

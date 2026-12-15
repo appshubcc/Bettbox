@@ -1307,6 +1307,7 @@
   "remainingTraffic": "Осталось",
   "providersCount": "Провайдеров: {count}",
   "usageStyle": "Стиль трафика",
+  "usageStyleSingle": "В строку",
   "usageStyleBar": "Полосы",
   "usageStyleRing": "Кольца",
   "usageStyleConcentric": "Концентрические кольца",

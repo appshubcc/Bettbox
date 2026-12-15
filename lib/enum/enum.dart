@@ -718,10 +718,11 @@ enum DashboardPanel {
   final String label;
 }
 
-enum ProfileUsageStyle { bar, ring, concentric }
+enum ProfileUsageStyle { single, bar, ring, concentric }
 
 extension ProfileUsageStyleExt on ProfileUsageStyle {
   String get localizedName => switch (this) {
+    ProfileUsageStyle.single => appLocalizations.usageStyleSingle,
     ProfileUsageStyle.bar => appLocalizations.usageStyleBar,
     ProfileUsageStyle.ring => appLocalizations.usageStyleRing,
     ProfileUsageStyle.concentric => appLocalizations.usageStyleConcentric,

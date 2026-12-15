@@ -2503,6 +2503,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "usageStyleBar": MessageLookupByLibrary.simpleMessage("막대"),
     "usageStyleConcentric": MessageLookupByLibrary.simpleMessage("동심원"),
     "usageStyleRing": MessageLookupByLibrary.simpleMessage("링"),
+    "usageStyleSingle": MessageLookupByLibrary.simpleMessage("한 줄"),
     "useCustomUa": MessageLookupByLibrary.simpleMessage("지정된 UA 사용"),
     "useGlobalScriptOverride": MessageLookupByLibrary.simpleMessage(
       "프로필별 스크립트",

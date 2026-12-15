@@ -342,6 +342,22 @@ class ProfileItem extends StatelessWidget {
     );
   }
 
+  Widget _buildSingleUsages(
+    BuildContext context,
+    List<MapEntry<String, SubscriptionInfo>> usages,
+  ) {
+    return Row(
+      children: [
+        for (final (index, usage) in usages.indexed) ...[
+          if (index > 0) const SizedBox(width: 3),
+          Expanded(
+            child: _buildUsageBar(context, _usageRatio(usage.value) ?? 0),
+          ),
+        ],
+      ],
+    );
+  }
+
   Widget _buildBarUsages(
     BuildContext context,
     List<MapEntry<String, SubscriptionInfo>> usages,
@@ -555,18 +571,23 @@ class ProfileItem extends StatelessWidget {
       profile.lastUpdateDate?.lastUpdateTimeDesc ?? '',
       if (more > 0) '+$more',
     ].join(' · ');
+    final single = profile.usageStyle == ProfileUsageStyle.single;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: 8),
+        SizedBox(height: single ? 6 : 8),
         SizedBox(
-          height: 52,
+          height: single ? 14 : 52,
           child: LayoutBuilder(
             builder: (context, constraints) {
               final wide = constraints.maxWidth >= 560;
               return Center(
                 child: switch (profile.usageStyle) {
+                  ProfileUsageStyle.single => _buildSingleUsages(
+                    context,
+                    shown,
+                  ),
                   ProfileUsageStyle.bar when wide => _buildWideBarUsages(
                     context,
                     shown,
@@ -587,7 +608,7 @@ class ProfileItem extends StatelessWidget {
             },
           ),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: single ? 6 : 8),
         _buildBottomText(context, bottomText),
       ],
     );

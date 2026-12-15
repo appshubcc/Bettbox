@@ -2984,6 +2984,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Concentric Rings",
     ),
     "usageStyleRing": MessageLookupByLibrary.simpleMessage("Rings"),
+    "usageStyleSingle": MessageLookupByLibrary.simpleMessage("Single row"),
     "useCustomUa": MessageLookupByLibrary.simpleMessage("Use specified UA"),
     "useGlobalScriptOverride": MessageLookupByLibrary.simpleMessage(
       "Script per Profile",

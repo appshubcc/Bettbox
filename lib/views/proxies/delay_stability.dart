@@ -1545,6 +1545,18 @@ class _DelayHistorySettingsState extends ConsumerState<_DelayHistorySettings> {
     if (!value) setState(() => _usage = const DelayHistoryUsage());
   }
 
+  void _setSmartTakeover(bool value) {
+    ref
+        .read(proxiesStyleSettingProvider.notifier)
+        .updateState((state) => state.copyWith(smartTakeover: value));
+  }
+
+  void _setSmartNetwork(bool value) {
+    ref
+        .read(proxiesStyleSettingProvider.notifier)
+        .updateState((state) => state.copyWith(smartNetwork: value));
+  }
+
   Future<void> _clear() async {
     final res = await globalState.showMessage(
       title: appLocalizations.clearDelayHistory,
@@ -1559,8 +1571,11 @@ class _DelayHistorySettingsState extends ConsumerState<_DelayHistorySettings> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
-    final enabled = ref.watch(
-      proxiesStyleSettingProvider.select((state) => state.delayStability),
+    final (enabled, smartTakeover, smartNetwork) = ref.watch(
+      proxiesStyleSettingProvider.select(
+        (state) =>
+            (state.delayStability, state.smartTakeover, state.smartNetwork),
+      ),
     );
     final usage = _usage;
     return Column(
@@ -1571,6 +1586,30 @@ class _DelayHistorySettingsState extends ConsumerState<_DelayHistorySettings> {
           title: Text(appLocalizations.recordDelayHistory),
           subtitle: Text(appLocalizations.recordDelayHistoryDesc),
           delegate: SwitchDelegate(value: enabled, onChanged: _toggle),
+        ),
+        ListItem.switchItem(
+          leading: AppIcon(
+            Icons.auto_awesome_rounded,
+            color: enabled ? null : colorScheme.onSurfaceVariant.opacity38,
+          ),
+          title: Text(appLocalizations.smartTakeover),
+          subtitle: Text(appLocalizations.smartTakeoverDesc),
+          delegate: SwitchDelegate(
+            value: smartTakeover,
+            onChanged: enabled ? _setSmartTakeover : null,
+          ),
+        ),
+        ListItem.switchItem(
+          leading: AppIcon(
+            Icons.router_rounded,
+            color: enabled ? null : colorScheme.onSurfaceVariant.opacity38,
+          ),
+          title: Text(appLocalizations.smartNetwork),
+          subtitle: Text(appLocalizations.smartNetworkDesc),
+          delegate: SwitchDelegate(
+            value: smartNetwork,
+            onChanged: enabled ? _setSmartNetwork : null,
+          ),
         ),
         if (enabled)
           ListItem(

@@ -783,7 +783,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "با روشن کردن، نتیجه هر آزمون به‌صورت محلی تا ۷ روز برای نمایش روند و محاسبه سلامت ذخیره می‌شود",
     ),
     "delayHistorySettings": MessageLookupByLibrary.simpleMessage(
-      "تنظیمات سابقه تأخیر",
+      "تنظیمات سلامت",
     ),
     "delayHistorySummary": m11,
     "delayHistoryUsage": m12,
@@ -2592,6 +2592,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "smartDelayLaunch": MessageLookupByLibrary.simpleMessage("شروع با تاخیر"),
     "smartDelayLaunchDesc": MessageLookupByLibrary.simpleMessage(
       "اجرا تنها پس از اتصال موفق شبکه",
+    ),
+    "smartGroupType": MessageLookupByLibrary.simpleMessage("Smart"),
+    "smartNetwork": MessageLookupByLibrary.simpleMessage("ثبت به تفکیک شبکه"),
+    "smartNetworkDesc": MessageLookupByLibrary.simpleMessage(
+      "با روشن‌کردن، ثبت‌ها بر اساس نوع شبکه فعلی جدا می‌شوند تا جابه‌جایی هوشمند Smart دقیق‌تر شود",
+    ),
+    "smartTakeover": MessageLookupByLibrary.simpleMessage("حالت کنترل Smart"),
+    "smartTakeoverDesc": MessageLookupByLibrary.simpleMessage(
+      "با روشن‌کردن، Smart بر اساس امتیاز سلامت، جابه‌جایی url-test هسته را کنترل می‌کند",
     ),
     "sniffHost": MessageLookupByLibrary.simpleMessage("هاست شنودشده"),
     "sniffer": MessageLookupByLibrary.simpleMessage("اسنیفر (Sniffer)"),

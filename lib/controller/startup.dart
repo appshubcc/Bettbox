@@ -190,6 +190,9 @@ extension AppControllerStartup on AppController {
 
     await updateTray(true);
 
+    if (system.isDesktop) {
+      unawaited(updateLocalNetwork(silent: true));
+    }
     await _initCore();
     try {
       await _initStatus();

@@ -13522,10 +13522,10 @@ class AppLocalizations {
     return Intl.message('Now', name: 'delayChartNow', desc: '', args: []);
   }
 
-  /// `Latency History`
+  /// `Health Settings`
   String get delayHistorySettings {
     return Intl.message(
-      'Latency History',
+      'Health Settings',
       name: 'delayHistorySettings',
       desc: '',
       args: [],
@@ -13550,6 +13550,51 @@ class AppLocalizations {
       desc: '',
       args: [],
     );
+  }
+
+  /// `Smart Takeover`
+  String get smartTakeover {
+    return Intl.message(
+      'Smart Takeover',
+      name: 'smartTakeover',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `When on, Smart health scores take over the core's url-test switching`
+  String get smartTakeoverDesc {
+    return Intl.message(
+      'When on, Smart health scores take over the core\'s url-test switching',
+      name: 'smartTakeoverDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Per-Network Records`
+  String get smartNetwork {
+    return Intl.message(
+      'Per-Network Records',
+      name: 'smartNetwork',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `When on, records are kept separately for the current network type for more accurate Smart takeover`
+  String get smartNetworkDesc {
+    return Intl.message(
+      'When on, records are kept separately for the current network type for more accurate Smart takeover',
+      name: 'smartNetworkDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Smart`
+  String get smartGroupType {
+    return Intl.message('Smart', name: 'smartGroupType', desc: '', args: []);
   }
 
   /// `Clear history`

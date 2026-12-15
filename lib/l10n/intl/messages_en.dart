@@ -781,7 +781,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "When on, each test result is stored locally to draw trends and score health, kept up to 7 days",
     ),
     "delayHistorySettings": MessageLookupByLibrary.simpleMessage(
-      "Latency History",
+      "Health Settings",
     ),
     "delayHistorySummary": m11,
     "delayHistoryUsage": m12,
@@ -2550,6 +2550,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "smartDelayLaunch": MessageLookupByLibrary.simpleMessage("Smart Delay"),
     "smartDelayLaunchDesc": MessageLookupByLibrary.simpleMessage(
       "Launch after network connected",
+    ),
+    "smartGroupType": MessageLookupByLibrary.simpleMessage("Smart"),
+    "smartNetwork": MessageLookupByLibrary.simpleMessage("Per-Network Records"),
+    "smartNetworkDesc": MessageLookupByLibrary.simpleMessage(
+      "When on, records are kept separately for the current network type for more accurate Smart takeover",
+    ),
+    "smartTakeover": MessageLookupByLibrary.simpleMessage("Smart Takeover"),
+    "smartTakeoverDesc": MessageLookupByLibrary.simpleMessage(
+      "When on, Smart health scores take over the core\'s url-test switching",
     ),
     "sniffHost": MessageLookupByLibrary.simpleMessage("Sniffed Host"),
     "sniffer": MessageLookupByLibrary.simpleMessage("Sniffer"),

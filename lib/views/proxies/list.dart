@@ -492,6 +492,14 @@ class _GroupHeader extends ConsumerWidget {
         .getSafeValue('');
 
     final selectedProxyIcon = ref.watch(proxyIconProvider(selectedProxyName));
+    final isSmart =
+        group.type == GroupType.URLTest &&
+        ref.watch(
+          proxiesStyleSettingProvider.select(
+            (state) => state.delayStability && state.smartTakeover,
+          ),
+        ) &&
+        ref.watch(getProxyNameProvider(group.name)) != group.now;
 
     final expandIcon = CommonExpandIcon(
       expand: isExpand,
@@ -544,7 +552,13 @@ class _GroupHeader extends ConsumerWidget {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      Text(group.type.name, style: labelLightStyle),
+                      if (isSmart)
+                        Text(
+                          appLocalizations.smartGroupType,
+                          style: labelLightStyle?.copyWith(color: primaryColor),
+                        )
+                      else
+                        Text(group.type.name, style: labelLightStyle),
                       if (selectedProxyName.isNotEmpty) ...[
                         Text('  •  ', style: labelLightStyle),
                         if (selectedProxyIcon.isNotEmpty) ...[

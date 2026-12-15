@@ -410,6 +410,7 @@ func handleChangeProxy(data string, fn func(string string)) {
 			fn(err.Error())
 			return
 		}
+		noteSmartGroup(groupName)
 
 		fn("")
 	}()
@@ -1063,6 +1064,8 @@ func handleSetState(params string) {
 		state.CurrentState.CurrentProfileName,
 	)
 	configureDelayStore(state.CurrentState.DelayHistory)
+	configureSmartNetwork(state.CurrentState.SmartNetwork, state.CurrentState.NetworkKey)
+	configureSmartPick(state.CurrentState.SmartPick)
 }
 
 func configSnippet(rawCfg *config.RawConfig) map[string]any {
@@ -1570,13 +1573,16 @@ func init() {
 		}
 		pushDelay(Delay{Url: url, Name: name, Value: value})
 		recordDelaySample(url, name, delay)
+		noteSmartSample(url)
 	}
-	route.SwitchProxiesCallback = func(string, string) {
+	route.SwitchProxiesCallback = func(group string, _ string) {
 		notifyGroupsChanged()
+		noteSmartGroup(group)
 	}
 	route.StateChangedCallback = notifyGroupsChanged
 	adapterProvider.OnProxiesUpdated = func(string) {
 		notifyGroupsChanged()
+		scheduleSmartPick()
 	}
 	statistic.DefaultRequestNotify = func(c statistic.Tracker) {
 		info := c.Info()

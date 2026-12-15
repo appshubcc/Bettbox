@@ -231,8 +231,12 @@ func updateConfig(params *UpdateParams) {
 		dialer.DefaultInterface.Store(general.Interface)
 	}
 	if params.UnifiedDelay != nil {
+		changed := general.UnifiedDelay != *params.UnifiedDelay
 		general.UnifiedDelay = *params.UnifiedDelay
 		adapter.UnifiedDelay.Store(general.UnifiedDelay)
+		if changed {
+			scheduleSmartPick()
+		}
 	}
 	if params.Mode != nil {
 		general.Mode = *params.Mode
@@ -542,6 +546,7 @@ func setupConfig(params *SetupParams) (global string, err error) {
 	geoDataLock.Unlock()
 	currentTunInet6 = prepared.tunInet6
 	rememberGroupNows(nil)
+	invalidateSmartPick()
 	if !isRunning {
 		provider.HoldHealthChecks(healthCheckStartHold)
 	}
@@ -558,6 +563,7 @@ func setupConfig(params *SetupParams) (global string, err error) {
 		selectedMap["GLOBAL"] = prepared.global
 	}
 	patchSelectGroup(selectedMap)
+	scheduleSmartPick()
 	updateListeners()
 	storeAutoOverlays(params.Patch)
 	if isRunning {

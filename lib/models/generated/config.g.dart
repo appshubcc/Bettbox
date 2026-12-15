@@ -538,6 +538,8 @@ _ProxiesStyle _$ProxiesStyleFromJson(Map<String, dynamic> json) =>
           ) ??
           DelayChartMode.scatter,
       delayStability: json['delayStability'] as bool? ?? false,
+      smartTakeover: json['smartTakeover'] as bool? ?? false,
+      smartNetwork: json['smartNetwork'] as bool? ?? true,
       syncDelayAnimation: json['syncDelayAnimation'] as bool? ?? true,
       iconMap:
           (json['iconMap'] as Map<String, dynamic>?)?.map(
@@ -563,6 +565,8 @@ Map<String, dynamic> _$ProxiesStyleToJson(_ProxiesStyle instance) =>
       'delayAnimation': _$DelayAnimationTypeEnumMap[instance.delayAnimation]!,
       'delayChartMode': _$DelayChartModeEnumMap[instance.delayChartMode]!,
       'delayStability': instance.delayStability,
+      'smartTakeover': instance.smartTakeover,
+      'smartNetwork': instance.smartNetwork,
       'syncDelayAnimation': instance.syncDelayAnimation,
       'iconMap': instance.iconMap,
       'concurrencyLimit': instance.concurrencyLimit,

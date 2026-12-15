@@ -807,7 +807,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "При включении результаты тестов хранятся локально до 7 дней для графиков и оценки здоровья",
     ),
     "delayHistorySettings": MessageLookupByLibrary.simpleMessage(
-      "История задержки",
+      "Настройки здоровья",
     ),
     "delayHistorySummary": m11,
     "delayHistoryUsage": m12,
@@ -2654,6 +2654,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "smartDelayLaunch": MessageLookupByLibrary.simpleMessage("Умная задержка"),
     "smartDelayLaunchDesc": MessageLookupByLibrary.simpleMessage(
       "Запуск после успешного подключения к сети",
+    ),
+    "smartGroupType": MessageLookupByLibrary.simpleMessage("Smart"),
+    "smartNetwork": MessageLookupByLibrary.simpleMessage("Учёт по сети"),
+    "smartNetworkDesc": MessageLookupByLibrary.simpleMessage(
+      "Если включено, записи разделяются по типу текущей сети для более точного переключения Smart",
+    ),
+    "smartTakeover": MessageLookupByLibrary.simpleMessage("Smart-управление"),
+    "smartTakeoverDesc": MessageLookupByLibrary.simpleMessage(
+      "Если включено, переключением url-test в ядре управляет Smart по оценке здоровья",
     ),
     "sniffHost": MessageLookupByLibrary.simpleMessage("Хост сниффинга"),
     "sniffer": MessageLookupByLibrary.simpleMessage("Сниффер"),

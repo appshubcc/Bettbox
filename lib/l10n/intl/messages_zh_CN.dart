@@ -609,7 +609,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "delayHistoryOffDesc": MessageLookupByLibrary.simpleMessage(
       "开启后会在本地记录每次测速结果，用于绘制走势和计算健康度，最多保留 7 天",
     ),
-    "delayHistorySettings": MessageLookupByLibrary.simpleMessage("延迟历史设置"),
+    "delayHistorySettings": MessageLookupByLibrary.simpleMessage("健康度设置"),
     "delayHistorySummary": m11,
     "delayHistoryUsage": m12,
     "delaySort": MessageLookupByLibrary.simpleMessage("按延迟排序"),
@@ -1919,6 +1919,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "smartDelayLaunch": MessageLookupByLibrary.simpleMessage("智能延迟"),
     "smartDelayLaunchDesc": MessageLookupByLibrary.simpleMessage(
       "仅在网络成功连接以后启动",
+    ),
+    "smartGroupType": MessageLookupByLibrary.simpleMessage("Smart"),
+    "smartNetwork": MessageLookupByLibrary.simpleMessage("按网络标识记录"),
+    "smartNetworkDesc": MessageLookupByLibrary.simpleMessage(
+      "开启后将根据当前网络类型分离记录，以实现更精准的智能接管逻辑",
+    ),
+    "smartTakeover": MessageLookupByLibrary.simpleMessage("Smart 接管模式"),
+    "smartTakeoverDesc": MessageLookupByLibrary.simpleMessage(
+      "开启后将使用智能计算的 Smart 健康度接管内核 url-test 切换逻辑",
     ),
     "sniffHost": MessageLookupByLibrary.simpleMessage("嗅探域名"),
     "sniffer": MessageLookupByLibrary.simpleMessage("Sniffer"),

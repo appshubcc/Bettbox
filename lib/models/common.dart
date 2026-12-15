@@ -294,6 +294,14 @@ abstract class FileInfo with _$FileInfo {
       _FileInfo;
 }
 
+extension NetworkInfoExt on NetworkInfo {
+  String get networkKey {
+    if (gateway.isNotEmpty) return 'gw:$gateway';
+    final servers = [...dns]..sort();
+    return servers.isEmpty ? '' : 'dns:${servers.join(',')}';
+  }
+}
+
 extension FileInfoExt on FileInfo {
   String get desc =>
       '${TrafficValue(value: size).show}  ·  ${lastModified.lastUpdateTimeDesc}';

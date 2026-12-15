@@ -9,12 +9,15 @@ import android.net.LinkProperties
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
+import android.net.TelephonyNetworkSpecifier
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
+import android.telephony.SubscriptionManager
+import android.telephony.TelephonyManager
 import android.widget.Toast
 import androidx.core.content.getSystemService
 import com.appshub.bettbox.BettboxApplication
@@ -77,6 +80,8 @@ data object VpnPlugin {
     @Volatile
     private var quickResponseAt = 0L
     private var lastDns = ""
+    private var lastNetworkKey = ""
+    private val networkUpdateLock = Any()
 
     val networks: MutableSet<Network> = Collections.newSetFromMap(ConcurrentHashMap())
 
@@ -256,11 +261,56 @@ data object VpnPlugin {
         scope.launch { Core.gc() }
     }
 
-    fun onUpdateNetwork() {
+    fun onUpdateNetwork() = synchronized(networkUpdateLock) {
         val dns = getCurrentDns()
-        if (dns == lastDns) return
-        lastDns = dns
-        Core.setDns(dns)
+        if (dns != lastDns) {
+            lastDns = dns
+            Core.setDns(dns)
+        }
+        val key = getNetworkKey()
+        if (key != lastNetworkKey) {
+            lastNetworkKey = key
+            Core.setNetworkKey(key)
+        }
+    }
+
+    private fun getNetworkKey(): String = runCatching {
+        val cm = connectivity ?: return ""
+        val network = getDefaultPhysicalNetwork() ?: return ""
+        val caps = cm.getNetworkCapabilities(network)
+        if (caps?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true) {
+            val operator = getCellularOperator(caps)
+            return if (operator.isEmpty()) "" else "cell:$operator"
+        }
+        val link = cm.getLinkProperties(network) ?: return ""
+        val gateway = link.routes
+            .filter { it.isDefaultRoute() }
+            .mapNotNull { it.gateway }
+            .firstOrNull { it is Inet4Address && !it.isAnyLocalAddress && !it.isLoopbackAddress }
+            ?.hostAddress
+        if (!gateway.isNullOrEmpty()) return "gw:$gateway"
+        val dns = link.dnsServers.mapNotNull { it.hostAddress }.sorted()
+        if (dns.isEmpty()) "" else "dns:${dns.joinToString(",")}"
+    }.getOrElse {
+        android.util.Log.e("VpnPlugin", "getNetworkKey error: ${it.message}")
+        ""
+    }
+
+    private fun getCellularOperator(caps: NetworkCapabilities): String {
+        val telephony = BettboxApplication.getAppContext().getSystemService<TelephonyManager>() ?: return ""
+        val specified = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            (caps.networkSpecifier as? TelephonyNetworkSpecifier)?.subscriptionId
+                ?.takeIf { it != SubscriptionManager.INVALID_SUBSCRIPTION_ID }
+        } else {
+            null
+        }
+        val subscriptionId = specified ?: SubscriptionManager.getDefaultDataSubscriptionId()
+        val manager = if (subscriptionId == SubscriptionManager.INVALID_SUBSCRIPTION_ID) {
+            telephony
+        } else {
+            telephony.createForSubscriptionId(subscriptionId)
+        }
+        return manager.networkOperator.orEmpty().ifEmpty { manager.simOperator.orEmpty() }
     }
 
     fun notifyScreenStateChanged(isOn: Boolean) {

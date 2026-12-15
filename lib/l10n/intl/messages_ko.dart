@@ -661,7 +661,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "delayHistoryOffDesc": MessageLookupByLibrary.simpleMessage(
       "켜면 측정 결과를 로컬에 기록해 추이 표시와 건강도 계산에 사용하며 최대 7일 보관합니다",
     ),
-    "delayHistorySettings": MessageLookupByLibrary.simpleMessage("지연 기록 설정"),
+    "delayHistorySettings": MessageLookupByLibrary.simpleMessage("건강도 설정"),
     "delayHistorySummary": m11,
     "delayHistoryUsage": m12,
     "delaySort": MessageLookupByLibrary.simpleMessage("지연 시간순 정렬"),
@@ -2131,6 +2131,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "smartDelayLaunch": MessageLookupByLibrary.simpleMessage("지연 시작"),
     "smartDelayLaunchDesc": MessageLookupByLibrary.simpleMessage(
       "네트워크 연결 완료 후 시작",
+    ),
+    "smartGroupType": MessageLookupByLibrary.simpleMessage("Smart"),
+    "smartNetwork": MessageLookupByLibrary.simpleMessage("네트워크별 기록"),
+    "smartNetworkDesc": MessageLookupByLibrary.simpleMessage(
+      "켜면 현재 네트워크 유형별로 기록을 분리하여 더 정확한 Smart 전환을 수행합니다",
+    ),
+    "smartTakeover": MessageLookupByLibrary.simpleMessage("Smart 제어 모드"),
+    "smartTakeoverDesc": MessageLookupByLibrary.simpleMessage(
+      "켜면 Smart가 계산한 건강도로 코어의 url-test 전환을 제어합니다",
     ),
     "sniffHost": MessageLookupByLibrary.simpleMessage("스니핑 호스트"),
     "sniffer": MessageLookupByLibrary.simpleMessage("스니퍼"),

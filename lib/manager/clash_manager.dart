@@ -74,6 +74,9 @@ class _ClashContainerState extends ConsumerState<ClashManager>
         if (prev?.delayHistory == true && !next.delayHistory) {
           await clashCore.clearDelayHistory();
         }
+        if (prev != null && prev.smartNetwork != next.smartNetwork) {
+          _refreshDelaySort();
+        }
       }
     });
     ref.listenManual(updateParamsProvider, (prev, next) {

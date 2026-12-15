@@ -14,6 +14,7 @@ object Core {
     private external fun quickStart(initParams: String, setupParams: String, stateParams: String): String
     private external fun getAndroidVpnOptions(): String
     private external fun updateDns(dns: String)
+    private external fun updateNetworkKey(key: String)
     private external fun startListener()
     private external fun stopListener()
     private external fun forceGc()
@@ -76,6 +77,11 @@ object Core {
     fun setDns(dns: String) {
         runCatching { updateDns(dns) }
             .onFailure { Log.e("Core", "Error calling updateDns: ${it.message}", it) }
+    }
+
+    fun setNetworkKey(key: String) {
+        runCatching { updateNetworkKey(key) }
+            .onFailure { Log.e("Core", "Error calling updateNetworkKey: ${it.message}", it) }
     }
 
     fun startListeners() {

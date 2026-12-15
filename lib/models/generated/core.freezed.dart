@@ -903,7 +903,7 @@ $TunCopyWith<$Res> get tun {
 /// @nodoc
 mixin _$CoreState {
 
-@JsonKey(name: 'vpn-props') VpnProps get vpnProps;@JsonKey(name: 'only-statistics-proxy') bool get onlyStatisticsProxy;@JsonKey(name: 'current-profile-name') String get currentProfileName;@JsonKey(name: 'bypass-domain') List<String> get bypassDomain;@JsonKey(name: 'traffic-stats') TrafficStatsOptions get trafficStats;@JsonKey(name: 'delay-history') bool get delayHistory;
+@JsonKey(name: 'vpn-props') VpnProps get vpnProps;@JsonKey(name: 'only-statistics-proxy') bool get onlyStatisticsProxy;@JsonKey(name: 'current-profile-name') String get currentProfileName;@JsonKey(name: 'bypass-domain') List<String> get bypassDomain;@JsonKey(name: 'traffic-stats') TrafficStatsOptions get trafficStats;@JsonKey(name: 'delay-history') bool get delayHistory;@JsonKey(name: 'smart-pick') bool get smartPick;@JsonKey(name: 'smart-network') bool get smartNetwork;@JsonKey(name: 'network-key') String get networkKey;
 /// Create a copy of CoreState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -917,20 +917,20 @@ $CoreStateCopyWith<CoreState> get copyWith => _$CoreStateCopyWithImpl<CoreState>
 @override
 bool operator ==(Object other) {
   final _this = this as CoreState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CoreState&&(identical(other.vpnProps, _this.vpnProps) || other.vpnProps == _this.vpnProps)&&(identical(other.onlyStatisticsProxy, _this.onlyStatisticsProxy) || other.onlyStatisticsProxy == _this.onlyStatisticsProxy)&&(identical(other.currentProfileName, _this.currentProfileName) || other.currentProfileName == _this.currentProfileName)&&const DeepCollectionEquality().equals(other.bypassDomain, _this.bypassDomain)&&(identical(other.trafficStats, _this.trafficStats) || other.trafficStats == _this.trafficStats)&&(identical(other.delayHistory, _this.delayHistory) || other.delayHistory == _this.delayHistory));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CoreState&&(identical(other.vpnProps, _this.vpnProps) || other.vpnProps == _this.vpnProps)&&(identical(other.onlyStatisticsProxy, _this.onlyStatisticsProxy) || other.onlyStatisticsProxy == _this.onlyStatisticsProxy)&&(identical(other.currentProfileName, _this.currentProfileName) || other.currentProfileName == _this.currentProfileName)&&const DeepCollectionEquality().equals(other.bypassDomain, _this.bypassDomain)&&(identical(other.trafficStats, _this.trafficStats) || other.trafficStats == _this.trafficStats)&&(identical(other.delayHistory, _this.delayHistory) || other.delayHistory == _this.delayHistory)&&(identical(other.smartPick, _this.smartPick) || other.smartPick == _this.smartPick)&&(identical(other.smartNetwork, _this.smartNetwork) || other.smartNetwork == _this.smartNetwork)&&(identical(other.networkKey, _this.networkKey) || other.networkKey == _this.networkKey));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as CoreState;
-  return Object.hash(runtimeType,_this.vpnProps,_this.onlyStatisticsProxy,_this.currentProfileName,const DeepCollectionEquality().hash(_this.bypassDomain),_this.trafficStats,_this.delayHistory);
+  return Object.hash(runtimeType,_this.vpnProps,_this.onlyStatisticsProxy,_this.currentProfileName,const DeepCollectionEquality().hash(_this.bypassDomain),_this.trafficStats,_this.delayHistory,_this.smartPick,_this.smartNetwork,_this.networkKey);
 }
 
 @override
 String toString() {
   final _this = this as CoreState;
-  return 'CoreState(vpnProps: ${_this.vpnProps}, onlyStatisticsProxy: ${_this.onlyStatisticsProxy}, currentProfileName: ${_this.currentProfileName}, bypassDomain: ${_this.bypassDomain}, trafficStats: ${_this.trafficStats}, delayHistory: ${_this.delayHistory})';
+  return 'CoreState(vpnProps: ${_this.vpnProps}, onlyStatisticsProxy: ${_this.onlyStatisticsProxy}, currentProfileName: ${_this.currentProfileName}, bypassDomain: ${_this.bypassDomain}, trafficStats: ${_this.trafficStats}, delayHistory: ${_this.delayHistory}, smartPick: ${_this.smartPick}, smartNetwork: ${_this.smartNetwork}, networkKey: ${_this.networkKey})';
 }
 
 
@@ -941,7 +941,7 @@ abstract mixin class $CoreStateCopyWith<$Res>  {
   factory $CoreStateCopyWith(CoreState value, $Res Function(CoreState) _then) = _$CoreStateCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'vpn-props') VpnProps vpnProps,@JsonKey(name: 'only-statistics-proxy') bool onlyStatisticsProxy,@JsonKey(name: 'current-profile-name') String currentProfileName,@JsonKey(name: 'bypass-domain') List<String> bypassDomain,@JsonKey(name: 'traffic-stats') TrafficStatsOptions trafficStats,@JsonKey(name: 'delay-history') bool delayHistory
+@JsonKey(name: 'vpn-props') VpnProps vpnProps,@JsonKey(name: 'only-statistics-proxy') bool onlyStatisticsProxy,@JsonKey(name: 'current-profile-name') String currentProfileName,@JsonKey(name: 'bypass-domain') List<String> bypassDomain,@JsonKey(name: 'traffic-stats') TrafficStatsOptions trafficStats,@JsonKey(name: 'delay-history') bool delayHistory,@JsonKey(name: 'smart-pick') bool smartPick,@JsonKey(name: 'smart-network') bool smartNetwork,@JsonKey(name: 'network-key') String networkKey
 });
 
 
@@ -958,7 +958,7 @@ class _$CoreStateCopyWithImpl<$Res>
 
 /// Create a copy of CoreState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? vpnProps = null,Object? onlyStatisticsProxy = null,Object? currentProfileName = null,Object? bypassDomain = null,Object? trafficStats = null,Object? delayHistory = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? vpnProps = null,Object? onlyStatisticsProxy = null,Object? currentProfileName = null,Object? bypassDomain = null,Object? trafficStats = null,Object? delayHistory = null,Object? smartPick = null,Object? smartNetwork = null,Object? networkKey = null,}) {
   return _then(CoreState(
 vpnProps: null == vpnProps ? _self.vpnProps : vpnProps // ignore: cast_nullable_to_non_nullable
 as VpnProps,onlyStatisticsProxy: null == onlyStatisticsProxy ? _self.onlyStatisticsProxy : onlyStatisticsProxy // ignore: cast_nullable_to_non_nullable
@@ -966,7 +966,10 @@ as bool,currentProfileName: null == currentProfileName ? _self.currentProfileNam
 as String,bypassDomain: null == bypassDomain ? _self.bypassDomain : bypassDomain // ignore: cast_nullable_to_non_nullable
 as List<String>,trafficStats: null == trafficStats ? _self.trafficStats : trafficStats // ignore: cast_nullable_to_non_nullable
 as TrafficStatsOptions,delayHistory: null == delayHistory ? _self.delayHistory : delayHistory // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,smartPick: null == smartPick ? _self.smartPick : smartPick // ignore: cast_nullable_to_non_nullable
+as bool,smartNetwork: null == smartNetwork ? _self.smartNetwork : smartNetwork // ignore: cast_nullable_to_non_nullable
+as bool,networkKey: null == networkKey ? _self.networkKey : networkKey // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 /// Create a copy of CoreState
@@ -1069,10 +1072,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'vpn-props')  VpnProps vpnProps, @JsonKey(name: 'only-statistics-proxy')  bool onlyStatisticsProxy, @JsonKey(name: 'current-profile-name')  String currentProfileName, @JsonKey(name: 'bypass-domain')  List<String> bypassDomain, @JsonKey(name: 'traffic-stats')  TrafficStatsOptions trafficStats, @JsonKey(name: 'delay-history')  bool delayHistory)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'vpn-props')  VpnProps vpnProps, @JsonKey(name: 'only-statistics-proxy')  bool onlyStatisticsProxy, @JsonKey(name: 'current-profile-name')  String currentProfileName, @JsonKey(name: 'bypass-domain')  List<String> bypassDomain, @JsonKey(name: 'traffic-stats')  TrafficStatsOptions trafficStats, @JsonKey(name: 'delay-history')  bool delayHistory, @JsonKey(name: 'smart-pick')  bool smartPick, @JsonKey(name: 'smart-network')  bool smartNetwork, @JsonKey(name: 'network-key')  String networkKey)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CoreState() when $default != null:
-return $default(_that.vpnProps,_that.onlyStatisticsProxy,_that.currentProfileName,_that.bypassDomain,_that.trafficStats,_that.delayHistory);case _:
+return $default(_that.vpnProps,_that.onlyStatisticsProxy,_that.currentProfileName,_that.bypassDomain,_that.trafficStats,_that.delayHistory,_that.smartPick,_that.smartNetwork,_that.networkKey);case _:
   return orElse();
 
 }
@@ -1090,10 +1093,10 @@ return $default(_that.vpnProps,_that.onlyStatisticsProxy,_that.currentProfileNam
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'vpn-props')  VpnProps vpnProps, @JsonKey(name: 'only-statistics-proxy')  bool onlyStatisticsProxy, @JsonKey(name: 'current-profile-name')  String currentProfileName, @JsonKey(name: 'bypass-domain')  List<String> bypassDomain, @JsonKey(name: 'traffic-stats')  TrafficStatsOptions trafficStats, @JsonKey(name: 'delay-history')  bool delayHistory)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'vpn-props')  VpnProps vpnProps, @JsonKey(name: 'only-statistics-proxy')  bool onlyStatisticsProxy, @JsonKey(name: 'current-profile-name')  String currentProfileName, @JsonKey(name: 'bypass-domain')  List<String> bypassDomain, @JsonKey(name: 'traffic-stats')  TrafficStatsOptions trafficStats, @JsonKey(name: 'delay-history')  bool delayHistory, @JsonKey(name: 'smart-pick')  bool smartPick, @JsonKey(name: 'smart-network')  bool smartNetwork, @JsonKey(name: 'network-key')  String networkKey)  $default,) {final _that = this;
 switch (_that) {
 case _CoreState():
-return $default(_that.vpnProps,_that.onlyStatisticsProxy,_that.currentProfileName,_that.bypassDomain,_that.trafficStats,_that.delayHistory);case _:
+return $default(_that.vpnProps,_that.onlyStatisticsProxy,_that.currentProfileName,_that.bypassDomain,_that.trafficStats,_that.delayHistory,_that.smartPick,_that.smartNetwork,_that.networkKey);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1110,10 +1113,10 @@ return $default(_that.vpnProps,_that.onlyStatisticsProxy,_that.currentProfileNam
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'vpn-props')  VpnProps vpnProps, @JsonKey(name: 'only-statistics-proxy')  bool onlyStatisticsProxy, @JsonKey(name: 'current-profile-name')  String currentProfileName, @JsonKey(name: 'bypass-domain')  List<String> bypassDomain, @JsonKey(name: 'traffic-stats')  TrafficStatsOptions trafficStats, @JsonKey(name: 'delay-history')  bool delayHistory)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'vpn-props')  VpnProps vpnProps, @JsonKey(name: 'only-statistics-proxy')  bool onlyStatisticsProxy, @JsonKey(name: 'current-profile-name')  String currentProfileName, @JsonKey(name: 'bypass-domain')  List<String> bypassDomain, @JsonKey(name: 'traffic-stats')  TrafficStatsOptions trafficStats, @JsonKey(name: 'delay-history')  bool delayHistory, @JsonKey(name: 'smart-pick')  bool smartPick, @JsonKey(name: 'smart-network')  bool smartNetwork, @JsonKey(name: 'network-key')  String networkKey)?  $default,) {final _that = this;
 switch (_that) {
 case _CoreState() when $default != null:
-return $default(_that.vpnProps,_that.onlyStatisticsProxy,_that.currentProfileName,_that.bypassDomain,_that.trafficStats,_that.delayHistory);case _:
+return $default(_that.vpnProps,_that.onlyStatisticsProxy,_that.currentProfileName,_that.bypassDomain,_that.trafficStats,_that.delayHistory,_that.smartPick,_that.smartNetwork,_that.networkKey);case _:
   return null;
 
 }
@@ -1125,7 +1128,7 @@ return $default(_that.vpnProps,_that.onlyStatisticsProxy,_that.currentProfileNam
 @JsonSerializable()
 
 class _CoreState implements CoreState {
-  const _CoreState({@JsonKey(name: 'vpn-props') required this.vpnProps, @JsonKey(name: 'only-statistics-proxy') required this.onlyStatisticsProxy, @JsonKey(name: 'current-profile-name') required this.currentProfileName, @JsonKey(name: 'bypass-domain')  List<String> bypassDomain = const [], @JsonKey(name: 'traffic-stats') required this.trafficStats, @JsonKey(name: 'delay-history') this.delayHistory = false}): _bypassDomain = bypassDomain;
+  const _CoreState({@JsonKey(name: 'vpn-props') required this.vpnProps, @JsonKey(name: 'only-statistics-proxy') required this.onlyStatisticsProxy, @JsonKey(name: 'current-profile-name') required this.currentProfileName, @JsonKey(name: 'bypass-domain')  List<String> bypassDomain = const [], @JsonKey(name: 'traffic-stats') required this.trafficStats, @JsonKey(name: 'delay-history') this.delayHistory = false, @JsonKey(name: 'smart-pick') this.smartPick = false, @JsonKey(name: 'smart-network') this.smartNetwork = false, @JsonKey(name: 'network-key') this.networkKey = ''}): _bypassDomain = bypassDomain;
   factory _CoreState.fromJson(Map<String, dynamic> json) => _$CoreStateFromJson(json);
 
 @override@JsonKey(name: 'vpn-props') final  VpnProps vpnProps;
@@ -1140,6 +1143,9 @@ class _CoreState implements CoreState {
 
 @override@JsonKey(name: 'traffic-stats') final  TrafficStatsOptions trafficStats;
 @override@JsonKey(name: 'delay-history') final  bool delayHistory;
+@override@JsonKey(name: 'smart-pick') final  bool smartPick;
+@override@JsonKey(name: 'smart-network') final  bool smartNetwork;
+@override@JsonKey(name: 'network-key') final  String networkKey;
 
 /// Create a copy of CoreState
 /// with the given fields replaced by the non-null parameter values.
@@ -1154,18 +1160,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CoreState&&(identical(other.vpnProps, vpnProps) || other.vpnProps == vpnProps)&&(identical(other.onlyStatisticsProxy, onlyStatisticsProxy) || other.onlyStatisticsProxy == onlyStatisticsProxy)&&(identical(other.currentProfileName, currentProfileName) || other.currentProfileName == currentProfileName)&&const DeepCollectionEquality().equals(other.bypassDomain, _bypassDomain)&&(identical(other.trafficStats, trafficStats) || other.trafficStats == trafficStats)&&(identical(other.delayHistory, delayHistory) || other.delayHistory == delayHistory));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CoreState&&(identical(other.vpnProps, vpnProps) || other.vpnProps == vpnProps)&&(identical(other.onlyStatisticsProxy, onlyStatisticsProxy) || other.onlyStatisticsProxy == onlyStatisticsProxy)&&(identical(other.currentProfileName, currentProfileName) || other.currentProfileName == currentProfileName)&&const DeepCollectionEquality().equals(other.bypassDomain, _bypassDomain)&&(identical(other.trafficStats, trafficStats) || other.trafficStats == trafficStats)&&(identical(other.delayHistory, delayHistory) || other.delayHistory == delayHistory)&&(identical(other.smartPick, smartPick) || other.smartPick == smartPick)&&(identical(other.smartNetwork, smartNetwork) || other.smartNetwork == smartNetwork)&&(identical(other.networkKey, networkKey) || other.networkKey == networkKey));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,vpnProps,onlyStatisticsProxy,currentProfileName,const DeepCollectionEquality().hash(_bypassDomain),trafficStats,delayHistory);
+    return Object.hash(runtimeType,vpnProps,onlyStatisticsProxy,currentProfileName,const DeepCollectionEquality().hash(_bypassDomain),trafficStats,delayHistory,smartPick,smartNetwork,networkKey);
 }
 
 @override
 String toString() {
-    return 'CoreState(vpnProps: $vpnProps, onlyStatisticsProxy: $onlyStatisticsProxy, currentProfileName: $currentProfileName, bypassDomain: $bypassDomain, trafficStats: $trafficStats, delayHistory: $delayHistory)';
+    return 'CoreState(vpnProps: $vpnProps, onlyStatisticsProxy: $onlyStatisticsProxy, currentProfileName: $currentProfileName, bypassDomain: $bypassDomain, trafficStats: $trafficStats, delayHistory: $delayHistory, smartPick: $smartPick, smartNetwork: $smartNetwork, networkKey: $networkKey)';
 }
 
 
@@ -1176,7 +1182,7 @@ abstract mixin class _$CoreStateCopyWith<$Res> implements $CoreStateCopyWith<$Re
   factory _$CoreStateCopyWith(_CoreState value, $Res Function(_CoreState) _then) = __$CoreStateCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'vpn-props') VpnProps vpnProps,@JsonKey(name: 'only-statistics-proxy') bool onlyStatisticsProxy,@JsonKey(name: 'current-profile-name') String currentProfileName,@JsonKey(name: 'bypass-domain') List<String> bypassDomain,@JsonKey(name: 'traffic-stats') TrafficStatsOptions trafficStats,@JsonKey(name: 'delay-history') bool delayHistory
+@JsonKey(name: 'vpn-props') VpnProps vpnProps,@JsonKey(name: 'only-statistics-proxy') bool onlyStatisticsProxy,@JsonKey(name: 'current-profile-name') String currentProfileName,@JsonKey(name: 'bypass-domain') List<String> bypassDomain,@JsonKey(name: 'traffic-stats') TrafficStatsOptions trafficStats,@JsonKey(name: 'delay-history') bool delayHistory,@JsonKey(name: 'smart-pick') bool smartPick,@JsonKey(name: 'smart-network') bool smartNetwork,@JsonKey(name: 'network-key') String networkKey
 });
 
 
@@ -1193,7 +1199,7 @@ class __$CoreStateCopyWithImpl<$Res>
 
 /// Create a copy of CoreState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? vpnProps = null,Object? onlyStatisticsProxy = null,Object? currentProfileName = null,Object? bypassDomain = null,Object? trafficStats = null,Object? delayHistory = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? vpnProps = null,Object? onlyStatisticsProxy = null,Object? currentProfileName = null,Object? bypassDomain = null,Object? trafficStats = null,Object? delayHistory = null,Object? smartPick = null,Object? smartNetwork = null,Object? networkKey = null,}) {
   return _then(_CoreState(
 vpnProps: null == vpnProps ? _self.vpnProps : vpnProps // ignore: cast_nullable_to_non_nullable
 as VpnProps,onlyStatisticsProxy: null == onlyStatisticsProxy ? _self.onlyStatisticsProxy : onlyStatisticsProxy // ignore: cast_nullable_to_non_nullable
@@ -1201,7 +1207,10 @@ as bool,currentProfileName: null == currentProfileName ? _self.currentProfileNam
 as String,bypassDomain: null == bypassDomain ? _self._bypassDomain : bypassDomain // ignore: cast_nullable_to_non_nullable
 as List<String>,trafficStats: null == trafficStats ? _self.trafficStats : trafficStats // ignore: cast_nullable_to_non_nullable
 as TrafficStatsOptions,delayHistory: null == delayHistory ? _self.delayHistory : delayHistory // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,smartPick: null == smartPick ? _self.smartPick : smartPick // ignore: cast_nullable_to_non_nullable
+as bool,smartNetwork: null == smartNetwork ? _self.smartNetwork : smartNetwork // ignore: cast_nullable_to_non_nullable
+as bool,networkKey: null == networkKey ? _self.networkKey : networkKey // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 

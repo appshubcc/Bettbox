@@ -97,6 +97,9 @@ _CoreState _$CoreStateFromJson(Map<String, dynamic> json) => _CoreState(
     json['traffic-stats'] as Map<String, dynamic>,
   ),
   delayHistory: json['delay-history'] as bool? ?? false,
+  smartPick: json['smart-pick'] as bool? ?? false,
+  smartNetwork: json['smart-network'] as bool? ?? false,
+  networkKey: json['network-key'] as String? ?? '',
 );
 
 Map<String, dynamic> _$CoreStateToJson(_CoreState instance) =>
@@ -107,6 +110,9 @@ Map<String, dynamic> _$CoreStateToJson(_CoreState instance) =>
       'bypass-domain': instance.bypassDomain,
       'traffic-stats': instance.trafficStats,
       'delay-history': instance.delayHistory,
+      'smart-pick': instance.smartPick,
+      'smart-network': instance.smartNetwork,
+      'network-key': instance.networkKey,
     };
 
 _AndroidVpnOptions _$AndroidVpnOptionsFromJson(Map<String, dynamic> json) =>

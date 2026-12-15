@@ -156,10 +156,10 @@ class ProxyCard extends StatelessWidget {
   Widget _buildProxyNameWithIcon(
     WidgetRef ref, {
     required Widget nameWidget,
-    required bool showComputedMark,
+    required bool showMark,
   }) {
     Widget wrapPadding(Widget child) {
-      if (showComputedMark) {
+      if (showMark) {
         return Padding(padding: const EdgeInsets.only(right: 28), child: child);
       }
       return child;
@@ -212,7 +212,7 @@ class ProxyCard extends StatelessWidget {
     );
   }
 
-  Widget _buildFooter(BuildContext context, Widget delayText) {
+  Widget _buildFooter(BuildContext context, Widget delayText, String typeText) {
     if (type == ProxyCardType.expand) {
       final labelSmallHeight = measure.labelSmallHeight;
       return SizedBox(
@@ -235,7 +235,7 @@ class ProxyCard extends StatelessWidget {
                   Expanded(
                     child: Align(
                       alignment: Alignment.centerLeft,
-                      child: _ProxyMetaTag(proxy.type),
+                      child: _ProxyMetaTag(typeText),
                     ),
                   ),
                   delayText,
@@ -257,7 +257,7 @@ class ProxyCard extends StatelessWidget {
             flex: 1,
             child: TooltipText(
               text: Text(
-                proxy.type,
+                typeText,
                 style: bodySmallStyle?.copyWith(
                   overflow: TextOverflow.ellipsis,
                   color: bodySmallStyle.color?.opacity80,
@@ -325,17 +325,33 @@ class ProxyCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final delayText = ProxyDelayText(proxy: proxy, testUrl: testUrl);
     final nameTextWidget = _buildProxyNameText(context);
-    final footerWidget = _buildFooter(context, delayText);
     return Consumer(
       builder: (context, ref, _) {
         final isSelected = _isSelectedProxy(ref);
         final hasActions = _hasActions;
         final isComputedMatch =
             groupType.isComputedSelected && _isComputedMatch(ref);
+        final smartOn = ref.watch(
+          proxiesStyleSettingProvider.select(
+            (state) => state.delayStability && state.smartTakeover,
+          ),
+        );
+        final isSmartPick =
+            isSelected &&
+            !isComputedMatch &&
+            groupType == GroupType.URLTest &&
+            smartOn;
+        final footerWidget = _buildFooter(
+          context,
+          delayText,
+          smartOn && proxy.type == GroupType.URLTest.name
+              ? appLocalizations.smartGroupType
+              : proxy.type,
+        );
         final proxyNameWidget = _buildProxyNameWithIcon(
           ref,
           nameWidget: nameTextWidget,
-          showComputedMark: isComputedMatch,
+          showMark: isComputedMatch || isSmartPick,
         );
         final card = Stack(
           children: [
@@ -358,11 +374,15 @@ class ProxyCard extends StatelessWidget {
                 ),
               ),
             ),
-            if (isComputedMatch)
-              const Positioned(
+            if (isComputedMatch || isSmartPick)
+              Positioned(
                 top: 0,
                 right: 0,
-                child: _ProxyComputedMarkIcon(),
+                child: _ProxyMarkIcon(
+                  isComputedMatch
+                      ? Icons.lock_outline
+                      : Icons.auto_fix_high_outlined,
+                ),
               ),
           ],
         );
@@ -417,8 +437,10 @@ class _ProxyMetaTag extends StatelessWidget {
   }
 }
 
-class _ProxyComputedMarkIcon extends StatelessWidget {
-  const _ProxyComputedMarkIcon();
+class _ProxyMarkIcon extends StatelessWidget {
+  final IconData icon;
+
+  const _ProxyMarkIcon(this.icon);
 
   @override
   Widget build(BuildContext context) {
@@ -433,7 +455,7 @@ class _ProxyComputedMarkIcon extends StatelessWidget {
           color: colorScheme.secondaryContainer,
         ),
         child: Icon(
-          context.resolveIcon(Icons.lock_outline),
+          context.resolveIcon(icon),
           size: 18,
           color: colorScheme.onSecondaryContainer,
         ),

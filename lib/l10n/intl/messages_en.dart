@@ -2277,6 +2277,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "recoveryProfiles": MessageLookupByLibrary.simpleMessage(
       "Restore Profiles Only",
     ),
+    "recoverySkipInvalidProfiles": MessageLookupByLibrary.simpleMessage(
+      "These profiles failed validation. Confirm to skip them and restore the rest:",
+    ),
     "recoveryStrategy": MessageLookupByLibrary.simpleMessage(
       "Recovery Strategy",
     ),

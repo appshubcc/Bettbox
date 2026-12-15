@@ -1738,6 +1738,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "recoveryAll": MessageLookupByLibrary.simpleMessage("還原所有資料"),
     "recoveryDecryptedTip": MessageLookupByLibrary.simpleMessage("已使用目前密碼解密還原"),
     "recoveryProfiles": MessageLookupByLibrary.simpleMessage("僅還原設定檔"),
+    "recoverySkipInvalidProfiles": MessageLookupByLibrary.simpleMessage(
+      "以下設定檔未通過校驗，確定後將略過它們並還原其餘資料：",
+    ),
     "recoveryStrategy": MessageLookupByLibrary.simpleMessage("還原策略"),
     "recoveryStrategyDesc_compatible": MessageLookupByLibrary.simpleMessage(
       "保留本機已有的設定檔和腳本，按 ID 合併備份中的內容",

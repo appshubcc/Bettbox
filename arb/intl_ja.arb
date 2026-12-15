@@ -1542,6 +1542,7 @@
   "backupFileInvalid": "バックアップファイルが破損しているか無効です",
   "recoveredProfiles": "{count} 件のプロファイルを復元しました",
   "recoveredProfilesNoUrl": "バックアップにプロファイルの URL が含まれていません。自動更新するにはプロファイルを編集して URL を追加してください",
+  "recoverySkipInvalidProfiles": "以下のプロファイルは検証に失敗しました。確認するとこれらをスキップし、残りを復元します：",
   "delayStability": "遅延安定性",
   "stability": "健全度",
   "historyHealth": "健全度履歴",

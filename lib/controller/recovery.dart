@@ -55,7 +55,9 @@ extension AppControllerRecovery on AppController {
             'Archive has ${archive.files.length} files',
             module: 'Backup',
           );
-          await _recoveryFromArchive(archive, recoveryOption);
+          if (!await _recoveryFromArchive(archive, recoveryOption)) {
+            return null;
+          }
           if (userInput && password != null && savedPassword.isEmpty) {
             final value = password;
             _ref
@@ -135,7 +137,7 @@ extension AppControllerRecovery on AppController {
   }
 
   /// Unified recovery entry: check marker and dispatch to recovery logic
-  Future<void> _recoveryFromArchive(
+  Future<bool> _recoveryFromArchive(
     Archive archive,
     BackupScope recoveryOption,
   ) async {
@@ -152,15 +154,15 @@ extension AppControllerRecovery on AppController {
 
     if (hasBettboxMarker) {
       // Bettbox backup
-      await _recoveryBettboxBackup(archive, recoveryOption, homeDirPath);
+      return await _recoveryBettboxBackup(archive, recoveryOption, homeDirPath);
     } else {
       // Legacy backup
-      await _recoveryLegacyBackup(archive, recoveryOption, homeDirPath);
+      return await _recoveryLegacyBackup(archive, recoveryOption, homeDirPath);
     }
   }
 
   /// Restore Bettbox
-  Future<void> _recoveryBettboxBackup(
+  Future<bool> _recoveryBettboxBackup(
     Archive archive,
     BackupScope recoveryOption,
     String homeDirPath,
@@ -209,9 +211,7 @@ extension AppControllerRecovery on AppController {
       appSettingProvider.select((state) => state.recoveryStrategy),
     );
     ProfileRecovery? recovery;
-    if (recoveryStrategy == RecoveryStrategy.override) {
-      await _cleanProfilesDirForOverride();
-    } else {
+    if (recoveryStrategy == RecoveryStrategy.compatible) {
       recovery = ProfileRecovery.compatible(
         tempConfig.profiles,
         _ref.read(profilesProvider),
@@ -222,14 +222,16 @@ extension AppControllerRecovery on AppController {
       );
     }
 
-    await _restoreArchiveProfiles(
+    final profiles = await _restoreArchiveProfiles(
       tempConfig.profiles,
       profileFiles,
       homeDirPath,
       recovery: recovery,
     );
+    if (profiles == null) return false;
 
     tempConfig = tempConfig.copyWith(
+      profiles: profiles,
       scriptProps: await tempConfig.scriptProps.externalize(),
     );
     final managedProps = configJson['managedProps'] is Map
@@ -253,6 +255,7 @@ extension AppControllerRecovery on AppController {
     }
     await savePreferences();
     await _applyRecoveredProfile();
+    return true;
   }
 
   Future<void> _applyRecoveredProfile() async {
@@ -277,7 +280,25 @@ extension AppControllerRecovery on AppController {
     return props.copyWith(syncedVersion: null);
   }
 
-  Future<void> _restoreArchiveProfiles(
+  Future<bool> _confirmSkipProfiles(Iterable<String> failures) async {
+    final loading = _ref.read(loadingProvider);
+    if (loading) {
+      _ref.read(loadingProvider.notifier).value = false;
+    }
+    final res = await globalState.showMessage(
+      title: appLocalizations.recovery,
+      message: TextSpan(
+        text:
+            '${appLocalizations.recoverySkipInvalidProfiles}\n\n${failures.join('\n\n')}',
+      ),
+    );
+    if (loading) {
+      _ref.read(loadingProvider.notifier).value = true;
+    }
+    return res == true;
+  }
+
+  Future<List<Profile>?> _restoreArchiveProfiles(
     List<Profile> profiles,
     Iterable<ArchiveFile> files,
     String homeDirPath, {
@@ -296,14 +317,47 @@ extension AppControllerRecovery on AppController {
         otherFiles.add(entry);
       }
     }
-    await restoreBackupFiles(otherFiles, homeDirPath);
-    for (final profile in profiles) {
-      for (final id in recovery?.sourceIds(profile.id) ?? [profile.id]) {
-        final file = fileMap[id];
-        if (file == null) continue;
-        await profile.saveFile(file.content);
-        break;
+    final staging = await Directory(await appPath.tempPath)
+        .createTemp('restore');
+    try {
+      final staged = <String, String>{};
+      final failures = <String, String>{};
+      for (final profile in profiles) {
+        for (final id in recovery?.sourceIds(profile.id) ?? [profile.id]) {
+          final file = fileMap[id];
+          if (file == null) continue;
+          final path = join(staging.path, '${profile.id}.yaml');
+          try {
+            await profile.saveFile(file.content, output: path);
+            staged[profile.id] = path;
+          } catch (e) {
+            commonPrint.warn(
+              'Skip profile ${profile.id}: $e',
+              module: 'Backup',
+            );
+            failures[profile.id] =
+                '${profile.label ?? profile.id}\n${e.formatError}';
+          }
+          break;
+        }
       }
+      if (failures.isNotEmpty && !await _confirmSkipProfiles(failures.values)) {
+        return null;
+      }
+      if (_ref.read(appSettingProvider).recoveryStrategy ==
+          RecoveryStrategy.override) {
+        await _cleanProfilesDirForOverride();
+      }
+      await restoreBackupFiles(otherFiles, homeDirPath);
+      for (final MapEntry(:key, :value) in staged.entries) {
+        await File(value).copy(await appPath.getProfilePath(key));
+      }
+      return [
+        for (final profile in profiles)
+          if (!failures.containsKey(profile.id)) profile,
+      ];
+    } finally {
+      await staging.delete(recursive: true);
     }
   }
 
@@ -329,7 +383,7 @@ extension AppControllerRecovery on AppController {
   }
 
   /// Restore legacy
-  Future<void> _recoveryLegacyBackup(
+  Future<bool> _recoveryLegacyBackup(
     Archive archive,
     BackupScope recoveryOption,
     String homeDirPath,
@@ -364,9 +418,6 @@ extension AppControllerRecovery on AppController {
     final recoveryStrategy = _ref.read(
       appSettingProvider.select((state) => state.recoveryStrategy),
     );
-    if (recoveryStrategy == RecoveryStrategy.override) {
-      await _cleanProfilesDirForOverride();
-    }
 
     List<Profile> profiles = [];
 
@@ -394,13 +445,14 @@ extension AppControllerRecovery on AppController {
     final recovery = recoveryStrategy == RecoveryStrategy.compatible
         ? ProfileRecovery.compatible(profiles, _ref.read(profilesProvider))
         : null;
-    profiles = recovery?.profiles ?? profiles;
-    await _restoreArchiveProfiles(
-      profiles,
+    final restored = await _restoreArchiveProfiles(
+      recovery?.profiles ?? profiles,
       profileFiles,
       homeDirPath,
       recovery: recovery,
     );
+    if (restored == null) return false;
+    profiles = restored;
 
     Config limitedConfig = globalState.config.copyWith(profiles: profiles);
 
@@ -440,6 +492,7 @@ extension AppControllerRecovery on AppController {
     await _applyRecoveredProfile();
 
     _showRecoveryResultMessage(profiles);
+    return true;
   }
 
   /// Extract label

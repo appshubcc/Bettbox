@@ -248,6 +248,7 @@ class FindPanel extends StatelessWidget implements PreferredSizeWidget {
           hintText: appLocalizations.search,
           prefixIcon: Icons.search,
           onSubmitted: () {
+            controller.flushPendingSearch();
             if (controller.matchCount == 0) {
               return;
             }

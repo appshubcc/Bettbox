@@ -159,19 +159,39 @@ class ProfileItem extends StatelessWidget {
     );
   }
 
-  Widget _buildBottomText(BuildContext context, String text) {
+  Widget _buildBottomText(
+    BuildContext context,
+    String? lead,
+    List<String> details,
+  ) {
     final style = context.textTheme.labelMedium?.toLight;
     final bundle = profile.bundle;
     if (bundle == null) {
-      return Text(
-        [
-          text,
-          if (!nested)
-            if (mergedInto != null) appLocalizations.merged,
-        ].join(' · '),
-        style: style,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
+      return Consumer(
+        builder: (_, ref, _) {
+          final count =
+              ref
+                  .watch(
+                    profileProxyCountProvider(
+                      profile.id,
+                      profile.lastUpdateDate,
+                    ),
+                  )
+                  .value ??
+              0;
+          return Text(
+            [
+              ?lead,
+              if (count > 0) appLocalizations.bundleProxies(count),
+              ...details,
+              if (!nested)
+                if (mergedInto != null) appLocalizations.merged,
+            ].join(' · '),
+            style: style,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          );
+        },
       );
     }
     final failures = bundle.failures.length;
@@ -566,11 +586,6 @@ class ProfileItem extends StatelessWidget {
   ) {
     final shown = usages.topByUsage(3);
     final more = usages.length - shown.length;
-    final bottomText = [
-      ?ProfileUsage.of(profile)?.usageText,
-      profile.lastUpdateDate?.lastUpdateTimeDesc ?? '',
-      if (more > 0) '+$more',
-    ].join(' · ');
     final single = profile.usageStyle == ProfileUsageStyle.single;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -609,7 +624,10 @@ class ProfileItem extends StatelessWidget {
           ),
         ),
         SizedBox(height: single ? 6 : 8),
-        _buildBottomText(context, bottomText),
+        _buildBottomText(context, ProfileUsage.of(profile)?.usageText, [
+          profile.lastUpdateDate?.lastUpdateTimeDesc ?? '',
+          if (more > 0) '+$more',
+        ]),
       ],
     );
   }
@@ -625,16 +643,15 @@ class ProfileItem extends StatelessWidget {
         ((subscriptionInfo.upload + subscriptionInfo.download > 0) ||
             subscriptionInfo.total > 0);
 
-    String bottomText;
+    final String summary;
     if (hasUsageBar) {
-      bottomText = '${_getTrafficText(subscriptionInfo)} · $updateTimeText';
+      summary = _getTrafficText(subscriptionInfo);
     } else if (profile.type == ProfileType.url) {
-      final trafficText = subscriptionInfo != null
+      summary = subscriptionInfo != null
           ? _getTrafficText(subscriptionInfo)
           : 'Unlimited';
-      bottomText = '$trafficText · $updateTimeText';
     } else {
-      bottomText = '${appLocalizations.lastEdit} · $updateTimeText';
+      summary = appLocalizations.lastEdit;
     }
 
     return Column(
@@ -688,7 +705,7 @@ class ProfileItem extends StatelessWidget {
                 ),
         ),
         const SizedBox(height: 6),
-        _buildBottomText(context, bottomText),
+        _buildBottomText(context, summary, [updateTimeText]),
       ],
     );
   }

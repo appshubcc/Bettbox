@@ -2868,3 +2868,72 @@ final class HomeWidgetSnapshotProvider
 
 String _$homeWidgetSnapshotHash() =>
     r'd88d6f0a3f36366a4c63fd52acdb09331ccf1aa8';
+
+@ProviderFor(profileProxyCount)
+final profileProxyCountProvider = ProfileProxyCountFamily._();
+
+final class ProfileProxyCountProvider
+    extends $FunctionalProvider<AsyncValue<int>, int, FutureOr<int>>
+    with $FutureModifier<int>, $FutureProvider<int> {
+  ProfileProxyCountProvider._({
+    required ProfileProxyCountFamily super.from,
+    required (String, DateTime?) super.argument,
+  }) : super(
+         retry: null,
+         name: r'profileProxyCountProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$profileProxyCountHash();
+
+  @override
+  String toString() {
+    return r'profileProxyCountProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<int> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<int> create(Ref ref) {
+    final argument = this.argument as (String, DateTime?);
+    return profileProxyCount(ref, argument.$1, argument.$2);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ProfileProxyCountProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$profileProxyCountHash() => r'e4ed4f7bd23e3039a82807baa36ba5e5c65cd7ac';
+
+final class ProfileProxyCountFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<int>, (String, DateTime?)> {
+  ProfileProxyCountFamily._()
+    : super(
+        retry: null,
+        name: r'profileProxyCountProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  ProfileProxyCountProvider call(String profileId, DateTime? updatedAt) =>
+      ProfileProxyCountProvider._(argument: (profileId, updatedAt), from: this);
+
+  @override
+  String toString() => r'profileProxyCountProvider';
+}

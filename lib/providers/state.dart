@@ -1416,3 +1416,23 @@ HomeWidgetSnapshot homeWidgetSnapshot(Ref ref) {
     dark: dark,
   );
 }
+
+@riverpod
+Future<int> profileProxyCount(
+  Ref ref,
+  String profileId,
+  DateTime? updatedAt,
+) async {
+  final link = ref.keepAlive();
+  try {
+    final snippet = await globalState.getProfileSnippet(profileId);
+    if (snippet['proxies'] case final List<Object?> proxies
+        when proxies.isNotEmpty) {
+      return proxies.length;
+    }
+  } catch (e) {
+    commonPrint.warn('Count proxies failed: $e');
+  }
+  link.close();
+  return 0;
+}

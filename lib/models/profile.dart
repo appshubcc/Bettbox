@@ -242,7 +242,8 @@ extension SubscriptionUsagesExtension
         final compare = used(b.value).compareTo(used(a.value));
         return compare != 0 ? compare : a.key.compareTo(b.key);
       });
-    return sorted.take(count).toList()..sort((a, b) => a.key.compareTo(b.key));
+    final selected = sorted.take(count).toSet();
+    return where(selected.contains).toList();
   }
 }
 

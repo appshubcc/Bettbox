@@ -75,6 +75,10 @@ func (u *UIUpdater) AutoDownloadUI() {
 	u.mutex.Lock()
 	defer u.mutex.Unlock()
 	if u.autoDownloadUI {
+		if u.externalUIURL == "" {
+			log.Debugln("External UI url is empty, skip downloading")
+			return
+		}
 		dirEntries, _ := os.ReadDir(u.externalUIPath)
 		if len(dirEntries) > 0 {
 			log.Infoln("UI already exists, skip downloading")

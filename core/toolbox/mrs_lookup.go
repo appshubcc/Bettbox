@@ -137,7 +137,7 @@ func extractMrsBundle(bundle, dir, version string) (err error) {
 			_ = os.RemoveAll(temp)
 		}
 	}()
-	for _, file := range reader.File {
+	for _, file := range reader.Files() {
 		name := path.Clean(filepath.ToSlash(file.Name))
 		if file.FileInfo().IsDir() || !strings.HasSuffix(name, ".mrs") || strings.HasPrefix(name, "..") || path.IsAbs(name) {
 			continue

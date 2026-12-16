@@ -76,7 +76,7 @@ func preloadBundledRuleSets(rawCfg *config.RawConfig) {
 	defer reader.Close()
 
 	extracted := 0
-	for _, file := range reader.File {
+	for _, file := range reader.Files() {
 		paths, wanted := targets[path.Clean(filepath.ToSlash(file.Name))]
 		if !wanted {
 			continue

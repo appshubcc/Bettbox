@@ -109,6 +109,8 @@ enum ProxiesSortType { none, delay, stability, name }
 
 enum DelayChartMode { bars, scatter }
 
+enum SmartSensitivity { lazy, balanced, active }
+
 enum TunStack { gvisor, system, mixed, mips }
 
 enum TunDnsMode { disabled, native, hijack }

@@ -71,6 +71,7 @@ type State struct {
 	DelayHistory        bool                 `json:"delay-history"`
 	SmartPick           bool                 `json:"smart-pick"`
 	SmartNetwork        bool                 `json:"smart-network"`
+	SmartSensitivity    string               `json:"smart-sensitivity"`
 	NetworkKey          string               `json:"network-key"`
 }
 

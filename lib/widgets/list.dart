@@ -100,6 +100,7 @@ class OptionsDelegate<T> extends Delegate {
   final String Function(T value) textBuilder;
   final String? Function(T value)? subtitleBuilder;
   final Function(T? value) onChanged;
+  final bool enabled;
 
   const OptionsDelegate({
     required this.title,
@@ -108,6 +109,7 @@ class OptionsDelegate<T> extends Delegate {
     this.subtitleBuilder,
     required this.value,
     required this.onChanged,
+    this.enabled = true,
   });
 }
 
@@ -460,6 +462,7 @@ class ListItem<T> extends StatelessWidget implements HasLeadingWidget {
       final optionsDelegate = delegate as OptionsDelegate<T>;
       return _buildListTile(
         context,
+        enabled: optionsDelegate.enabled,
         onTap: () async {
           final value = await globalState.showAdaptiveSheet<T>(
             nested: isInBottomSheet(context),

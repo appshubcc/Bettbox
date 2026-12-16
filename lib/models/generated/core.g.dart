@@ -99,21 +99,35 @@ _CoreState _$CoreStateFromJson(Map<String, dynamic> json) => _CoreState(
   delayHistory: json['delay-history'] as bool? ?? false,
   smartPick: json['smart-pick'] as bool? ?? false,
   smartNetwork: json['smart-network'] as bool? ?? false,
+  smartSensitivity:
+      $enumDecodeNullable(
+        _$SmartSensitivityEnumMap,
+        json['smart-sensitivity'],
+      ) ??
+      SmartSensitivity.balanced,
   networkKey: json['network-key'] as String? ?? '',
 );
 
-Map<String, dynamic> _$CoreStateToJson(_CoreState instance) =>
-    <String, dynamic>{
-      'vpn-props': instance.vpnProps,
-      'only-statistics-proxy': instance.onlyStatisticsProxy,
-      'current-profile-name': instance.currentProfileName,
-      'bypass-domain': instance.bypassDomain,
-      'traffic-stats': instance.trafficStats,
-      'delay-history': instance.delayHistory,
-      'smart-pick': instance.smartPick,
-      'smart-network': instance.smartNetwork,
-      'network-key': instance.networkKey,
-    };
+Map<String, dynamic> _$CoreStateToJson(
+  _CoreState instance,
+) => <String, dynamic>{
+  'vpn-props': instance.vpnProps,
+  'only-statistics-proxy': instance.onlyStatisticsProxy,
+  'current-profile-name': instance.currentProfileName,
+  'bypass-domain': instance.bypassDomain,
+  'traffic-stats': instance.trafficStats,
+  'delay-history': instance.delayHistory,
+  'smart-pick': instance.smartPick,
+  'smart-network': instance.smartNetwork,
+  'smart-sensitivity': _$SmartSensitivityEnumMap[instance.smartSensitivity]!,
+  'network-key': instance.networkKey,
+};
+
+const _$SmartSensitivityEnumMap = {
+  SmartSensitivity.lazy: 'lazy',
+  SmartSensitivity.balanced: 'balanced',
+  SmartSensitivity.active: 'active',
+};
 
 _AndroidVpnOptions _$AndroidVpnOptionsFromJson(Map<String, dynamic> json) =>
     _AndroidVpnOptions(

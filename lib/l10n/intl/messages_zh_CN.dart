@@ -1923,14 +1923,26 @@ class MessageLookup extends MessageLookupByLibrary {
     "smartDelayLaunchDesc": MessageLookupByLibrary.simpleMessage(
       "仅在网络成功连接以后启动",
     ),
-    "smartGroupType": MessageLookupByLibrary.simpleMessage("Smart"),
     "smartNetwork": MessageLookupByLibrary.simpleMessage("按网络标识记录"),
     "smartNetworkDesc": MessageLookupByLibrary.simpleMessage(
       "开启后将根据当前网络类型分离记录，以实现更精准的智能接管逻辑",
     ),
-    "smartTakeover": MessageLookupByLibrary.simpleMessage("Smart 接管模式"),
+    "smartSensitivity": MessageLookupByLibrary.simpleMessage("切换灵敏度"),
+    "smartSensitivityActive": MessageLookupByLibrary.simpleMessage("积极"),
+    "smartSensitivityActiveDesc": MessageLookupByLibrary.simpleMessage(
+      "更快切换到表现更好的节点",
+    ),
+    "smartSensitivityBalanced": MessageLookupByLibrary.simpleMessage("均衡"),
+    "smartSensitivityBalancedDesc": MessageLookupByLibrary.simpleMessage(
+      "在稳定和速度之间取平衡",
+    ),
+    "smartSensitivityLazy": MessageLookupByLibrary.simpleMessage("懒惰"),
+    "smartSensitivityLazyDesc": MessageLookupByLibrary.simpleMessage(
+      "在当前节点明显变差时切换",
+    ),
+    "smartTakeover": MessageLookupByLibrary.simpleMessage("智能接管模式"),
     "smartTakeoverDesc": MessageLookupByLibrary.simpleMessage(
-      "开启后将使用智能计算的 Smart 健康度接管内核 url-test 切换逻辑",
+      "开启后将使用智能计算的健康度接管内核 url-test 切换逻辑",
     ),
     "sniffHost": MessageLookupByLibrary.simpleMessage("嗅探域名"),
     "sniffer": MessageLookupByLibrary.simpleMessage("Sniffer"),

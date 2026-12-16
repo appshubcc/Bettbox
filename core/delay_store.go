@@ -728,10 +728,7 @@ func writeDelaySamples(samples []delaySample, now int64) error {
 				return err
 			}
 			key := delayStoreKey(item.url, item.name)
-			stored, buckets, raws := decodeDelayValue(bucket.Get(key))
-			if stored != fingerprint {
-				buckets, raws = nil, nil
-			}
+			_, buckets, raws := decodeDelayValue(bucket.Get(key))
 			raws = appendDelayRaws(buckets, raws, item.items, now)
 			buckets, raws = compactDelayValue(buckets, raws, now)
 			if len(buckets) == 0 && len(raws) == 0 {
@@ -859,28 +856,26 @@ func loadDelaySeries(url string, names []string, now int64) map[string]delaySeri
 	for _, name := range names {
 		wanted[name] = struct{}{}
 	}
-	fingerprints := make(map[string]uint64, len(wanted))
+	recordable := make(map[string]struct{}, len(wanted))
 	for name, proxy := range resolveDelayProxies(wanted) {
-		if fingerprint := delayFingerprint(proxy); fingerprint != 0 {
-			fingerprints[name] = fingerprint
+		if delayFingerprint(proxy) != 0 {
+			recordable[name] = struct{}{}
 		}
 	}
 	type storedValue struct {
 		buckets []delayBucket
 		raws    []delayRaw
 	}
-	stored := make(map[string]storedValue, len(fingerprints))
+	stored := make(map[string]storedValue, len(recordable))
 	if db := openDelayDB(false); db != nil {
 		_ = db.View(func(tx *bbolt.Tx) error {
 			bucket := tx.Bucket([]byte(scope))
 			if bucket == nil {
 				return nil
 			}
-			for name, fingerprint := range fingerprints {
-				value, buckets, raws := decodeDelayValue(bucket.Get(delayStoreKey(url, name)))
-				if value == fingerprint {
-					stored[name] = storedValue{buckets: buckets, raws: raws}
-				}
+			for name := range recordable {
+				_, buckets, raws := decodeDelayValue(bucket.Get(delayStoreKey(url, name)))
+				stored[name] = storedValue{buckets: buckets, raws: raws}
 			}
 			return nil
 		})
@@ -890,12 +885,12 @@ func loadDelaySeries(url string, names []string, now int64) map[string]delaySeri
 		if sample.scope != scope || sample.url != url {
 			continue
 		}
-		if _, ok := fingerprints[sample.name]; ok {
+		if _, ok := recordable[sample.name]; ok {
 			samples[sample.name] = append(samples[sample.name], sample)
 		}
 	}
 	unified := adapter.UnifiedDelay.Load()
-	for name := range fingerprints {
+	for name := range recordable {
 		value := stored[name]
 		raws := appendDelayRaws(value.buckets, value.raws, samples[name], now)
 		series := summarizeDelaySeries(value.buckets, raws, unified, now)

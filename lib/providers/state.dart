@@ -167,12 +167,17 @@ CoreState coreState(Ref ref) {
     appSettingProvider.select((state) => state.onlyStatisticsProxy),
   );
   final trafficStatsProps = ref.watch(trafficStatsSettingProvider);
-  final (delayHistory, smartTakeover, smartNetwork) = ref.watch(
-    proxiesStyleSettingProvider.select(
-      (state) =>
-          (state.delayStability, state.smartTakeover, state.smartNetwork),
-    ),
-  );
+  final (delayHistory, smartTakeover, smartNetwork, smartSensitivity) = ref
+      .watch(
+        proxiesStyleSettingProvider.select(
+          (state) => (
+            state.delayStability,
+            state.smartTakeover,
+            state.smartNetwork,
+            state.smartSensitivity,
+          ),
+        ),
+      );
   final networkKey = system.isAndroid
       ? ''
       : ref.watch(
@@ -187,6 +192,7 @@ CoreState coreState(Ref ref) {
     delayHistory: delayHistory,
     smartPick: delayHistory && smartTakeover,
     smartNetwork: delayHistory && smartNetwork,
+    smartSensitivity: smartSensitivity,
     networkKey: networkKey,
   );
 }

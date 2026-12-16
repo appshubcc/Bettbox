@@ -237,12 +237,24 @@ extension SubscriptionUsagesExtension
     on List<MapEntry<String, SubscriptionInfo>> {
   List<MapEntry<String, SubscriptionInfo>> topByUsage(int count) {
     int used(SubscriptionInfo info) => info.upload + info.download;
-    final sorted = [...this]
+
+    // 保留原逻辑：按用量决定哪些订阅入选
+    final ranked = [...this]
       ..sort((a, b) {
         final compare = used(b.value).compareTo(used(a.value));
         return compare != 0 ? compare : a.key.compareTo(b.key);
       });
-    return sorted.take(count).toList()..sort((a, b) => a.key.compareTo(b.key));
+
+    final selectedKeys = ranked
+        .take(count)
+        .map((entry) => entry.key)
+        .toSet();
+
+    // 按原始列表顺序返回，也就是订阅添加顺序
+    return [
+      for (final entry in this)
+        if (selectedKeys.contains(entry.key)) entry,
+    ];
   }
 }
 

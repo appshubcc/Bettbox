@@ -432,10 +432,12 @@ class Nodes extends _$Nodes with AutoDisposeNotifierMixin {
     ];
   }
 
-  void remove(String id) {
+  void remove(String id) => removeAll({id});
+
+  void removeAll(Set<String> ids) {
     state = [
       for (final item in state)
-        if (item.id != id) item,
+        if (!ids.contains(item.id)) item,
     ];
   }
 }

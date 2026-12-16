@@ -1307,6 +1307,8 @@
   "usageStyleBar": "نواری",
   "usageStyleRing": "حلقه‌ای",
   "usageStyleConcentric": "حلقه‌های هم‌مرکز",
+  "hideUsage": "پنهان کردن مصرف و انقضا",
+  "showUsage": "نمایش مصرف و انقضا",
   "mergeProfile": "ادغام اشتراک‌ها",
   "mergeProfileDesc": "چند اشتراک را ادغام کنید و پیکربندی مسیریابی را یکجا مدیریت کنید",
   "mergeProfileUnavailable": "برای ادغام حداقل دو پروفایل لازم است",

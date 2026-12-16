@@ -1307,6 +1307,8 @@
   "usageStyleBar": "バー",
   "usageStyleRing": "リング",
   "usageStyleConcentric": "同心リング",
+  "hideUsage": "使用量と有効期限を非表示",
+  "showUsage": "使用量と有効期限を表示",
   "mergeProfile": "サブスクリプション統合",
   "mergeProfileDesc": "複数のサブスクリプションを統合し、ルーティング設定を一元管理します",
   "mergeProfileUnavailable": "統合には2つ以上のプロファイルが必要です",

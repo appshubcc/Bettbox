@@ -71,6 +71,7 @@ _Profile _$ProfileFromJson(Map<String, dynamic> json) => _Profile(
   usageStyle:
       $enumDecodeNullable(_$ProfileUsageStyleEnumMap, json['usageStyle']) ??
       ProfileUsageStyle.bar,
+  hideUsage: json['hideUsage'] as bool? ?? false,
   bundle: json['bundle'] == null
       ? null
       : ProfileBundle.fromJson(json['bundle'] as Map<String, dynamic>),
@@ -98,6 +99,7 @@ Map<String, dynamic> _$ProfileToJson(_Profile instance) => <String, dynamic>{
   'sendDeviceHeaders': instance.sendDeviceHeaders,
   'group-switches': instance.groupSwitches,
   'usageStyle': _$ProfileUsageStyleEnumMap[instance.usageStyle]!,
+  'hideUsage': instance.hideUsage,
   'bundle': instance.bundle,
 };
 

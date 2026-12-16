@@ -95,6 +95,7 @@ abstract class Profile with _$Profile {
     @Default({})
     Map<String, bool> groupSwitches,
     @Default(ProfileUsageStyle.bar) ProfileUsageStyle usageStyle,
+    @Default(false) bool hideUsage,
     ProfileBundle? bundle,
   }) = _Profile;
 
@@ -241,7 +242,11 @@ extension ProfileExtension on Profile {
 
   bool get runsManagedScript => bundle == null && managed;
 
+  SubscriptionInfo? get shownSubscriptionInfo =>
+      hideUsage ? null : subscriptionInfo;
+
   List<MapEntry<String, SubscriptionInfo>> get subscriptionUsages {
+    if (hideUsage) return const [];
     final info = subscriptionInfo;
     if (info != null && info.hasUsage) return [MapEntry(label ?? id, info)];
     final seen = <SubscriptionInfo>{};

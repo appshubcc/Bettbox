@@ -994,6 +994,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "heapObjects": MessageLookupByLibrary.simpleMessage("ヒープオブジェクト"),
     "hideTimeoutProxies": MessageLookupByLibrary.simpleMessage("無効なノードを非表示"),
+    "hideUsage": MessageLookupByLibrary.simpleMessage("使用量と有効期限を非表示"),
     "highPriority": MessageLookupByLibrary.simpleMessage("高優先度"),
     "highPriorityDesc": MessageLookupByLibrary.simpleMessage(
       "アプリとコアのプロセス優先度を向上",
@@ -2114,6 +2115,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "showStartSwitchDesc": MessageLookupByLibrary.simpleMessage(
       "ホーム画面に独立スイッチを表示",
     ),
+    "showUsage": MessageLookupByLibrary.simpleMessage("使用量と有効期限を表示"),
     "shrink": MessageLookupByLibrary.simpleMessage("コンパクト"),
     "sidebarFlyout": MessageLookupByLibrary.simpleMessage("ホバーパネル"),
     "sidebarFlyoutDelay": MessageLookupByLibrary.simpleMessage("表示までの遅延"),

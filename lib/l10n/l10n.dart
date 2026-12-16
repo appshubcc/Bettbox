@@ -11129,6 +11129,26 @@ class AppLocalizations {
     );
   }
 
+  /// `Hide usage & expiry`
+  String get hideUsage {
+    return Intl.message(
+      'Hide usage & expiry',
+      name: 'hideUsage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Show usage & expiry`
+  String get showUsage {
+    return Intl.message(
+      'Show usage & expiry',
+      name: 'showUsage',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Subscription merge`
   String get mergeProfile {
     return Intl.message(

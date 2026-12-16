@@ -1311,6 +1311,8 @@
   "usageStyleBar": "Полосы",
   "usageStyleRing": "Кольца",
   "usageStyleConcentric": "Концентрические кольца",
+  "hideUsage": "Скрыть трафик и срок",
+  "showUsage": "Показать трафик и срок",
   "mergeProfile": "Слияние подписок",
   "mergeProfileDesc": "Объединяет несколько подписок и управляет маршрутизацией в одном месте",
   "mergeProfileUnavailable": "Для объединения нужно не менее двух профилей",

@@ -1306,6 +1306,8 @@
   "usageStyleBar": "Bars",
   "usageStyleRing": "Rings",
   "usageStyleConcentric": "Concentric Rings",
+  "hideUsage": "Hide usage & expiry",
+  "showUsage": "Show usage & expiry",
   "mergeProfile": "Subscription merge",
   "mergeProfileDesc": "Merge multiple subscriptions and manage routing in one place",
   "mergeProfileUnavailable": "At least two profiles are needed to merge",

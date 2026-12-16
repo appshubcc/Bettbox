@@ -1307,6 +1307,8 @@
   "usageStyleBar": "条形",
   "usageStyleRing": "圆环",
   "usageStyleConcentric": "同心环",
+  "hideUsage": "隐藏流量与到期",
+  "showUsage": "显示流量与到期",
   "mergeProfile": "订阅合并",
   "mergeProfileDesc": "将多个订阅合并，统一管理分流配置",
   "mergeProfileUnavailable": "至少需要两个配置才能合并",

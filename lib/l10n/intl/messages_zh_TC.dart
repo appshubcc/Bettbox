@@ -912,6 +912,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "heapObjects": MessageLookupByLibrary.simpleMessage("堆積物件"),
     "hideTimeoutProxies": MessageLookupByLibrary.simpleMessage("隱藏失效節點"),
+    "hideUsage": MessageLookupByLibrary.simpleMessage("隱藏流量與到期"),
     "highPriority": MessageLookupByLibrary.simpleMessage("高優先級"),
     "highPriorityDesc": MessageLookupByLibrary.simpleMessage(
       "提升主程式和核心處理程序的優先級",
@@ -1906,6 +1907,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "showPanel": MessageLookupByLibrary.simpleMessage("顯示視窗"),
     "showStartSwitch": MessageLookupByLibrary.simpleMessage("連動開關"),
     "showStartSwitchDesc": MessageLookupByLibrary.simpleMessage("首頁顯示獨立的開關按鈕"),
+    "showUsage": MessageLookupByLibrary.simpleMessage("顯示流量與到期"),
     "shrink": MessageLookupByLibrary.simpleMessage("緊湊"),
     "sidebarFlyout": MessageLookupByLibrary.simpleMessage("懸浮面板"),
     "sidebarFlyoutDelay": MessageLookupByLibrary.simpleMessage("觸發延遲"),

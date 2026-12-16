@@ -1189,6 +1189,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "hideTimeoutProxies": MessageLookupByLibrary.simpleMessage(
       "پنهان کردن گره‌های نامعتبر",
     ),
+    "hideUsage": MessageLookupByLibrary.simpleMessage(
+      "پنهان کردن مصرف و انقضا",
+    ),
     "highPriority": MessageLookupByLibrary.simpleMessage("اولویت بالا"),
     "highPriorityDesc": MessageLookupByLibrary.simpleMessage(
       "افزایش اولویت پردازش برنامه و هسته",
@@ -2557,6 +2560,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "showStartSwitchDesc": MessageLookupByLibrary.simpleMessage(
       "دکمه مستقل در صفحه اصلی",
     ),
+    "showUsage": MessageLookupByLibrary.simpleMessage("نمایش مصرف و انقضا"),
     "shrink": MessageLookupByLibrary.simpleMessage("فشرده"),
     "sidebarFlyout": MessageLookupByLibrary.simpleMessage("پنل شناور"),
     "sidebarFlyoutDelay": MessageLookupByLibrary.simpleMessage("تأخیر نمایش"),

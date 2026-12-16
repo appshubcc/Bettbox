@@ -998,6 +998,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "heapObjects": MessageLookupByLibrary.simpleMessage("힙 객체"),
     "hideTimeoutProxies": MessageLookupByLibrary.simpleMessage("사용 불가 노드 숨기기"),
+    "hideUsage": MessageLookupByLibrary.simpleMessage("사용량 및 만료일 숨기기"),
     "highPriority": MessageLookupByLibrary.simpleMessage("높은 우선순위"),
     "highPriorityDesc": MessageLookupByLibrary.simpleMessage(
       "메인 프로세스 및 코어 프로세스 우선순위 상향",
@@ -2102,6 +2103,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "showStartSwitchDesc": MessageLookupByLibrary.simpleMessage(
       "홈 화면에 독립 스위치 표시",
     ),
+    "showUsage": MessageLookupByLibrary.simpleMessage("사용량 및 만료일 표시"),
     "shrink": MessageLookupByLibrary.simpleMessage("축소"),
     "sidebarFlyout": MessageLookupByLibrary.simpleMessage("호버 패널"),
     "sidebarFlyoutDelay": MessageLookupByLibrary.simpleMessage("표시 지연"),

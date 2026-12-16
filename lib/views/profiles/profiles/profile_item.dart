@@ -132,7 +132,8 @@ class ProfileItem extends StatelessWidget {
         ? profile.usageExpireText(ProfileUsage.of(profile))
         : profile.type == ProfileType.file
         ? appLocalizations.localFile
-        : (usages.firstOrNull?.value ?? profile.subscriptionInfo)?.expireDesc;
+        : (usages.firstOrNull?.value ?? profile.shownSubscriptionInfo)
+              ?.expireDesc;
 
     return Row(
       children: [
@@ -618,7 +619,7 @@ class ProfileItem extends StatelessWidget {
     final usages = profile.subscriptionUsages;
     if (usages.length > 1) return _buildProviderUsages(context, usages);
     final subscriptionInfo =
-        usages.firstOrNull?.value ?? profile.subscriptionInfo;
+        usages.firstOrNull?.value ?? profile.shownSubscriptionInfo;
     final updateTimeText = profile.lastUpdateDate?.lastUpdateTimeDesc ?? '';
     final hasUsageBar =
         subscriptionInfo != null &&
@@ -731,6 +732,15 @@ class ProfileItem extends StatelessWidget {
     appController.setProfile(latest.copyWith(usageStyle: value));
   }
 
+  void _handleToggleHideUsage() {
+    final appController = globalState.appController;
+    final latest = appController.ref
+        .read(profilesProvider)
+        .getProfile(profile.id);
+    if (latest == null) return;
+    appController.setProfile(latest.copyWith(hideUsage: !latest.hideUsage));
+  }
+
   void _handlePushGenProfilePage(BuildContext context, String id) {
     final overrideProfileView = OverrideProfileView(profileId: id);
     BaseNavigator.push(context, overrideProfileView);
@@ -766,6 +776,16 @@ class ProfileItem extends StatelessWidget {
           icon: Icons.donut_large_outlined,
           label: appLocalizations.usageStyle,
           onPressed: _handleChangeUsageStyle,
+        ),
+      if (profile.bundle == null)
+        PopupMenuItemData(
+          icon: profile.hideUsage
+              ? Icons.visibility_outlined
+              : Icons.visibility_off_outlined,
+          label: profile.hideUsage
+              ? appLocalizations.showUsage
+              : appLocalizations.hideUsage,
+          onPressed: _handleToggleHideUsage,
         ),
       PopupMenuItemData(
         icon: Icons.delete_outlined,

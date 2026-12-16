@@ -1307,6 +1307,8 @@
   "usageStyleBar": "막대",
   "usageStyleRing": "링",
   "usageStyleConcentric": "동심원",
+  "hideUsage": "사용량 및 만료일 숨기기",
+  "showUsage": "사용량 및 만료일 표시",
   "mergeProfile": "구독 병합",
   "mergeProfileDesc": "여러 구독을 병합하여 라우팅 설정을 통합 관리합니다",
   "mergeProfileUnavailable": "병합하려면 프로필이 2개 이상 필요합니다",

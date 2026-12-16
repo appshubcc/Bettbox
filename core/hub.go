@@ -1065,6 +1065,7 @@ func handleSetState(params string) {
 	)
 	configureDelayStore(state.CurrentState.DelayHistory)
 	configureSmartNetwork(state.CurrentState.SmartNetwork, state.CurrentState.NetworkKey)
+	configureSmartSensitivity(state.CurrentState.SmartSensitivity)
 	configureSmartPick(state.CurrentState.SmartPick)
 }
 

@@ -2658,10 +2658,26 @@ class MessageLookup extends MessageLookupByLibrary {
     "smartDelayLaunchDesc": MessageLookupByLibrary.simpleMessage(
       "Запуск после успешного подключения к сети",
     ),
-    "smartGroupType": MessageLookupByLibrary.simpleMessage("Smart"),
     "smartNetwork": MessageLookupByLibrary.simpleMessage("Учёт по сети"),
     "smartNetworkDesc": MessageLookupByLibrary.simpleMessage(
       "Если включено, записи разделяются по типу текущей сети для более точного переключения Smart",
+    ),
+    "smartSensitivity": MessageLookupByLibrary.simpleMessage(
+      "Чувствительность переключения",
+    ),
+    "smartSensitivityActive": MessageLookupByLibrary.simpleMessage("Активный"),
+    "smartSensitivityActiveDesc": MessageLookupByLibrary.simpleMessage(
+      "Быстрее переключаться на более производительные узлы",
+    ),
+    "smartSensitivityBalanced": MessageLookupByLibrary.simpleMessage(
+      "Сбалансированный",
+    ),
+    "smartSensitivityBalancedDesc": MessageLookupByLibrary.simpleMessage(
+      "Баланс между стабильностью и скоростью",
+    ),
+    "smartSensitivityLazy": MessageLookupByLibrary.simpleMessage("Ленивый"),
+    "smartSensitivityLazyDesc": MessageLookupByLibrary.simpleMessage(
+      "Держаться текущего узла и переключаться только при явном ухудшении",
     ),
     "smartTakeover": MessageLookupByLibrary.simpleMessage("Smart-управление"),
     "smartTakeoverDesc": MessageLookupByLibrary.simpleMessage(

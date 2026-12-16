@@ -2596,10 +2596,24 @@ class MessageLookup extends MessageLookupByLibrary {
     "smartDelayLaunchDesc": MessageLookupByLibrary.simpleMessage(
       "اجرا تنها پس از اتصال موفق شبکه",
     ),
-    "smartGroupType": MessageLookupByLibrary.simpleMessage("Smart"),
     "smartNetwork": MessageLookupByLibrary.simpleMessage("ثبت به تفکیک شبکه"),
     "smartNetworkDesc": MessageLookupByLibrary.simpleMessage(
       "با روشن‌کردن، ثبت‌ها بر اساس نوع شبکه فعلی جدا می‌شوند تا جابه‌جایی هوشمند Smart دقیق‌تر شود",
+    ),
+    "smartSensitivity": MessageLookupByLibrary.simpleMessage(
+      "حساسیت جابه‌جایی",
+    ),
+    "smartSensitivityActive": MessageLookupByLibrary.simpleMessage("فعال"),
+    "smartSensitivityActiveDesc": MessageLookupByLibrary.simpleMessage(
+      "سریع‌تر به گره‌های بهتر جابه‌جا می‌شود",
+    ),
+    "smartSensitivityBalanced": MessageLookupByLibrary.simpleMessage("متعادل"),
+    "smartSensitivityBalancedDesc": MessageLookupByLibrary.simpleMessage(
+      "تعادل بین پایداری و سرعت",
+    ),
+    "smartSensitivityLazy": MessageLookupByLibrary.simpleMessage("تنبل"),
+    "smartSensitivityLazyDesc": MessageLookupByLibrary.simpleMessage(
+      "تا حد ممکن روی گره فعلی می‌ماند و فقط هنگام افت آشکار جابه‌جا می‌شود",
     ),
     "smartTakeover": MessageLookupByLibrary.simpleMessage("حالت کنترل Smart"),
     "smartTakeoverDesc": MessageLookupByLibrary.simpleMessage(

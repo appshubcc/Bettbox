@@ -2135,10 +2135,22 @@ class MessageLookup extends MessageLookupByLibrary {
     "smartDelayLaunchDesc": MessageLookupByLibrary.simpleMessage(
       "네트워크 연결 완료 후 시작",
     ),
-    "smartGroupType": MessageLookupByLibrary.simpleMessage("Smart"),
     "smartNetwork": MessageLookupByLibrary.simpleMessage("네트워크별 기록"),
     "smartNetworkDesc": MessageLookupByLibrary.simpleMessage(
       "켜면 현재 네트워크 유형별로 기록을 분리하여 더 정확한 Smart 전환을 수행합니다",
+    ),
+    "smartSensitivity": MessageLookupByLibrary.simpleMessage("전환 민감도"),
+    "smartSensitivityActive": MessageLookupByLibrary.simpleMessage("적극적"),
+    "smartSensitivityActiveDesc": MessageLookupByLibrary.simpleMessage(
+      "더 성능이 좋은 노드로 빠르게 전환합니다",
+    ),
+    "smartSensitivityBalanced": MessageLookupByLibrary.simpleMessage("균형"),
+    "smartSensitivityBalancedDesc": MessageLookupByLibrary.simpleMessage(
+      "안정성과 속도 사이의 균형을 맞춥니다",
+    ),
+    "smartSensitivityLazy": MessageLookupByLibrary.simpleMessage("느긋함"),
+    "smartSensitivityLazyDesc": MessageLookupByLibrary.simpleMessage(
+      "현재 노드를 최대한 유지하고 확실히 나빠졌을 때만 전환합니다",
     ),
     "smartTakeover": MessageLookupByLibrary.simpleMessage("Smart 제어 모드"),
     "smartTakeoverDesc": MessageLookupByLibrary.simpleMessage(

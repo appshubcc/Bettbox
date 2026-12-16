@@ -212,7 +212,7 @@ class ProxyCard extends StatelessWidget {
     );
   }
 
-  Widget _buildFooter(BuildContext context, Widget delayText, String typeText) {
+  Widget _buildFooter(BuildContext context, Widget delayText) {
     if (type == ProxyCardType.expand) {
       final labelSmallHeight = measure.labelSmallHeight;
       return SizedBox(
@@ -235,7 +235,7 @@ class ProxyCard extends StatelessWidget {
                   Expanded(
                     child: Align(
                       alignment: Alignment.centerLeft,
-                      child: _ProxyMetaTag(typeText),
+                      child: _ProxyMetaTag(proxy.type),
                     ),
                   ),
                   delayText,
@@ -257,7 +257,7 @@ class ProxyCard extends StatelessWidget {
             flex: 1,
             child: TooltipText(
               text: Text(
-                typeText,
+                proxy.type,
                 style: bodySmallStyle?.copyWith(
                   overflow: TextOverflow.ellipsis,
                   color: bodySmallStyle.color?.opacity80,
@@ -325,29 +325,22 @@ class ProxyCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final delayText = ProxyDelayText(proxy: proxy, testUrl: testUrl);
     final nameTextWidget = _buildProxyNameText(context);
+    final footerWidget = _buildFooter(context, delayText);
     return Consumer(
       builder: (context, ref, _) {
         final isSelected = _isSelectedProxy(ref);
         final hasActions = _hasActions;
         final isComputedMatch =
             groupType.isComputedSelected && _isComputedMatch(ref);
-        final smartOn = ref.watch(
-          proxiesStyleSettingProvider.select(
-            (state) => state.delayStability && state.smartTakeover,
-          ),
-        );
         final isSmartPick =
             isSelected &&
             !isComputedMatch &&
             groupType == GroupType.URLTest &&
-            smartOn;
-        final footerWidget = _buildFooter(
-          context,
-          delayText,
-          smartOn && proxy.type == GroupType.URLTest.name
-              ? appLocalizations.smartGroupType
-              : proxy.type,
-        );
+            ref.watch(
+              proxiesStyleSettingProvider.select(
+                (state) => state.delayStability && state.smartTakeover,
+              ),
+            );
         final proxyNameWidget = _buildProxyNameWithIcon(
           ref,
           nameWidget: nameTextWidget,

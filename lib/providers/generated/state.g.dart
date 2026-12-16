@@ -228,7 +228,7 @@ final class CoreStateProvider
   }
 }
 
-String _$coreStateHash() => r'720ca77717a5458dca6026db8f435ff980193cbd';
+String _$coreStateHash() => r'7285d9e02a4f218d53cca954e62d145b227fb9b8';
 
 @ProviderFor(updateParams)
 final updateParamsProvider = UpdateParamsProvider._();

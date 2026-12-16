@@ -1508,6 +1508,18 @@ Future<void> showDelayHistorySettings(BuildContext context) {
   );
 }
 
+String _sensitivityLabel(SmartSensitivity value) => switch (value) {
+  SmartSensitivity.lazy => appLocalizations.smartSensitivityLazy,
+  SmartSensitivity.balanced => appLocalizations.smartSensitivityBalanced,
+  SmartSensitivity.active => appLocalizations.smartSensitivityActive,
+};
+
+String _sensitivityDesc(SmartSensitivity value) => switch (value) {
+  SmartSensitivity.lazy => appLocalizations.smartSensitivityLazyDesc,
+  SmartSensitivity.balanced => appLocalizations.smartSensitivityBalancedDesc,
+  SmartSensitivity.active => appLocalizations.smartSensitivityActiveDesc,
+};
+
 class _DelayHistorySettings extends ConsumerStatefulWidget {
   const _DelayHistorySettings();
 
@@ -1551,6 +1563,13 @@ class _DelayHistorySettingsState extends ConsumerState<_DelayHistorySettings> {
         .updateState((state) => state.copyWith(smartTakeover: value));
   }
 
+  void _setSmartSensitivity(SmartSensitivity? value) {
+    if (value == null) return;
+    ref
+        .read(proxiesStyleSettingProvider.notifier)
+        .updateState((state) => state.copyWith(smartSensitivity: value));
+  }
+
   void _setSmartNetwork(bool value) {
     ref
         .read(proxiesStyleSettingProvider.notifier)
@@ -1571,12 +1590,17 @@ class _DelayHistorySettingsState extends ConsumerState<_DelayHistorySettings> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
-    final (enabled, smartTakeover, smartNetwork) = ref.watch(
+    final (enabled, smartTakeover, smartNetwork, sensitivity) = ref.watch(
       proxiesStyleSettingProvider.select(
-        (state) =>
-            (state.delayStability, state.smartTakeover, state.smartNetwork),
+        (state) => (
+          state.delayStability,
+          state.smartTakeover,
+          state.smartNetwork,
+          state.smartSensitivity,
+        ),
       ),
     );
+    final sensitivityEnabled = enabled && smartTakeover;
     final usage = _usage;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -1597,6 +1621,34 @@ class _DelayHistorySettingsState extends ConsumerState<_DelayHistorySettings> {
           delegate: SwitchDelegate(
             value: smartTakeover,
             onChanged: enabled ? _setSmartTakeover : null,
+          ),
+        ),
+        ListItem<SmartSensitivity>.options(
+          leading: AppIcon(
+            Icons.tune_rounded,
+            color: sensitivityEnabled
+                ? null
+                : colorScheme.onSurfaceVariant.opacity38,
+          ),
+          title: Text(appLocalizations.smartSensitivity),
+          subtitle: Text(
+            '${_sensitivityLabel(sensitivity)} · ${_sensitivityDesc(sensitivity)}',
+          ),
+          trailing: AppIcon(
+            Icons.chevron_right_rounded,
+            size: 20,
+            color: sensitivityEnabled
+                ? colorScheme.onSurfaceVariant.opacity60
+                : colorScheme.onSurfaceVariant.opacity38,
+          ),
+          delegate: OptionsDelegate(
+            title: appLocalizations.smartSensitivity,
+            options: SmartSensitivity.values,
+            value: sensitivity,
+            textBuilder: _sensitivityLabel,
+            subtitleBuilder: _sensitivityDesc,
+            enabled: sensitivityEnabled,
+            onChanged: _setSmartSensitivity,
           ),
         ),
         ListItem.switchItem(

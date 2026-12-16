@@ -13612,9 +13612,74 @@ class AppLocalizations {
     );
   }
 
-  /// `Smart`
-  String get smartGroupType {
-    return Intl.message('Smart', name: 'smartGroupType', desc: '', args: []);
+  /// `Switch Sensitivity`
+  String get smartSensitivity {
+    return Intl.message(
+      'Switch Sensitivity',
+      name: 'smartSensitivity',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Lazy`
+  String get smartSensitivityLazy {
+    return Intl.message(
+      'Lazy',
+      name: 'smartSensitivityLazy',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Balanced`
+  String get smartSensitivityBalanced {
+    return Intl.message(
+      'Balanced',
+      name: 'smartSensitivityBalanced',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Active`
+  String get smartSensitivityActive {
+    return Intl.message(
+      'Active',
+      name: 'smartSensitivityActive',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Stay on the current node and switch only when it gets clearly worse`
+  String get smartSensitivityLazyDesc {
+    return Intl.message(
+      'Stay on the current node and switch only when it gets clearly worse',
+      name: 'smartSensitivityLazyDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Balance stability and speed`
+  String get smartSensitivityBalancedDesc {
+    return Intl.message(
+      'Balance stability and speed',
+      name: 'smartSensitivityBalancedDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Switch to better-performing nodes sooner`
+  String get smartSensitivityActiveDesc {
+    return Intl.message(
+      'Switch to better-performing nodes sooner',
+      name: 'smartSensitivityActiveDesc',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Clear history`

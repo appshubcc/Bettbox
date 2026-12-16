@@ -2554,10 +2554,26 @@ class MessageLookup extends MessageLookupByLibrary {
     "smartDelayLaunchDesc": MessageLookupByLibrary.simpleMessage(
       "Launch after network connected",
     ),
-    "smartGroupType": MessageLookupByLibrary.simpleMessage("Smart"),
     "smartNetwork": MessageLookupByLibrary.simpleMessage("Per-Network Records"),
     "smartNetworkDesc": MessageLookupByLibrary.simpleMessage(
       "When on, records are kept separately for the current network type for more accurate Smart takeover",
+    ),
+    "smartSensitivity": MessageLookupByLibrary.simpleMessage(
+      "Switch Sensitivity",
+    ),
+    "smartSensitivityActive": MessageLookupByLibrary.simpleMessage("Active"),
+    "smartSensitivityActiveDesc": MessageLookupByLibrary.simpleMessage(
+      "Switch to better-performing nodes sooner",
+    ),
+    "smartSensitivityBalanced": MessageLookupByLibrary.simpleMessage(
+      "Balanced",
+    ),
+    "smartSensitivityBalancedDesc": MessageLookupByLibrary.simpleMessage(
+      "Balance stability and speed",
+    ),
+    "smartSensitivityLazy": MessageLookupByLibrary.simpleMessage("Lazy"),
+    "smartSensitivityLazyDesc": MessageLookupByLibrary.simpleMessage(
+      "Stay on the current node and switch only when it gets clearly worse",
     ),
     "smartTakeover": MessageLookupByLibrary.simpleMessage("Smart Takeover"),
     "smartTakeoverDesc": MessageLookupByLibrary.simpleMessage(

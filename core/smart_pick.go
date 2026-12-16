@@ -14,12 +14,32 @@ import (
 )
 
 const (
-	smartPickDebounce  = 2 * time.Second
-	smartPickMaxWait   = 10 * time.Second
-	smartPickTolerance = 1.15
-	smartGateRatio     = 2
-	smartGateMargin    = 100
+	smartPickDebounce = 2 * time.Second
+	smartPickMaxWait  = 10 * time.Second
 )
+
+type smartLevel struct {
+	tolerance float64
+	ratio     float64
+	margin    int
+	entry     bool
+}
+
+var (
+	smartLazy     = &smartLevel{tolerance: 1.25, ratio: 2, margin: 100, entry: true}
+	smartBalanced = &smartLevel{tolerance: 1.15, ratio: 2, margin: 100, entry: true}
+	smartActive   = &smartLevel{tolerance: 1.05, ratio: 1.6, margin: 60}
+)
+
+func smartLevelOf(name string) *smartLevel {
+	switch name {
+	case "lazy":
+		return smartLazy
+	case "active":
+		return smartActive
+	}
+	return smartBalanced
+}
 
 type smartMember struct {
 	node constant.Proxy
@@ -68,6 +88,7 @@ var smartState struct {
 	timer     *time.Timer
 	since     time.Time
 	snapshot  atomic.Pointer[smartSnapshot]
+	level     atomic.Pointer[smartLevel]
 }
 
 func init() {
@@ -89,6 +110,21 @@ func configureSmartPick(enable bool) {
 	}
 	invalidateSmartPick()
 	resetSmartPicks(nil)
+}
+
+func configureSmartSensitivity(name string) {
+	level := smartLevelOf(name)
+	if smartState.level.Swap(level) == level || !smartPickEnabled() {
+		return
+	}
+	resetSmartPicks(nil)
+}
+
+func currentSmartLevel() *smartLevel {
+	if level := smartState.level.Load(); level != nil {
+		return level
+	}
+	return smartBalanced
 }
 
 func invalidateSmartPick() {
@@ -328,24 +364,27 @@ func freshSmartDelays(proxy constant.Proxy, url string, since time.Time) []const
 	return history[start:]
 }
 
-func smartGateLimit(delays []int) int {
+func smartGateLimit(delays []int, level *smartLevel) int {
 	if len(delays) == 0 {
 		return math.MaxInt
 	}
 	slices.Sort(delays)
 	base := delays[len(delays)/4]
-	return max(base*smartGateRatio, base+smartGateMargin)
+	return max(int(float64(base)*level.ratio), base+level.margin)
 }
 
-func smartOverLimit(delays []constant.DelayHistory, limit int, kept bool) bool {
+func smartOverLimit(delays []constant.DelayHistory, limit int, kept, entry bool) bool {
 	over := func(i int) bool {
 		return delays[i].Delay == 0 || int(delays[i].Delay) > limit
 	}
 	n := len(delays)
-	if n == 0 || !over(n-1) {
+	if n == 0 {
 		return false
 	}
-	return !kept || n == 1 || over(n-2)
+	if kept {
+		return over(n-1) && (n == 1 || over(n-2))
+	}
+	return over(n-1) || entry && n > 1 && delays[n-2].Delay > 0 && over(n-2)
 }
 
 func pickSmartNode(group, url string, proxies []constant.Proxy, current constant.Proxy) constant.Proxy {
@@ -384,12 +423,13 @@ func pickSmartNode(group, url string, proxies []constant.Proxy, current constant
 	if len(candidates) == 0 || len(candidates)*2 < alive {
 		return nil
 	}
-	limit := smartGateLimit(fresh)
+	level := currentSmartLevel()
+	limit := smartGateLimit(fresh, level)
 	var best, kept *candidate
 	for i := range candidates {
 		item := &candidates[i]
 		isKept := current != nil && item.proxy.Name() == current.Name()
-		if smartOverLimit(item.delays, limit, isKept) {
+		if smartOverLimit(item.delays, limit, isKept, level.entry) {
 			continue
 		}
 		if best == nil || item.member.rank < best.member.rank {
@@ -402,7 +442,7 @@ func pickSmartNode(group, url string, proxies []constant.Proxy, current constant
 	if best == nil {
 		return nil
 	}
-	if kept != nil && kept.member.cost <= best.member.cost*smartPickTolerance {
+	if kept != nil && kept.member.cost <= best.member.cost*level.tolerance {
 		return kept.proxy
 	}
 	return best.proxy

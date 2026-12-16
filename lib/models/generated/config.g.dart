@@ -540,6 +540,12 @@ _ProxiesStyle _$ProxiesStyleFromJson(Map<String, dynamic> json) =>
       delayStability: json['delayStability'] as bool? ?? false,
       smartTakeover: json['smartTakeover'] as bool? ?? false,
       smartNetwork: json['smartNetwork'] as bool? ?? true,
+      smartSensitivity:
+          $enumDecodeNullable(
+            _$SmartSensitivityEnumMap,
+            json['smartSensitivity'],
+          ) ??
+          SmartSensitivity.balanced,
       syncDelayAnimation: json['syncDelayAnimation'] as bool? ?? true,
       iconMap:
           (json['iconMap'] as Map<String, dynamic>?)?.map(
@@ -567,6 +573,7 @@ Map<String, dynamic> _$ProxiesStyleToJson(_ProxiesStyle instance) =>
       'delayStability': instance.delayStability,
       'smartTakeover': instance.smartTakeover,
       'smartNetwork': instance.smartNetwork,
+      'smartSensitivity': _$SmartSensitivityEnumMap[instance.smartSensitivity]!,
       'syncDelayAnimation': instance.syncDelayAnimation,
       'iconMap': instance.iconMap,
       'concurrencyLimit': instance.concurrencyLimit,
@@ -640,6 +647,12 @@ const _$DelayAnimationTypeEnumMap = {
 const _$DelayChartModeEnumMap = {
   DelayChartMode.bars: 'bars',
   DelayChartMode.scatter: 'scatter',
+};
+
+const _$SmartSensitivityEnumMap = {
+  SmartSensitivity.lazy: 'lazy',
+  SmartSensitivity.balanced: 'balanced',
+  SmartSensitivity.active: 'active',
 };
 
 _TextScale _$TextScaleFromJson(Map<String, dynamic> json) => _TextScale(

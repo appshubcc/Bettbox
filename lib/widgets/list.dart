@@ -513,14 +513,17 @@ class ListItem<T> extends StatelessWidget implements HasLeadingWidget {
         onLongPress: checkboxDelegate.onLongPress,
         trailing: Padding(
           padding: const EdgeInsets.only(right: 8),
-          child: AppIcon(
-            checkboxDelegate.value
-                ? Icons.check_circle_rounded
-                : Icons.circle_outlined,
-            size: 24,
-            color: checkboxDelegate.value
-                ? context.colorScheme.primary
-                : context.colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+          child: Semantics(
+            checked: checkboxDelegate.value,
+            child: AppIcon(
+              checkboxDelegate.value
+                  ? Icons.check_circle_rounded
+                  : Icons.circle_outlined,
+              size: 24,
+              color: checkboxDelegate.value
+                  ? context.colorScheme.primary
+                  : context.colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+            ),
           ),
         ),
       );
@@ -543,9 +546,14 @@ class ListItem<T> extends StatelessWidget implements HasLeadingWidget {
             Transform.scale(
               scale: 0.86,
               alignment: Alignment.centerRight,
-              child: Switch(
-                value: switchDelegate.value,
-                onChanged: switchDelegate.onChanged,
+              child: Semantics(
+                toggled: switchDelegate.value,
+                child: ExcludeSemantics(
+                  child: Switch(
+                    value: switchDelegate.value,
+                    onChanged: switchDelegate.onChanged,
+                  ),
+                ),
               ),
             ),
           ],
@@ -562,12 +570,16 @@ class ListItem<T> extends StatelessWidget implements HasLeadingWidget {
             radioDelegate.onChanged!(radioDelegate.value);
           }
         },
-        leading: AppIcon(
-          isSelected ? Icons.check_circle_rounded : Icons.circle_outlined,
-          size: 21,
-          color: isSelected
-              ? context.colorScheme.primary
-              : context.colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+        leading: Semantics(
+          checked: isSelected,
+          inMutuallyExclusiveGroup: true,
+          child: AppIcon(
+            isSelected ? Icons.check_circle_rounded : Icons.circle_outlined,
+            size: 21,
+            color: isSelected
+                ? context.colorScheme.primary
+                : context.colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+          ),
         ),
         trailing: trailing,
       );

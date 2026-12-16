@@ -32,7 +32,20 @@ abstract class SubscriptionInfo with _$SubscriptionInfo {
     return int.tryParse(value) ?? double.tryParse(value)?.toInt();
   }
 
-  factory SubscriptionInfo.formHString(String? info) {
+  static const _meteredTolerance = Duration(seconds: 30);
+
+  static DateTime _fetchedAt(String? date) {
+    if (date != null) {
+      try {
+        return HttpDate.parse(date);
+      } on HttpException {
+        return DateTime.now();
+      }
+    }
+    return DateTime.now();
+  }
+
+  factory SubscriptionInfo.formHString(String? info, {String? date}) {
     if (info == null) return const SubscriptionInfo();
     final list = info.split(';');
     Map<String, int?> map = {};
@@ -41,11 +54,16 @@ abstract class SubscriptionInfo with _$SubscriptionInfo {
       if (keyValue.length < 2) continue;
       map[keyValue[0]] = _parseValue(keyValue[1]);
     }
+    final expire = map['expire'] ?? 0;
+    final isMetered =
+        expire > 0 &&
+        (expire * 1000 - _fetchedAt(date).millisecondsSinceEpoch).abs() <=
+            _meteredTolerance.inMilliseconds;
     return SubscriptionInfo(
       upload: map['upload'] ?? 0,
       download: map['download'] ?? 0,
-      total: map['total'] ?? 0,
-      expire: map['expire'] ?? 0,
+      total: isMetered ? 0 : map['total'] ?? 0,
+      expire: isMetered ? 0 : expire,
     );
   }
 }
@@ -357,9 +375,10 @@ extension ProfileExtension on Profile {
       final headers = source.headers;
       final disposition = headers?['content-disposition']?.firstOrNull;
       final userinfo = headers?['subscription-userinfo']?.firstOrNull;
+      final date = headers?['date']?.firstOrNull;
       final profile = copyWith(
         label: label ?? utils.getFileNameForDisposition(disposition) ?? id,
-        subscriptionInfo: SubscriptionInfo.formHString(userinfo),
+        subscriptionInfo: SubscriptionInfo.formHString(userinfo, date: date),
       );
       final encodings = headers?['content-encoding'] ?? const <String>[];
       await profile._import(

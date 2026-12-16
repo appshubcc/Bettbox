@@ -46,6 +46,9 @@ extension AppControllerStartup on AppController {
     final exitLock = Completer<void>();
     _exitLock = exitLock;
     globalState.isExiting = true;
+    if (system.isDesktop) {
+      Timer(const Duration(seconds: 10), () => exit(0));
+    }
 
     try {
       if (system.isAndroid) {

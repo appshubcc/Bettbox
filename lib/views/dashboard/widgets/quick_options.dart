@@ -32,7 +32,11 @@ void showOutboundModeSheet(BuildContext context) {
                         Mode.global => Icons.language_rounded,
                         Mode.direct => Icons.east_rounded,
                       }),
-                      title: Text(Intl.message(item.name)),
+                      title: Semantics(
+                        checked: item == currentMode,
+                        inMutuallyExclusiveGroup: true,
+                        child: Text(Intl.message(item.name)),
+                      ),
                       trailing: item == currentMode
                           ? AppIcon(
                               Icons.check_rounded,

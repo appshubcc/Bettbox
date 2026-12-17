@@ -180,55 +180,60 @@ class _WallpaperEffectOption extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
     final frame = this.frame;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onPressed,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 8,
-        children: [
-          AspectRatio(
-            aspectRatio: aspectRatio,
-            child: Container(
-              clipBehavior: Clip.antiAlias,
-              decoration: ShapeDecoration(
-                color: colorScheme.pageColor,
-                shape: RoundedSuperellipseBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              foregroundDecoration: ShapeDecoration(
-                shape: RoundedSuperellipseBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  side: isSelected
-                      ? BorderSide(color: colorScheme.primary, width: 2)
-                      : BorderSide(color: colorScheme.outlineVariant),
-                ),
-              ),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  if (frame != null)
-                    CustomPaint(painter: WallpaperPainter(frame)),
-                  _buildSample(
-                    colorScheme,
-                    frame?.opacity ?? effect.opacity(colorScheme.brightness),
+    return Semantics(
+      container: true,
+      button: true,
+      selected: isSelected,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onPressed,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 8,
+          children: [
+            AspectRatio(
+              aspectRatio: aspectRatio,
+              child: Container(
+                clipBehavior: Clip.antiAlias,
+                decoration: ShapeDecoration(
+                  color: colorScheme.pageColor,
+                  shape: RoundedSuperellipseBorder(
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                ],
+                ),
+                foregroundDecoration: ShapeDecoration(
+                  shape: RoundedSuperellipseBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    side: isSelected
+                        ? BorderSide(color: colorScheme.primary, width: 2)
+                        : BorderSide(color: colorScheme.outlineVariant),
+                  ),
+                ),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    if (frame != null)
+                      CustomPaint(painter: WallpaperPainter(frame)),
+                    _buildSample(
+                      colorScheme,
+                      frame?.opacity ?? effect.opacity(colorScheme.brightness),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: context.textTheme.labelMedium?.copyWith(
-              color: isSelected
-                  ? colorScheme.primary
-                  : colorScheme.onSurfaceVariant,
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.textTheme.labelMedium?.copyWith(
+                color: isSelected
+                    ? colorScheme.primary
+                    : colorScheme.onSurfaceVariant,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

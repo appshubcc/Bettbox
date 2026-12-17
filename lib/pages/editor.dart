@@ -696,6 +696,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
       ),
       PopupMenuItemData(
         icon: _lineWrap ? Icons.check : Icons.wrap_text,
+        checked: _lineWrap,
         label: appLocalizations.lineWrap,
         onPressed: _toggleLineWrap,
       ),

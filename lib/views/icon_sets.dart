@@ -377,26 +377,30 @@ class _IconPickerBodyState extends ConsumerState<IconPickerBody> {
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: () => _select(icon.url),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(6, 10, 6, 6),
-          child: Column(
-            children: [
-              CommonTargetIcon(
-                key: ValueKey(icon.url),
-                src: icon.url,
-                size: 32,
-              ),
-              const SizedBox(height: 6),
-              Flexible(
-                child: Text(
-                  icon.label,
-                  maxLines: 2,
-                  textAlign: TextAlign.center,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.textTheme.labelSmall,
+        child: Semantics(
+          button: true,
+          selected: selected,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(6, 10, 6, 6),
+            child: Column(
+              children: [
+                CommonTargetIcon(
+                  key: ValueKey(icon.url),
+                  src: icon.url,
+                  size: 32,
                 ),
-              ),
-            ],
+                const SizedBox(height: 6),
+                Flexible(
+                  child: Text(
+                    icon.label,
+                    maxLines: 2,
+                    textAlign: TextAlign.center,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.textTheme.labelSmall,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -904,7 +904,12 @@ class _SidebarItemState extends State<_SidebarItem> {
       child: GestureDetector(
         onTap: widget.onTap,
         behavior: HitTestBehavior.opaque,
-        child: content,
+        child: Semantics(
+          label: isCollapsed ? widget.label : null,
+          selected: isSelected,
+          button: true,
+          child: content,
+        ),
       ),
     );
 

@@ -47,48 +47,53 @@ class OutboundMode extends StatelessWidget {
                               onTap: () {
                                 globalState.appController.changeMode(item);
                               },
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(10),
-                                  color: isFocused && globalState.isAndroidTV
-                                      ? context.colorScheme.primary.withValues(
-                                          alpha: 0.15,
-                                        )
-                                      : Colors.transparent,
-                                  border: isFocused && globalState.isAndroidTV
-                                      ? Border.all(
-                                          color: context.colorScheme.primary,
-                                          width: 2,
-                                        )
-                                      : null,
-                                ),
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 16.ap,
-                                  vertical: 8.ap,
-                                ),
-                                child: Row(
-                                  children: [
-                                    AppIcon(
-                                      item == mode
-                                          ? Icons.check_circle_rounded
-                                          : Icons.circle_outlined,
-                                      size: 21,
-                                      color: item == mode
-                                          ? context.colorScheme.primary
-                                          : context.colorScheme.onSurfaceVariant
-                                                .withValues(alpha: 0.6),
-                                    ),
-                                    SizedBox(width: 12.ap),
-                                    Expanded(
-                                      child: Text(
-                                        Intl.message(item.name),
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodyMedium
-                                            ?.toSoftBold,
+                              child: Semantics(
+                                checked: item == mode,
+                                inMutuallyExclusiveGroup: true,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(10),
+                                    color: isFocused && globalState.isAndroidTV
+                                        ? context.colorScheme.primary
+                                              .withValues(alpha: 0.15)
+                                        : Colors.transparent,
+                                    border: isFocused && globalState.isAndroidTV
+                                        ? Border.all(
+                                            color: context.colorScheme.primary,
+                                            width: 2,
+                                          )
+                                        : null,
+                                  ),
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 16.ap,
+                                    vertical: 8.ap,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      AppIcon(
+                                        item == mode
+                                            ? Icons.check_circle_rounded
+                                            : Icons.circle_outlined,
+                                        size: 21,
+                                        color: item == mode
+                                            ? context.colorScheme.primary
+                                            : context
+                                                  .colorScheme
+                                                  .onSurfaceVariant
+                                                  .withValues(alpha: 0.6),
                                       ),
-                                    ),
-                                  ],
+                                      SizedBox(width: 12.ap),
+                                      Expanded(
+                                        child: Text(
+                                          Intl.message(item.name),
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodyMedium
+                                              ?.toSoftBold,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             );
@@ -223,25 +228,28 @@ class _OutboundModeButton extends StatelessWidget {
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
                   onTap: () => globalState.appController.changeMode(mode),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      AppIcon(_icon, size: 17, color: foreground),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          Intl.message(mode.name),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.textTheme.bodyMedium?.copyWith(
-                            color: foreground,
-                            fontWeight: selected
-                                ? FontWeight.w600
-                                : FontWeight.w500,
+                  child: Semantics(
+                    selected: selected,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        AppIcon(_icon, size: 17, color: foreground),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            Intl.message(mode.name),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.textTheme.bodyMedium?.copyWith(
+                              color: foreground,
+                              fontWeight: selected
+                                  ? FontWeight.w600
+                                  : FontWeight.w500,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

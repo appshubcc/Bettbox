@@ -137,6 +137,7 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
                 icon: autoStickyHeader
                     ? Icons.check_circle_rounded
                     : Icons.circle_outlined,
+                checked: autoStickyHeader,
                 label: appLocalizations.autoStickyHeader,
                 onPressed: () {
                   ref
@@ -151,6 +152,7 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
               icon: showHiddenItems
                   ? Icons.check_circle_rounded
                   : Icons.circle_outlined,
+              checked: showHiddenItems,
               label: appLocalizations.showHiddenItems,
               onPressed: () {
                 ref
@@ -165,6 +167,7 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
               icon: hideTimeoutProxies
                   ? Icons.check_circle_rounded
                   : Icons.circle_outlined,
+              checked: hideTimeoutProxies,
               label: appLocalizations.hideTimeoutProxies,
               onPressed: () {
                 ref

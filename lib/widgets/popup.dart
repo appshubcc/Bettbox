@@ -768,65 +768,69 @@ class CommonPopupMenu extends StatelessWidget {
               : onPressed != null
               ? () => _select(context, onPressed)
               : null,
-          child: Container(
-            constraints: BoxConstraints(minWidth: minWidth),
-            decoration: active
-                ? ShapeDecoration(
-                    color: highlight,
-                    shape: RoundedSuperellipseBorder(
-                      borderRadius: BorderRadius.circular(20),
+          child: Semantics(
+            checked: item.checked,
+            inMutuallyExclusiveGroup: item.exclusive ? true : null,
+            child: Container(
+              constraints: BoxConstraints(minWidth: minWidth),
+              decoration: active
+                  ? ShapeDecoration(
+                      color: highlight,
+                      shape: RoundedSuperellipseBorder(
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                    )
+                  : null,
+              padding: EdgeInsets.only(
+                left: 14,
+                right: submenu || trailing != null ? 10 : 22,
+                top: minItemVerticalPadding,
+                bottom: minItemVerticalPadding,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.max,
+                children: [
+                  if (item.icon != null) ...[
+                    Icon(
+                      context.resolveIcon(item.icon!),
+                      size: fontSize + 5,
+                      color: iconColor,
                     ),
-                  )
-                : null,
-            padding: EdgeInsets.only(
-              left: 14,
-              right: submenu || trailing != null ? 10 : 22,
-              top: minItemVerticalPadding,
-              bottom: minItemVerticalPadding,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.max,
-              children: [
-                if (item.icon != null) ...[
-                  Icon(
-                    context.resolveIcon(item.icon!),
-                    size: fontSize + 5,
-                    color: iconColor,
-                  ),
-                  const SizedBox(width: 14),
-                ],
-                if (submenu)
-                  Expanded(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (trailing != null) ...[
-                          ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 140),
-                            child: label,
-                          ),
-                          const SizedBox(width: 8),
-                          Flexible(child: trailing),
-                        ] else
-                          Flexible(child: label),
-                      ],
+                    const SizedBox(width: 14),
+                  ],
+                  if (submenu)
+                    Expanded(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (trailing != null) ...[
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 140),
+                              child: label,
+                            ),
+                            const SizedBox(width: 8),
+                            Flexible(child: trailing),
+                          ] else
+                            Flexible(child: label),
+                        ],
+                      ),
+                    )
+                  else if (trailing != null) ...[
+                    Expanded(child: label),
+                    const SizedBox(width: 16),
+                    trailing,
+                  ] else
+                    Flexible(child: label),
+                  if (submenu) ...[
+                    const SizedBox(width: 4),
+                    AppIcon(
+                      Icons.chevron_right_rounded,
+                      size: fontSize + 5,
+                      color: colorScheme.onSurfaceVariant,
                     ),
-                  )
-                else if (trailing != null) ...[
-                  Expanded(child: label),
-                  const SizedBox(width: 16),
-                  trailing,
-                ] else
-                  Flexible(child: label),
-                if (submenu) ...[
-                  const SizedBox(width: 4),
-                  AppIcon(
-                    Icons.chevron_right_rounded,
-                    size: fontSize + 5,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         );

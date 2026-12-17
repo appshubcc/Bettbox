@@ -229,6 +229,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
                 icon: watermark
                     ? Icons.check_circle_rounded
                     : Icons.circle_outlined,
+                checked: watermark,
                 label: appLocalizations.backgroundWatermark,
                 onPressed: () {
                   ref

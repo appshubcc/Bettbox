@@ -108,22 +108,27 @@ class _ResourcesViewState extends ConsumerState<ResourcesView> {
 
   Widget _buildTitleItem(String label, bool showProviders) {
     final isCurrent = _showProviders == showProviders;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: isCurrent
-          ? null
-          : () => setState(() => _showProviders = showProviders),
-      child: Text(
-        label,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: isCurrent
+    return Semantics(
+      container: true,
+      button: true,
+      selected: isCurrent,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: isCurrent
             ? null
-            : TextStyle(
-                color: context.colorScheme.onSurfaceVariant.withValues(
-                  alpha: 0.5,
+            : () => setState(() => _showProviders = showProviders),
+        child: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: isCurrent
+              ? null
+              : TextStyle(
+                  color: context.colorScheme.onSurfaceVariant.withValues(
+                    alpha: 0.5,
+                  ),
                 ),
-              ),
+        ),
       ),
     );
   }

@@ -538,7 +538,7 @@ class NodeItem extends ConsumerWidget {
     };
     final selected = this.selected;
     return CommonCard(
-      isSelected: selected ?? false,
+      isSelected: selected,
       onPressed: selected == null
           ? () => showEditNode(context, node)
           : onSelect,
@@ -595,9 +595,11 @@ class NodeItem extends ConsumerWidget {
             if (selected != null)
               Padding(
                 padding: const EdgeInsets.only(right: 8),
-                child: Checkbox(
-                  value: selected,
-                  onChanged: (_) => onSelect?.call(),
+                child: ExcludeSemantics(
+                  child: Checkbox(
+                    value: selected,
+                    onChanged: (_) => onSelect?.call(),
+                  ),
                 ),
               )
             else

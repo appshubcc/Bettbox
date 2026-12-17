@@ -160,6 +160,8 @@ Future<List<PopupMenuItemData>> _groupProxyItems(
         icon: item.name == current
             ? Icons.check_circle_rounded
             : Icons.circle_outlined,
+        checked: item.name == current,
+        exclusive: true,
         label: item.name,
         trailing: switch (appController.getTrayProxyDelay(
           proxyName: item.name,

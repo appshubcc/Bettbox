@@ -30,12 +30,16 @@ const _unpickableGroups = {'自动选择', managedAnchorGroup};
 class _Pick extends StatelessWidget {
   final String label;
   final bool selected;
+  final bool exclusive;
+  final bool checkable;
   final VoidCallback onTap;
 
   const _Pick({
     required this.label,
     required this.selected,
     required this.onTap,
+    this.exclusive = false,
+    this.checkable = true,
   });
 
   @override
@@ -49,12 +53,17 @@ class _Pick extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-          child: EmojiText(
-            label,
-            style: context.textTheme.labelLarge?.copyWith(
-              color: selected ? scheme.primary : scheme.onSurfaceVariant,
+        child: Semantics(
+          button: !checkable,
+          checked: checkable ? selected : null,
+          inMutuallyExclusiveGroup: exclusive,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+            child: EmojiText(
+              label,
+              style: context.textTheme.labelLarge?.copyWith(
+                color: selected ? scheme.primary : scheme.onSurfaceVariant,
+              ),
             ),
           ),
         ),
@@ -150,6 +159,7 @@ class _BindingEditor extends StatelessWidget {
                 _Pick(
                   label: name,
                   selected: front == name,
+                  exclusive: true,
                   onTap: () => onChanged(
                     binding.copyWith(
                       front: name,
@@ -164,6 +174,7 @@ class _BindingEditor extends StatelessWidget {
                 _Pick(
                   label: appLocalizations.chooseFront,
                   selected: false,
+                  checkable: false,
                   onTap: onPickFront,
                 ),
             ],

@@ -302,55 +302,61 @@ class _HomePageState extends State<HomePage> {
                         }
                         globalState.appController.toPage(item.label);
                       },
-                      child: Container(
-                        constraints: const BoxConstraints(minWidth: 120),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 36,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? context.colorScheme.primary.withValues(
-                                  alpha:
-                                      context.colorScheme.brightness ==
-                                          Brightness.light
-                                      ? 0.20
-                                      : 0.26,
-                                )
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(16),
-                          border: isFocused
-                              ? Border.all(
-                                  color: context.colorScheme.primary,
-                                  width: 2,
-                                )
-                              : Border.all(color: Colors.transparent, width: 2),
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            IconTheme(
-                              data: IconThemeData(
-                                color: isSelected
-                                    ? context.colorScheme.primary
-                                    : context.colorScheme.onSurfaceVariant,
-                                size: 24,
+                      child: Semantics(
+                        selected: isSelected,
+                        child: Container(
+                          constraints: const BoxConstraints(minWidth: 120),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 36,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? context.colorScheme.primary.withValues(
+                                    alpha:
+                                        context.colorScheme.brightness ==
+                                            Brightness.light
+                                        ? 0.20
+                                        : 0.26,
+                                  )
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(16),
+                            border: isFocused
+                                ? Border.all(
+                                    color: context.colorScheme.primary,
+                                    width: 2,
+                                  )
+                                : Border.all(
+                                    color: Colors.transparent,
+                                    width: 2,
+                                  ),
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconTheme(
+                                data: IconThemeData(
+                                  color: isSelected
+                                      ? context.colorScheme.primary
+                                      : context.colorScheme.onSurfaceVariant,
+                                  size: 24,
+                                ),
+                                child:
+                                    context.resolveIconWidget(item.icon) ??
+                                    item.icon,
                               ),
-                              child:
-                                  context.resolveIconWidget(item.icon) ??
-                                  item.icon,
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              item.label.localizedName,
-                              style: TextStyle(
-                                color: isSelected
-                                    ? context.colorScheme.onSecondaryContainer
-                                    : context.colorScheme.onSurfaceVariant,
-                                fontSize: 12,
+                              const SizedBox(height: 4),
+                              Text(
+                                item.label.localizedName,
+                                style: TextStyle(
+                                  color: isSelected
+                                      ? context.colorScheme.onSecondaryContainer
+                                      : context.colorScheme.onSurfaceVariant,
+                                  fontSize: 12,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     );

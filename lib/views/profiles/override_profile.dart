@@ -685,13 +685,16 @@ class _RuleRowState extends State<RuleRow> {
                             SizedBox(
                               width: 24,
                               height: 24,
-                              child: Checkbox(
-                                shape: const CircleBorder(),
-                                materialTapTargetSize:
-                                    MaterialTapTargetSize.shrinkWrap,
-                                visualDensity: VisualDensity.compact,
-                                value: widget.isSelected,
-                                onChanged: (_) => widget.onTab(),
+                              child: ExcludeSemantics(
+                                excluding: widget.isSelectMode,
+                                child: Checkbox(
+                                  shape: const CircleBorder(),
+                                  materialTapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                  visualDensity: VisualDensity.compact,
+                                  value: widget.isSelected,
+                                  onChanged: (_) => widget.onTab(),
+                                ),
                               ),
                             ),
                             Listener(

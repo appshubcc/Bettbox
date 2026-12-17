@@ -1193,6 +1193,8 @@ class PopupMenuItemData {
     this.onPressed,
     this.trailing,
     this.children,
+    this.checked,
+    this.exclusive = false,
   });
 
   final String label;
@@ -1200,6 +1202,8 @@ class PopupMenuItemData {
   final IconData? icon;
   final Widget? trailing;
   final List<PopupMenuItemData>? children;
+  final bool? checked;
+  final bool exclusive;
 }
 
 @freezed

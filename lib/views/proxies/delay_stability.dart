@@ -1464,9 +1464,14 @@ class _DelayHealthRow extends StatelessWidget {
               width: 46,
               child: InkWell(
                 onTap: onSelect,
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 12),
-                  child: Align(alignment: Alignment.centerLeft, child: front),
+                child: Semantics(
+                  label: item.name,
+                  checked: selected,
+                  inMutuallyExclusiveGroup: true,
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 12),
+                    child: Align(alignment: Alignment.centerLeft, child: front),
+                  ),
                 ),
               ),
             ),

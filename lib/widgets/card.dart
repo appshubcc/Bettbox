@@ -123,10 +123,12 @@ class CommonCard extends StatelessWidget {
     this.clipBehavior = Clip.antiAlias,
     this.elevated = true,
     this.subtle = false,
-  }) : isSelected = isSelected ?? false;
+  }) : isSelected = isSelected ?? false,
+       _selectable = isSelected != null;
 
   final bool enterAnimated;
   final bool isSelected;
+  final bool _selectable;
   final void Function()? onPressed;
   final void Function()? onLongPress;
   final Widget? selectWidget;
@@ -245,7 +247,9 @@ class CommonCard extends StatelessWidget {
               : MaterialTapTargetSize.shrinkWrap,
         ),
         onPressed: onPressed,
-        child: childWidget,
+        child: _selectable
+            ? Semantics(selected: isSelected, child: childWidget)
+            : childWidget,
       );
 
       final hasShadows =

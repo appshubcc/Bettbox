@@ -99,35 +99,40 @@ class SegmentButton extends StatelessWidget {
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
                   onTap: onTap,
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: dense ? 10 : 14),
-                    child: IconTheme.merge(
-                      data: IconThemeData(color: foreground, size: 16),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        spacing: 6,
-                        children: [
-                          ?leading,
-                          Flexible(
-                            child: Text(
-                              label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style:
-                                  (dense
-                                          ? context.textTheme.labelMedium
-                                          : context.textTheme.bodyMedium)
-                                      ?.copyWith(
-                                        color: foreground,
-                                        fontWeight: selected
-                                            ? FontWeight.w600
-                                            : FontWeight.w500,
-                                      ),
+                  child: Semantics(
+                    selected: selected,
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: dense ? 10 : 14,
+                      ),
+                      child: IconTheme.merge(
+                        data: IconThemeData(color: foreground, size: 16),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          spacing: 6,
+                          children: [
+                            ?leading,
+                            Flexible(
+                              child: Text(
+                                label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style:
+                                    (dense
+                                            ? context.textTheme.labelMedium
+                                            : context.textTheme.bodyMedium)
+                                        ?.copyWith(
+                                          color: foreground,
+                                          fontWeight: selected
+                                              ? FontWeight.w600
+                                              : FontWeight.w500,
+                                        ),
+                              ),
                             ),
-                          ),
-                          ?trailing,
-                        ],
+                            ?trailing,
+                          ],
+                        ),
                       ),
                     ),
                   ),

@@ -86,16 +86,20 @@ class OptionItem extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             child: Row(
               children: [
-                Icon(
-                  context.resolveIcon(
-                    selected
-                        ? Icons.check_circle_rounded
-                        : Icons.circle_outlined,
+                Semantics(
+                  checked: selected,
+                  inMutuallyExclusiveGroup: true,
+                  child: Icon(
+                    context.resolveIcon(
+                      selected
+                          ? Icons.check_circle_rounded
+                          : Icons.circle_outlined,
+                    ),
+                    size: 21,
+                    color: selected
+                        ? colorScheme.primary
+                        : colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
                   ),
-                  size: 21,
-                  color: selected
-                      ? colorScheme.primary
-                      : colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -104,13 +108,18 @@ class OptionItem extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       if (selected)
-                        SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: EmojiText(
-                            text,
-                            style: context.textTheme.bodyMedium?.copyWith(
-                              color: colorScheme.onSecondaryContainer,
-                              fontWeight: FontWeight.w600,
+                        Semantics(
+                          label: text,
+                          child: ExcludeSemantics(
+                            child: SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              child: EmojiText(
+                                text,
+                                style: context.textTheme.bodyMedium?.copyWith(
+                                  color: colorScheme.onSecondaryContainer,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                             ),
                           ),
                         )

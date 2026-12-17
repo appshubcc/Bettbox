@@ -395,6 +395,7 @@ class _LogsViewState extends ConsumerState<LogsView>
                 icon: aiSearch
                     ? Icons.check_circle_rounded
                     : Icons.circle_outlined,
+                checked: aiSearch,
                 label: appLocalizations.logAiSearch,
                 onPressed: () {
                   ref

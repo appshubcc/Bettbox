@@ -370,6 +370,7 @@ class EditProfileViewState extends State<EditProfileView> {
           icon: skipCertVerify
               ? Icons.check_circle_rounded
               : Icons.circle_outlined,
+          checked: skipCertVerify,
           label: appLocalizations.skipCertVerify,
           onPressed: () => skipCertVerify = !skipCertVerify,
         ),

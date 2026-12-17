@@ -167,6 +167,8 @@ class _ProviderSelector extends StatelessWidget {
               icon: provider == value
                   ? Icons.check_circle_rounded
                   : Icons.circle_outlined,
+              checked: provider == value,
+              exclusive: true,
               label: _providerName(provider),
               onPressed: () => onChanged(provider),
             ),

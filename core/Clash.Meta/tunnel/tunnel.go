@@ -304,6 +304,15 @@ func needLookupIP(metadata *C.Metadata) bool {
 	return resolver.MappingEnabled() && metadata.Host == "" && metadata.DstIP.IsValid()
 }
 
+func precheckMetadata(metadata *C.Metadata) error {
+	if needLookupIP(metadata) && resolver.IsFakeIP(metadata.DstIP) {
+		if _, exist := resolver.FindHostByIP(metadata.DstIP); !exist {
+			return fmt.Errorf("fake DNS record %s missing", metadata.DstIP)
+		}
+	}
+	return nil
+}
+
 func preHandleMetadata(metadata *C.Metadata) error {
 	// preprocess enhanced-mode metadata
 	if needLookupIP(metadata) {
@@ -449,7 +458,7 @@ func handleUDPConn(packet C.PacketAdapter) {
 	}
 	fixMetadata(metadata) // fix some metadata not set via metadata.SetRemoteAddr or metadata.SetRemoteAddress
 
-	if err := preHandleMetadata(metadata.Clone()); err != nil { // precheck without modify metadata
+	if err := precheckMetadata(metadata); err != nil { // precheck without modify metadata
 		packet.Drop()
 		log.Debugln("[Metadata PreHandle] error: %s", err)
 		return

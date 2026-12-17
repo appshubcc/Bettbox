@@ -608,14 +608,18 @@ func DefaultRawConfig() *RawConfig {
 }
 
 func UnmarshalRawConfig(buf []byte) (*RawConfig, error) {
-	// config with default value
-	rawCfg := DefaultRawConfig()
-
 	// decrypt config
 	buf, err := age.DecryptBytes(buf)
 	if err != nil {
 		return nil, fmt.Errorf("decrypt config error: %w", err)
 	}
+
+	if splitCfg, ok := unmarshalSplitProxies(buf); ok {
+		return splitCfg, nil
+	}
+
+	// config with default value
+	rawCfg := DefaultRawConfig()
 
 	if err := yaml.Unmarshal(buf, rawCfg); err != nil {
 		return nil, err

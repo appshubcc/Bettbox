@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net"
 	"strconv"
+	"syscall"
 
 	N "github.com/metacubex/mihomo/common/net"
 	"github.com/metacubex/mihomo/common/structure"
@@ -275,8 +276,9 @@ func (ss *ShadowSocks) ListenPacketContext(ctx context.Context, metadata *C.Meta
 	if err != nil {
 		return nil, err
 	}
+	_, nativeDeadline := pc.(syscall.Conn)
 	pc = ss.method.DialPacketConn(bufio.NewBindPacketConn(pc, addr))
-	return NewPacketConn(pc, ss), nil
+	return newPacketConn(pc, ss, nativeDeadline), nil
 }
 
 // ProxyInfo implements C.ProxyAdapter

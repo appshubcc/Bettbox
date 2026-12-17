@@ -318,8 +318,18 @@ func NewPacketAdapter(packet UDPPacket, metadata *Metadata) PacketAdapter {
 	return &packetAdapter{
 		packet,
 		metadata,
-		packet.LocalAddr().String(),
+		packetKey(packet.LocalAddr()),
 	}
+}
+
+func packetKey(addr net.Addr) string {
+	if udpAddr, ok := addr.(*net.UDPAddr); ok && udpAddr != nil && udpAddr.Zone == "" && uint(udpAddr.Port) <= 0xffff {
+		if ip, ok := netip.AddrFromSlice(udpAddr.IP); ok {
+			var buf [len("[ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff]:65535")]byte
+			return string(netip.AddrPortFrom(ip.Unmap(), uint16(udpAddr.Port)).AppendTo(buf[:0]))
+		}
+	}
+	return addr.String()
 }
 
 type WriteBack interface {

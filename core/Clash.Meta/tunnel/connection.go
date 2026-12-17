@@ -6,6 +6,7 @@ import (
 	"net"
 	"net/netip"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	N "github.com/metacubex/mihomo/common/net"
@@ -14,95 +15,91 @@ import (
 )
 
 type packetSender struct {
-	ctx    context.Context
-	cancel context.CancelFunc
+	ctx        context.Context
+	cancel     context.CancelFunc
+	closedFlag atomic.Bool
 
-	mu       sync.Mutex
-	pc       C.PacketConn
-	proxy    C.WriteBackProxy
-	queue    []C.PacketAdapter
-	draining bool
-	closed   bool
+	mu           sync.Mutex
+	pc           C.PacketConn
+	proxy        C.WriteBackProxy
+	queue        []C.PacketAdapter
+	draining     bool
+	closed       bool
+	deadline     udpDeadline
+	lastAddrPort netip.AddrPort
+	lastUDPAddr  *net.UDPAddr
 
-	// destination NAT mapping
-	originToTarget map[string]netip.Addr
-	targetToOrigin map[netip.Addr]netip.Addr
-	mappingMutex   sync.RWMutex
+	mapping      packetSenderMapping
+	mappingMutex sync.RWMutex
 }
 
-// newPacketSender return a C.PacketSender
-// It ensures that packets can be sent sequentially and without blocking
 func newPacketSender() C.PacketSender {
-	ctx, cancel := context.WithCancel(context.Background())
-	return &packetSender{
-		ctx:    ctx,
-		cancel: cancel,
-
-		originToTarget: make(map[string]netip.Addr),
-		targetToOrigin: make(map[netip.Addr]netip.Addr),
-	}
+	return &packetSender{}
 }
 
 func (s *packetSender) AddMapping(originMetadata *C.Metadata, metadata *C.Metadata) {
 	s.mappingMutex.Lock()
-	defer s.mappingMutex.Unlock()
-	originKey := originMetadata.String()
-	originAddr := originMetadata.DstIP
-	targetAddr := metadata.DstIP
-	if addr := s.originToTarget[originKey]; !addr.IsValid() { // overwrite only if the record is illegal
-		s.originToTarget[originKey] = targetAddr
-	}
-	if addr := s.targetToOrigin[targetAddr]; !addr.IsValid() { // overwrite only if the record is illegal
-		s.targetToOrigin[targetAddr] = originAddr
-	}
+	s.mapping.add(originMetadata, metadata)
+	s.mappingMutex.Unlock()
 }
 
 func (s *packetSender) RestoreReadFrom(addr netip.Addr) netip.Addr {
 	s.mappingMutex.RLock()
-	defer s.mappingMutex.RUnlock()
-	if originAddr := s.targetToOrigin[addr]; originAddr.IsValid() {
-		return originAddr
-	}
-	return addr
+	originAddr := s.mapping.lookupOrigin(addr)
+	s.mappingMutex.RUnlock()
+	return originAddr
 }
 
-func (s *packetSender) processPacket(pc C.PacketConn, packet C.PacketAdapter) {
+type udpDeadline struct {
+	last time.Time
+}
+
+func (d *udpDeadline) refresh(pc C.PacketConn) {
+	now := time.Now()
+	if !d.last.IsZero() {
+		if elapsed := now.Sub(d.last); elapsed >= 0 && elapsed < time.Second {
+			return
+		}
+	}
+	d.last = now
+	_ = pc.SetReadDeadline(now.Add(udpTimeout))
+}
+
+func (s *packetSender) processPacket(pc C.PacketConn, packet C.PacketAdapter) bool {
 	defer packet.Drop()
 	metadata := packet.Metadata()
 
 	var addr *net.UDPAddr
 
 	s.mappingMutex.RLock()
-	targetAddr := s.originToTarget[metadata.String()]
+	targetAddr := s.mapping.lookupTarget(metadata)
 	s.mappingMutex.RUnlock()
 
 	if targetAddr.IsValid() {
-		addr = net.UDPAddrFromAddrPort(netip.AddrPortFrom(targetAddr, metadata.DstPort))
+		addr = s.udpAddrFor(netip.AddrPortFrom(targetAddr, metadata.DstPort))
 	}
 
 	if addr == nil {
-		originMetadata := metadata  // save origin metadata
-		metadata = metadata.Clone() // don't modify PacketAdapter's metadata
+		originMetadata := metadata
+		metadata = metadata.Clone()
 
-		_ = preHandleMetadata(metadata) // error was pre-checked
+		_ = preHandleMetadata(metadata)
 		metadata = metadata.Pure()
 		if metadata.Host != "" {
-			// TODO: ResolveUDP may take a long time to block the Process loop
-			//       but we want keep sequence sending so can't open a new goroutine
-			if err := pc.ResolveUDP(s.ctx, metadata); err != nil {
+			if err := pc.ResolveUDP(s.resolveContext(), metadata); err != nil {
 				log.Warnln("[UDP] Resolve Ip error: %s", err)
-				return
+				return false
 			}
 		}
 
 		if !metadata.DstIP.IsValid() {
 			log.Warnln("[UDP] Destination ip not valid: %#v", metadata)
-			return
+			return false
 		}
 		s.AddMapping(originMetadata, metadata)
-		addr = metadata.UDPAddr()
+		addr = s.udpAddrFor(netip.AddrPortFrom(metadata.DstIP, metadata.DstPort))
 	}
-	_ = handleUDPToRemote(packet, pc, addr)
+	return handleUDPToRemote(packet, pc, addr) == nil
 }
 
 func (s *packetSender) Process(pc C.PacketConn, proxy C.WriteBackProxy) {
@@ -128,16 +125,22 @@ func (s *packetSender) drain() {
 		}
 		s.queue = spare
 		s.mu.Unlock()
+		sent := false
 		for index, packet := range batch {
 			batch[index] = nil
-			if s.ctx.Err() != nil {
+			if s.closedFlag.Load() {
 				packet.Drop()
 				continue
 			}
 			if proxy != nil {
 				proxy.UpdateWriteBack(packet)
 			}
-			s.processPacket(pc, packet)
+			if s.processPacket(pc, packet) {
+				sent = true
+			}
+		}
+		if sent && !s.closedFlag.Load() {
+			s.deadline.refresh(pc)
 		}
 		spare = batch[:0]
 	}
@@ -155,16 +158,21 @@ func (s *packetSender) Send(packet C.PacketAdapter) {
 	s.draining = s.draining || start
 	s.mu.Unlock()
 	if start {
-		go s.drain()
+		N.GoAsync(s.drain)
 	}
 }
 
 func (s *packetSender) Close() {
-	s.cancel()
+	s.closedFlag.Store(true)
 	s.mu.Lock()
+	cancel := s.cancel
+	s.cancel = nil
 	queue := s.queue
 	s.queue, s.closed = nil, true
 	s.mu.Unlock()
+	if cancel != nil {
+		cancel()
+	}
 	for _, packet := range queue {
 		packet.Drop()
 	}
@@ -180,8 +188,6 @@ func handleUDPToRemote(packet C.UDPPacket, pc C.PacketConn, addr *net.UDPAddr) e
 	if _, err := pc.WriteTo(packet.Data(), addr); err != nil {
 		return err
 	}
-	// reset timeout
-	_ = pc.SetReadDeadline(time.Now().Add(udpTimeout))
 
 	return nil
 }
@@ -194,9 +200,16 @@ func handleUDPToLocal(writeBack C.WriteBack, pc C.PacketConn, sender C.PacketSen
 		natTable.Delete(key)
 	}()
 
+	var deadline udpDeadline
 	writeBackAddrPort, _ := writeBack.(C.WriteBackAddrPort)
+	if writeBatchBack, ok := writeBack.(C.WriteBatchBackAddrPort); ok {
+		if batchReader, onDownload := resolveUDPBatchReader(pc); batchReader != nil {
+			handleUDPToLocalBatch(writeBatchBack, writeBackAddrPort, pc, batchReader, onDownload, sender, oAddrPort)
+			return
+		}
+	}
 	for {
-		_ = pc.SetReadDeadline(time.Now().Add(udpTimeout))
+		deadline.refresh(pc)
 		data, put, from, err := pc.WaitReadFrom()
 		if err != nil {
 			return

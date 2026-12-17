@@ -418,8 +418,8 @@ func (d *Decoder) decodeStructFromMap(name string, dataVal, val reflect.Value) e
 	// Compile the list of all the fields that we're going to be decoding
 	// from all the structs.
 	type field struct {
-		field reflect.StructField
-		val   reflect.Value
+		info *cachedField
+		val  reflect.Value
 	}
 
 	// remainField is set to a valid field set with the "remain" tag if
@@ -431,10 +431,13 @@ func (d *Decoder) decodeStructFromMap(name string, dataVal, val reflect.Value) e
 		structVal := structs[0]
 		structs = structs[1:]
 
-		structType := structVal.Type()
+		infos := cachedFields(d.option.TagName, structVal.Type())
+		if fields == nil {
+			fields = make([]field, 0, len(infos))
+		}
 
-		for i := 0; i < structType.NumField(); i++ {
-			fieldType := structType.Field(i)
+		for i := range infos {
+			info := &infos[i]
 			fieldVal := structVal.Field(i)
 			if fieldVal.Kind() == reflect.Ptr && fieldVal.Elem().Kind() == reflect.Struct {
 				// Handle embedded struct pointers as embedded structs.
@@ -442,27 +445,12 @@ func (d *Decoder) decodeStructFromMap(name string, dataVal, val reflect.Value) e
 			}
 
 			// If "squash" is specified in the tag, we squash the field down.
-			squash := fieldVal.Kind() == reflect.Struct && fieldType.Anonymous
-			remain := false
-
-			// We always parse the tags cause we're looking for other tags too
-			tagParts := strings.Split(fieldType.Tag.Get(d.option.TagName), ",")
-			for _, tag := range tagParts[1:] {
-				if tag == "squash" {
-					squash = true
-					break
-				}
-
-				if tag == "remain" {
-					remain = true
-					break
-				}
-			}
+			squash := fieldVal.Kind() == reflect.Struct && info.anonymous || info.squash
 
 			if squash {
 				if fieldVal.Kind() != reflect.Struct {
 					errors = append(errors,
-						fmt.Errorf("%s: unsupported type for squash: %s", fieldType.Name, fieldVal.Kind()).Error())
+						fmt.Errorf("%s: unsupported type for squash: %s", info.name, fieldVal.Kind()).Error())
 				} else {
 					structs = append(structs, fieldVal)
 				}
@@ -470,38 +458,25 @@ func (d *Decoder) decodeStructFromMap(name string, dataVal, val reflect.Value) e
 			}
 
 			// Build our field
-			if remain {
-				remainField = &field{fieldType, fieldVal}
+			if info.remain {
+				remainField = &field{info, fieldVal}
 			} else {
 				// Normal struct field, store it away
-				fields = append(fields, field{fieldType, fieldVal})
+				fields = append(fields, field{info, fieldVal})
 			}
 		}
 	}
 
 	// for fieldType, field := range fields {
 	for _, f := range fields {
-		field, fieldValue := f.field, f.val
-		fieldName := field.Name
-
-		tagParts := strings.Split(field.Tag.Get(d.option.TagName), ",")
-		tagValue := tagParts[0]
-		if tagValue != "" {
-			fieldName = tagValue
-		}
-
-		if tagValue == "-" {
+		info, fieldValue := f.info, f.val
+		if info.skip {
 			continue
 		}
+		fieldName := info.key
+		omitempty := info.omitempty
 
-		omitempty := false
-		for _, tag := range tagParts[1:] {
-			if tag == "omitempty" {
-				omitempty = true
-			}
-		}
-
-		rawMapKey := reflect.ValueOf(fieldName)
+		rawMapKey := info.keyValue
 		rawMapVal := dataVal.MapIndex(rawMapKey)
 		if !rawMapVal.IsValid() {
 			// Do a slower search by iterating over each key and

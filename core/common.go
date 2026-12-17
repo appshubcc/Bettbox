@@ -7,7 +7,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"maps"
 	"net/netip"
 	"os"
@@ -196,7 +195,12 @@ func readFile(path string) ([]byte, error) {
 		return nil, err
 	}
 	defer file.Close()
-	return io.ReadAll(file)
+	var buf b.Buffer
+	if info, err := file.Stat(); err == nil && info.Mode().IsRegular() && info.Size() < 1<<30 {
+		buf.Grow(int(info.Size()) + b.MinRead)
+	}
+	_, err = buf.ReadFrom(file)
+	return buf.Bytes(), err
 }
 
 func updateConfig(params *UpdateParams) {

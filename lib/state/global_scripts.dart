@@ -445,6 +445,63 @@ extension GlobalStateScripts on GlobalState {
     }
   }
 
+  Future<int> getProfileProxyCount(String profileId) async {
+    final stat = await File(await appPath.getProfilePath(profileId)).stat();
+    final modified = stat.modified.microsecondsSinceEpoch;
+    final providers = Directory(
+      '${await appPath.getProvidersDirPath(profileId)}${Platform.pathSeparator}proxies',
+    );
+    var providersModified = 0;
+    var providersSize = 0;
+    if (await providers.exists()) {
+      await for (final entity in providers.list()) {
+        if (entity is! File) continue;
+        final providerStat = await entity.stat();
+        providersSize += providerStat.size;
+        final providerModified = providerStat.modified.microsecondsSinceEpoch;
+        if (providerModified > providersModified) {
+          providersModified = providerModified;
+        }
+      }
+    }
+    final cache = File(
+      '${await appPath.relayPath}${Platform.pathSeparator}cache-$profileId-count.json',
+    );
+    try {
+      if (json.decode(await cache.readAsString())
+          case {
+            'modified': final int cachedModified,
+            'size': final int cachedSize,
+            'providers-modified': final int cachedProvidersModified,
+            'providers-size': final int cachedProvidersSize,
+            'count': final int count,
+          }
+          when cachedModified == modified &&
+              cachedSize == stat.size &&
+              cachedProvidersModified == providersModified &&
+              cachedProvidersSize == providersSize) {
+        return count;
+      }
+    } catch (_) {}
+    final count = await clashCore.getProxyCount(
+      profileId,
+      ageSecretKey: config.profiles.getProfile(profileId)?.ageSecretKey,
+    );
+    try {
+      await cache.writeAsString(
+        json.encode({
+          'modified': modified,
+          'size': stat.size,
+          'providers-modified': providersModified,
+          'providers-size': providersSize,
+          'count': count,
+        }),
+        flush: true,
+      );
+    } catch (_) {}
+    return count;
+  }
+
   Future<Map<String, dynamic>> getProfileSnippet(
     String profileId, {
     bool effective = false,

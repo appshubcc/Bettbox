@@ -28,6 +28,8 @@ type GetConfigParams struct {
 	AgeSecretKey   string   `json:"age-secret-key"`
 	DisabledGroups []string `json:"disabled-groups"`
 	Snippet        bool     `json:"snippet"`
+	Count          bool     `json:"count"`
+	ProvidersPath  string   `json:"providers-path"`
 }
 
 type ExportConfigParams struct {

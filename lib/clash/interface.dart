@@ -51,6 +51,8 @@ mixin ClashInterface {
     String? ageSecretKey,
     List<String> disabledGroups,
     bool snippet,
+    bool count,
+    String providersPath,
   });
 
   Future<Map<String, String>> generateAgeKeyPair({bool hybrid = false});
@@ -509,12 +511,16 @@ abstract class ClashHandlerInterface with ClashInterface {
     String? ageSecretKey,
     List<String> disabledGroups = const [],
     bool snippet = false,
+    bool count = false,
+    String providersPath = '',
   }) async {
     final params = {
       'path': path,
       'age-secret-key': ageSecretKey ?? '',
       'disabled-groups': disabledGroups,
       'snippet': snippet,
+      'count': count,
+      'providers-path': providersPath,
     };
     final res = await invoke<Result<dynamic>>(
       method: ActionMethod.getConfig,

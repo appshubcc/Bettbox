@@ -1086,6 +1086,9 @@ func configSnippet(rawCfg *config.RawConfig) map[string]any {
 }
 
 func handleGetConfig(params *GetConfigParams) (any, error) {
+	if params.Count {
+		return countProfileProxies(params.Path, params.AgeSecretKey, params.ProvidersPath)
+	}
 	rawCfg, err := readProfile(params.Path, params.AgeSecretKey)
 	if err != nil {
 		return nil, err
@@ -1130,6 +1133,53 @@ func handleExportConfig(params *ExportConfigParams) error {
 		return err
 	}
 	return writeProfileFile(params.Output, bytes, false)
+}
+
+func countProfileProxies(path string, ageSecretKey string, providersPath string) (int, error) {
+	buf, err := readFile(path)
+	if err != nil {
+		return 0, err
+	}
+	buf, err = decryptProfileBytes(buf, ageSecretKey)
+	if err != nil {
+		return 0, err
+	}
+	start, end, items, scanned := config.ScanProxyItems(buf)
+	if scanned && !bytes.Contains(buf, []byte("proxy-providers")) {
+		return len(items), nil
+	}
+	if scanned && start >= 0 {
+		buf = append(append(make([]byte, 0, len(buf)-(end-start)), buf[:start]...), buf[end:]...)
+	}
+	var cfg struct {
+		Proxy         []struct{}                `yaml:"proxies"`
+		ProxyProvider map[string]map[string]any `yaml:"proxy-providers"`
+	}
+	if err := yaml.Unmarshal(patchYamlShortID(buf), &cfg); err != nil {
+		return 0, err
+	}
+	count := len(cfg.Proxy)
+	if scanned {
+		count = len(items)
+	}
+	return count + countProviderProxies(cfg.ProxyProvider, expandOptions{
+		ProvidersPath: providersPath,
+		AgeSecretKey:  ageSecretKey,
+		Offline:       true,
+	}), nil
+}
+
+func decryptProfileBytes(buf []byte, ageSecretKey string) ([]byte, error) {
+	if !bytes.HasPrefix(buf, []byte(age.FileHeader)) {
+		return buf, nil
+	}
+	ageMutex.Lock()
+	defer ageMutex.Unlock()
+	if ageSecretKey != "" {
+		age.SetGlobalSecretKeys(ageSecretKey)
+		defer age.SetGlobalSecretKeys()
+	}
+	return age.DecryptBytes(buf)
 }
 
 func readProfile(path string, ageSecretKey string) (*config.RawConfig, error) {

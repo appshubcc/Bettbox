@@ -1425,14 +1425,10 @@ Future<int> profileProxyCount(
 ) async {
   final link = ref.keepAlive();
   try {
-    final snippet = await globalState.getProfileSnippet(profileId);
-    if (snippet['proxies'] case final List<Object?> proxies
-        when proxies.isNotEmpty) {
-      return proxies.length;
-    }
+    return await globalState.getProfileProxyCount(profileId);
   } catch (e) {
     commonPrint.warn('Count proxies failed: $e');
+    link.close();
+    return 0;
   }
-  link.close();
-  return 0;
 }

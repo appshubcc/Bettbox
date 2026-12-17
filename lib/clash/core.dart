@@ -493,6 +493,23 @@ class ClashCore {
     ];
   }
 
+  Future<int> getProxyCount(String id, {String? ageSecretKey}) async {
+    final profilePath = await appPath.getProfilePath(id);
+    final res = await clashInterface.getConfig(
+      profilePath,
+      ageSecretKey: ageSecretKey,
+      count: true,
+      providersPath: await appPath.getProvidersDirPath(id),
+    );
+    if (!res.isSuccess) {
+      throw res.message;
+    }
+    return switch (res.data) {
+      final int count => count,
+      _ => throw 'Invalid proxy count: ${res.data}',
+    };
+  }
+
   Future<Map<String, dynamic>> getConfig(
     String id, {
     String? ageSecretKey,

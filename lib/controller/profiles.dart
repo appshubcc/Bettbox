@@ -375,6 +375,7 @@ extension AppControllerProfiles on AppController {
         'cache-$profileId',
         'cache-$profileId-managed',
         'cache-$profileId-expanded',
+        'cache-$profileId-count',
       ]) {
         for (final extension in const ['json', 'key']) {
           final cacheFile = File(join(relayPath, '$stem.$extension'));

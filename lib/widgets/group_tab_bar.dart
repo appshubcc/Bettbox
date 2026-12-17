@@ -527,7 +527,7 @@ class _GroupTabChipState extends State<_GroupTabChip>
     reverseDuration: const Duration(milliseconds: 110),
     value: widget.selectedIndex.value == widget.index ? 1.0 : 0.0,
   );
-  late final Animation<double> _animation = CurvedAnimation(
+  late final CurvedAnimation _animation = CurvedAnimation(
     parent: _controller,
     curve: Curves.easeOutCubic,
     reverseCurve: Curves.easeOutQuad,
@@ -555,6 +555,7 @@ class _GroupTabChipState extends State<_GroupTabChip>
   @override
   void dispose() {
     widget.selectedIndex.removeListener(_onSelectedChanged);
+    _animation.dispose();
     _controller.dispose();
     super.dispose();
   }

@@ -151,96 +151,126 @@ extension AppControllerStartup on AppController {
     if (globalState.isExiting) return;
     if (!await _handleDisclaimer()) return;
 
-    vpn_service.service?.addNativeEventCallback((method, arguments) async {
-      if (method == 'log') {
-        final data = arguments as Map? ?? const {};
-        final message = '${data['message'] ?? ''}';
-        if (data['level'] == 'error') {
-          commonPrint.error(message, module: 'VPN');
-        } else {
-          commonPrint.warn(message, module: 'VPN');
-        }
-      } else if (method == 'vpnStartFailed') {
-        globalState.showNotifier(appLocalizations.vpnStartFailed);
-        await updateStatus(false);
-      } else if (method == 'runStateChanged') {
-        final state = arguments as String?;
-        if (state == 'STOP' && globalState.isStart) {
+    try {
+      vpn_service.service?.addNativeEventCallback((method, arguments) async {
+        if (method == 'log') {
+          final data = arguments as Map? ?? const {};
+          final message = '${data['message'] ?? ''}';
+          if (data['level'] == 'error') {
+            commonPrint.error(message, module: 'VPN');
+          } else {
+            commonPrint.warn(message, module: 'VPN');
+          }
+        } else if (method == 'vpnStartFailed') {
+          globalState.showNotifier(appLocalizations.vpnStartFailed);
           await updateStatus(false);
-        } else if (state == 'START' && !globalState.isStart) {
-          await globalState.syncVpnState();
+        } else if (method == 'runStateChanged') {
+          final state = arguments as String?;
+          if (state == 'STOP' && globalState.isStart) {
+            await updateStatus(false);
+          } else if (state == 'START' && !globalState.isStart) {
+            await globalState.syncVpnState();
+          }
+        } else if (method == 'screenStateChanged') {
+          await globalState.handleScreenStateChanged(
+            arguments as bool? ?? true,
+          );
         }
-      } else if (method == 'screenStateChanged') {
-        await globalState.handleScreenStateChanged(arguments as bool? ?? true);
+      });
+
+      if (system.isAndroid) {
+        unawaited(app.isIgnoringBatteryOptimizations().catchError((_) => false));
+        unawaited(vpn_service.service?.requestNotificationsPermission());
       }
-    });
 
-    if (system.isAndroid) {
-      unawaited(app.isIgnoringBatteryOptimizations().catchError((_) => false));
-      unawaited(vpn_service.service?.requestNotificationsPermission());
-    }
-
-    try {
-      final wakelockEnabled = await WakelockPlus.enabled;
-      _ref.read(wakelockStateProvider.notifier).value = wakelockEnabled;
-
-      if (wakelockEnabled) {
-        startWakelockAutoRecovery();
-      }
-    } catch (e) {
-      commonPrint.warn('Check wake lock failed: $e');
-    }
-
-    await updateTray(true);
-
-    if (system.isDesktop) {
-      unawaited(updateLocalNetwork(silent: true));
-    }
-    await _initCore();
-    try {
-      await _initStatus();
-    } catch (e) {
-      commonPrint.warn('Init status failed, applying profile: $e');
       try {
-        await applyProfile(silence: true);
-      } catch (_) {}
-    }
+        final wakelockEnabled = await WakelockPlus.enabled;
+        _ref.read(wakelockStateProvider.notifier).value = wakelockEnabled;
 
-    await updateGroups();
-    unawaited(checkManagedScriptVersionUpgrade());
-    syncScriptBundles();
+        if (wakelockEnabled) {
+          startWakelockAutoRecovery();
+        }
+      } catch (e) {
+        commonPrint.warn('Check wake lock failed: $e');
+      }
 
-    unawaited(
-      autoLaunch?.updateStatus(_ref.read(appSettingProvider).autoLaunch),
-    );
-    Future.delayed(const Duration(seconds: 5), () {
-      autoUpdateProfiles();
-    });
-    unawaited(autoCheckUpdate());
+      try {
+        await updateTray(true);
+      } catch (e) {
+        commonPrint.warn('Init tray failed: $e');
+      }
 
-    final isWindowVisible = await window?.isVisible ?? false;
-    if (isWindowVisible) {
-      unawaited(window?.show());
-    } else {
-      if (!_ref.read(appSettingProvider).silentLaunch) {
+      if (system.isDesktop) {
+        unawaited(updateLocalNetwork(silent: true));
+      }
+      try {
+        await _initCore();
+      } catch (e) {
+        commonPrint.warn('Init core failed: $e');
+      }
+      try {
+        await _initStatus();
+      } catch (e) {
+        commonPrint.warn('Init status failed, applying profile: $e');
+        try {
+          await applyProfile(silence: true);
+        } catch (_) {}
+      }
+
+      try {
+        await updateGroups();
+      } catch (e) {
+        commonPrint.warn('Init groups failed: $e');
+      }
+      unawaited(checkManagedScriptVersionUpgrade());
+      syncScriptBundles();
+
+      unawaited(
+        autoLaunch?.updateStatus(_ref.read(appSettingProvider).autoLaunch),
+      );
+      Future.delayed(const Duration(seconds: 5), () {
+        autoUpdateProfiles();
+      });
+      unawaited(autoCheckUpdate());
+
+      final isWindowVisible = await window?.isVisible ?? false;
+      if (isWindowVisible) {
         unawaited(window?.show());
       } else {
-        unawaited(window?.hide());
+        if (!_ref.read(appSettingProvider).silentLaunch) {
+          unawaited(window?.show());
+        } else {
+          unawaited(window?.hide());
+        }
+      }
+      try {
+        await syncDesktopRuntimeState(preferCurrentState: true);
+      } catch (e) {
+        commonPrint.warn('Sync desktop runtime state failed: $e');
+      }
+      try {
+        await updateTray(true, false, true);
+      } catch (e) {
+        commonPrint.warn('Refresh tray failed: $e');
+      }
+
+      if (system.isWindows) {
+        unawaited(
+          setProcessPriority(
+            _ref.read(appSettingProvider).enableHighPriority,
+          ).catchError((e) {
+            commonPrint.warn(
+              'Set process priority failed: $e',
+              module: 'System',
+            );
+          }),
+        );
+      }
+    } finally {
+      if (!globalState.isExiting) {
+        _ref.read(initProvider.notifier).value = true;
       }
     }
-    await syncDesktopRuntimeState(preferCurrentState: true);
-    await updateTray(true, false, true);
-
-    if (system.isWindows) {
-      unawaited(
-        setProcessPriority(
-          _ref.read(appSettingProvider).enableHighPriority,
-        ).catchError((e) {
-          commonPrint.warn('Set process priority failed: $e', module: 'System');
-        }),
-      );
-    }
-    _ref.read(initProvider.notifier).value = true;
   }
 
   Future<bool?> _takeRestartAutoStart() async {

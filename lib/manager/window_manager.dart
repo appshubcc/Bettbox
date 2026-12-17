@@ -183,6 +183,7 @@ class _WindowContainerState extends ConsumerState<WindowManager>
   @override
   void onWindowFocus() async {
     super.onWindowFocus();
+    render?.resume();
     if (!globalState.backgroundMode.value) return;
     if (!(await window?.isVisible ?? false)) return;
     globalState.handleForeground();
@@ -193,6 +194,7 @@ class _WindowContainerState extends ConsumerState<WindowManager>
 
   @override
   void onWindowRestore() {
+    render?.resume();
     globalState.handleForeground();
     _scheduleRenderToggle(true);
     unawaited(globalState.resumeForegroundUpdates());

@@ -94,7 +94,7 @@ class MacOS {
         serviceName,
         if (servers.isNotEmpty) ...servers,
         if (servers.isEmpty) 'Empty',
-      ]);
+      ]).timeout(const Duration(seconds: 3));
       if (result.exitCode != 0) {
         commonPrint.warn(
           'Restore system DNS failed: ${result.stderr.toString().trim()}',

@@ -9,8 +9,10 @@ import (
 	"io"
 	"log"
 	"net"
+	"os"
 	"strconv"
 	"sync"
+	"time"
 
 	"github.com/metacubex/mihomo/tunnel/statistic"
 )
@@ -149,6 +151,12 @@ func startServer(arg string) {
 		result := ActionResult{
 			Id:     action.Id,
 			Method: action.Method,
+		}
+
+		if action.Method == shutdownMethod {
+			time.AfterFunc(5*time.Second, func() {
+				os.Exit(0)
+			})
 		}
 
 		dispatchAction(action, result)

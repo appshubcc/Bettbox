@@ -277,7 +277,7 @@ class Proxy extends ProxyPlatform {
             "/usr/sbin/networksetup",
             ["-setproxybypassdomains", dev, "Empty"],
           ),
-        ]);
+        ]).timeout(const Duration(seconds: 3));
       }
       return true;
     } catch (e) {
@@ -287,9 +287,13 @@ class Proxy extends ProxyPlatform {
 
   Future<List<String>> _getNetworkDeviceListWithMacos() async {
     final res = await Process.run(
-        "/usr/sbin/networksetup", ["-listallnetworkservices"]);
+      "/usr/sbin/networksetup",
+      ["-listallnetworkservices"],
+    ).timeout(const Duration(seconds: 3));
     final lines = res.stdout.toString().split("\n");
-    lines.removeWhere((element) => element.contains("*"));
+    lines.removeWhere(
+      (element) => element.trim().isEmpty || element.contains("*"),
+    );
     return lines;
   }
 }

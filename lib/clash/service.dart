@@ -343,8 +343,10 @@ class ClashService extends ClashHandlerInterface {
   @override
   destroy() async {
     _isDestroying = true;
-    final server = await serverCompleter.future;
-    await server.close();
+    if (serverCompleter.isCompleted) {
+      final server = await serverCompleter.future;
+      await server.close();
+    }
     await _deleteSocketFile();
     return true;
   }
@@ -394,8 +396,11 @@ class ClashService extends ClashHandlerInterface {
     if (socketCompleter.isCompleted) {
       final lastSocket = await socketCompleter.future;
       _socket = null;
-      await lastSocket.close();
       socketCompleter = Completer();
+      try {
+        await lastSocket.close().timeout(const Duration(seconds: 1));
+      } catch (_) {}
+      lastSocket.destroy();
     }
   }
 

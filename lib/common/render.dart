@@ -1,5 +1,6 @@
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/enum/enum.dart';
+import 'package:bett_box/state.dart';
 import 'package:flutter/scheduler.dart';
 
 class Render {
@@ -29,9 +30,17 @@ class Render {
     _resume();
   }
 
-  void _pause() async {
-    if (!system.isDesktop) return;
-    if (_isPaused) return;
+  Future<void> _pause() async {
+    if (!system.isDesktop || _isPaused || !globalState.backgroundMode.value) {
+      return;
+    }
+    final isVisible = await window?.isVisible ?? true;
+    final isMinimized = await window?.isMinimized ?? false;
+    if (_isPaused ||
+        !globalState.backgroundMode.value ||
+        (isVisible && !isMinimized)) {
+      return;
+    }
     _isPaused = true;
     _beginFrame = _dispatcher.onBeginFrame;
     _drawFrame = _dispatcher.onDrawFrame;

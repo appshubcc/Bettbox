@@ -25,6 +25,26 @@ class WallpaperScope extends ConsumerWidget {
     return opacity == 1 ? null : opacity;
   }
 
+  static double? patchOpacityOf(BuildContext context) =>
+      _WallpaperSurface.of(context)?.frame == null
+      ? null
+      : translucencyOf(context);
+
+  static Widget Function(Widget child) capture(BuildContext context) {
+    final opacity = context
+        .getInheritedWidgetOfExactType<_WallpaperOpacity>()
+        ?.opacity;
+    final surface = context.getInheritedWidgetOfExactType<_WallpaperSurface>();
+    return (child) => _WallpaperOpacity(
+      opacity: opacity,
+      child: _WallpaperSurface(
+        frame: surface?.frame,
+        box: surface?.box ?? () => null,
+        child: child,
+      ),
+    );
+  }
+
   static BorderSide borderSideOf(ColorScheme colorScheme) => BorderSide(
     color: colorScheme.brightness == Brightness.light
         ? colorScheme.surfaceContainerLowest.withValues(alpha: 0.55)
@@ -235,20 +255,23 @@ class WallpaperFab extends ConsumerWidget {
       isEnabled: WallpaperScope.translucencyOf(context) != null,
       child: WallpaperPatch(
         radius: isPlain ? wallpaperFabRadius : _radius,
-        child: isPlain
-            ? child
-            : FloatingActionButtonTheme(
-                data: theme.copyWith(
-                  shape: tvFabShape(
-                    RoundedSuperellipseBorder(
-                      borderRadius: BorderRadius.circular(_radius),
-                      side: side,
+        child: Theme(
+          data: Theme.of(context).copyWith(highlightColor: Colors.transparent),
+          child: isPlain
+              ? child
+              : FloatingActionButtonTheme(
+                  data: theme.copyWith(
+                    shape: tvFabShape(
+                      RoundedSuperellipseBorder(
+                        borderRadius: BorderRadius.circular(_radius),
+                        side: side,
+                      ),
+                      context.colorScheme,
                     ),
-                    context.colorScheme,
                   ),
+                  child: child,
                 ),
-                child: child,
-              ),
+        ),
       ),
     );
   }
@@ -397,17 +420,22 @@ class RenderWallpaperPatch extends RenderProxyBox {
     final frame = _frame;
     final backdrop = _box?.call();
     if (frame != null && backdrop != null && backdrop.hasSize) {
-      final origin = localToGlobal(Offset.zero, ancestor: backdrop);
-      context.canvas
-        ..save()
-        ..clipRSuperellipse(
-          RSuperellipse.fromRectAndRadius(
-            offset & size,
-            Radius.circular(_radius),
-          ),
-        );
-      paintWallpaper(context.canvas, (offset - origin) & backdrop.size, frame);
-      context.canvas.restore();
+      final transform = getTransformTo(null);
+      if (transform.invert() != 0) {
+        transform.multiply(backdrop.getTransformTo(null));
+        context.canvas
+          ..save()
+          ..clipRSuperellipse(
+            RSuperellipse.fromRectAndRadius(
+              offset & size,
+              Radius.circular(_radius),
+            ),
+          )
+          ..translate(offset.dx, offset.dy)
+          ..transform(transform.storage);
+        paintWallpaper(context.canvas, Offset.zero & backdrop.size, frame);
+        context.canvas.restore();
+      }
     }
     super.paint(context, offset);
   }

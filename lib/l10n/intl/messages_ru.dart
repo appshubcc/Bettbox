@@ -500,7 +500,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "availability": MessageLookupByLibrary.simpleMessage("Доступно"),
     "back": MessageLookupByLibrary.simpleMessage("Назад"),
     "backgroundWatermark": MessageLookupByLibrary.simpleMessage(
-      "Фоновые значки",
+      "Значки на карточках",
     ),
     "backup": MessageLookupByLibrary.simpleMessage("Создать копию"),
     "backupAll": MessageLookupByLibrary.simpleMessage("Все данные"),
@@ -558,9 +558,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "blockComment": MessageLookupByLibrary.simpleMessage("Комментарий"),
     "builtIn": MessageLookupByLibrary.simpleMessage("Встроенный"),
-    "builtInManagedMode": MessageLookupByLibrary.simpleMessage(
-      "Встроенный режим",
-    ),
     "bundleAddUrl": MessageLookupByLibrary.simpleMessage("Ссылка на подписку"),
     "bundleAddUrlDesc": MessageLookupByLibrary.simpleMessage(
       "Импортировать как новую подписку и добавить",

@@ -424,7 +424,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "availability": MessageLookupByLibrary.simpleMessage("가용률"),
     "back": MessageLookupByLibrary.simpleMessage("뒤로"),
-    "backgroundWatermark": MessageLookupByLibrary.simpleMessage("배경 워터마크"),
+    "backgroundWatermark": MessageLookupByLibrary.simpleMessage("카드 워터마크"),
     "backup": MessageLookupByLibrary.simpleMessage("백업"),
     "backupAll": MessageLookupByLibrary.simpleMessage("모든 데이터 백업"),
     "backupAndRecovery": MessageLookupByLibrary.simpleMessage("백업 및 복구"),
@@ -467,7 +467,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "blacklistMode": MessageLookupByLibrary.simpleMessage("블랙리스트 모드"),
     "blockComment": MessageLookupByLibrary.simpleMessage("주석"),
     "builtIn": MessageLookupByLibrary.simpleMessage("내장"),
-    "builtInManagedMode": MessageLookupByLibrary.simpleMessage("내장 모드"),
     "bundleAddUrl": MessageLookupByLibrary.simpleMessage("구독 링크"),
     "bundleAddUrlDesc": MessageLookupByLibrary.simpleMessage(
       "새 구독으로 가져와 구성원에 추가",

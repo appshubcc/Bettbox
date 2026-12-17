@@ -149,11 +149,13 @@ class CommonCard extends StatelessWidget {
     final hoverColor = isSelected
         ? colorScheme.primary.opacity80
         : colorScheme.primary.opacity60;
+    final width = isSelected ? 1.125 : 1.0;
     if (states.contains(WidgetState.hovered) ||
         states.contains(WidgetState.focused) ||
         states.contains(WidgetState.pressed)) {
       return BorderSide(
         color: hoverColor,
+        width: width,
         strokeAlign: BorderSide.strokeAlignInside,
       );
     }
@@ -171,6 +173,7 @@ class CommonCard extends StatelessWidget {
       color: isSelected
           ? colorScheme.primary
           : colorScheme.outlineVariant.withValues(alpha: alpha),
+      width: width,
       strokeAlign: BorderSide.strokeAlignInside,
     );
   }
@@ -178,9 +181,12 @@ class CommonCard extends StatelessWidget {
   Color getBackgroundColor(BuildContext context, Set<WidgetState> states) {
     final colorScheme = context.colorScheme;
     final base = isSelected
-        ? (type == CommonCardType.filled
-              ? colorScheme.secondaryContainer.opacity80
-              : colorScheme.secondaryContainer)
+        ? Color.alphaBlend(
+            colorScheme.primary.withValues(
+              alpha: colorScheme.brightness == Brightness.light ? 0.125 : 0.16,
+            ),
+            colorScheme.cardColor,
+          )
         : colorScheme.cardColor;
     final tint = states.contains(WidgetState.pressed)
         ? 0.07

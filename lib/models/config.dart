@@ -499,7 +499,7 @@ abstract class ThemeProps with _$ThemeProps {
     @Default(false) bool invertTrayIcon,
     @Default(WallpaperProps()) WallpaperProps wallpaper,
     @JsonKey(unknownEnumValue: ActionStyle.plain)
-    @Default(ActionStyle.plain)
+    @Default(ActionStyle.capsule)
     ActionStyle actionStyle,
   }) = _ThemeProps;
 

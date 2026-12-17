@@ -583,7 +583,7 @@ class _MergeProfileViewState extends ConsumerState<MergeProfileView> {
         ? null
         : processScriptOptions(customData, custom).options;
     String labelOf(String id) => id == managedScriptId
-        ? appLocalizations.builtInManagedMode
+        ? appLocalizations.managedMode
         : scriptProps.findScript(id)?.label ?? id;
     final defaults = _defaults;
     final enabled = defaults?.entries

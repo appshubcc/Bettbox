@@ -696,23 +696,77 @@ class _ProfileFold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final grid = Grid(
+    const spacing = 14.0;
+    final color = context.colorScheme.outlineVariant;
+    return Grid(
       rowAligned: true,
-      mainAxisSpacing: 14,
-      crossAxisSpacing: 14,
+      mainAxisSpacing: spacing,
+      crossAxisSpacing: spacing,
       crossAxisCount: columns,
-      children: [for (final child in children) GridItem(child: child)],
-    );
-    if (columns > 1) return grid;
-    return Container(
-      margin: const EdgeInsets.only(left: 6),
-      padding: const EdgeInsets.only(left: 12),
-      decoration: BoxDecoration(
-        border: Border(
-          left: BorderSide(color: context.colorScheme.outlineVariant, width: 2),
-        ),
-      ),
-      child: grid,
+      children: [
+        for (final (index, child) in children.indexed)
+          GridItem(
+            child: columns > 1
+                ? child
+                : CustomPaint(
+                    painter: _BranchPainter(
+                      color: color,
+                      top: index == 0 ? 0 : spacing,
+                      last: index == children.length - 1,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 20),
+                      child: child,
+                    ),
+                  ),
+          ),
+      ],
     );
   }
+}
+
+class _BranchPainter extends CustomPainter {
+  final Color color;
+  final double top;
+  final bool last;
+
+  const _BranchPainter({
+    required this.color,
+    required this.top,
+    required this.last,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const x = 7.0;
+    const radius = 12.0;
+    final center = size.height / 2;
+    final path = Path()
+      ..moveTo(x, -top)
+      ..lineTo(x, center - radius)
+      ..arcToPoint(
+        Offset(x + radius, center),
+        radius: const Radius.circular(radius),
+        clockwise: false,
+      )
+      ..lineTo(20, center);
+    if (!last) {
+      path
+        ..moveTo(x, center - radius)
+        ..lineTo(x, size.height);
+    }
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_BranchPainter oldDelegate) =>
+      color != oldDelegate.color ||
+      top != oldDelegate.top ||
+      last != oldDelegate.last;
 }

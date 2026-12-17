@@ -483,9 +483,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "availability": MessageLookupByLibrary.simpleMessage("دسترسی"),
     "back": MessageLookupByLibrary.simpleMessage("بازگشت"),
-    "backgroundWatermark": MessageLookupByLibrary.simpleMessage(
-      "نشان پس‌زمینه",
-    ),
+    "backgroundWatermark": MessageLookupByLibrary.simpleMessage("نشان کارت"),
     "backup": MessageLookupByLibrary.simpleMessage("پشتیبان‌گیری"),
     "backupAll": MessageLookupByLibrary.simpleMessage(
       "پشتیبان‌گیری از تمام داده‌ها",
@@ -542,7 +540,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "blacklistMode": MessageLookupByLibrary.simpleMessage("حالت لیست سیاه"),
     "blockComment": MessageLookupByLibrary.simpleMessage("کامنت"),
     "builtIn": MessageLookupByLibrary.simpleMessage("داخلی"),
-    "builtInManagedMode": MessageLookupByLibrary.simpleMessage("حالت داخلی"),
     "bundleAddUrl": MessageLookupByLibrary.simpleMessage("پیوند اشتراک"),
     "bundleAddUrlDesc": MessageLookupByLibrary.simpleMessage(
       "به‌عنوان اشتراک جدید وارد و اضافه شود",

@@ -340,7 +340,7 @@ class _GroupTabBarState extends ConsumerState<GroupTabBar> {
     final unselectedBg = solidBg.withValues(alpha: opacity);
     final selectedBg = isLight
         ? Color.alphaBlend(
-            colorScheme.secondaryContainer.withValues(alpha: 0.78),
+            colorScheme.primary.withValues(alpha: 0.125),
             colorScheme.surfaceContainerLowest,
           )
         : Color.alphaBlend(

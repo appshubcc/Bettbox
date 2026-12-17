@@ -2918,7 +2918,7 @@ final class ProfileProxyCountProvider
   }
 }
 
-String _$profileProxyCountHash() => r'e4ed4f7bd23e3039a82807baa36ba5e5c65cd7ac';
+String _$profileProxyCountHash() => r'f6befdf3366f57cafc7c2e17b946959a1d723c84';
 
 final class ProfileProxyCountFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<int>, (String, DateTime?)> {

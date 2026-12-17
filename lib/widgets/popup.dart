@@ -5,6 +5,7 @@ import 'package:bett_box/models/common.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'text.dart';
+import 'wallpaper.dart';
 
 class CommonPopupRoute<T> extends PopupRoute<T> {
   final WidgetBuilder builder;
@@ -152,6 +153,7 @@ Future<void> showContextMenu(
   return Navigator.of(context, rootNavigator: true).push(
     _ContextMenuRoute(
       barrierLabel: utils.id,
+      wrap: WallpaperScope.capture(context),
       anchor: rect,
       items: items,
       header: header,
@@ -161,6 +163,7 @@ Future<void> showContextMenu(
 }
 
 class _ContextMenuRoute<T> extends PopupRoute<T> {
+  final Widget Function(Widget child) wrap;
   final Rect anchor;
   final List<PopupMenuItemData> items;
   final Widget? header;
@@ -168,6 +171,7 @@ class _ContextMenuRoute<T> extends PopupRoute<T> {
 
   _ContextMenuRoute({
     required this.barrierLabel,
+    required this.wrap,
     required this.anchor,
     required this.items,
     required this.header,
@@ -192,13 +196,15 @@ class _ContextMenuRoute<T> extends PopupRoute<T> {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
   ) {
-    return _CascadeMenu(
-      animation: animation,
-      duration: transitionDuration,
-      anchor: anchor,
-      items: items,
-      header: header,
-      maxWidth: maxWidth,
+    return wrap(
+      _CascadeMenu(
+        animation: animation,
+        duration: transitionDuration,
+        anchor: anchor,
+        items: items,
+        header: header,
+        maxWidth: maxWidth,
+      ),
     );
   }
 }
@@ -588,10 +594,11 @@ class _CommonPopupBoxState extends State<CommonPopupBox> {
     _offset = offset;
     _updateOffset();
     _isOpen = true;
+    final wrap = WallpaperScope.capture(context);
     final route = _route = CommonPopupRoute(
       barrierLabel: utils.id,
       builder: (BuildContext context) {
-        return widget.popup;
+        return wrap(widget.popup);
       },
       offsetNotifier: _targetOffsetValueNotifier,
     );
@@ -875,6 +882,35 @@ class CommonPopupMenu extends StatelessWidget {
   static Widget surface(BuildContext context, Widget child, {Key? key}) {
     final colorScheme = context.colorScheme;
     final isLight = colorScheme.brightness == Brightness.light;
+    final opacity = WallpaperScope.patchOpacityOf(context);
+    if (opacity != null) {
+      final shape = RoundedSuperellipseBorder(
+        borderRadius: BorderRadius.circular(26),
+        side: WallpaperScope.borderSideOf(colorScheme),
+      );
+      return DecoratedBox(
+        key: key,
+        decoration: ShapeDecoration(
+          shape: shape,
+          shadows: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: isLight ? 0.12 : 0.32),
+              blurRadius: 16,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: WallpaperPatch(
+          radius: 26,
+          child: Material(
+            color: colorScheme.cardColor.withValues(alpha: opacity),
+            clipBehavior: Clip.antiAlias,
+            shape: shape,
+            child: child,
+          ),
+        ),
+      );
+    }
     return Material(
       key: key,
       elevation: 8,

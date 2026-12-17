@@ -230,10 +230,10 @@ class AppLocalizations {
     return Intl.message('Restart App', name: 'restartApp', desc: '', args: []);
   }
 
-  /// `Background Watermark`
+  /// `Card Watermark`
   String get backgroundWatermark {
     return Intl.message(
-      'Background Watermark',
+      'Card Watermark',
       name: 'backgroundWatermark',
       desc: '',
       args: [],
@@ -11602,16 +11602,6 @@ class AppLocalizations {
   /// `Built-in`
   String get builtIn {
     return Intl.message('Built-in', name: 'builtIn', desc: '', args: []);
-  }
-
-  /// `Built-in mode`
-  String get builtInManagedMode {
-    return Intl.message(
-      'Built-in mode',
-      name: 'builtInManagedMode',
-      desc: '',
-      args: [],
-    );
   }
 
   /// `Group Order`

@@ -8,8 +8,11 @@ const _defaultFabShape = RoundedRectangleBorder(
 
 const _defaultFabTheme = FloatingActionButtonThemeData(
   shape: _defaultFabShape,
-  elevation: 3,
-  hoverElevation: 5,
+  elevation: 0,
+  focusElevation: 0,
+  hoverElevation: 3,
+  highlightElevation: 3,
+  disabledElevation: 0,
 );
 
 BorderSide _tvFocusBorderSide(ColorScheme colorScheme) =>
@@ -34,10 +37,24 @@ OutlinedBorder tvFabShape(OutlinedBorder shape, ColorScheme colorScheme) {
 FloatingActionButtonThemeData tvFloatingActionButtonTheme(
   ColorScheme colorScheme,
 ) {
-  if (!globalState.isAndroidTV) return _defaultFabTheme;
-  return _defaultFabTheme.copyWith(
-    shape: tvFabShape(_defaultFabShape, colorScheme),
+  final shape = _defaultFabShape.copyWith(
+    side: BorderSide(
+      color: colorScheme.primary.withValues(alpha: 0.125),
+      width: 1.125,
+    ),
   );
+  final theme = _defaultFabTheme.copyWith(
+    backgroundColor: colorScheme.cardColor,
+    foregroundColor: colorScheme.primary,
+    hoverColor: colorScheme.primary.withValues(
+      alpha: colorScheme.brightness == Brightness.light ? 0.05 : 0.10,
+    ),
+    focusColor: colorScheme.primary.withValues(alpha: 0.08),
+    splashColor: colorScheme.cardColor,
+    shape: shape,
+  );
+  if (!globalState.isAndroidTV) return theme;
+  return theme.copyWith(shape: tvFabShape(shape, colorScheme));
 }
 
 class _TvFocusOutlinedBorder extends OutlinedBorder

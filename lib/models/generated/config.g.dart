@@ -792,7 +792,7 @@ _ThemeProps _$ThemePropsFromJson(Map<String, dynamic> json) => _ThemeProps(
         json['actionStyle'],
         unknownValue: ActionStyle.plain,
       ) ??
-      ActionStyle.plain,
+      ActionStyle.capsule,
 );
 
 Map<String, dynamic> _$ThemePropsToJson(_ThemeProps instance) =>

@@ -1079,7 +1079,7 @@ final class NodesProvider extends $NotifierProvider<Nodes, List<ProxyNode>> {
   }
 }
 
-String _$nodesHash() => r'd2c13847c710c41b6d1f74d6caf910cfa9ed6f5b';
+String _$nodesHash() => r'54e2eaa92648dbb14166ebb6c6599fc398d68fa2';
 
 abstract class _$Nodes extends $Notifier<List<ProxyNode>> {
   List<ProxyNode> build();

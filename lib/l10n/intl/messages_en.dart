@@ -486,7 +486,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "availability": MessageLookupByLibrary.simpleMessage("Availability"),
     "back": MessageLookupByLibrary.simpleMessage("Back"),
     "backgroundWatermark": MessageLookupByLibrary.simpleMessage(
-      "Background Watermark",
+      "Card Watermark",
     ),
     "backup": MessageLookupByLibrary.simpleMessage("Backup"),
     "backupAll": MessageLookupByLibrary.simpleMessage("Back Up All Data"),
@@ -540,7 +540,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "blacklistMode": MessageLookupByLibrary.simpleMessage("Blacklist Mode"),
     "blockComment": MessageLookupByLibrary.simpleMessage("Comment"),
     "builtIn": MessageLookupByLibrary.simpleMessage("Built-in"),
-    "builtInManagedMode": MessageLookupByLibrary.simpleMessage("Built-in mode"),
     "bundleAddUrl": MessageLookupByLibrary.simpleMessage("Subscription link"),
     "bundleAddUrlDesc": MessageLookupByLibrary.simpleMessage(
       "Import as a new subscription and add it",

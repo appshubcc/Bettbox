@@ -737,7 +737,7 @@ class _ManagedOptionsSheetState extends ConsumerState<ManagedOptionsSheet> {
       onPop: _confirmDiscard,
       child: AdaptiveSheetScaffold(
         type: widget.type,
-        title: appLocalizations.builtInManagedMode,
+        title: appLocalizations.managedMode,
         actions: _sorting
             ? [
                 IconButton(

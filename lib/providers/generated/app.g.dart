@@ -1780,7 +1780,7 @@ final class WallpaperProvider
   }
 }
 
-String _$wallpaperHash() => r'fb535724d85235dbabe5ddf12a6d16f07209fd6f';
+String _$wallpaperHash() => r'07fbc9c573e42905c77e8e781e619eea00154105';
 
 abstract class _$Wallpaper extends $Notifier<WallpaperFrame?> {
   WallpaperFrame? build();

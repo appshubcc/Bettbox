@@ -424,7 +424,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "autoUpdateInterval": MessageLookupByLibrary.simpleMessage("自動更新間隔（分）"),
     "availability": MessageLookupByLibrary.simpleMessage("可用率"),
     "back": MessageLookupByLibrary.simpleMessage("戻る"),
-    "backgroundWatermark": MessageLookupByLibrary.simpleMessage("背景ウォーターマーク"),
+    "backgroundWatermark": MessageLookupByLibrary.simpleMessage("カードウォーターマーク"),
     "backup": MessageLookupByLibrary.simpleMessage("バックアップ"),
     "backupAll": MessageLookupByLibrary.simpleMessage("すべてのデータをバックアップ"),
     "backupAndRecovery": MessageLookupByLibrary.simpleMessage("バックアップと復元"),
@@ -469,7 +469,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "blacklistMode": MessageLookupByLibrary.simpleMessage("ブラックリストモード"),
     "blockComment": MessageLookupByLibrary.simpleMessage("コメント"),
     "builtIn": MessageLookupByLibrary.simpleMessage("内蔵"),
-    "builtInManagedMode": MessageLookupByLibrary.simpleMessage("内蔵モード"),
     "bundleAddUrl": MessageLookupByLibrary.simpleMessage("サブスクリプションのリンク"),
     "bundleAddUrlDesc": MessageLookupByLibrary.simpleMessage(
       "新しいサブスクリプションとしてインポートして追加",

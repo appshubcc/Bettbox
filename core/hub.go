@@ -119,6 +119,7 @@ func handleStopListener() bool {
 	defer runLock.Unlock()
 	isRunning = false
 	stopListeners()
+	closeConnections()
 	renewInboundListeners()
 	overlay.ResetAll(tunnel.Proxies(), tunnel.Providers())
 	toolbox.FlushTrafficStats()

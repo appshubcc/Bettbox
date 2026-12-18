@@ -39,6 +39,7 @@ import 'common/archive.dart'
         restoreBackupFiles;
 import 'common/common.dart';
 import 'common/dav_client.dart';
+import 'common/network_matcher.dart';
 import 'common/profile_recovery.dart';
 import 'models/models.dart';
 import 'views/config/network.dart' show showVpnRestartTip;

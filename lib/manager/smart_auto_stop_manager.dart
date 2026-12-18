@@ -164,15 +164,13 @@ class _SmartAutoStopManagerState extends ConsumerState<SmartAutoStopManager> {
       if (!vpnProps.smartAutoStop) return;
 
       final networks = vpnProps.smartAutoStopNetworks;
-      final isSmartStopped = ref.read(isSmartStoppedProvider);
-
       var shouldStop = false;
       if (networks.isEmpty) {
         _clearOverride();
       } else {
         final ips = await _getDesktopLocalIpAddresses();
         final gateways = await _getDesktopLocalGateways();
-        if (!mounted) return;
+        if (!mounted || !ref.read(vpnSettingProvider).smartAutoStop) return;
         final network = NetworkMatcher.networkKey(ips);
         if (_overridePending) {
           _overrideNetwork = network;
@@ -197,6 +195,7 @@ class _SmartAutoStopManagerState extends ConsumerState<SmartAutoStopManager> {
         );
       }
 
+      final isSmartStopped = ref.read(isSmartStoppedProvider);
       if (shouldStop && !isSmartStopped) {
         final isRunning =
             ref.read(runTimeProvider) != null || globalState.isStart;

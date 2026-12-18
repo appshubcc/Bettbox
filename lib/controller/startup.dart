@@ -367,7 +367,43 @@ extension AppControllerStartup on AppController {
     }
   }
 
+  Future<bool> _shouldSmartAutoStopDesktop() async {
+    if (!system.isDesktop || globalState.isStart) return false;
+    final vpnProps = _ref.read(vpnSettingProvider);
+    if (!vpnProps.smartAutoStop || vpnProps.smartAutoStopNetworks.isEmpty) {
+      return false;
+    }
+    try {
+      final ips = await utils.getInterfaceIPv4Addresses();
+      final gateways = await utils.getLocalGateways();
+      if (ips.isEmpty && gateways.isEmpty) return false;
+      final matched = NetworkMatcher.shouldStop(
+        ips: ips,
+        gateways: gateways,
+        rules: vpnProps.smartAutoStopNetworks,
+      );
+      commonPrint.debug(
+        'Startup IP ${ips.join(',')} gateway ${gateways.join(',')} match $matched',
+        module: 'AutoStop',
+      );
+      return matched;
+    } catch (e) {
+      commonPrint.warn('Startup network check failed: $e', module: 'AutoStop');
+      return false;
+    }
+  }
+
   Future<void> _autoStart() async {
+    if (await _shouldSmartAutoStopDesktop()) {
+      _ref.read(isSmartStoppedProvider.notifier).set(true);
+      commonPrint.log(
+        'Network matched, skipping auto start',
+        module: 'AutoStop',
+      );
+      await applyProfile();
+      addCheckIpNumDebounce();
+      return;
+    }
     try {
       await updateStatus(true);
     } catch (e) {

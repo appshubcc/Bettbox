@@ -125,8 +125,10 @@ func TestApplyPatchTunDNSMode(t *testing.T) {
 func TestApplyPatchTunCongestionController(t *testing.T) {
 	general := `{"general":{"tun":{"enable":true,"stack":"mips"}}}`
 	cases := map[string]string{
-		"tun:\n  congestion-controller: bbr\n": "bbr",
-		"mode: rule\n":                         "",
+		"tun:\n  congestion-controller: cubic\n": "cubic",
+		"tun:\n  congestion-controller: bbr\n":   "bbr",
+		"tun:\n  congestion-controller: \"  \"\n": "bbr3",
+		"mode: rule\n":                           "bbr3",
 	}
 	for profile, want := range cases {
 		rawCfg := parsePatchProfile(t, profile)

@@ -104,6 +104,9 @@ func applyPatch(raw *config.RawConfig, params *PatchParams) (string, error) {
 			raw.GlobalUA = defaults.GlobalUA
 		}
 	}
+	if strings.TrimSpace(raw.Tun.CongestionController) == "" {
+		raw.Tun.CongestionController = "bbr3"
+	}
 	restrictProfileServices(raw, defaults)
 	if hasPatchValue(params.GeoXUrl) {
 		raw.GeoXUrl = defaults.GeoXUrl

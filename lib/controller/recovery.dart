@@ -317,8 +317,8 @@ extension AppControllerRecovery on AppController {
         otherFiles.add(entry);
       }
     }
-    final staging = await Directory(await appPath.tempPath)
-        .createTemp('restore');
+    // Stage inside homeDirPath so core PermGuard accepts the temp output path.
+    final staging = await createRestoreStaging(homeDirPath);
     try {
       final staged = <String, String>{};
       final failures = <String, String>{};

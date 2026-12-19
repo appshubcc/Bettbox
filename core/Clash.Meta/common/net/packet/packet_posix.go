@@ -5,6 +5,8 @@ package packet
 import (
 	"net"
 	"strconv"
+	"sync"
+	"sync/atomic"
 	"syscall"
 
 	"github.com/metacubex/mihomo/common/pool"
@@ -12,15 +14,23 @@ import (
 
 type enhanceUDPConn struct {
 	*net.UDPConn
-	rawConn syscall.RawConn
+	rawConnOnce sync.Once
+	rawConn     syscall.RawConn
+	gsoMaxSeg   atomic.Uint32 // 0=default limit, 1=disabled on this socket, >1=active max segment size
+	addrFamily  atomic.Uint32 // 0=unknown, 4=IPv4, 6=IPv6/dual-stack
+}
+
+func (c *enhanceUDPConn) getRawConn() syscall.RawConn {
+	c.rawConnOnce.Do(func() {
+		c.rawConn, _ = c.UDPConn.SyscallConn()
+	})
+	return c.rawConn
 }
 
 func (c *enhanceUDPConn) WaitReadFrom() (data []byte, put func(), addr net.Addr, err error) {
-	if c.rawConn == nil {
-		c.rawConn, _ = c.UDPConn.SyscallConn()
-	}
+	rawConn := c.getRawConn()
 	var readErr error
-	err = c.rawConn.Read(func(fd uintptr) (done bool) {
+	err = rawConn.Read(func(fd uintptr) (done bool) {
 		readBuf := pool.Get(pool.UDPBufferSize)
 		put = func() {
 			_ = pool.Put(readBuf)

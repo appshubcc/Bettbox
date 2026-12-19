@@ -315,10 +315,17 @@ func (s *packetAdapter) Reject() error {
 }
 
 func NewPacketAdapter(packet UDPPacket, metadata *Metadata) PacketAdapter {
+	var key string
+	if kp, ok := packet.(PacketKeyProvider); ok {
+		key = kp.PacketKey()
+	}
+	if key == "" {
+		key = packetKey(packet.LocalAddr())
+	}
 	return &packetAdapter{
-		packet,
-		metadata,
-		packetKey(packet.LocalAddr()),
+		UDPPacket: packet,
+		metadata:  metadata,
+		key:       key,
 	}
 }
 

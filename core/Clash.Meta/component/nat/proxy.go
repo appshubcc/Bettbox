@@ -16,6 +16,14 @@ func (w *writeBackProxy) WriteBack(b []byte, addr net.Addr) (n int, err error) {
 }
 
 func (w *writeBackProxy) UpdateWriteBack(wb C.WriteBack) {
+	if provider, ok := wb.(C.WriteBackProvider); ok {
+		if target := provider.WriteBackTarget(); target != nil {
+			wb = target
+		}
+	}
+	if wb == nil || w.wb.Load() == wb {
+		return
+	}
 	w.wb.Store(wb)
 }
 

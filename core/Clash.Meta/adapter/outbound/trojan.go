@@ -7,6 +7,7 @@ import (
 	"net"
 	"strconv"
 	"strings"
+	"syscall"
 
 	N "github.com/metacubex/mihomo/common/net"
 	"github.com/metacubex/mihomo/component/ca"
@@ -248,13 +249,19 @@ func (t *Trojan) ListenPacketContext(ctx context.Context, metadata *C.Metadata) 
 		safeConnClose(c, err)
 	}(c)
 
+	// nativeDeadline=true requires every wrapper layer in StreamConnContext to
+	// forward SetReadDeadline to the underlying TCP conn (tunnel closes the
+	// session immediately on read timeout). Verify if adding new TCP plugins.
+	_, rawNativeDeadline := c.(syscall.Conn)
+	nativeDeadline := rawNativeDeadline && (t.option.Network == "" || t.option.Network == "tcp")
+
 	c, err = t.StreamConnContext(ctx, c, metadata)
 	if err != nil {
 		return nil, fmt.Errorf("%s connect error: %w", t.addr, err)
 	}
 
 	pc := trojan.NewPacketConn(c)
-	return NewPacketConn(pc, t), err
+	return newPacketConn(pc, t, nativeDeadline), err
 }
 
 // SupportUOT implements C.ProxyAdapter

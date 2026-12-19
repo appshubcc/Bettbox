@@ -512,6 +512,10 @@ func New(options LC.Tun, tunnel C.Tunnel, additions ...inbound.Addition) (l *Lis
 	// after tun.New sing-tun has set DNS to TUN interface
 	resolver.AddSystemDnsBlacklist(dnsServerIp...)
 
+	tcpCongestionControl := options.CongestionController
+	if tcpCongestionControl == "" && strings.EqualFold(options.Stack.String(), "mips") {
+		tcpCongestionControl = "bbr3"
+	}
 	stackOptions := tun.StackOptions{
 		Context:                ctx,
 		Tun:                    tunIf,
@@ -523,7 +527,7 @@ func New(options LC.Tun, tunnel C.Tunnel, additions ...inbound.Addition) (l *Lis
 		Logger:                 log.SingLogger,
 		ForwarderBindInterface: forwarderBindInterface,
 		InterfaceFinder:        interfaceFinder,
-		TCPCongestionControl:   options.CongestionController,
+		TCPCongestionControl:   tcpCongestionControl,
 		EnforceBindInterface:   EnforceBindInterface,
 	}
 	l.tunIf = tunIf

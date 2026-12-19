@@ -27,3 +27,13 @@ func (ut *udpTracker) RecordDownloaded(download int64) {
 	}
 	ut.DownloadTotal.Add(download)
 }
+
+func (ut *udpTracker) RecordUploaded(upload int64) {
+	if upload <= 0 {
+		return
+	}
+	if ut.pushToManager {
+		ut.manager.PushUploaded(ut.IsDirect, upload)
+	}
+	ut.UploadTotal.Add(upload)
+}

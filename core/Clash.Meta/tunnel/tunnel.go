@@ -33,9 +33,25 @@ import (
 )
 
 const (
-	queueCapacity  = 64  // chan capacity tcpQueue and udpQueue
-	senderCapacity = 128 // chan capacity of PacketSender
+	queueCapacity        = 512 // chan capacity udpQueue (standard)
+	queueCapacityLowMem  = 256 // chan capacity udpQueue (low memory)
+	senderCapacity       = 512 // chan capacity of PacketSender (standard)
+	senderCapacityLowMem = 256 // chan capacity of PacketSender (low memory)
 )
+
+func udpQueueCapacity() int {
+	if features.WithLowMemory {
+		return queueCapacityLowMem
+	}
+	return queueCapacity
+}
+
+func udpSenderCapacity() int {
+	if features.WithLowMemory {
+		return senderCapacityLowMem
+	}
+	return senderCapacity
+}
 
 var (
 	status        = atomic.NewInt32Enum(Suspend)
@@ -99,9 +115,10 @@ func initUDP() {
 		numUDPWorkers = num
 	}
 
+	qCap := udpQueueCapacity()
 	udpQueues = make([]chan C.PacketAdapter, numUDPWorkers)
 	for i := 0; i < numUDPWorkers; i++ {
-		queue := make(chan C.PacketAdapter, queueCapacity)
+		queue := make(chan C.PacketAdapter, qCap)
 		udpQueues[i] = queue
 		go processUDP(queue)
 	}
@@ -119,7 +136,7 @@ func (t tunnel) HandleUDPPacket(packet C.UDPPacket, metadata *C.Metadata) {
 	select {
 	case udpQueues[queueNo] <- packetAdapter:
 	default:
-		packet.Drop()
+		packetAdapter.Drop()
 	}
 }
 
@@ -439,40 +456,119 @@ func resolveMetadata(metadata *C.Metadata) (proxy C.Proxy, rule C.Rule, err erro
 
 // processUDP starts a loop to handle udp packet
 func processUDP(queue chan C.PacketAdapter) {
-	for conn := range queue {
-		handleUDPConn(conn)
+	var (
+		batch [64]C.PacketAdapter
+		run   [64]C.PacketAdapter
+	)
+	for {
+		first, ok := <-queue
+		if !ok {
+			return
+		}
+		batch[0] = first
+		n := 1
+		for n < len(batch) {
+			select {
+			case pkt, ok := <-queue:
+				if !ok {
+					goto dispatch
+				}
+				batch[n] = pkt
+				n++
+			default:
+				goto dispatch
+			}
+		}
+
+	dispatch:
+		var (
+			runKey    string
+			runSender *packetSender
+			runLen    int
+		)
+		flushRun := func() {
+			if runLen == 0 {
+				return
+			}
+			runSender.SendBatch(run[:runLen])
+			for i := 0; i < runLen; i++ {
+				run[i] = nil
+			}
+			runLen = 0
+			runSender = nil
+			runKey = ""
+		}
+
+		for i := 0; i < n; i++ {
+			pkt := batch[i]
+			batch[i] = nil
+
+			metadata, ok := validateUDPPacket(pkt)
+			if !ok {
+				continue
+			}
+
+			key := pkt.Key()
+			if runLen > 0 && key == runKey {
+				run[runLen] = pkt
+				runLen++
+				continue
+			}
+			flushRun()
+
+			if existing, ok := natTable.Get(key); ok {
+				if ps, ok := existing.(*packetSender); ok {
+					runKey = key
+					runSender = ps
+					run[0] = pkt
+					runLen = 1
+					continue
+				}
+				existing.Send(pkt)
+				continue
+			}
+			handleUDPNewSession(pkt, metadata, key)
+		}
+		flushRun()
 	}
 }
 
-func handleUDPConn(packet C.PacketAdapter) {
-	if !isHandle(packet.Metadata().Type) {
-		packet.Drop()
-		return
+func validateUDPPacket(pkt C.PacketAdapter) (*C.Metadata, bool) {
+	metadata := pkt.Metadata()
+	if !isHandle(metadata.Type) {
+		pkt.Drop()
+		return nil, false
 	}
-
-	metadata := packet.Metadata()
 	if !metadata.Valid() {
-		packet.Drop()
 		log.Warnln("[Metadata] not valid: %#v", metadata)
-		return
+		pkt.Drop()
+		return nil, false
 	}
-	fixMetadata(metadata) // fix some metadata not set via metadata.SetRemoteAddr or metadata.SetRemoteAddress
-
+	fixMetadata(metadata)                              // fix some metadata not set via metadata.SetRemoteAddr or metadata.SetRemoteAddress
 	if err := precheckMetadata(metadata); err != nil { // precheck without modify metadata
-		packet.Drop()
+		pkt.Drop()
 		log.Debugln("[Metadata PreHandle] error: %s", err)
-		return
+		return nil, false
 	}
-
 	if shouldRejectIPv6UDP(metadata) {
 		if log.Level() == log.DEBUG {
 			log.Debugln("[UDP] reject IPv6 packet to %s while IPv6 is disabled", metadata.DstIP)
 		}
-		rejectIPv6UDP(packet)
+		rejectIPv6UDP(pkt)
+		return nil, false
+	}
+	return metadata, true
+}
+
+func handleUDPConn(packet C.PacketAdapter) {
+	metadata, ok := validateUDPPacket(packet)
+	if !ok {
 		return
 	}
+	handleUDPNewSession(packet, metadata, packet.Key())
+}
 
-	key := packet.Key()
+func handleUDPNewSession(packet C.PacketAdapter, metadata *C.Metadata, key string) {
 	sender, loaded := natTable.GetOrCreate(key, func() C.PacketSender {
 		sender := newPacketSender()
 		if sniffingEnable && snifferDispatcher.Enable() {
@@ -481,6 +577,9 @@ func handleUDPConn(packet C.PacketAdapter) {
 		return sender
 	})
 	if !loaded {
+		if detachable, ok := packet.(C.PoolDetachable); ok {
+			detachable.DetachPool()
+		}
 		firstPacketIsQUIC := blockQUICMode.Load() != BlockQUICOff && IsQUICInitial(packet.Data())
 		dial := func() (C.PacketConn, C.WriteBackProxy, error) {
 			originMetadata := metadata  // save origin metadata
@@ -556,8 +655,12 @@ func handleTCPConn(connCtx C.ConnContext) {
 	}
 
 	handedOff := false
+	abortOnClose := false
 	defer func(conn net.Conn) {
 		if !handedOff {
+			if abortOnClose {
+				abortTCPConn(conn)
+			}
 			_ = conn.Close()
 		}
 	}(connCtx.Conn())
@@ -590,6 +693,7 @@ func handleTCPConn(connCtx C.ConnContext) {
 	if preHandleFailed {
 		log.Debugln("[Metadata PreHandle] failed to sniff a domain for connection %s --> %s, give up",
 			metadata.SourceDetail(), metadata.RemoteAddress())
+		abortOnClose = true
 		return
 	}
 
@@ -607,6 +711,7 @@ func handleTCPConn(connCtx C.ConnContext) {
 	proxy, rule, err := resolveMetadata(metadata)
 	if err != nil {
 		log.Warnln("[Metadata] parse failed: %s", err.Error())
+		abortOnClose = true
 		return
 	}
 
@@ -661,6 +766,7 @@ func handleTCPConn(connCtx C.ConnContext) {
 		logMetadataErr(metadata, rule, proxy, err)
 	})
 	if err != nil {
+		abortOnClose = true
 		return
 	}
 	logMetadata(metadata, rule, remoteConn)

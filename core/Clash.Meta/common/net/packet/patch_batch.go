@@ -2,7 +2,10 @@ package packet
 
 import "net/netip"
 
-const UDPBatchReadSize = 16
+const (
+	UDPBatchReadSize  = 32
+	UDPBatchWriteSize = 64
+)
 
 type BatchPacket struct {
 	Data []byte
@@ -11,4 +14,8 @@ type BatchPacket struct {
 
 type BatchWaitReadFrom interface {
 	WaitReadBatchFrom(dst []BatchPacket) (n int, put func(), err error)
+}
+
+type BatchWriteTo interface {
+	WriteBatchTo(payloads [][]byte, addr netip.AddrPort) (n int, err error)
 }

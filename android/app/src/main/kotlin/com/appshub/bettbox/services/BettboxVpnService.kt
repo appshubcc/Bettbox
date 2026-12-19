@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.net.Network
 import android.net.ProxyInfo
 import android.net.VpnService
 import android.os.Binder
@@ -30,6 +31,18 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
+internal sealed interface UnderlyingNetworkMode {
+    data object FollowSystemDefault : UnderlyingNetworkMode
+    data object Offline : UnderlyingNetworkMode
+    data class Explicit(val network: Network) : UnderlyingNetworkMode
+
+    fun toNetworkArray(): Array<Network>? = when (this) {
+        FollowSystemDefault -> null
+        Offline -> emptyArray()
+        is Explicit -> arrayOf(network)
+    }
+}
+
 class BettboxVpnService : VpnService(), BaseServiceInterface {
     companion object {
         private const val TAG = "BettboxVpnService"
@@ -42,6 +55,10 @@ class BettboxVpnService : VpnService(), BaseServiceInterface {
 
     @Volatile
     private var hasStartedForeground = false
+
+    private val underlyingLock = Any()
+    private var isVpnEstablished = false
+    private var appliedUnderlyingMode: UnderlyingNetworkMode = UnderlyingNetworkMode.FollowSystemDefault
 
     private var unlockReceiver: BroadcastReceiver? = null
     private val fairMemoryHelper = FairMemoryHelper(TAG)
@@ -168,15 +185,48 @@ class BettboxVpnService : VpnService(), BaseServiceInterface {
             setHttpProxy(ProxyInfo.buildDirectProxy("127.0.0.1", options.port, exclusionList))
         }
 
+        val initialUnderlyingMode = VpnPlugin.initialUnderlyingNetworkMode()
+        if (initialUnderlyingMode is UnderlyingNetworkMode.Explicit) {
+            setUnderlyingNetworks(initialUnderlyingMode.toNetworkArray())
+        }
+
         val fd = runCatching { establish()?.detachFd() }.getOrElse { e ->
             ServicePlugin.appWarn(TAG, "Establish VPN failed: ${e.message}")
             null
         }
         if (fd != null && fd > 0) {
+            synchronized(underlyingLock) {
+                isVpnEstablished = true
+                appliedUnderlyingMode = initialUnderlyingMode
+            }
             return fd
         }
+        clearEstablishedState()
         Log.e(TAG, "Establish VPN rejected by system")
         -1
+    }
+
+    internal fun applyUnderlyingNetworkMode(mode: UnderlyingNetworkMode): Boolean =
+        synchronized(underlyingLock) {
+            if (isStopped || !isVpnEstablished) return false
+            if (appliedUnderlyingMode == mode) return true
+            val applied = runCatching {
+                setUnderlyingNetworks(mode.toNetworkArray())
+            }.onFailure {
+                Log.w(TAG, "setUnderlyingNetworks($mode) failed: ${it.message}")
+            }.getOrDefault(false)
+            if (applied) {
+                appliedUnderlyingMode = mode
+                Log.d(TAG, "Updated underlying networks: $mode")
+            }
+            applied
+        }
+
+    internal fun clearEstablishedState() {
+        synchronized(underlyingLock) {
+            isVpnEstablished = false
+            appliedUnderlyingMode = UnderlyingNetworkMode.FollowSystemDefault
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -206,6 +256,7 @@ class BettboxVpnService : VpnService(), BaseServiceInterface {
     }
 
     override fun stop() {
+        clearEstablishedState()
         if (isStopped) return
         isStopped = true
         hasStartedForeground = false
@@ -354,6 +405,7 @@ class BettboxVpnService : VpnService(), BaseServiceInterface {
     }
 
     override fun onRevoke() {
+        clearEstablishedState()
         ServicePlugin.appWarn(TAG, "VPN revoked by system")
         runCatching {
             if (GlobalState.flutterEngine == null) ColdStart.stop() else VpnPlugin.handleStop()

@@ -12,14 +12,12 @@ extension UtilsNetwork on Utils {
             return 0;
           });
     for (final interface in interfaces) {
-      final nameLower = interface.name.toLowerCase();
-      if (nameLower.contains('tun') ||
-          nameLower.contains('vpn') ||
-          nameLower.contains('tap') ||
-          nameLower.contains('ppp')) {
+      if (isExcludedLocalInterface(interface.name)) {
         continue;
       }
-      final addresses = interface.addresses;
+      final addresses = interface.addresses
+          .where((address) => !address.isLinkLocal)
+          .toList();
       if (addresses.isEmpty) {
         continue;
       }
@@ -85,8 +83,7 @@ extension UtilsNetwork on Utils {
     final interfaces = await NetworkInterface.list(includeLoopback: false);
     return [
       for (final interface in interfaces)
-        if (!_virtualInterfaceRegExp.hasMatch(interface.name) &&
-            !_bridgeInterfaceRegExp.hasMatch(interface.name))
+        if (!isExcludedLocalInterface(interface.name))
           for (final address in interface.addresses)
             if (address.isIPv4 && !address.isLinkLocal) address.address,
     ];
@@ -97,8 +94,7 @@ extension UtilsNetwork on Utils {
     final result = <CoreInterface>[
       for (final interface in interfaces)
         if (interface.addresses.isNotEmpty &&
-            !_virtualInterfaceRegExp.hasMatch(interface.name) &&
-            !_bridgeInterfaceRegExp.hasMatch(interface.name))
+            !isExcludedLocalInterface(interface.name))
           CoreInterface(
             name: interface.name,
             addresses: [
@@ -177,10 +173,11 @@ extension UtilsNetwork on Utils {
 
   Future<List<String>> _getWindowsDns() async {
     try {
+      final tunPattern = RegExp.escape(tunDeviceName);
       final result = await Process.run('powershell', [
         '-NoProfile',
         '-Command',
-        r'$route = Get-NetRoute -DestinationPrefix "0.0.0.0/0" | Where-Object { $_.InterfaceAlias -notmatch "(?i)(tun|tap|wintun|meta|clash|vpn)" -and $_.NextHop -ne "0.0.0.0" } | Sort-Object RouteMetric | Select-Object -First 1; if ($route) { (Get-DnsClientServerAddress -InterfaceIndex $route.InterfaceIndex -AddressFamily IPv4).ServerAddresses } else { (Get-DnsClientServerAddress -AddressFamily IPv4).ServerAddresses }',
+        '\$route = Get-NetRoute -DestinationPrefix "0.0.0.0/0" | Where-Object { \$_.InterfaceAlias -notmatch "(?i)(tun|tap|wintun|meta|clash|vpn|$tunPattern)" -and \$_.NextHop -ne "0.0.0.0" } | Sort-Object RouteMetric | Select-Object -First 1; if (\$route) { (Get-DnsClientServerAddress -InterfaceIndex \$route.InterfaceIndex -AddressFamily IPv4).ServerAddresses } else { (Get-DnsClientServerAddress -AddressFamily IPv4).ServerAddresses }',
       ]);
       if (result.exitCode != 0) return [];
       final lines = result.stdout.toString().split('\n');
@@ -297,10 +294,11 @@ extension UtilsNetwork on Utils {
       final result = await Process.run('powershell', [
         '-NoProfile',
         '-Command',
-        r"Get-NetRoute -DestinationPrefix '0.0.0.0/0' "
+        r'[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; '
+            r"Get-NetRoute -DestinationPrefix '0.0.0.0/0' "
             r'| Sort-Object RouteMetric '
             r'| ForEach-Object { "$($_.NextHop)|$($_.InterfaceAlias)" }',
-      ]);
+      ], stdoutEncoding: utf8);
       if (result.exitCode != 0) return [];
 
       final routes = <_DefaultRoute>[];

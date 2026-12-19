@@ -29,6 +29,43 @@ extension ArchiveExt on Archive {
   }
 }
 
+const restoreStagingDirectoryName = 'restore';
+
+/// Creates a fresh staging directory under `<homeDirPath>/restore` for
+/// restoring a backup. It must stay inside the data directory so the core's
+/// privileged path guard accepts its temporary output files.
+Future<Directory> createRestoreStaging(String homeDirPath) async {
+  final root = Directory(join(homeDirPath, restoreStagingDirectoryName));
+  await root.create(recursive: true);
+  final expire = DateTime.now().subtract(const Duration(hours: 1));
+  try {
+    await for (final entity in root.list()) {
+      if (await _isStaleRestoreLeftover(entity, expire)) {
+        await entity.delete(recursive: true);
+      }
+    }
+  } catch (_) {}
+  return root.createTemp('restore');
+}
+
+/// A leftover is stale when nothing inside it was touched after [expire],
+/// so the staging directory of a restore still in progress is kept.
+Future<bool> _isStaleRestoreLeftover(
+  FileSystemEntity entity,
+  DateTime expire,
+) async {
+  if (entity is Directory) {
+    var stale = true;
+    await for (final child in entity.list()) {
+      if (!await _isStaleRestoreLeftover(child, expire)) {
+        stale = false;
+      }
+    }
+    return stale;
+  }
+  return (await entity.stat()).modified.isBefore(expire);
+}
+
 Future<void> restoreBackupFiles(
   Iterable<ArchiveFile> profiles,
   String homeDirPath,

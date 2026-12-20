@@ -3,14 +3,16 @@ package main
 import (
 	"bytes"
 	"context"
+	"core/overlay"
+	"core/platform"
+	"core/profile"
 	"core/state"
 	"core/toolbox"
+	t "core/tun"
 	"encoding/json"
 	"fmt"
-	"math"
 	"net"
 	"os"
-	"regexp"
 	"runtime"
 	"runtime/debug"
 	"runtime/metrics"
@@ -45,15 +47,12 @@ import (
 	rulesProvider "github.com/metacubex/mihomo/rules/provider"
 	"github.com/metacubex/mihomo/tunnel"
 	"github.com/metacubex/mihomo/tunnel/statistic"
-
-	yamlv3 "go.yaml.in/yaml/v3"
 )
 
 var (
 	isInit              = false
 	externalProviders   = map[string]cp.Provider{}
 	logSubscriber       observable.Subscription[log.Event]
-	ageMutex            sync.Mutex
 	requestHistoryLock  sync.RWMutex
 	requestHistory      []*statistic.TrackerInfo
 	isStreamingRequests atomic.Bool
@@ -72,8 +71,11 @@ func init() {
 			defer runLock.Unlock()
 			return isRunning, currentConfig, currentRawConfig
 		},
-		AgeLock: &ageMutex,
+		AgeLock: &profile.AgeMutex,
 	})
+	profile.ValidateSetup = func(params *profile.SetupParams) string {
+		return handleValidateConfig(&profile.ValidateConfigParams{Setup: params})
+	}
 }
 
 func handleInitClash(paramsString string) bool {
@@ -84,7 +86,7 @@ func handleInitClash(paramsString string) bool {
 	}
 	version = params.Version
 	if !isInit {
-		if !isAllowedHomeDir(params.HomeDir) {
+		if !platform.IsAllowedHomeDir(params.HomeDir) {
 			return false
 		}
 		constant.SetHomeDir(params.HomeDir)
@@ -92,8 +94,11 @@ func handleInitClash(paramsString string) bool {
 		toolbox.InitKvStore(params.HomeDir)
 		isInit = true
 		ensureLogSubscriber()
-		initPermissionGuard(params.HomeDir)
-		startIPv6Monitor()
+		platform.InitPermissionGuard(params.HomeDir)
+		t.StartIPv6Monitor(func() {
+			syncRunningTunInet6()
+			checkTunForwarding()
+		})
 	}
 	return isInit
 }
@@ -105,7 +110,7 @@ func handleStartListener() bool {
 	adapterProvider.HoldHealthChecks(healthCheckStartHold)
 	updateListeners()
 	resolver.ResetConnection()
-	activateAutoOverlays()
+	overlay.ActivateAuto()
 	return true
 }
 
@@ -115,7 +120,7 @@ func handleStopListener() bool {
 	isRunning = false
 	stopListeners()
 	renewInboundListeners()
-	resetOverlays(tunnel.Proxies(), tunnel.Providers())
+	overlay.ResetAll(tunnel.Proxies(), tunnel.Providers())
 	toolbox.FlushTrafficStats()
 	flushDelayStore(true)
 	return true
@@ -132,7 +137,7 @@ func freeCoreMemory(purge bool) {
 	runtime.GC()
 	debug.FreeOSMemory()
 	if purge {
-		purgeNativeMemory()
+		platform.PurgeNativeMemory()
 	}
 }
 
@@ -169,31 +174,25 @@ func handleShutdown() bool {
 	return true
 }
 
-var shortIDRegexp = regexp.MustCompile(`(?m)(short-id\s*:\s*)([0-9a-fA-F]+)(\s*(?:$|[,\s#\}]))`)
-
-func patchYamlShortID(data []byte) []byte {
-	return shortIDRegexp.ReplaceAll(data, []byte(`${1}"${2}"${3}`))
-}
-
-func handleValidateConfig(params *ValidateConfigParams) string {
+func handleValidateConfig(params *profile.ValidateConfigParams) string {
 	if params.Setup != nil {
 		prepared, err := prepareSetup(params.Setup)
 		if err != nil {
 			return err.Error()
 		}
-		if constant.DefaultTestURL() == params.Setup.TestURL && len(overlayProxies(prepared.cfg.Proxies, prepared.cfg.Providers)) == 0 {
+		if constant.DefaultTestURL() == params.Setup.TestURL && len(overlay.Proxies(prepared.cfg.Proxies, prepared.cfg.Providers)) == 0 {
 			storePreparedSetup(prepared)
 			return ""
 		}
-		closeOverlays(prepared.cfg.Proxies, prepared.cfg.Providers)
+		overlay.CloseAll(prepared.cfg.Proxies, prepared.cfg.Providers)
 		return ""
 	}
-	return validateProfileContent([]byte(params.Data), params.AgeSecretKey)
+	return profile.ValidateContent([]byte(params.Data), params.AgeSecretKey)
 }
 
 func handleDecryptAgeConfig(params *DecryptAgeConfigParams) string {
-	ageMutex.Lock()
-	defer ageMutex.Unlock()
+	profile.AgeMutex.Lock()
+	defer profile.AgeMutex.Unlock()
 
 	decrypted, err := age.DecryptBytes([]byte(params.Data), params.AgeSecretKey)
 	if err != nil {
@@ -1067,397 +1066,6 @@ func handleSetState(params string) {
 	configureSmartPick(state.CurrentState.SmartPick)
 }
 
-func configSnippet(rawCfg *config.RawConfig) map[string]any {
-	proxies := make([]string, 0, len(rawCfg.Proxy))
-	for _, proxy := range rawCfg.Proxy {
-		if name, ok := proxy["name"].(string); ok {
-			proxies = append(proxies, name)
-		}
-	}
-	return map[string]any{
-		"proxies":        proxies,
-		"proxy-groups":   rawCfg.ProxyGroup,
-		"rules":          rawCfg.Rule,
-		"rule-providers": rawCfg.RuleProvider,
-		"sub-rules":      rawCfg.SubRules,
-	}
-}
-
-func handleGetConfig(params *GetConfigParams) (any, error) {
-	if params.Count {
-		return countProfileProxies(params.Path, params.AgeSecretKey, params.ProvidersPath)
-	}
-	rawCfg, err := readProfile(params.Path, params.AgeSecretKey)
-	if err != nil {
-		return nil, err
-	}
-	if len(params.DisabledGroups) > 0 {
-		disabled := make(map[string]bool, len(params.DisabledGroups))
-		for _, name := range params.DisabledGroups {
-			disabled[name] = true
-		}
-		rawCfg.ProxyGroup = disableGroups(rawCfg.ProxyGroup, disabled)
-	}
-	if params.Snippet {
-		return configSnippet(rawCfg), nil
-	}
-	return rawCfg, nil
-}
-
-func handleExportConfig(params *ExportConfigParams) error {
-	rawCfg, err := readProfile(params.Path, params.AgeSecretKey)
-	if err != nil {
-		return err
-	}
-	if params.ExpandProviders {
-		if err := expandProxyProviders(rawCfg, expandOptions{
-			ProvidersPath: params.ProvidersPath,
-			AgeSecretKey:  params.AgeSecretKey,
-			Refresh:       params.Refresh,
-		}); err != nil {
-			return err
-		}
-	}
-	prependScriptNodes(rawCfg, params.Nodes)
-	exported := struct {
-		*config.RawConfig
-		NodeDns *nodeDnsExport `json:"x-node-dns,omitempty"`
-	}{RawConfig: rawCfg}
-	if params.NodeDns {
-		exported.NodeDns = deriveNodeDns(&rawCfg.DNS, rawCfg.Hosts, rawCfg.Proxy).export()
-	}
-	bytes, err := json.Marshal(exported)
-	if err != nil {
-		return err
-	}
-	return writeProfileFile(params.Output, bytes, false)
-}
-
-func countProfileProxies(path string, ageSecretKey string, providersPath string) (int, error) {
-	buf, err := readFile(path)
-	if err != nil {
-		return 0, err
-	}
-	buf, err = decryptProfileBytes(buf, ageSecretKey)
-	if err != nil {
-		return 0, err
-	}
-	start, end, items, scanned := config.ScanProxyItems(buf)
-	if scanned && !bytes.Contains(buf, []byte("proxy-providers")) {
-		return len(items), nil
-	}
-	if scanned && start >= 0 {
-		buf = append(append(make([]byte, 0, len(buf)-(end-start)), buf[:start]...), buf[end:]...)
-	}
-	var cfg struct {
-		Proxy         []struct{}                `yaml:"proxies"`
-		ProxyProvider map[string]map[string]any `yaml:"proxy-providers"`
-	}
-	if err := yaml.Unmarshal(patchYamlShortID(buf), &cfg); err != nil {
-		return 0, err
-	}
-	count := len(cfg.Proxy)
-	if scanned {
-		count = len(items)
-	}
-	return count + countProviderProxies(cfg.ProxyProvider, expandOptions{
-		ProvidersPath: providersPath,
-		AgeSecretKey:  ageSecretKey,
-		Offline:       true,
-	}), nil
-}
-
-func decryptProfileBytes(buf []byte, ageSecretKey string) ([]byte, error) {
-	if !bytes.HasPrefix(buf, []byte(age.FileHeader)) {
-		return buf, nil
-	}
-	ageMutex.Lock()
-	defer ageMutex.Unlock()
-	if ageSecretKey != "" {
-		age.SetGlobalSecretKeys(ageSecretKey)
-		defer age.SetGlobalSecretKeys()
-	}
-	return age.DecryptBytes(buf)
-}
-
-func readProfile(path string, ageSecretKey string) (*config.RawConfig, error) {
-	bytes, err := readFile(path)
-	if err != nil {
-		return nil, err
-	}
-	return parseProfile(bytes, ageSecretKey)
-}
-
-func parseProfile(bytes []byte, ageSecretKey string) (*config.RawConfig, error) {
-	ageMutex.Lock()
-	defer ageMutex.Unlock()
-
-	if ageSecretKey != "" {
-		age.SetGlobalSecretKeys(ageSecretKey)
-		defer age.SetGlobalSecretKeys()
-	}
-	return config.UnmarshalRawConfig(patchYamlShortID(bytes))
-}
-
-func loadPatchedConfig(params *SetupParams) (*config.RawConfig, string, error) {
-	var rawCfg *config.RawConfig
-	var err error
-	if params.ScriptedConfig != "" {
-		defer os.Remove(params.ScriptedConfig)
-		var bytes []byte
-		bytes, err = readFile(params.ScriptedConfig)
-		if err != nil {
-			return nil, "", err
-		}
-		rawCfg, err = decodeScriptedConfig(bytes)
-	} else {
-		rawCfg, err = readProfile(params.ProfilePath, params.AgeSecretKey)
-	}
-	if err != nil {
-		return nil, "", err
-	}
-	if params.Patch == nil {
-		return rawCfg, "", nil
-	}
-	global, err := applyPatch(rawCfg, params.Patch)
-	if err != nil {
-		return nil, "", err
-	}
-	return rawCfg, global, nil
-}
-
-func decodeScriptedConfig(data []byte) (*config.RawConfig, error) {
-	rawCfg := config.DefaultRawConfig()
-	scripted := struct {
-		*config.RawConfig
-		Rules []string `json:"rules"`
-	}{RawConfig: rawCfg}
-	if err := json.Unmarshal(data, &scripted); err != nil {
-		return config.UnmarshalRawConfig(data)
-	}
-	if scripted.Rules != nil {
-		rawCfg.Rule = scripted.Rules
-	}
-	for _, item := range rawCfg.Proxy {
-		normalizeJsonNumbers(item)
-	}
-	for _, item := range rawCfg.ProxyGroup {
-		normalizeJsonNumbers(item)
-	}
-	for _, item := range rawCfg.Listeners {
-		normalizeJsonNumbers(item)
-	}
-	for _, item := range rawCfg.ProxyProvider {
-		normalizeJsonNumbers(item)
-	}
-	for _, item := range rawCfg.RuleProvider {
-		normalizeJsonNumbers(item)
-	}
-	normalizeJsonNumbers(rawCfg.Hosts)
-	return rawCfg, nil
-}
-
-func normalizeJsonNumbers(value any) any {
-	switch typed := value.(type) {
-	case float64:
-		if typed == math.Trunc(typed) && math.Abs(typed) < 1<<53 {
-			return int(typed)
-		}
-	case map[string]any:
-		for key, item := range typed {
-			typed[key] = normalizeJsonNumbers(item)
-		}
-	case []any:
-		for index, item := range typed {
-			typed[index] = normalizeJsonNumbers(item)
-		}
-	}
-	return value
-}
-
-func handleGetRuntimeConfig(params *SetupParams) (string, error) {
-	scripted := params.ScriptedConfig != ""
-	path := params.ProfilePath
-	if scripted {
-		path = params.ScriptedConfig
-	}
-	source, err := readFile(path)
-	if err != nil {
-		return "", err
-	}
-	var before *config.RawConfig
-	if scripted {
-		before, err = decodeScriptedConfig(source)
-	} else {
-		source = patchYamlShortID(source)
-		before, err = parseProfile(source, params.AgeSecretKey)
-	}
-	if err != nil {
-		return "", err
-	}
-	after, _, err := loadPatchedConfig(params)
-	if err != nil {
-		return "", err
-	}
-	var forced map[string]json.RawMessage
-	if params.Patch != nil && hasPatchValue(params.Patch.General) {
-		_ = json.Unmarshal(params.Patch.General, &forced)
-	}
-	root, err := buildRuntimeConfigNode(source, before, after, forced)
-	if err != nil {
-		return "", err
-	}
-	out, err := marshalYamlNode(root)
-	if err != nil {
-		return "", err
-	}
-	return string(out), nil
-}
-
-func walkYamlScalars(node *yamlv3.Node, visit func(*yamlv3.Node)) {
-	if node.Kind == yamlv3.ScalarNode {
-		visit(node)
-	}
-	for _, child := range node.Content {
-		walkYamlScalars(child, visit)
-	}
-}
-
-func encodeYamlNode(root *yamlv3.Node) ([]byte, error) {
-	var restore []string
-	type replacedKey struct {
-		mapping *yamlv3.Node
-		index   int
-		key     *yamlv3.Node
-	}
-	var replaced []replacedKey
-	defer func() {
-		for _, item := range replaced {
-			item.mapping.Content[item.index] = item.key
-		}
-	}()
-	prefix := "__bettbox_key_"
-	walkYamlScalars(root, func(node *yamlv3.Node) {
-		for strings.Contains(node.Value, prefix) {
-			prefix += "_"
-		}
-	})
-	var replaceLongKeys func(node *yamlv3.Node) error
-	replaceLongKeys = func(node *yamlv3.Node) error {
-		if node.Kind == yamlv3.MappingNode {
-			for i := 0; i+1 < len(node.Content); i += 2 {
-				key := node.Content[i]
-				if key.Kind != yamlv3.ScalarNode || len(key.Value) <= 128 {
-					continue
-				}
-				rendered, err := encodeYamlScalar(key)
-				if err != nil {
-					return err
-				}
-				if strings.Contains(rendered, "\n") {
-					continue
-				}
-				placeholder := fmt.Sprintf("%s%d__", prefix, len(restore)/2)
-				restore = append(restore, placeholder, rendered)
-				replaced = append(replaced, replacedKey{node, i, key})
-				node.Content[i] = &yamlv3.Node{
-					Kind:  yamlv3.ScalarNode,
-					Tag:   "!!str",
-					Value: placeholder,
-				}
-			}
-		}
-		for _, child := range node.Content {
-			if err := replaceLongKeys(child); err != nil {
-				return err
-			}
-		}
-		return nil
-	}
-	if err := replaceLongKeys(root); err != nil {
-		return nil, err
-	}
-	out, err := encodeYamlDocument(root)
-	if err != nil || len(restore) == 0 {
-		return out, err
-	}
-	return []byte(strings.NewReplacer(restore...).Replace(string(out))), nil
-}
-
-func encodeYamlScalar(node *yamlv3.Node) (string, error) {
-	out, err := encodeYamlDocument(node)
-	if err != nil {
-		return "", err
-	}
-	return strings.TrimSuffix(string(out), "\n"), nil
-}
-
-func encodeYamlDocument(root *yamlv3.Node) ([]byte, error) {
-	var out strings.Builder
-	encoder := yamlv3.NewEncoder(&out)
-	encoder.SetIndent(2)
-	if err := encoder.Encode(root); err != nil {
-		return nil, err
-	}
-	if err := encoder.Close(); err != nil {
-		return nil, err
-	}
-	return []byte(out.String()), nil
-}
-
-func marshalYamlNode(root *yamlv3.Node) ([]byte, error) {
-	const privateUseStart, privateUseEnd = rune(0xE000), rune(0xF8FF)
-	used := map[rune]bool{}
-	placeholders := map[rune]rune{}
-	walkYamlScalars(root, func(node *yamlv3.Node) {
-		for _, char := range node.Value {
-			if char >= privateUseStart && char <= privateUseEnd {
-				used[char] = true
-			} else if char > 0xFFFF {
-				placeholders[char] = 0
-			}
-		}
-	})
-	if len(placeholders) == 0 {
-		return encodeYamlNode(root)
-	}
-	next := privateUseStart
-	restore := make([]string, 0, len(placeholders)*2)
-	for char := range placeholders {
-		for used[next] {
-			next++
-		}
-		if next > privateUseEnd {
-			return encodeYamlNode(root)
-		}
-		placeholders[char] = next
-		restore = append(restore, string(next), string(char))
-		next++
-	}
-	originals := map[*yamlv3.Node]string{}
-	defer func() {
-		for node, value := range originals {
-			node.Value = value
-		}
-	}()
-	walkYamlScalars(root, func(node *yamlv3.Node) {
-		if _, ok := originals[node]; !ok {
-			originals[node] = node.Value
-		}
-		node.Value = strings.Map(func(char rune) rune {
-			if placeholder, ok := placeholders[char]; ok {
-				return placeholder
-			}
-			return char
-		}, node.Value)
-	})
-	out, err := encodeYamlNode(root)
-	if err != nil {
-		return nil, err
-	}
-	return []byte(strings.NewReplacer(restore...).Replace(string(out))), nil
-}
-
 func handleFlushFakeIP() bool {
 	if !isInit {
 		return false
@@ -1491,8 +1099,8 @@ func handleUpdateConfig(bytes []byte) string {
 }
 
 func handleSetupConfig(bytes []byte) *SetupResult {
-	var params = defaultSetupParams()
-	err := UnmarshalJson(bytes, params)
+	var params = profile.DefaultSetupParams()
+	err := profile.UnmarshalJSON(bytes, params)
 	if err != nil {
 		log.Errorln("unmarshalRawConfig error %v", err)
 		return &SetupResult{Message: err.Error()}
@@ -1533,7 +1141,7 @@ func enterSuspend() {
 		_ = c.Close()
 		return true
 	})
-	resetOverlays(tunnel.Proxies(), tunnel.Providers())
+	overlay.ResetAll(tunnel.Proxies(), tunnel.Providers())
 	closeIdleOutbounds(tunnel.Proxies(), tunnel.Providers())
 	cachefile.FlushPendingFakeIP()
 
@@ -1588,7 +1196,7 @@ func handleSuspend(mode int) bool {
 			tunnel.OnRunning()
 			resumeHealthChecks()
 			resumeWireGuard()
-			activateAutoOverlays()
+			overlay.ActivateAuto()
 
 			runLock.Lock()
 			cfg := currentConfig

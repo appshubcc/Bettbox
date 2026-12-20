@@ -1,37 +1,21 @@
 package main
 
 import (
+	"core/profile"
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"reflect"
-	"strings"
 	"testing"
 
-	"github.com/metacubex/mihomo/common/yaml"
+	"github.com/metacubex/mihomo/adapter"
+	"github.com/metacubex/mihomo/adapter/outboundgroup"
+	"github.com/metacubex/mihomo/config"
+	"github.com/metacubex/mihomo/constant"
+	"github.com/metacubex/mihomo/constant/provider"
 	"github.com/metacubex/mihomo/log"
-	yamlv3 "go.yaml.in/yaml/v3"
+	"github.com/metacubex/mihomo/tunnel"
 )
-
-func TestPatchYamlShortID(t *testing.T) {
-	cases := map[string]string{
-		"    short-id: 0123abcd\n":                    "    short-id: \"0123abcd\"\n",
-		"    short-id: 1e5\n":                         "    short-id: \"1e5\"\n",
-		"    short-id: 12345678 # note\n":             "    short-id: \"12345678\" # note\n",
-		"    short-id:   ABCDEF\n":                    "    short-id:   \"ABCDEF\"\n",
-		"reality-opts: {public-key: k, short-id: 01}": "reality-opts: {public-key: k, short-id: \"01\"}",
-		"{short-id: 01, public-key: k}":               "{short-id: \"01\", public-key: k}",
-		"    short-id: \"0123abcd\"\n":                "    short-id: \"0123abcd\"\n",
-		"    short-id: '0123abcd'\n":                  "    short-id: '0123abcd'\n",
-		"    short-id: xyz\n":                         "    short-id: xyz\n",
-		"    short-id: 0123abcdxyz\n":                 "    short-id: 0123abcdxyz\n",
-		"    short-id:\n":                             "    short-id:\n",
-		"    short-id: 0123abcd":                      "    short-id: \"0123abcd\"",
-	}
-	for input, want := range cases {
-		if got := string(patchYamlShortID([]byte(input))); got != want {
-			t.Errorf("patchYamlShortID(%q) = %q, want %q", input, got, want)
-		}
-	}
-}
 
 func TestLogHistoryCarriesTime(t *testing.T) {
 	handleClearLogs()
@@ -57,42 +41,8 @@ func TestLogHistoryCarriesTime(t *testing.T) {
 	}
 }
 
-func TestMarshalYamlNodeKeepingSupplementary(t *testing.T) {
-	type entry struct {
-		Name  string `yaml:"name"`
-		Value string `yaml:"value"`
-	}
-	entries := []entry{
-		{"🇭🇰 香港 01 ⭐", "0123"},
-		{"🚀 节点选择", "true"},
-		{`literal \U0001F680 text`, "line one\nline two 🚀\n"},
-		{"☁️ plain \ue000", "quoted \"🚀\" \\U0001F680"},
-	}
-	var root yamlv3.Node
-	if err := root.Encode(map[string]any{"entries": entries}); err != nil {
-		t.Fatal(err)
-	}
-	out, err := marshalYamlNode(&root)
-	if err != nil {
-		t.Fatal(err)
-	}
-	content := string(out)
-	for _, shown := range []string{"🇭🇰 香港 01 ⭐", "🚀 节点选择", "line two 🚀"} {
-		if !strings.Contains(content, shown) {
-			t.Fatalf("%q is escaped in: %s", shown, content)
-		}
-	}
-	var parsed map[string][]entry
-	if err := yaml.Unmarshal(out, &parsed); err != nil {
-		t.Fatal(err)
-	}
-	if !reflect.DeepEqual(parsed["entries"], entries) {
-		t.Fatalf("entries changed: %#v", parsed["entries"])
-	}
-}
-
 func TestResidentRawConfigDropsProxiesAndGroups(t *testing.T) {
-	raw, err := parseProfile([]byte(`proxies:
+	raw, err := profile.Parse([]byte(`proxies:
   - {name: a, type: ss, server: 1.1.1.1, port: 1, cipher: aes-128-gcm, password: p}
 proxy-groups:
   - {name: g, type: select, proxies: [a]}
@@ -125,5 +75,214 @@ rules:
 	}
 	if residentRawConfig(nil) != nil {
 		t.Fatal("nil config should stay nil")
+	}
+}
+
+func TestDialerDependents(t *testing.T) {
+	raw, err := config.UnmarshalRawConfig([]byte(`
+proxies:
+  - {name: hk1, type: socks5, server: 127.0.0.1, port: 1, udp: true}
+  - {name: jp1, type: ss, server: 127.0.0.1, port: 2, cipher: aes-128-gcm, password: x}
+proxy-groups:
+  - {name: 香港, type: select, proxies: [hk1]}
+  - {name: 前置, type: select, proxies: [香港, jp1]}
+  - {name: 默认代理, type: select, proxies: [前置]}
+rules:
+  - MATCH,默认代理
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	nodeProxy := func(name string) map[string]any {
+		return map[string]any{"name": name, "type": "socks5", "server": "127.0.0.1", "port": 1080}
+	}
+	profile.PatchNodes(raw, []profile.PatchNode{
+		{Proxy: nodeProxy("land"), Dialer: "前置", Groups: []string{"默认代理"}},
+		{Proxy: nodeProxy("relay"), Dialer: "land"},
+		{Proxy: nodeProxy("plain"), Groups: []string{"默认代理"}},
+	})
+	cfg, err := config.ParseRawConfig(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tunnel.UpdateProxies(cfg.Proxies, cfg.Providers)
+	t.Cleanup(func() { tunnel.UpdateProxies(map[string]constant.Proxy{}, map[string]provider.ProxyProvider{}) })
+
+	for group, want := range map[string][]string{
+		"前置":   {"land", "relay"},
+		"香港":   {"land", "relay"},
+		"默认代理": {},
+	} {
+		if got := dialerDependents(group); !reflect.DeepEqual(got, want) {
+			t.Errorf("dialerDependents(%s) = %v, want %v", group, got, want)
+		}
+	}
+	if !dialerSupportsUDP("前置") {
+		t.Errorf("hk1 supports UDP")
+	}
+	if err := cfg.Proxies["前置"].(*adapter.Proxy).ProxyAdapter.(outboundgroup.SelectAble).Set("jp1"); err != nil {
+		t.Fatal(err)
+	}
+	if got := dialerDependents("香港"); len(got) != 0 {
+		t.Errorf("香港 is no longer on the chain: %v", got)
+	}
+	if dialerSupportsUDP("前置") || dialerSupportsUDP("relay") {
+		t.Errorf("jp1 has no UDP, so the chain through it must report no UDP")
+	}
+	if !dialerSupportsUDP("absent") {
+		t.Errorf("unknown dialers must not warn")
+	}
+}
+
+func TestPrepareSetupReuse(t *testing.T) {
+	dir := t.TempDir()
+	profilePath := filepath.Join(dir, "profile.yaml")
+	content := "proxies:\n  - {name: A, type: ss, server: a.example.com, port: 1, cipher: aes-128-gcm, password: p}\nproxy-groups:\n  - {name: Main, type: select, proxies: [A]}\nrules:\n  - MATCH,Main\n"
+	if err := os.WriteFile(profilePath, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	params := func(patch string) *profile.SetupParams {
+		setup := profile.DefaultSetupParams()
+		setup.ProfilePath = profilePath
+		patchCfg := &profile.PatchParams{HealthCheckTimeout: 5000}
+		if err := profile.UnmarshalJSON([]byte(patch), patchCfg); err != nil {
+			t.Fatal(err)
+		}
+		setup.Patch = patchCfg
+		return setup
+	}
+
+	validated, err := prepareSetup(params(`{"select-global":true}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if validated.reused || validated.global != "Main" {
+		t.Fatalf("first prepare: reused=%t global=%q", validated.reused, validated.global)
+	}
+	storePreparedSetup(validated)
+
+	applied, err := prepareSetup(params(`{"select-global":true}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if applied != validated || !applied.reused {
+		t.Errorf("identical params should reuse the validated config")
+	}
+
+	storePreparedSetup(validated)
+	changed, err := prepareSetup(params(`{"select-global":false}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if changed == validated || changed.reused {
+		t.Errorf("different params must not reuse the validated config")
+	}
+	if again, _ := prepareSetup(params(`{"select-global":true}`)); again == validated {
+		t.Errorf("a missed lookup should clear the cached config")
+	}
+
+	storePreparedSetup(validated)
+	if err := os.WriteFile(profilePath, []byte(content+"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if edited, _ := prepareSetup(params(`{"select-global":true}`)); edited == validated {
+		t.Errorf("a changed profile must not reuse the validated config")
+	}
+}
+
+func TestMarshalProxies(t *testing.T) {
+	previousHome := constant.Path.HomeDir()
+	constant.SetHomeDir(t.TempDir())
+	defer constant.SetHomeDir(previousHome)
+	rawCfg, err := config.UnmarshalRawConfig([]byte(`
+proxies:
+  - {name: A, type: ss, server: a.example.com, port: 1, cipher: aes-128-gcm, password: p}
+  - {name: B, type: ss, server: b.example.com, port: 1, cipher: aes-128-gcm, password: p}
+proxy-providers:
+  inline:
+    type: inline
+    payload:
+      - {name: C, type: trojan, server: c.example.com, port: 443, password: p}
+proxy-groups:
+  - {name: Main, type: select, proxies: [Auto, Balance, A, DIRECT], icon: main.png}
+  - {name: Auto, type: url-test, proxies: [A, B], use: [inline], url: "https://example.com/204", interval: 300, lazy: true, hidden: true}
+  - {name: Balance, type: load-balance, proxies: [A, B], url: "https://example.com/204", interval: 300, lazy: true}
+rules:
+  - MATCH,Main
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := config.ParseRawConfig(rawCfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, pd := range cfg.Providers {
+		if err := pd.Initial(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	compact, err := marshalProxies(cfg.Proxies)
+	if err != nil {
+		t.Fatal(err)
+	}
+	payload := struct {
+		Names  []string         `json:"names"`
+		Types  []string         `json:"types"`
+		Groups []map[string]any `json:"groups"`
+	}{}
+	if err := json.Unmarshal(compact, &payload); err != nil {
+		t.Fatal(err)
+	}
+	if len(payload.Names) != len(payload.Types) {
+		t.Fatalf("names %d, types %d", len(payload.Names), len(payload.Types))
+	}
+	full, _ := json.Marshal(cfg.Proxies)
+	expected := map[string]map[string]any{}
+	_ = json.Unmarshal(full, &expected)
+	order := make([]string, 0, len(payload.Groups))
+	for _, group := range payload.Groups {
+		name := group["name"].(string)
+		order = append(order, name)
+		item := expected[name]
+		if item == nil {
+			t.Fatalf("unexpected group %s", name)
+		}
+		var members []any
+		for _, member := range group["all"].([]any) {
+			index := int(member.(float64))
+			members = append(members, payload.Names[index])
+			if top := expected[payload.Names[index]]; top != nil && top["type"] != payload.Types[index] {
+				t.Errorf("%s type = %s, want %v", payload.Names[index], payload.Types[index], top["type"])
+			}
+		}
+		if !reflect.DeepEqual(members, item["all"]) {
+			t.Errorf("%s members = %v, want %v", name, members, item["all"])
+		}
+		for _, key := range []string{"name", "type", "now", "testUrl", "hidden", "icon"} {
+			if !reflect.DeepEqual(group[key], item[key]) {
+				t.Errorf("%s.%s = %v, want %v", name, key, group[key], item[key])
+			}
+		}
+	}
+	if !reflect.DeepEqual(order, []string{"GLOBAL", "Main", "Auto", "Balance"}) {
+		t.Errorf("group order = %v", order)
+	}
+	for i, name := range payload.Names {
+		if name == "C" && payload.Types[i] != "Trojan" {
+			t.Errorf("provider proxy type = %s", payload.Types[i])
+		}
+	}
+	nows := map[string]string{}
+	for _, group := range payload.Groups {
+		if now, ok := group["now"].(string); ok {
+			nows[group["name"].(string)] = now
+		}
+	}
+	groupNowsLock.Lock()
+	remembered := lastGroupNows
+	groupNowsLock.Unlock()
+	if !reflect.DeepEqual(remembered, nows) {
+		t.Errorf("remembered nows = %v, want %v", remembered, nows)
 	}
 }

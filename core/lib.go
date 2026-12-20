@@ -8,6 +8,7 @@ package main
 import "C"
 import (
 	bridge "core/dart-bridge"
+	"core/profile"
 	"encoding/json"
 	"unsafe"
 
@@ -89,12 +90,12 @@ func sendRequestMessage(info *statistic.TrackerInfo) {
 //export getConfig
 func getConfig(s *C.char) *C.char {
 	paramsString := C.GoString(s)
-	var params GetConfigParams
+	var params profile.GetConfigParams
 	err := json.Unmarshal([]byte(paramsString), &params)
 	if err != nil {
 		params.Path = paramsString
 	}
-	config, err := handleGetConfig(&params)
+	config, err := profile.HandleGetConfig(&params)
 	if err != nil {
 		return C.CString("")
 	}

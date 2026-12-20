@@ -12,49 +12,14 @@ import (
 	"github.com/metacubex/mihomo/tunnel"
 )
 
-type ValidateConfigParams struct {
-	Data         string       `json:"data"`
-	AgeSecretKey string       `json:"age-secret-key"`
-	Setup        *SetupParams `json:"setup"`
-}
-
 type DecryptAgeConfigParams struct {
 	Data         string `json:"data"`
 	AgeSecretKey string `json:"age-secret-key"`
 }
 
-type GetConfigParams struct {
-	Path           string   `json:"path"`
-	AgeSecretKey   string   `json:"age-secret-key"`
-	DisabledGroups []string `json:"disabled-groups"`
-	Snippet        bool     `json:"snippet"`
-	Count          bool     `json:"count"`
-	ProvidersPath  string   `json:"providers-path"`
-}
-
-type ExportConfigParams struct {
-	Path            string           `json:"path"`
-	AgeSecretKey    string           `json:"age-secret-key"`
-	Output          string           `json:"output"`
-	ExpandProviders bool             `json:"expand-providers"`
-	ProvidersPath   string           `json:"providers-path"`
-	Refresh         bool             `json:"refresh"`
-	NodeDns         bool             `json:"node-dns"`
-	Nodes           []map[string]any `json:"nodes"`
-}
-
 type InitParams struct {
 	HomeDir string `json:"home-dir"`
 	Version int    `json:"version"`
-}
-
-type SetupParams struct {
-	SelectedMap    map[string]string `json:"selected-map"`
-	TestURL        string            `json:"test-url"`
-	ProfilePath    string            `json:"profile-path"`
-	AgeSecretKey   string            `json:"age-secret-key"`
-	ScriptedConfig string            `json:"scripted-config"`
-	Patch          *PatchParams      `json:"patch"`
 }
 
 type SetupResult struct {

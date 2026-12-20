@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"cmp"
+	"core/platform"
 	"encoding/binary"
 	"encoding/json"
 	"hash/fnv"
@@ -657,7 +658,7 @@ func openDelayDB(create bool) *bbolt.DB {
 		return nil
 	}
 	s.db = db
-	schedulePermissionSync()
+	platform.SchedulePermissionSync()
 	return db
 }
 

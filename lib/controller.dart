@@ -31,7 +31,11 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:yaml/yaml.dart';
 
 import 'common/archive.dart'
-    show BackupPasswordException, decodeBackupArchive, restoreBackupFiles;
+    show
+        BackupPasswordException,
+        createRestoreStaging,
+        decodeBackupArchive,
+        restoreBackupFiles;
 import 'common/common.dart';
 import 'common/dav_client.dart';
 import 'common/profile_recovery.dart';

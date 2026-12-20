@@ -1,12 +1,18 @@
 package profile
 
 import (
+	"crypto/ecdsa"
+	"crypto/elliptic"
+	"crypto/rand"
+	"crypto/x509"
+	"encoding/base64"
 	"fmt"
 	"strings"
 	"testing"
 
 	"github.com/metacubex/mihomo/adapter"
 	"github.com/metacubex/mihomo/common/convert"
+	"github.com/metacubex/mihomo/constant/features"
 )
 
 func convertShareLink(t *testing.T, mapping map[string]any) map[string]any {
@@ -172,12 +178,75 @@ func TestShareLinkRoundTrip(t *testing.T) {
 			want: map[string]any{"type": "socks5", "username": "user", "password": "pass", "port": "1080"},
 		},
 		{
+			name: "socks5 base64 slash",
+			mapping: map[string]any{
+				"name": "Slash", "type": "socks5", "server": "s.example.com", "port": 1080,
+				"username": "u", "password": "x>y?z",
+			},
+			want: map[string]any{"type": "socks5", "username": "u", "password": "x>y?z", "port": "1080"},
+		},
+		{
 			name: "https",
 			mapping: map[string]any{
 				"name": "HTTP", "type": "http", "server": "h.example.com", "port": 443, "tls": true,
 			},
 			want: map[string]any{"type": "http", "tls": true},
 		},
+		{
+			name: "wireguard",
+			mapping: map[string]any{
+				"name": "WG", "type": "wireguard", "server": "1.2.3.4", "port": 51820,
+				"private-key": base64.StdEncoding.EncodeToString(append(make([]byte, 31), 0x40)),
+				"public-key":  base64.StdEncoding.EncodeToString(append(make([]byte, 31), 0x01)),
+				"ip":          "10.0.0.2/32", "ipv6": "fd00::2/128",
+				"reserved": []int{1, 2, 3}, "mtu": 1280, "dns": []string{"1.1.1.1", "8.8.8.8"},
+			},
+			want: map[string]any{
+				"name": "WG", "type": "wireguard", "server": "1.2.3.4", "port": 51820,
+				"ip": "10.0.0.2/32", "ipv6": "fd00::2/128", "reserved": []int{1, 2, 3}, "mtu": 1280,
+			},
+		},
+	}
+	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	privDER, _ := x509.MarshalECPrivateKey(key)
+	pubDER, _ := x509.MarshalPKIXPublicKey(&key.PublicKey)
+	cases = append(cases, struct {
+		name    string
+		mapping map[string]any
+		want    map[string]any
+	}{
+		name: "masque",
+		mapping: map[string]any{
+			"name": "MQ", "type": "masque", "server": "m.example.com", "port": 443,
+			"private-key": base64.StdEncoding.EncodeToString(privDER),
+			"public-key":  base64.StdEncoding.EncodeToString(pubDER),
+			"ip":          "172.16.0.2/32", "ipv6": "2606:4700::2/128",
+			"sni": "m.example.com", "mtu": 1280, "skip-cert-verify": true,
+		},
+		want: map[string]any{
+			"name": "MQ", "type": "masque", "server": "m.example.com", "port": 443,
+			"ip": "172.16.0.2/32", "ipv6": "2606:4700::2/128",
+			"sni": "m.example.com", "mtu": 1280, "skip-cert-verify": true,
+		},
+	})
+	if !features.NoNaive {
+		cases = append(cases, struct {
+			name    string
+			mapping map[string]any
+			want    map[string]any
+		}{
+			name: "naive",
+			mapping: map[string]any{
+				"name": "NV", "type": "naive", "server": "n.example.com", "port": 443,
+				"username": "us:er", "password": "p@ss", "protocol": "quic",
+				"sni": "n.example.com", "insecure-concurrency": 2,
+			},
+			want: map[string]any{
+				"name": "NV", "type": "naive", "server": "n.example.com", "port": 443,
+				"username": "us:er", "password": "p@ss", "protocol": "quic",
+				"sni": "n.example.com", "insecure-concurrency": 2,
+			},
+		})
 	}
 	for _, item := range cases {
 		t.Run(item.name, func(t *testing.T) {

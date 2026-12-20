@@ -219,6 +219,18 @@ func (m shareMapping) strings(key string) []string {
 	switch value := m[key].(type) {
 	case []string:
 		return value
+	case []int:
+		result := make([]string, 0, len(value))
+		for _, item := range value {
+			result = append(result, strconv.Itoa(item))
+		}
+		return result
+	case []uint8:
+		result := make([]string, 0, len(value))
+		for _, item := range value {
+			result = append(result, strconv.Itoa(int(item)))
+		}
+		return result
 	case []any:
 		result := make([]string, 0, len(value))
 		for _, item := range value {
@@ -307,6 +319,12 @@ func proxyShareLink(mapping map[string]any) string {
 		return socksShareLink(m)
 	case "mieru":
 		return mieruShareLink(m)
+	case "wireguard":
+		return wireguardShareLink(m)
+	case "naive":
+		return naiveShareLink(m)
+	case "masque":
+		return masqueShareLink(m)
 	}
 	return ""
 }
@@ -638,12 +656,103 @@ func socksShareLink(m shareMapping) string {
 	username, password := m.str("username"), m.str("password")
 	if username != "" || password != "" {
 		credential := base64.RawStdEncoding.EncodeToString([]byte(username + ":" + password))
-		if strings.Contains(credential, "/") {
-			return ""
-		}
 		user = url.User(credential)
 	}
 	return shareURL(scheme, user, m.hostPort(), url.Values{}, m.str("name"))
+}
+
+func shareECHValue(m shareMapping) string {
+	opts := m.sub("ech-opts")
+	if !opts.boolean("enable") {
+		return ""
+	}
+	if cfg := opts.str("config"); cfg != "" {
+		return cfg
+	}
+	return opts.str("query-server-name")
+}
+
+func shareAddresses(m shareMapping) string {
+	var addrs []string
+	if v4 := m.str("ip"); v4 != "" {
+		addrs = append(addrs, v4)
+	}
+	if v6 := m.str("ipv6"); v6 != "" {
+		addrs = append(addrs, v6)
+	}
+	return strings.Join(addrs, ",")
+}
+
+func wireguardShareLink(m shareMapping) string {
+	if peers, ok := m["peers"].([]any); ok && len(peers) > 0 {
+		return ""
+	}
+	privateKey, publicKey := m.str("private-key"), m.str("public-key")
+	address := shareAddresses(m)
+	if privateKey == "" || publicKey == "" || address == "" || m.str("port") == "" {
+		return ""
+	}
+	query := url.Values{}
+	query.Set("publickey", publicKey)
+	setQuery(query, "presharedkey", m.str("pre-shared-key"))
+	if reserved := m.strings("reserved"); len(reserved) > 0 {
+		query.Set("reserved", strings.Join(reserved, ","))
+	}
+	query.Set("address", address)
+	if mtu := m.str("mtu"); mtu != "" && mtu != "0" {
+		query.Set("mtu", mtu)
+	}
+	if dns := m.strings("dns"); len(dns) > 0 {
+		query.Set("dns", strings.Join(dns, ","))
+	}
+	return shareURL("wireguard", url.User(privateKey), m.hostPort(), query, m.str("name"))
+}
+
+func naiveShareLink(m shareMapping) string {
+	if m.str("port") == "" {
+		return ""
+	}
+	scheme := "naive+https"
+	if strings.EqualFold(m.str("protocol"), "quic") {
+		scheme = "naive+quic"
+	}
+	var user *url.Userinfo
+	username, password := m.str("username"), m.str("password")
+	if username != "" {
+		user = url.UserPassword(username, password)
+	} else if password != "" {
+		user = url.User(password)
+	}
+	query := url.Values{}
+	setQuery(query, "sni", m.str("sni"))
+	if n := m.str("insecure-concurrency"); n != "" && n != "0" {
+		query.Set("insecure-concurrency", n)
+	}
+	setQuery(query, "ech", shareECHValue(m))
+	return shareURL(scheme, user, m.hostPort(), query, m.str("name"))
+}
+
+func masqueShareLink(m shareMapping) string {
+	privateKey, publicKey := m.str("private-key"), m.str("public-key")
+	address := shareAddresses(m)
+	if privateKey == "" || publicKey == "" || address == "" || m.str("port") == "" {
+		return ""
+	}
+	query := url.Values{}
+	query.Set("publickey", publicKey)
+	query.Set("address", address)
+	setQuery(query, "sni", m.str("sni"))
+	setQuery(query, "uri", m.str("uri"))
+	if mtu := m.str("mtu"); mtu != "" && mtu != "0" {
+		query.Set("mtu", mtu)
+	}
+	if m.boolean("skip-cert-verify") {
+		query.Set("insecure", "1")
+	}
+	if dns := m.strings("dns"); len(dns) > 0 {
+		query.Set("dns", strings.Join(dns, ","))
+	}
+	return shareURL("masque", url.User(privateKey), m.hostPort(), query, m.str("name"))
 }
 
 func mieruShareLink(m shareMapping) string {

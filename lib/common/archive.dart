@@ -31,8 +31,9 @@ extension ArchiveExt on Archive {
 
 Future<void> restoreBackupFiles(
   Iterable<ArchiveFile> profiles,
-  String homeDirPath,
-) async {
+  String homeDirPath, {
+  bool overwrite = true,
+}) async {
   final canonicalHome = canonicalize(homeDirPath);
   for (final profile in profiles) {
     final normalizedName = profile.name.replaceAll('\\', '/');
@@ -40,6 +41,7 @@ Future<void> restoreBackupFiles(
     final targetPath = canonicalize(join(homeDirPath, normalizedName));
     if (!isWithin(canonicalHome, targetPath)) continue;
     final file = File(targetPath);
+    if (!overwrite && await file.exists()) continue;
     await file.create(recursive: true);
     await file.writeAsBytes(profile.content);
   }

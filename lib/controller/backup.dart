@@ -48,7 +48,6 @@ extension AppControllerBackup on AppController {
     final validProfileIds = globalState.config.profiles
         .map((p) => p.id)
         .toSet();
-    final currentProfileId = globalState.config.currentProfileId;
 
     commonPrint.log(
       'Backing up ${validProfileIds.length} profiles',
@@ -120,11 +119,9 @@ extension AppControllerBackup on AppController {
           }
         }
 
-        // Add current active subscription Providers
-        if (currentProfileId != null &&
-            validProfileIds.contains(currentProfileId)) {
+        for (final profileId in validProfileIds) {
           final providersDir = Directory(
-            join(profilesPath, 'providers', currentProfileId),
+            join(profilesPath, 'providers', profileId),
           );
 
           if (await providersDir.exists()) {

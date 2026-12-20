@@ -251,7 +251,14 @@ extension AppControllerRecovery on AppController {
       },
     );
     if (managedProps != null) {
-      _ref.read(managedSettingProvider.notifier).value = managedProps;
+      _ref
+          .read(managedSettingProvider.notifier)
+          .value = recoveryStrategy == RecoveryStrategy.override
+          ? managedProps
+          : mergeCompatibleManagedProps(
+              managedProps,
+              _ref.read(managedSettingProvider),
+            );
     }
     await savePreferences();
     await _applyRecoveredProfile();
@@ -344,11 +351,13 @@ extension AppControllerRecovery on AppController {
       if (failures.isNotEmpty && !await _confirmSkipProfiles(failures.values)) {
         return null;
       }
-      if (_ref.read(appSettingProvider).recoveryStrategy ==
-          RecoveryStrategy.override) {
+      final override =
+          _ref.read(appSettingProvider).recoveryStrategy ==
+          RecoveryStrategy.override;
+      if (override) {
         await _cleanProfilesDirForOverride();
       }
-      await restoreBackupFiles(otherFiles, homeDirPath);
+      await restoreBackupFiles(otherFiles, homeDirPath, overwrite: override);
       for (final MapEntry(:key, :value) in staged.entries) {
         await File(value).copy(await appPath.getProfilePath(key));
       }

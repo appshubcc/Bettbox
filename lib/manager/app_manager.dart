@@ -78,7 +78,7 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
     ref.listenManual(profilesProvider, (prev, next) {
       if (prev == null) return;
       globalState.appController.syncBundles(prev, next);
-      if (!next.hasAddedOrChanged(prev)) return;
+      if (prev.length == next.length && !next.hasAddedOrChanged(prev)) return;
       globalState.appController.autoBackupDebounce();
     });
     ref.listenManual(

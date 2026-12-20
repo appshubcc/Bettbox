@@ -22,7 +22,7 @@ import (
 var (
 	AgeMutex      sync.Mutex
 	ValidateSetup func(*SetupParams) string
-	shortIDRegexp = regexp.MustCompile(`(?m)(short-id\s*:\s*)([0-9a-fA-F]+)(\s*(?:$|[,\s#\}]))`)
+	shortIDRegexp = regexp.MustCompile(`(?m)(short-id[\s\x{2028}\x{2029}]*:[\s\x{2028}\x{2029}]*)([0-9a-fA-F]+)([\s\x{2028}\x{2029}]*(?:$|[,\s#\}\x{2028}\x{2029}]))`)
 )
 
 type ValidateConfigParams struct {
@@ -74,7 +74,22 @@ func UnmarshalJSON(data []byte, v any) error {
 }
 
 func PatchYamlShortID(data []byte) []byte {
-	return shortIDRegexp.ReplaceAll(data, []byte(`${1}"${2}"${3}`))
+	matches := shortIDRegexp.FindAllSubmatchIndex(data, -1)
+	out := make([]byte, 0, len(data)+2*len(matches))
+	last := 0
+	for _, m := range matches {
+		if i := m[0] - 1; i >= 0 {
+			if c := data[i]; c == '_' || c >= '0' && c <= '9' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' {
+				continue
+			}
+		}
+		out = append(out, data[last:m[4]]...)
+		out = append(out, '"')
+		out = append(out, data[m[4]:m[5]]...)
+		out = append(out, '"')
+		last = m[5]
+	}
+	return append(out, data[last:]...)
 }
 
 func configSnippet(rawCfg *config.RawConfig) map[string]any {

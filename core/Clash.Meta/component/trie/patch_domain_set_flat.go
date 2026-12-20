@@ -2,6 +2,7 @@ package trie
 
 import (
 	"errors"
+	"math/bits"
 	"unsafe"
 )
 
@@ -73,11 +74,23 @@ func DomainSetFromFlat(b []byte) (*DomainSet, int, error) {
 	if len(sections[1]) == 0 {
 		return nil, int(offset), nil
 	}
-	return &DomainSet{
+	ss := &DomainSet{
 		leaves:      flatSlice[uint64](sections[0]),
 		labelBitmap: flatSlice[uint64](sections[1]),
 		labels:      sections[2],
 		ranks:       flatSlice[int32](sections[3]),
 		selects:     flatSlice[int32](sections[4]),
-	}, int(offset), nil
+	}
+	words := len(ss.labelBitmap)
+	if len(ss.ranks) != words+1 {
+		return nil, 0, errInvalidFlatDomainSet
+	}
+	last := ss.labelBitmap[words-1]
+	nodes := int(ss.ranks[words])
+	if last == 0 || int(ss.ranks[words]-ss.ranks[words-1]) != bits.OnesCount64(last) ||
+		nodes+len(ss.labels) != words<<6-bits.LeadingZeros64(last) ||
+		len(ss.selects) != (nodes+31)>>5 || len(ss.leaves) != (nodes+63)>>6 {
+		return nil, 0, errInvalidFlatDomainSet
+	}
+	return ss, int(offset), nil
 }

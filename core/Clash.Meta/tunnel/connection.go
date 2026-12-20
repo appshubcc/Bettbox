@@ -150,7 +150,7 @@ func (s *packetSender) SendBatch(packets []C.PacketAdapter) {
 		}
 		return
 	}
-	avail := udpSenderCapacity() - len(s.queue)
+	avail := senderCapacity - len(s.queue)
 	if avail <= 0 {
 		s.mu.Unlock()
 		for _, pkt := range packets {
@@ -216,6 +216,7 @@ func handleUDPToLocal(writeBack C.WriteBack, pc C.PacketConn, sender C.PacketSen
 
 	var deadline udpDeadline
 	writeBackAddrPort, _ := writeBack.(C.WriteBackAddrPort)
+	deadline.refresh(pc)
 	if batchReader, onDownload := resolveUDPBatchReader(pc); batchReader != nil {
 		handleUDPToLocalBatch(writeBack, writeBackAddrPort, pc, batchReader, onDownload, sender, oAddrPort)
 		return

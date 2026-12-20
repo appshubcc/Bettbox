@@ -336,7 +336,7 @@ class _BuildTagsHint extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => context.showNotifier(
-        'Built with no_tailscale, no_easytier, no_zerotier, no_fake_tcp, no_gvisor',
+        'Built with no_tailscale, no_easytier, no_zerotier, no_fake_tcp, no_naive, no_gvisor',
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),

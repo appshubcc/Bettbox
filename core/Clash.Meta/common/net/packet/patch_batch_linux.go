@@ -167,7 +167,9 @@ func (c *enhanceUDPConn) WaitReadBatchFrom(dst []BatchPacket) (n int, put func()
 				return false
 			}
 			if errno == unix.ENOSYS || errno == unix.EPERM {
-				recvmmsgUnsupported.Store(true)
+				if errno == unix.ENOSYS {
+					recvmmsgUnsupported.Store(true)
+				}
 				fallback = true
 				return true
 			}

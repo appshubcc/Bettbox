@@ -6,7 +6,6 @@ import (
 	"net/netip"
 	"sync"
 	"time"
-	"unsafe"
 
 	"github.com/metacubex/mihomo/common/net/packet"
 	"github.com/metacubex/mihomo/common/pool"
@@ -68,7 +67,6 @@ type ssBatchCaptureConn struct {
 	captureWrite bool
 	outSlab      *udpBatchSlab
 	outOff       int
-	inPlaceSlot  []byte
 
 	// Read-side state (owned exclusively by reader goroutine)
 	captureRead bool
@@ -88,29 +86,9 @@ func (c *ssBatchCaptureConn) Read(b []byte) (int, error) {
 	return n, err
 }
 
-func sliceWithin(sub, parent []byte) bool {
-	if len(sub) == 0 || len(parent) == 0 {
-		return false
-	}
-	subStart := uintptr(unsafe.Pointer(&sub[0]))
-	parentStart := uintptr(unsafe.Pointer(&parent[0]))
-	if subStart < parentStart {
-		return false
-	}
-	offset := subStart - parentStart
-	return offset <= uintptr(len(parent)) && uintptr(len(sub)) <= uintptr(len(parent))-offset
-}
-
 func (c *ssBatchCaptureConn) Write(b []byte) (int, error) {
 	if c.captureWrite {
 		n := len(b)
-		if sliceWithin(b, c.inPlaceSlot) {
-			c.outOff += len(c.inPlaceSlot)
-			c.inPlaceSlot = nil
-			c.outSlab.slices = append(c.outSlab.slices, b)
-			return n, nil
-		}
-		c.inPlaceSlot = nil
 		if c.outOff+n <= len(c.outSlab.buf) {
 			dst := c.outSlab.buf[c.outOff : c.outOff+n]
 			copy(dst, b)
@@ -239,12 +217,10 @@ func (c *ssBatchPacketConn) WriteBatchTo(payloads [][]byte, dst netip.AddrPort) 
 	c.captureConn.captureWrite = true
 	c.captureConn.outSlab = slab
 	c.captureConn.outOff = 0
-	c.captureConn.inPlaceSlot = nil
 
 	resetCapture := func() {
 		c.captureConn.captureWrite = false
 		c.captureConn.outSlab = nil
-		c.captureConn.inPlaceSlot = nil
 	}
 	flushSlab := func() error {
 		if len(slab.slices) == 0 {
@@ -255,7 +231,6 @@ func (c *ssBatchPacketConn) WriteBatchTo(payloads [][]byte, dst netip.AddrPort) 
 		sentTotal += n
 		slab.slices = slab.slices[:0]
 		c.captureConn.outOff = 0
-		c.captureConn.inPlaceSlot = nil
 		if werr != nil {
 			return werr
 		}
@@ -276,12 +251,9 @@ func (c *ssBatchPacketConn) WriteBatchTo(payloads [][]byte, dst netip.AddrPort) 
 			}
 		}
 		var b *buf.Buffer
-		if c.captureConn.outOff+need <= len(slab.buf) {
-			slot := slab.buf[c.captureConn.outOff : c.captureConn.outOff+need]
-			c.captureConn.inPlaceSlot = slot
-			b = buf.With(slot)
+		if need <= 4096 {
+			b = buf.With(c.getEncBuf(need))
 		} else {
-			c.captureConn.inPlaceSlot = nil
 			b = buf.NewSize(need)
 		}
 		b.Resize(c.frontHeadroom, 0)

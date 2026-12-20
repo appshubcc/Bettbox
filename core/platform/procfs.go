@@ -51,22 +51,31 @@ func QuerySocketUidFromProcFs(source, _ net.Addr) int {
 		return -1
 	}
 
-	uid := doQuery(path+"6", sIP, sPort)
+	wildcard := network == "udp"
+
+	uid, wildUid := doQuery(path+"6", sIP, sPort, wildcard)
 	if uid == -1 {
 		sIP = sIP.To4()
 		if sIP == nil {
-			return -1
+			return wildUid
 		}
-		uid = doQuery(path, sIP, sPort)
+		var wildUid4 int
+		uid, wildUid4 = doQuery(path, sIP, sPort, wildcard)
+		if wildUid == -1 {
+			wildUid = wildUid4
+		}
+	}
+	if uid == -1 {
+		uid = wildUid
 	}
 
 	return uid
 }
 
-func doQuery(path string, sIP net.IP, sPort int) int {
+func doQuery(path string, sIP net.IP, sPort int, wildcard bool) (int, int) {
 	file, err := os.Open(path)
 	if err != nil {
-		return -1
+		return -1, -1
 	}
 
 	defer func(file *os.File) {
@@ -80,11 +89,14 @@ func doQuery(path string, sIP net.IP, sPort int) int {
 	binary.BigEndian.PutUint16(bytes[:], uint16(sPort))
 
 	local := fmt.Sprintf("%s:%s", hex.EncodeToString(nativeEndianIP(sIP)), hex.EncodeToString(bytes[:]))
+	wildLocal := fmt.Sprintf("%s:%s", strings.Repeat("0", len(sIP)*2), hex.EncodeToString(bytes[:]))
+
+	wildUid := -1
 
 	for {
 		row, _, err := reader.ReadLine()
 		if err != nil {
-			return -1
+			return -1, wildUid
 		}
 
 		fields := strings.Fields(string(row))
@@ -96,10 +108,16 @@ func doQuery(path string, sIP net.IP, sPort int) int {
 		if strings.EqualFold(local, fields[netIndexOfLocal]) {
 			uid, err := strconv.Atoi(fields[netIndexOfUid])
 			if err != nil {
-				return -1
+				return -1, wildUid
 			}
 
-			return uid
+			return uid, wildUid
+		}
+
+		if wildcard && wildUid == -1 && strings.EqualFold(wildLocal, fields[netIndexOfLocal]) {
+			if uid, err := strconv.Atoi(fields[netIndexOfUid]); err == nil {
+				wildUid = uid
+			}
 		}
 	}
 }

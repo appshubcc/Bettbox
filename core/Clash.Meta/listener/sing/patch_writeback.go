@@ -23,7 +23,9 @@ const directSourceCacheSize = 1024
 
 type directUDPSource struct {
 	addr      netip.AddrPort
+	dst       netip.AddrPort
 	rAddr     net.Addr
+	dstAddr   net.Addr
 	key       string
 	writeBack *directWriteBack
 }
@@ -56,29 +58,34 @@ func hashAddrPort(ap netip.AddrPort) uint32 {
 	return h
 }
 
-func (c *directUDPSourceCache) lookupOrStore(ap netip.AddrPort, writer network.NetPacketWriter, buildRAddr func() net.Addr) *directUDPSource {
+func (c *directUDPSourceCache) lookupOrStore(ap, dst netip.AddrPort, writer network.NetPacketWriter, buildRAddr func() net.Addr) *directUDPSource {
 	ap = netip.AddrPortFrom(ap.Addr().Unmap(), ap.Port())
+	dst = netip.AddrPortFrom(dst.Addr().Unmap(), dst.Port())
 	idx := hashAddrPort(ap) & (directSourceCacheSize - 1)
 	if entry := c.slots[idx].Load(); entry != nil && entry.addr == ap {
-		if entry.writeBack.writer == writer {
+		sameDst, sameWriter := entry.dst == dst, entry.writeBack.writer == writer
+		if sameDst && sameWriter {
 			return entry
 		}
-		// Keep cached rAddr & key; update writeBack when writer changes.
-		updated := &directUDPSource{
-			addr:      ap,
-			rAddr:     entry.rAddr,
-			key:       entry.key,
-			writeBack: &directWriteBack{writer: writer},
+		updated := *entry
+		if !sameDst {
+			updated.dst = dst
+			updated.dstAddr = net.UDPAddrFromAddrPort(dst)
 		}
-		c.slots[idx].Store(updated)
-		return updated
+		if !sameWriter {
+			updated.writeBack = &directWriteBack{writer: writer}
+		}
+		c.slots[idx].Store(&updated)
+		return &updated
 	}
 	rAddr := buildRAddr()
 	var keyBuf [len("[ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff]:65535")]byte
 	key := string(ap.AppendTo(keyBuf[:0]))
 	entry := &directUDPSource{
 		addr:      ap,
+		dst:       dst,
 		rAddr:     rAddr,
+		dstAddr:   net.UDPAddrFromAddrPort(dst),
 		key:       key,
 		writeBack: &directWriteBack{writer: writer},
 	}
@@ -163,7 +170,7 @@ func (c *directPacket) Drop() {
 }
 
 func (h *ListenerHandler) dispatchDirectPacket(ctx context.Context, srcAP, dstAP netip.AddrPort, payload []byte, writer network.NetPacketWriter, rejecter PacketRejecter) {
-	cached := h.sourceCache.lookupOrStore(srcAP, writer, func() net.Addr {
+	cached := h.sourceCache.lookupOrStore(srcAP, dstAP, writer, func() net.Addr {
 		return net.UDPAddrFromAddrPort(netip.AddrPortFrom(srcAP.Addr().Unmap(), srcAP.Port()))
 	})
 
@@ -198,6 +205,7 @@ func (h *ListenerHandler) dispatchDirectPacket(ctx context.Context, srcAP, dstAP
 		NetWork:    C.UDP,
 		Type:       h.Type,
 		RawSrcAddr: cached.rAddr,
+		RawDstAddr: cached.dstAddr,
 		SrcIP:      srcAP.Addr().Unmap(),
 		SrcPort:    srcAP.Port(),
 		DstIP:      dstAP.Addr().Unmap(),

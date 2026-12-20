@@ -33,25 +33,9 @@ import (
 )
 
 const (
-	queueCapacity        = 512 // chan capacity udpQueue (standard)
-	queueCapacityLowMem  = 256 // chan capacity udpQueue (low memory)
-	senderCapacity       = 512 // chan capacity of PacketSender (standard)
-	senderCapacityLowMem = 256 // chan capacity of PacketSender (low memory)
+	queueCapacity  = 64  // chan capacity udpQueue
+	senderCapacity = 128 // chan capacity of PacketSender
 )
-
-func udpQueueCapacity() int {
-	if features.WithLowMemory {
-		return queueCapacityLowMem
-	}
-	return queueCapacity
-}
-
-func udpSenderCapacity() int {
-	if features.WithLowMemory {
-		return senderCapacityLowMem
-	}
-	return senderCapacity
-}
 
 var (
 	status        = atomic.NewInt32Enum(Suspend)
@@ -115,10 +99,9 @@ func initUDP() {
 		numUDPWorkers = num
 	}
 
-	qCap := udpQueueCapacity()
 	udpQueues = make([]chan C.PacketAdapter, numUDPWorkers)
 	for i := 0; i < numUDPWorkers; i++ {
-		queue := make(chan C.PacketAdapter, qCap)
+		queue := make(chan C.PacketAdapter, queueCapacity)
 		udpQueues[i] = queue
 		go processUDP(queue)
 	}

@@ -9,42 +9,6 @@ import (
 	"time"
 )
 
-func TestGSORunLength(t *testing.T) {
-	p100 := make([]byte, 100)
-	p50 := make([]byte, 50)
-	p1500 := make([]byte, 1500)
-
-	if n, seg, tot := gsoRunLength(nil); n != 0 || seg != 0 || tot != 0 {
-		t.Fatalf("nil: got (%d,%d,%d), want (0,0,0)", n, seg, tot)
-	}
-	if n, _, _ := gsoRunLength([][]byte{p100}); n != 0 {
-		t.Fatalf("single packet: got %d, want 0", n)
-	}
-	if n, _, _ := gsoRunLength([][]byte{p1500, p1500}); n != 0 {
-		t.Fatalf("oversize >1472: got %d, want 0", n)
-	}
-	if n, seg, tot := gsoRunLength([][]byte{p100, p100, p100}); n != 3 || seg != 100 || tot != 300 {
-		t.Fatalf("equal run: got (%d,%d,%d), want (3,100,300)", n, seg, tot)
-	}
-	// Shorter tail segment terminates the GSO run inclusively.
-	if n, seg, tot := gsoRunLength([][]byte{p100, p100, p50, p100}); n != 3 || seg != 100 || tot != 250 {
-		t.Fatalf("short tail run: got (%d,%d,%d), want (3,100,250)", n, seg, tot)
-	}
-	// Increasing length cannot start a GSO run.
-	if n, _, _ := gsoRunLength([][]byte{p50, p100}); n != 0 {
-		t.Fatalf("increasing len: got %d, want 0", n)
-	}
-	// Cap at udpGSOMaxSegments and udpGSOMaxPayload.
-	many := make([][]byte, 80)
-	for i := range many {
-		many[i] = make([]byte, 1400)
-	}
-	n, seg, tot := gsoRunLength(many)
-	if n < 2 || n > udpGSOMaxSegments || seg != 1400 || tot > udpGSOMaxPayload || tot != n*1400 {
-		t.Fatalf("large batch cap: got (%d,%d,%d)", n, seg, tot)
-	}
-}
-
 func testWriteBatchLoopback(t *testing.T, network, addr string) {
 	t.Helper()
 	srv, err := net.ListenPacket(network, addr)
@@ -71,7 +35,7 @@ func testWriteBatchLoopback(t *testing.T, network, addr string) {
 
 	dst := srv.LocalAddr().(*net.UDPAddr).AddrPort()
 
-	// 1) Equal-length batch (exercises UDP_SEGMENT GSO or seamless sendmmsg fallback)
+	// 1) Equal-length batch via sendmmsg
 	equalBatch := make([][]byte, 8)
 	for i := range equalBatch {
 		b := bytes.Repeat([]byte{byte('A' + i)}, 128)
@@ -83,7 +47,7 @@ func testWriteBatchLoopback(t *testing.T, network, addr string) {
 		t.Fatalf("WriteBatchTo(equal) = (%d, %v), want (%d, nil)", sent, err, len(equalBatch))
 	}
 
-	// 2) Mixed-length batch (exercises sendmmsg)
+	// 2) Mixed-length batch via sendmmsg
 	mixedBatch := [][]byte{
 		[]byte("short"),
 		bytes.Repeat([]byte("M"), 200),
@@ -132,25 +96,4 @@ func TestWriteBatchToLoopbackDualStack(t *testing.T) {
 
 func TestWriteBatchToLoopbackIPv6(t *testing.T) {
 	testWriteBatchLoopback(t, "udp6", "[::1]:0")
-}
-
-func TestProbeUDPGSOAndLowerCap(t *testing.T) {
-	supported := probeUDPGSO()
-	t.Logf("probeUDPGSO() on current kernel = %v", supported)
-
-	var c enhanceUDPConn
-	c.lowerGSOMaxSeg(1472)
-	if got := c.gsoMaxSeg.Load(); got != 1471 {
-		t.Fatalf("after lowerGSOMaxSeg(1472): got %d, want 1471", got)
-	}
-	// Larger failure must not raise the cap back up.
-	c.lowerGSOMaxSeg(1500)
-	if got := c.gsoMaxSeg.Load(); got != 1471 {
-		t.Fatalf("after lowerGSOMaxSeg(1500): got %d, want 1471", got)
-	}
-	// Failure at or below udpGSOMinSegSize disables GSO on this socket (1).
-	c.lowerGSOMaxSeg(udpGSOMinSegSize)
-	if got := c.gsoMaxSeg.Load(); got != 1 {
-		t.Fatalf("after lowerGSOMaxSeg(%d): got %d, want 1", udpGSOMinSegSize, got)
-	}
 }

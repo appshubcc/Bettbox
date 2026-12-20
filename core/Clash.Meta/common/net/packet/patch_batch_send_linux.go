@@ -10,7 +10,6 @@ import (
 	"strconv"
 	"sync"
 	"sync/atomic"
-	"time"
 	"unsafe"
 
 	"github.com/metacubex/mihomo/constant/features"
@@ -19,35 +18,19 @@ import (
 )
 
 const (
-	udpGSOMaxSegments  = 64
-	udpGSOMaxPayload   = 65507 - 28 // safe IPv4/IPv6 UDP payload limit for GSO
-	udpGSOMaxSegSizeV4 = 1472
-	udpGSOMaxSegSizeV6 = 1452
-	udpGSOMinSegSize   = 512
 	udpSendBatchLowMem = 16
 	udpSendBatchStd    = UDPBatchWriteSize
 )
 
 var (
-	udpGSOProbeOnce     sync.Once
-	udpGSOUnsupported   atomic.Bool
 	sendmmsgUnsupported atomic.Bool
 	udpSendBatchPool    sync.Pool
-	udpGSOSendPool      sync.Pool
 )
 
 type udpSendBatchState struct {
 	msgs []linuxMmsghdr
 	iovs []unix.Iovec
 	sa   unix.RawSockaddrAny
-}
-
-type udpGSOSendState struct {
-	buf []byte
-	oob []byte
-	iov unix.Iovec
-	msg unix.Msghdr
-	sa  unix.RawSockaddrAny
 }
 
 func init() {
@@ -66,147 +49,6 @@ func init() {
 		}
 		return s
 	}
-	udpGSOSendPool.New = func() any {
-		bufSize := udpGSOMaxPayload
-		if features.WithLowMemory {
-			bufSize = udpSendBatchLowMem * udpGSOMaxSegSizeV4
-		}
-		return &udpGSOSendState{
-			buf: make([]byte, bufSize),
-			oob: make([]byte, unix.CmsgSpace(2)),
-		}
-	}
-}
-
-// udpGSOSupported probes once per process whether the running kernel genuinely
-// supports SOL_UDP / UDP_SEGMENT. Pre-4.18 Linux/Android kernels silently
-// ignore unknown SOL_UDP cmsgs and transmit the concatenated payload as a
-// single corrupt datagram, so we verify both getsockopt(SOL_UDP, UDP_SEGMENT)
-// and a real 2-segment loopback send/receive roundtrip.
-func udpGSOSupported() bool {
-	if udpGSOUnsupported.Load() {
-		return false
-	}
-	udpGSOProbeOnce.Do(func() {
-		if !probeUDPGSO() {
-			udpGSOUnsupported.Store(true)
-		}
-	})
-	return !udpGSOUnsupported.Load()
-}
-
-func buildUDPGSOControl(oob []byte, segSize uint16) {
-	for i := range oob {
-		oob[i] = 0
-	}
-	hdr := (*unix.Cmsghdr)(unsafe.Pointer(&oob[0]))
-	hdr.Level = unix.SOL_UDP
-	hdr.Type = unix.UDP_SEGMENT
-	hdr.SetLen(unix.CmsgLen(2))
-	*(*uint16)(unsafe.Pointer(&oob[unix.CmsgLen(0)])) = segSize
-}
-
-func sendMsgNoBlock(rawConn interface {
-	Write(func(uintptr) bool) error
-}, msg *unix.Msghdr, keepAlive any) (unix.Errno, error) {
-	var sendErrno unix.Errno
-	err := rawConn.Write(func(fd uintptr) bool {
-		for {
-			_, _, errno := unix.Syscall(unix.SYS_SENDMSG, fd, uintptr(unsafe.Pointer(msg)), unix.MSG_DONTWAIT)
-			runtime.KeepAlive(keepAlive)
-			if errno == unix.EINTR {
-				continue
-			}
-			if errno == unix.EAGAIN || errno == unix.EWOULDBLOCK {
-				return false
-			}
-			sendErrno = errno
-			return true
-		}
-	})
-	return sendErrno, err
-}
-
-func probeUDPGSO() bool {
-	network, bindAddr := "udp4", "127.0.0.1:0"
-	srv, err := net.ListenPacket(network, bindAddr)
-	if err != nil {
-		network, bindAddr = "udp6", "[::1]:0"
-		srv, err = net.ListenPacket(network, bindAddr)
-		if err != nil {
-			return false
-		}
-	}
-	defer srv.Close()
-
-	cliRaw, err := net.ListenPacket(network, bindAddr)
-	if err != nil {
-		return false
-	}
-	defer cliRaw.Close()
-
-	cliUDP, ok := cliRaw.(*net.UDPConn)
-	if !ok {
-		return false
-	}
-	rawConn, err := cliUDP.SyscallConn()
-	if err != nil {
-		return false
-	}
-
-	// Step 1: check getsockopt(SOL_UDP, UDP_SEGMENT). Pre-4.18 kernels return ENOPROTOOPT.
-	var sockoptErr error
-	if err := rawConn.Control(func(fd uintptr) {
-		_, sockoptErr = unix.GetsockoptInt(int(fd), unix.SOL_UDP, unix.UDP_SEGMENT)
-	}); err != nil || sockoptErr != nil {
-		return false
-	}
-
-	// Step 2: send a 2-segment GSO datagram (2 x 64B = 128B) over loopback and
-	// confirm the kernel segments it into 2 separate 64B datagrams.
-	const segLen = 64
-	state := udpGSOSendPool.Get().(*udpGSOSendState)
-	defer udpGSOSendPool.Put(state)
-	for i := 0; i < segLen; i++ {
-		state.buf[i] = 0xAA
-		state.buf[segLen+i] = 0xBB
-	}
-	sockFam := uint32(4)
-	if network == "udp6" {
-		sockFam = 6
-	}
-	saLen := fillRawSockaddr(&state.sa, srv.LocalAddr().(*net.UDPAddr).AddrPort(), sockFam)
-	buildUDPGSOControl(state.oob, segLen)
-	state.iov.Base = &state.buf[0]
-	state.iov.SetLen(segLen * 2)
-	state.msg = unix.Msghdr{
-		Name:    (*byte)(unsafe.Pointer(&state.sa)),
-		Namelen: saLen,
-		Iov:     &state.iov,
-		Control: &state.oob[0],
-	}
-	state.msg.SetIovlen(1)
-	state.msg.SetControllen(len(state.oob))
-
-	sendErrno, err := sendMsgNoBlock(rawConn, &state.msg, state)
-	if err != nil {
-		return false
-	}
-	if sendErrno != 0 {
-		// On Linux >= 4.18 where getsockopt succeeded, EIO on loopback means the
-		// kernel understands UDP_SEGMENT but loopback lacks GSO offload; allow
-		// GSO so physical interfaces can still use it (per-socket fallback handles EIO).
-		return sendErrno == unix.EIO
-	}
-
-	_ = srv.SetReadDeadline(time.Now().Add(200 * time.Millisecond))
-	var rbuf [256]byte
-	n1, _, err1 := srv.ReadFrom(rbuf[:])
-	if err1 != nil || n1 != segLen || rbuf[0] != 0xAA {
-		return false
-	}
-	n2, _, err2 := srv.ReadFrom(rbuf[:])
-	return err2 == nil && n2 == segLen && rbuf[0] == 0xBB
 }
 
 func (c *enhanceUDPConn) socketFamily() uint32 {
@@ -223,22 +65,6 @@ func (c *enhanceUDPConn) socketFamily() uint32 {
 	return fam
 }
 
-func (c *enhanceUDPConn) lowerGSOMaxSeg(failedSegSize int) {
-	newCap := uint32(1) // disabled
-	if failedSegSize > udpGSOMinSegSize {
-		newCap = uint32(failedSegSize - 1)
-	}
-	for {
-		cur := c.gsoMaxSeg.Load()
-		if cur == 1 || (cur > 1 && cur <= newCap) {
-			return
-		}
-		if c.gsoMaxSeg.CompareAndSwap(cur, newCap) {
-			return
-		}
-	}
-}
-
 func fillRawSockaddr(sa *unix.RawSockaddrAny, dst netip.AddrPort, sockFamily uint32) uint32 {
 	addr := dst.Addr().Unmap()
 	port := dst.Port()
@@ -252,12 +78,9 @@ func fillRawSockaddr(sa *unix.RawSockaddrAny, dst netip.AddrPort, sockFamily uin
 		return unix.SizeofSockaddrInet4
 	}
 	sa6 := (*unix.RawSockaddrInet6)(unsafe.Pointer(sa))
-	var ip16 [16]byte
+	ip16 := addr.As16()
 	var scopeID uint32
-	if addr.Is4() {
-		ip16 = addr.As16()
-	} else {
-		ip16 = addr.As16()
+	if !addr.Is4() {
 		if z := addr.Zone(); z != "" {
 			if n, err := strconv.ParseUint(z, 10, 32); err == nil {
 				scopeID = uint32(n)
@@ -273,98 +96,6 @@ func fillRawSockaddr(sa *unix.RawSockaddrAny, dst netip.AddrPort, sockFamily uin
 	}
 	binary.BigEndian.PutUint16((*[2]byte)(unsafe.Pointer(&sa6.Port))[:], port)
 	return unix.SizeofSockaddrInet6
-}
-
-// gsoRunLength computes the longest prefix of payloads eligible for a single
-// Linux UDP_SEGMENT (GSO) sendmsg call: payloads[0..k-2] must have identical
-// length segSize, and 0 < len(payloads[k-1]) <= segSize.
-func gsoRunLength(payloads [][]byte) (count int, segSize int, totalBytes int) {
-	return gsoRunLengthWithLimit(payloads, udpGSOMaxSegSizeV4)
-}
-
-func gsoRunLengthWithLimit(payloads [][]byte, maxSegSize int) (count int, segSize int, totalBytes int) {
-	if len(payloads) < 2 {
-		return 0, 0, 0
-	}
-	segSize = len(payloads[0])
-	if segSize <= 0 || segSize > maxSegSize {
-		return 0, 0, 0
-	}
-	maxSegs := udpGSOMaxSegments
-	maxPayload := udpGSOMaxPayload
-	if features.WithLowMemory && maxSegs > udpSendBatchLowMem {
-		maxSegs = udpSendBatchLowMem
-		maxPayload = udpSendBatchLowMem * udpGSOMaxSegSizeV4
-	}
-	if len(payloads) < maxSegs {
-		maxSegs = len(payloads)
-	}
-	totalBytes = segSize
-	count = 1
-	for i := 1; i < maxSegs; i++ {
-		l := len(payloads[i])
-		if l <= 0 || l > segSize || totalBytes+l > maxPayload {
-			break
-		}
-		totalBytes += l
-		count++
-		if l < segSize {
-			// Last segment in a GSO train may be shorter than segSize; must stop here.
-			break
-		}
-	}
-	if count < 2 {
-		return 0, 0, 0
-	}
-	return count, segSize, totalBytes
-}
-
-func (c *enhanceUDPConn) writeGSO(rawConn interface {
-	Write(func(uintptr) bool) error
-}, payloads [][]byte, segSize, totalBytes int, dst netip.AddrPort) (usedFallback bool, err error) {
-	state := udpGSOSendPool.Get().(*udpGSOSendState)
-	defer udpGSOSendPool.Put(state)
-
-	if totalBytes > len(state.buf) {
-		return true, nil
-	}
-	off := 0
-	for _, p := range payloads {
-		off += copy(state.buf[off:], p)
-	}
-
-	saLen := fillRawSockaddr(&state.sa, dst, c.socketFamily())
-	buildUDPGSOControl(state.oob, uint16(segSize))
-	state.iov.Base = &state.buf[0]
-	state.iov.SetLen(off)
-	state.msg = unix.Msghdr{
-		Name:    (*byte)(unsafe.Pointer(&state.sa)),
-		Namelen: saLen,
-		Iov:     &state.iov,
-		Control: &state.oob[0],
-	}
-	state.msg.SetIovlen(1)
-	state.msg.SetControllen(len(state.oob))
-
-	errno, err := sendMsgNoBlock(rawConn, &state.msg, state)
-	if err != nil {
-		return false, err
-	}
-	switch errno {
-	case 0:
-		return false, nil
-	case unix.ENOPROTOOPT, unix.EOPNOTSUPP:
-		udpGSOUnsupported.Store(true)
-		return true, nil
-	case unix.EIO:
-		c.gsoMaxSeg.Store(1)
-		return true, nil
-	case unix.EINVAL, unix.EMSGSIZE:
-		c.lowerGSOMaxSeg(segSize)
-		return true, nil
-	default:
-		return false, errno
-	}
 }
 
 func (c *enhanceUDPConn) writeSendmmsg(rawConn interface {
@@ -431,7 +162,9 @@ func (c *enhanceUDPConn) writeSendmmsg(rawConn interface {
 					return false
 				}
 				if errno == unix.ENOSYS || errno == unix.EPERM {
-					sendmmsgUnsupported.Store(true)
+					if errno == unix.ENOSYS {
+						sendmmsgUnsupported.Store(true)
+					}
 					fallback = true
 					return true
 				}
@@ -480,41 +213,5 @@ func (c *enhanceUDPConn) WriteBatchTo(payloads [][]byte, dst netip.AddrPort) (in
 	if rawConn == nil {
 		return c.writeSingleFallback(payloads, dst)
 	}
-
-	maxSegSize := udpGSOMaxSegSizeV4
-	if dst.Addr().Unmap().Is6() {
-		maxSegSize = udpGSOMaxSegSizeV6
-	}
-
-	sent := 0
-	for sent < len(payloads) {
-		rem := payloads[sent:]
-		sockCap := c.gsoMaxSeg.Load()
-		if sockCap != 1 && udpGSOSupported() {
-			effMax := maxSegSize
-			if sockCap > 1 && int(sockCap) < effMax {
-				effMax = int(sockCap)
-			}
-			if gsoCount, segSize, totalBytes := gsoRunLengthWithLimit(rem, effMax); gsoCount >= 2 {
-				fallback, err := c.writeGSO(rawConn, rem[:gsoCount], segSize, totalBytes, dst)
-				if err != nil {
-					return sent, err
-				}
-				if !fallback {
-					sent += gsoCount
-					continue
-				}
-				// GSO was rejected on this socket/interface; fall through to sendmmsg for rem.
-			}
-		}
-		n, err := c.writeSendmmsg(rawConn, rem, dst)
-		sent += n
-		if err != nil {
-			return sent, err
-		}
-		if n == 0 {
-			break
-		}
-	}
-	return sent, nil
+	return c.writeSendmmsg(rawConn, payloads, dst)
 }

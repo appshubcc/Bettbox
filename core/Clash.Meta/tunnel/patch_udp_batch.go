@@ -82,15 +82,17 @@ func resolveUDPBatchWriter(pc C.PacketConn) (packet.BatchWriteTo, func(int64)) {
 	return nil, nil
 }
 
-func (s *packetSender) resolveTargetAddrPort(pc C.PacketConn, pkt C.PacketAdapter) (netip.AddrPort, bool) {
-	metadata := pkt.Metadata()
-
+func (s *packetSender) lookupTargetAddrPort(metadata *C.Metadata) (netip.AddrPort, bool) {
 	s.mappingMutex.RLock()
 	targetAddr := s.mapping.lookupTarget(metadata)
 	s.mappingMutex.RUnlock()
+	return netip.AddrPortFrom(targetAddr.Unmap(), metadata.DstPort), targetAddr.IsValid()
+}
 
-	if targetAddr.IsValid() {
-		return netip.AddrPortFrom(targetAddr.Unmap(), metadata.DstPort), true
+func (s *packetSender) resolveTargetAddrPort(pc C.PacketConn, pkt C.PacketAdapter) (netip.AddrPort, bool) {
+	metadata := pkt.Metadata()
+	if dst, ok := s.lookupTargetAddrPort(metadata); ok {
+		return dst, true
 	}
 
 	originMetadata := metadata
@@ -126,23 +128,26 @@ func (s *packetSender) processBatch(
 	)
 
 	flush := func() {
-		if runLen == 0 {
-			return
-		}
-		n, err := s.batchWriter.WriteBatchTo(payloads[:runLen], runAddr)
-		if n > 0 {
-			sentAny = true
-			if s.onUpload != nil {
-				var totalBytes int64
-				for i := 0; i < n; i++ {
-					totalBytes += int64(len(payloads[i]))
-				}
-				if totalBytes > 0 {
-					s.onUpload(totalBytes)
+		for start, size := 0, runLen; start < runLen; {
+			end := start + size
+			n, _ := s.batchWriter.WriteBatchTo(payloads[start:end], runAddr)
+			if n > 0 {
+				sentAny = true
+				if s.onUpload != nil {
+					var totalBytes int64
+					for _, payload := range payloads[start : start+n] {
+						totalBytes += int64(len(payload))
+					}
+					if totalBytes > 0 {
+						s.onUpload(totalBytes)
+					}
 				}
 			}
+			if start += n; start < end {
+				start++
+				size = 1
+			}
 		}
-		_ = err
 		for i := 0; i < runLen; i++ {
 			payloads[i] = nil
 			runPkts[i].Drop()
@@ -160,10 +165,13 @@ func (s *packetSender) processBatch(
 		if proxy != nil {
 			proxy.UpdateWriteBack(pkt)
 		}
-		dst, ok := s.resolveTargetAddrPort(pc, pkt)
+		dst, ok := s.lookupTargetAddrPort(pkt.Metadata())
 		if !ok {
-			pkt.Drop()
-			continue
+			flush()
+			if dst, ok = s.resolveTargetAddrPort(pc, pkt); !ok {
+				pkt.Drop()
+				continue
+			}
 		}
 		if runLen > 0 && (dst != runAddr || runLen >= len(payloads)) {
 			flush()

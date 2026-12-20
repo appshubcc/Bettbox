@@ -142,6 +142,7 @@ class Build {
         'no_tailscale',
         'no_zerotier',
         'no_fake_tcp',
+        'no_naive',
         'with_low_memory',
       ]);
     } else {

@@ -432,6 +432,9 @@ func filterProviderProxies(mappings []map[string]any, schema *expandProviderSche
 			if err := schema.Override.apply(proxy); err != nil {
 				return nil, fmt.Errorf("proxy %d override error: %w", idx, err)
 			}
+			if _, ok := proxy["name"].(string); !ok {
+				return nil, fmt.Errorf("proxy %d override error: name is not a string", idx)
+			}
 			seen[name] = true
 			result = append(result, proxy)
 		}

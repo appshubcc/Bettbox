@@ -25,6 +25,10 @@ func isFlowIndicator(c byte) bool {
 	return c == ',' || c == '[' || c == ']' || c == '{' || c == '}'
 }
 
+func isDocumentMarker(line []byte) bool {
+	return (bytes.HasPrefix(line, []byte("---")) || bytes.HasPrefix(line, []byte("..."))) && isYAMLSpace(line, 3)
+}
+
 func isBlockScalarHeader(rest []byte) bool {
 	i := 0
 	for i < len(rest) && (rest[i] == '+' || rest[i] == '-' || rest[i] >= '0' && rest[i] <= '9') {
@@ -117,6 +121,10 @@ func lexYAMLLine(line []byte, from int) (closed bool, scalarCol int) {
 
 func ScanProxyItems(buf []byte) (start, end int, items []int, ok bool) {
 	start, end, indent, scalarCol := -1, -1, -1, -1
+	leading, docStart := true, false
+	if bytes.Contains(buf, []byte("\u0085")) || bytes.Contains(buf, []byte("\u2028")) || bytes.Contains(buf, []byte("\u2029")) {
+		return -1, -1, nil, false
+	}
 	for offset := 0; offset < len(buf); {
 		lineStart := offset
 		line := buf[offset:]
@@ -126,6 +134,9 @@ func ScanProxyItems(buf []byte) (start, end int, items []int, ok bool) {
 			offset = len(buf)
 		}
 		line = bytes.TrimRight(line, " \t\r")
+		if bytes.IndexByte(line, '\r') >= 0 {
+			return -1, -1, nil, false
+		}
 		trimmed := bytes.TrimLeft(line, " ")
 		depth := len(line) - len(trimmed)
 		if scalarCol >= 0 {
@@ -140,6 +151,17 @@ func ScanProxyItems(buf []byte) (start, end int, items []int, ok bool) {
 		if trimmed[0] == '\t' {
 			return -1, -1, nil, false
 		}
+		if depth == 0 && (line[0] == '%' || isDocumentMarker(line)) {
+			if leading && !docStart && (line[0] == '%' || line[0] == '-' && len(bytes.TrimLeft(line[3:], " \t")) == 0) {
+				docStart = line[0] == '-'
+				continue
+			}
+			return -1, -1, nil, false
+		}
+		if leading && depth > 0 {
+			return -1, -1, nil, false
+		}
+		leading = false
 		if depth == 0 && bytes.HasPrefix(line, proxiesKey) && !isProxiesKeyLine(line) {
 			return -1, -1, nil, false
 		}
@@ -150,7 +172,12 @@ func ScanProxyItems(buf []byte) (start, end int, items []int, ok bool) {
 		if closed, scalarCol = lexYAMLLine(line, depth); !closed {
 			return -1, -1, nil, false
 		}
+		item := trimmed[0] == '-' && isYAMLSpace(trimmed, 1)
+		keyLine := !item && bytes.IndexByte(line, ':') >= 0 && bytes.IndexByte([]byte("{[]},&*!|>%@`?:-"), line[0]) < 0
 		if start < 0 || end >= 0 {
+			if depth == 0 && !keyLine && !item {
+				return -1, -1, nil, false
+			}
 			if depth == 0 && isProxiesKeyLine(line) {
 				if end >= 0 {
 					return -1, -1, nil, false
@@ -162,10 +189,9 @@ func ScanProxyItems(buf []byte) (start, end int, items []int, ok bool) {
 			}
 			continue
 		}
-		item := trimmed[0] == '-' && isYAMLSpace(trimmed, 1)
 		if indent < 0 {
 			if !item {
-				if depth != 0 {
+				if depth != 0 || !keyLine {
 					return -1, -1, nil, false
 				}
 				end = lineStart
@@ -176,7 +202,12 @@ func ScanProxyItems(buf []byte) (start, end int, items []int, ok bool) {
 		if depth == indent && item {
 			items = append(items, lineStart)
 		} else if depth == 0 {
+			if !keyLine {
+				return -1, -1, nil, false
+			}
 			end = lineStart
+		} else if depth < indent {
+			return -1, -1, nil, false
 		}
 	}
 	if start < 0 {
@@ -194,6 +225,9 @@ func unmarshalSplitProxies(buf []byte) (*RawConfig, bool) {
 	}
 	start, end, items, ok := ScanProxyItems(buf)
 	if !ok || len(items) == 0 || end-items[0] < splitProxiesMinBytes {
+		return nil, false
+	}
+	if yaml.Unmarshal(buf[start:items[0]], new(any)) != nil {
 		return nil, false
 	}
 	rest := make([]byte, 0, len(buf)-(end-start))

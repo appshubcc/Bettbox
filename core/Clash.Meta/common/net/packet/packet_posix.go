@@ -16,7 +16,6 @@ type enhanceUDPConn struct {
 	*net.UDPConn
 	rawConnOnce sync.Once
 	rawConn     syscall.RawConn
-	gsoMaxSeg   atomic.Uint32 // 0=default limit, 1=disabled on this socket, >1=active max segment size
 	addrFamily  atomic.Uint32 // 0=unknown, 4=IPv4, 6=IPv6/dual-stack
 }
 

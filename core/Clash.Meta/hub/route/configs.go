@@ -397,7 +397,6 @@ func patchConfigs(w http.ResponseWriter, r *http.Request) {
 
 	if general.Mode != nil {
 		tunnel.SetMode(*general.Mode)
-		notifyStateChanged()
 	}
 
 	if general.FindProcessMode != nil {
@@ -463,7 +462,6 @@ func updateConfigs(w http.ResponseWriter, r *http.Request) {
 	}
 
 	executor.ApplyConfig(cfg, force)
-	notifyStateChanged()
 	render.NoContent(w, r)
 }
 

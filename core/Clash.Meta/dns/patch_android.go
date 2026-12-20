@@ -1,10 +1,19 @@
-//go:build android
+//go:build android && cmfa
 
 package dns
 
-import "sync/atomic"
+import (
+	"sync/atomic"
+
+	"github.com/metacubex/mihomo/component/resolver"
+)
 
 var systemResolver atomic.Pointer[[]dnsClient]
+
+func FlushCacheWithDefaultResolver() {
+	resolver.ClearCache()
+	resolver.ResetConnection()
+}
 
 func UpdateSystemDNS(addr []string) {
 	if len(addr) == 0 {

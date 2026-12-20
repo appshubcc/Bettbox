@@ -1,12 +1,10 @@
 package outbound
 
 import (
-	"context"
 	"net"
 	"sync"
 
 	"github.com/metacubex/mihomo/common/callback"
-	"github.com/metacubex/mihomo/component/dialer"
 	C "github.com/metacubex/mihomo/constant"
 )
 
@@ -15,24 +13,14 @@ var activeDirectSrcPorts = struct {
 	counts map[uint16]int
 }{counts: make(map[uint16]int)}
 
-func (d *Direct) listenPacket(ctx context.Context, metadata *C.Metadata) (C.PacketConn, error) {
-	packetDialer := dialer.NewDialer(d.DialOptions()...)
-	addrPort := metadata.AddrPort()
-	pc, err := listenPacketAvoidSrcPort(func() (net.PacketConn, error) {
-		return packetDialer.ListenPacket(ctx, "udp", "", addrPort)
-	}, metadata.SrcPort)
-	if err != nil {
-		return nil, err
-	}
-	conn := NewPacketConn(pc, d)
-	srcPort := metadata.SrcPort
+func wrapDirectSrcPort(conn C.PacketConn, srcPort uint16) C.PacketConn {
 	if srcPort == 0 {
-		return conn, nil
+		return conn
 	}
 	acquireDirectSrcPort(srcPort)
 	return callback.NewCloseCallbackPacketConn(conn, func() {
 		releaseDirectSrcPort(srcPort)
-	}), nil
+	})
 }
 
 func acquireDirectSrcPort(port uint16) {
@@ -58,21 +46,26 @@ func isDirectSrcPortActive(port uint16) bool {
 	return active
 }
 
-func listenPacketAvoidSrcPort(listen func() (net.PacketConn, error), srcPort uint16) (net.PacketConn, error) {
+func directSrcPortCollides(pc net.PacketConn, srcPort uint16) bool {
+	addr, ok := pc.LocalAddr().(*net.UDPAddr)
+	if !ok || addr.Port <= 0 || addr.Port > 65535 {
+		return false
+	}
+	port := uint16(addr.Port)
+	return port == srcPort || isDirectSrcPortActive(port)
+}
+
+func avoidActiveDirectSrcPort(pc net.PacketConn, listen func() (net.PacketConn, error), srcPort uint16) (net.PacketConn, error) {
 	for attempt := 0; attempt < 4; attempt++ {
-		pc, err := listen()
-		if err != nil {
-			return nil, err
-		}
-		addr, ok := pc.LocalAddr().(*net.UDPAddr)
-		if !ok || addr.Port <= 0 || addr.Port > 65535 {
-			return pc, nil
-		}
-		port := uint16(addr.Port)
-		if port != srcPort && !isDirectSrcPortActive(port) {
+		if !directSrcPortCollides(pc, srcPort) {
 			return pc, nil
 		}
 		defer pc.Close()
+		var err error
+		pc, err = listen()
+		if err != nil {
+			return nil, err
+		}
 	}
-	return listen()
+	return pc, nil
 }

@@ -10,6 +10,7 @@ import (
 	"maps"
 	"net/netip"
 	"os"
+	"runtime"
 	"runtime/debug"
 	"strings"
 	"sync"
@@ -23,14 +24,15 @@ import (
 	"github.com/metacubex/mihomo/component/dialer"
 	"github.com/metacubex/mihomo/component/geodata"
 	"github.com/metacubex/mihomo/component/mmdb"
+	"github.com/metacubex/mihomo/component/profile/cachefile"
 	"github.com/metacubex/mihomo/component/resolver"
 	"github.com/metacubex/mihomo/config"
 	"github.com/metacubex/mihomo/constant"
-	"github.com/metacubex/mihomo/constant/features"
 	cp "github.com/metacubex/mihomo/constant/provider"
 	"github.com/metacubex/mihomo/hub"
 	"github.com/metacubex/mihomo/hub/route"
 	"github.com/metacubex/mihomo/listener"
+	LC "github.com/metacubex/mihomo/listener/config"
 	"github.com/metacubex/mihomo/log"
 	rp "github.com/metacubex/mihomo/rules/provider"
 	"github.com/metacubex/mihomo/tunnel"
@@ -149,7 +151,7 @@ func updateListeners() {
 	listener.ReCreateShadowSocks(general.ShadowSocksConfig, tunnel.Tunnel)
 	listener.ReCreateVmess(general.VmessConfig, tunnel.Tunnel)
 	listener.ReCreateTuic(general.TuicServer, tunnel.Tunnel)
-	if !features.Android {
+	if runtime.GOOS != "android" {
 		if general.Tun.Enable {
 			syncTunInet6(currentConfig, currentTunInet6)
 		}
@@ -158,7 +160,37 @@ func updateListeners() {
 }
 
 func stopListeners() {
-	listener.StopListener()
+	listener.ReCreateHTTP(0, nil)
+	listener.ReCreateSocks(0, nil)
+	listener.ReCreateRedir(0, nil)
+	listener.ReCreateTProxy(0, nil)
+	listener.ReCreateMixed(0, nil)
+	listener.ReCreateShadowSocks("", nil)
+	listener.ReCreateVmess("", nil)
+	listener.ReCreateTuic(LC.TuicServer{}, nil)
+	listener.ReCreateTun(LC.Tun{}, nil)
+	listener.PatchTunnel(nil, nil)
+	listener.PatchInboundListeners(map[string]constant.InboundListener{}, nil, true)
+}
+
+func clearRestoredURLTestPicks() {
+	mapping := cachefile.Cache().SelectedMap()
+	for name, proxy := range tunnel.Proxies() {
+		outbound, ok := proxy.(*adapter.Proxy)
+		if !ok || outbound.Type() != constant.URLTest {
+			continue
+		}
+		selector, ok := outbound.ProxyAdapter.(outboundgroup.SelectAble)
+		if !ok {
+			continue
+		}
+		if mapping != nil {
+			if selected, exist := mapping[name]; exist && selected != "" {
+				cachefile.Cache().SetSelected(name, "")
+			}
+		}
+		selector.ForceSet("")
+	}
 }
 
 func patchSelectGroup(mapping map[string]string) {
@@ -555,6 +587,7 @@ func setupConfig(params *SetupParams) (global string, err error) {
 		provider.HoldHealthChecks(healthCheckStartHold)
 	}
 	hub.ApplyConfig(currentConfig)
+	clearRestoredURLTestPicks()
 	closeIdleOutbounds(oldProxies, oldProviders)
 	closeStaleWireGuards(oldProxies, oldProviders)
 	resetGroupShapes()

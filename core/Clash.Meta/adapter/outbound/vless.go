@@ -8,6 +8,7 @@ import (
 	"net/netip"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/metacubex/mihomo/common/convert"
@@ -381,6 +382,12 @@ func (v *Vless) ListenPacketContext(ctx context.Context, metadata *C.Metadata) (
 		safeConnClose(c, err)
 	}(c)
 
+	// nativeDeadline=true requires every wrapper layer in StreamConnContext to
+	// forward SetReadDeadline to the underlying TCP conn (tunnel closes the
+	// session immediately on read timeout). Verify if adding new TCP plugins.
+	_, rawNativeDeadline := c.(syscall.Conn)
+	nativeDeadline := rawNativeDeadline && (v.option.Network == "" || v.option.Network == "tcp")
+
 	c, err = v.StreamConnContext(ctx, c, metadata)
 	if err != nil {
 		return nil, fmt.Errorf("%s connect error: %s", v.addr, err.Error())
@@ -391,18 +398,18 @@ func (v *Vless) ListenPacketContext(ctx context.Context, metadata *C.Metadata) (
 		if metadata.SourceValid() {
 			globalID = utils.GlobalID(metadata.SourceAddress())
 		}
-		return NewPacketConn(N.NewThreadSafePacketConn(
+		return newPacketConn(N.NewThreadSafePacketConn(
 			vmessSing.NewXUDPConn(c,
 				globalID,
 				M.SocksaddrFromNet(metadata.UDPAddr())),
-		), v), nil
+		), v, nativeDeadline), nil
 	} else if v.option.PacketAddr {
-		return NewPacketConn(N.NewThreadSafePacketConn(
+		return newPacketConn(N.NewThreadSafePacketConn(
 			packetaddr.NewConn(v.client.PacketConn(c, metadata.UDPAddr()),
 				M.SocksaddrFromNet(metadata.UDPAddr())),
-		), v), nil
+		), v, nativeDeadline), nil
 	}
-	return NewPacketConn(N.NewThreadSafePacketConn(v.client.PacketConn(c, metadata.UDPAddr())), v), nil
+	return newPacketConn(N.NewThreadSafePacketConn(v.client.PacketConn(c, metadata.UDPAddr())), v, nativeDeadline), nil
 }
 
 // SupportUOT implements C.ProxyAdapter

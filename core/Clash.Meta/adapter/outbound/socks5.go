@@ -11,8 +11,8 @@ import (
 	"syscall"
 
 	N "github.com/metacubex/mihomo/common/net"
+	"github.com/metacubex/mihomo/common/net/packet"
 	"github.com/metacubex/mihomo/component/ca"
-	tlsC "github.com/metacubex/mihomo/component/tls"
 	C "github.com/metacubex/mihomo/constant"
 	"github.com/metacubex/mihomo/transport/socks5"
 
@@ -155,7 +155,7 @@ func (ss *Socks5) ListenPacketContext(ctx context.Context, metadata *C.Metadata)
 		pc.Close()
 	}()
 
-	return newPacketConn(&socksPacketConn{PacketConn: pc, rAddr: bindUDPAddr, tcpConn: c}, ss, nativeDeadline), nil
+	return newPacketConn(newSocksPacketConn(pc, bindUDPAddr, c), ss, nativeDeadline), nil
 }
 
 // ProxyInfo implements C.ProxyAdapter
@@ -190,7 +190,6 @@ func NewSocks5(option Socks5Option) (*Socks5, error) {
 		if err != nil {
 			return nil, err
 		}
-		tlsConfig = tlsC.WithClientSessionCache(tlsConfig, net.JoinHostPort(option.Server, strconv.Itoa(option.Port)))
 	}
 
 	outbound := &Socks5{
@@ -219,8 +218,12 @@ func NewSocks5(option Socks5Option) (*Socks5, error) {
 
 type socksPacketConn struct {
 	net.PacketConn
-	rAddr   net.Addr
-	tcpConn net.Conn
+	epc         packet.EnhancePacketConn
+	batchReader packet.BatchWaitReadFrom
+	batchWriter packet.BatchWriteTo
+	rAddr       net.Addr
+	rAddrPort   netip.AddrPort
+	tcpConn     net.Conn
 }
 
 func (uc *socksPacketConn) WriteTo(b []byte, addr net.Addr) (n int, err error) {

@@ -10,6 +10,7 @@ import (
 	"time"
 
 	N "github.com/metacubex/mihomo/common/net"
+	"github.com/metacubex/mihomo/common/net/packet"
 	C "github.com/metacubex/mihomo/constant"
 	"github.com/metacubex/mihomo/log"
 )
@@ -22,6 +23,8 @@ type packetSender struct {
 	mu           sync.Mutex
 	pc           C.PacketConn
 	proxy        C.WriteBackProxy
+	batchWriter  packet.BatchWriteTo
+	onUpload     func(int64)
 	queue        []C.PacketAdapter
 	draining     bool
 	closed       bool
@@ -67,44 +70,18 @@ func (d *udpDeadline) refresh(pc C.PacketConn) {
 
 func (s *packetSender) processPacket(pc C.PacketConn, packet C.PacketAdapter) bool {
 	defer packet.Drop()
-	metadata := packet.Metadata()
-
-	var addr *net.UDPAddr
-
-	s.mappingMutex.RLock()
-	targetAddr := s.mapping.lookupTarget(metadata)
-	s.mappingMutex.RUnlock()
-
-	if targetAddr.IsValid() {
-		addr = s.udpAddrFor(netip.AddrPortFrom(targetAddr, metadata.DstPort))
+	dst, ok := s.resolveTargetAddrPort(pc, packet)
+	if !ok {
+		return false
 	}
-
-	if addr == nil {
-		originMetadata := metadata
-		metadata = metadata.Clone()
-
-		_ = preHandleMetadata(metadata)
-		metadata = metadata.Pure()
-		if metadata.Host != "" {
-			if err := pc.ResolveUDP(s.resolveContext(), metadata); err != nil {
-				log.Warnln("[UDP] Resolve Ip error: %s", err)
-				return false
-			}
-		}
-
-		if !metadata.DstIP.IsValid() {
-			log.Warnln("[UDP] Destination ip not valid: %#v", metadata)
-			return false
-		}
-		s.AddMapping(originMetadata, metadata)
-		addr = s.udpAddrFor(netip.AddrPortFrom(metadata.DstIP, metadata.DstPort))
-	}
-	return handleUDPToRemote(packet, pc, addr) == nil
+	return handleUDPToRemote(packet, pc, s.udpAddrFor(dst)) == nil
 }
 
 func (s *packetSender) Process(pc C.PacketConn, proxy C.WriteBackProxy) {
+	batchWriter, onUpload := resolveUDPBatchWriter(pc)
 	s.mu.Lock()
 	s.pc, s.proxy = pc, proxy
+	s.batchWriter, s.onUpload = batchWriter, onUpload
 	start := !s.closed && !s.draining && len(s.queue) != 0
 	s.draining = s.draining || start
 	s.mu.Unlock()
@@ -119,24 +96,33 @@ func (s *packetSender) drain() {
 		s.mu.Lock()
 		batch, pc, proxy := s.queue, s.pc, s.proxy
 		if s.closed || len(batch) == 0 {
-			s.queue, s.draining = nil, false
+			if !s.closed && cap(spare) <= 64 {
+				s.queue = spare[:0]
+			} else {
+				s.queue = nil
+			}
+			s.draining = false
 			s.mu.Unlock()
 			return
 		}
 		s.queue = spare
 		s.mu.Unlock()
-		sent := false
-		for index, packet := range batch {
-			batch[index] = nil
-			if s.closedFlag.Load() {
-				packet.Drop()
-				continue
-			}
-			if proxy != nil {
-				proxy.UpdateWriteBack(packet)
-			}
-			if s.processPacket(pc, packet) {
-				sent = true
+		var sent bool
+		if s.batchWriter != nil && len(batch) >= 2 {
+			sent = s.processBatch(pc, proxy, batch)
+		} else {
+			for index, pkt := range batch {
+				batch[index] = nil
+				if s.closedFlag.Load() {
+					pkt.Drop()
+					continue
+				}
+				if proxy != nil {
+					proxy.UpdateWriteBack(pkt)
+				}
+				if s.processPacket(pc, pkt) {
+					sent = true
+				}
 			}
 		}
 		if sent && !s.closedFlag.Load() {
@@ -147,18 +133,46 @@ func (s *packetSender) drain() {
 }
 
 func (s *packetSender) Send(packet C.PacketAdapter) {
-	s.mu.Lock()
-	if s.closed || len(s.queue) >= senderCapacity {
-		s.mu.Unlock()
-		packet.Drop()
+	var single [1]C.PacketAdapter
+	single[0] = packet
+	s.SendBatch(single[:])
+}
+
+func (s *packetSender) SendBatch(packets []C.PacketAdapter) {
+	if len(packets) == 0 {
 		return
 	}
-	s.queue = append(s.queue, packet)
+	s.mu.Lock()
+	if s.closed {
+		s.mu.Unlock()
+		for _, pkt := range packets {
+			pkt.Drop()
+		}
+		return
+	}
+	avail := udpSenderCapacity() - len(s.queue)
+	if avail <= 0 {
+		s.mu.Unlock()
+		for _, pkt := range packets {
+			pkt.Drop()
+		}
+		return
+	}
+	accepted := packets
+	var dropped []C.PacketAdapter
+	if len(packets) > avail {
+		accepted = packets[:avail]
+		dropped = packets[avail:]
+	}
+	s.queue = append(s.queue, accepted...)
 	start := s.pc != nil && !s.draining
 	s.draining = s.draining || start
 	s.mu.Unlock()
+	for _, pkt := range dropped {
+		pkt.Drop()
+	}
 	if start {
-		N.GoAsync(s.drain)
+		go s.drain()
 	}
 }
 
@@ -202,11 +216,9 @@ func handleUDPToLocal(writeBack C.WriteBack, pc C.PacketConn, sender C.PacketSen
 
 	var deadline udpDeadline
 	writeBackAddrPort, _ := writeBack.(C.WriteBackAddrPort)
-	if writeBatchBack, ok := writeBack.(C.WriteBatchBackAddrPort); ok {
-		if batchReader, onDownload := resolveUDPBatchReader(pc); batchReader != nil {
-			handleUDPToLocalBatch(writeBatchBack, writeBackAddrPort, pc, batchReader, onDownload, sender, oAddrPort)
-			return
-		}
+	if batchReader, onDownload := resolveUDPBatchReader(pc); batchReader != nil {
+		handleUDPToLocalBatch(writeBack, writeBackAddrPort, pc, batchReader, onDownload, sender, oAddrPort)
+		return
 	}
 	for {
 		deadline.refresh(pc)

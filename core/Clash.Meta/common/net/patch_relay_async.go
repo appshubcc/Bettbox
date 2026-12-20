@@ -65,7 +65,7 @@ func RelayAsync(leftConn, rightConn net.Conn) bool {
 	}
 	readable.SetReadReadyCallback(r.onReadable)
 	if cached != nil {
-		GoAsync(r.drain)
+		go r.drain()
 	}
 	go func() {
 		_, err := RelayCopy(leftConn, rightConn)
@@ -137,7 +137,7 @@ func (r *asyncTCPRelay) onReadable() {
 		return
 	}
 	r.scheduled = true
-	GoAsync(r.drain)
+	go r.drain()
 }
 
 var errAsyncRelayWouldBlock = errors.New("async relay would block")

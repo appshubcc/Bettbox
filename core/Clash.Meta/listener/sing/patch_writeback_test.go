@@ -17,7 +17,6 @@ import (
 type mockDirectWriter struct {
 	lastWriteTo []byte
 	lastAddr    netip.AddrPort
-	batchCount  int
 	singleCount int
 }
 
@@ -39,12 +38,6 @@ func (w *mockDirectWriter) WriteBackAddrPort(b []byte, addr netip.AddrPort) (int
 	return len(b), nil
 }
 
-func (w *mockDirectWriter) WriteBatchBackAddrPort(payloads [][]byte, addr netip.AddrPort) (int, error) {
-	w.lastAddr = addr
-	w.batchCount += len(payloads)
-	return len(payloads), nil
-}
-
 type mockCaptureTunnel struct {
 	C.Tunnel
 	pkt C.UDPPacket
@@ -60,14 +53,8 @@ func TestPacketLockFreeDirectAndBatchWriteBack(t *testing.T) {
 	w := &mockDirectWriter{}
 	src := netip.MustParseAddrPort("172.19.0.1:40000")
 	dst := netip.MustParseAddrPort("1.1.1.1:53")
-	meta := M.Metadata{
-		Source:      M.SocksaddrFromNetIP(src),
-		Destination: M.SocksaddrFromNetIP(dst),
-	}
 
-	b := buf.NewSize(4)
-	_, _ = b.Write([]byte("ping"))
-	h.NewDirectPacketWithRejecter(context.Background(), src, b, meta, w, nil)
+	h.NewDirectPacketSliceWithRejecter(context.Background(), src, dst, []byte("ping"), w, nil)
 
 	p, ok := tun.pkt.(*packet)
 	if !ok {
@@ -83,14 +70,6 @@ func TestPacketLockFreeDirectAndBatchWriteBack(t *testing.T) {
 	}
 	if w.singleCount != 1 || w.lastAddr != dst {
 		t.Fatalf("singleCount=%d lastAddr=%v", w.singleCount, w.lastAddr)
-	}
-
-	n, err := p.WriteBatchBackAddrPort([][]byte{[]byte("a"), []byte("bb")}, dst)
-	if err != nil || n != 2 {
-		t.Fatalf("WriteBatchBackAddrPort=(%d, %v)", n, err)
-	}
-	if w.batchCount != 2 {
-		t.Fatalf("batchCount=%d want=2", w.batchCount)
 	}
 }
 
@@ -109,9 +88,6 @@ func TestPacketLockedClosedWriterReturnsError(t *testing.T) {
 
 	if _, err := p.WriteBackAddrPort([]byte("fail"), dst); err == nil {
 		t.Fatal("expected error after writer cleared")
-	}
-	if _, err := p.WriteBatchBackAddrPort([][]byte{[]byte("fail")}, dst); err == nil {
-		t.Fatal("expected batch error after writer cleared")
 	}
 	if _, err := p.WriteBack([]byte("fail"), net.UDPAddrFromAddrPort(dst)); err == nil {
 		t.Fatal("expected WriteBack error after writer cleared")

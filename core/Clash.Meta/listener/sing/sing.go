@@ -53,8 +53,9 @@ type BrutalOptions struct {
 
 type ListenerHandler struct {
 	ListenerConfig
-	handlerId  uuid.UUID
-	muxService *mux.Service
+	handlerId   uuid.UUID
+	muxService  *mux.Service
+	sourceCache *directUDPSourceCache
 }
 
 func UpstreamMetadata(metadata M.Metadata) M.Metadata {
@@ -73,7 +74,12 @@ func ConvertMetadata(metadata *C.Metadata) M.Metadata {
 }
 
 func NewListenerHandler(lc ListenerConfig) (h *ListenerHandler, err error) {
-	h = &ListenerHandler{ListenerConfig: lc}
+	h = &ListenerHandler{
+		ListenerConfig: lc,
+	}
+	if lc.Type == C.TUN {
+		h.sourceCache = newDirectUDPSourceCache()
+	}
 	h.handlerId = utils.NewUUIDV4()
 	h.muxService, err = mux.NewService(mux.ServiceOptions{
 		NewStreamContext: func(ctx context.Context, conn net.Conn) context.Context {
@@ -346,7 +352,9 @@ func (c *packet) LocalAddr() net.Addr {
 }
 
 func (c *packet) Drop() {
-	c.buff.Release()
+	if c.buff != nil {
+		c.buff.Release()
+	}
 }
 
 func (c *packet) InAddr() net.Addr {

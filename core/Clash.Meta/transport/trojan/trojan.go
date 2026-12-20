@@ -56,8 +56,11 @@ func writePacket(w io.Writer, socks5Addr, payload []byte) (int, error) {
 	defer pool.PutBuffer(buf)
 
 	buf.Write(socks5Addr)
-	binary.Write(buf, binary.BigEndian, uint16(len(payload)))
-	buf.Write(crlf)
+	var lenCRLF [4]byte
+	binary.BigEndian.PutUint16(lenCRLF[:2], uint16(len(payload)))
+	lenCRLF[2] = '\r'
+	lenCRLF[3] = '\n'
+	buf.Write(lenCRLF[:])
 	buf.Write(payload)
 
 	if _, err := w.Write(buf.Bytes()); err != nil {
@@ -136,10 +139,13 @@ type PacketConn struct {
 	remain int
 	rAddr  net.Addr
 	mux    sync.Mutex
+	wMux   sync.Mutex
 }
 
 func (pc *PacketConn) WriteTo(b []byte, addr net.Addr) (int, error) {
-	return WritePacket(pc, socks5.ParseAddrToSocksAddr(addr), b)
+	pc.wMux.Lock()
+	defer pc.wMux.Unlock()
+	return WritePacket(pc.Conn, socks5.ParseAddrToSocksAddr(addr), b)
 }
 
 func (pc *PacketConn) ReadFrom(b []byte) (int, net.Addr, error) {

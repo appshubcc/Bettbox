@@ -135,15 +135,26 @@ class Build {
   }
 
   static String getTags(BuildItem buildItem, {bool standard = false}) {
+    final tags = <String>[];
     if (!standard) {
-      return 'no_easytier,no_tailscale,no_zerotier,no_fake_tcp,with_low_memory';
+      tags.addAll([
+        'no_easytier',
+        'no_tailscale',
+        'no_zerotier',
+        'no_fake_tcp',
+        'with_low_memory',
+      ]);
+    } else {
+      tags.add('with_gvisor');
+      if (buildItem.target == Target.android &&
+          buildItem.archName == 'armeabi-v7a') {
+        tags.add('with_low_memory');
+      }
     }
-    final baseTags = 'with_gvisor';
-    if (buildItem.target == Target.android &&
-        buildItem.archName == 'armeabi-v7a') {
-      return '$baseTags,with_low_memory';
+    if (buildItem.target == Target.android) {
+      tags.add('cmfa');
     }
-    return baseTags;
+    return tags.join(',');
   }
 
   static String tagsMarkerPath(BuildItem buildItem) => join(

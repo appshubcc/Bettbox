@@ -142,7 +142,7 @@ func TestDoH3CancelKeepsConnection(t *testing.T) {
 	}
 }
 
-func TestDoH3TimeoutDoesNotStall(t *testing.T) {
+func TestDoH3TimeoutKeepsConnection(t *testing.T) {
 	server := newDoH3TestServer(t)
 	client := newDoH3TestClient(t, server)
 	if _, err := client.ExchangeContext(context.Background(), doqTestQuery(1)); err != nil {
@@ -167,25 +167,34 @@ func TestDoH3TimeoutDoesNotStall(t *testing.T) {
 	if elapsed := time.Since(start); elapsed > time.Second {
 		t.Fatalf("queries after a timeout took %v", elapsed)
 	}
-	if got := server.accepted.Load(); got != 2 {
-		t.Fatalf("connections opened = %d, want 2", got)
+	if got := server.accepted.Load(); got != 1 {
+		t.Fatalf("connections opened = %d, want 1", got)
 	}
 }
 
-func TestDoH3TimeoutRetriesSiblings(t *testing.T) {
+func TestDoH3ResetDoesNotStallAndRetriesSiblings(t *testing.T) {
 	server := newDoH3TestServer(t)
 	client := newDoH3TestClient(t, server)
 	if failed, err := doqTestBurst(client, 1, nil); failed != 0 {
 		t.Fatal(err)
 	}
-	failed, err := doqTestBurst(client, 20, func(index int) (context.Context, context.CancelFunc) {
-		if index != 0 {
-			return nil, nil
-		}
-		return context.WithTimeout(context.Background(), doqTestReplyDelay/3)
-	})
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+		defer cancel()
+		msg := new(D.Msg)
+		msg.SetQuestion("hang1.example.com.", D.TypeA)
+		_, _ = client.ExchangeContext(ctx, msg)
+	}()
+	time.Sleep(20 * time.Millisecond)
+
+	start := time.Now()
+	time.AfterFunc(doqTestReplyDelay/3, client.ResetConnection)
+	failed, err := doqTestBurst(client, 20, nil)
 	if failed != 0 {
-		t.Fatalf("%d sibling queries failed: %v", failed, err)
+		t.Fatalf("%d sibling queries failed across reset: %v", failed, err)
+	}
+	if elapsed := time.Since(start); elapsed > time.Second {
+		t.Fatalf("queries across reset took %v", elapsed)
 	}
 	if got := server.accepted.Load(); got != 2 {
 		t.Fatalf("connections opened = %d, want 2", got)

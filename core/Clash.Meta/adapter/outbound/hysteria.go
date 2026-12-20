@@ -192,6 +192,7 @@ func NewHysteria(option HysteriaOption) (*Hysteria, error) {
 		MaxConnectionReceiveWindow:     uint64(option.ReceiveWindow),
 		KeepAlivePeriod:                10 * time.Second,
 		DisablePathMTUDiscovery:        option.DisableMTUDiscovery,
+		InitialPacketSize:              1200,
 		EnableDatagrams:                true,
 	}
 	if option.ObfsProtocol != "" {

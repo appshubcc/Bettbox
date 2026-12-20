@@ -14,9 +14,8 @@ import (
 )
 
 type batchWriteCall struct {
-	addr     netip.AddrPort
-	payloads [][]byte
-	single   bool
+	addr    netip.AddrPort
+	payload []byte
 }
 
 type mockBatchWriteBack struct {
@@ -32,24 +31,11 @@ func (w *mockBatchWriteBack) WriteBack(b []byte, addr net.Addr) (int, error) {
 func (w *mockBatchWriteBack) WriteBackAddrPort(b []byte, addr netip.AddrPort) (int, error) {
 	w.callNum++
 	cp := append([]byte(nil), b...)
-	w.calls = append(w.calls, batchWriteCall{addr: addr, payloads: [][]byte{cp}, single: true})
+	w.calls = append(w.calls, batchWriteCall{addr: addr, payload: cp})
 	if w.failAt > 0 && w.callNum == w.failAt {
 		return 0, errors.New("write single error")
 	}
 	return len(b), nil
-}
-
-func (w *mockBatchWriteBack) WriteBatchBackAddrPort(payloads [][]byte, addr netip.AddrPort) (int, error) {
-	w.callNum++
-	copied := make([][]byte, len(payloads))
-	for i, p := range payloads {
-		copied[i] = append([]byte(nil), p...)
-	}
-	w.calls = append(w.calls, batchWriteCall{addr: addr, payloads: copied})
-	if w.failAt > 0 && w.callNum == w.failAt {
-		return 0, errors.New("write batch error")
-	}
-	return len(payloads), nil
 }
 
 type mockBatchReader struct {
@@ -83,8 +69,8 @@ type mockTrackerPC struct {
 	downloaded atomic.Int64
 }
 
-func (m *mockTrackerPC) Upstream() any               { return m.inner }
-func (m *mockTrackerPC) RecordDownloaded(n int64)    { m.downloaded.Add(n) }
+func (m *mockTrackerPC) Upstream() any                     { return m.inner }
+func (m *mockTrackerPC) RecordDownloaded(n int64)          { m.downloaded.Add(n) }
 func (m *mockTrackerPC) SetReadDeadline(t time.Time) error { return nil }
 func (m *mockTrackerPC) Close() error                      { return nil }
 
@@ -144,21 +130,25 @@ func TestHandleUDPToLocalBatchGroupingAndNATRestore(t *testing.T) {
 	if pc.downloaded.Load() != 12 {
 		t.Fatalf("downloaded=%d want=12", pc.downloaded.Load())
 	}
-	if len(wb.calls) != 4 {
-		t.Fatalf("expected 4 write runs, got %d: %+v", len(wb.calls), wb.calls)
+	if len(wb.calls) != 6 {
+		t.Fatalf("expected 6 writes, got %d: %+v", len(wb.calls), wb.calls)
 	}
 	expectRestoredA := netip.AddrPortFrom(fakeA, 53)
-	if wb.calls[0].single || wb.calls[0].addr != expectRestoredA || len(wb.calls[0].payloads) != 2 {
-		t.Fatalf("run0 mismatch: %+v", wb.calls[0])
+	wants := []struct {
+		addr    netip.AddrPort
+		payload string
+	}{
+		{expectRestoredA, "a1"},
+		{expectRestoredA, "a2"},
+		{addrB, "b1"},
+		{fallbackAddr, "f1"},
+		{expectRestoredA, "a3"},
+		{expectRestoredA, "a4"},
 	}
-	if !wb.calls[1].single || wb.calls[1].addr != addrB || !bytes.Equal(wb.calls[1].payloads[0], []byte("b1")) {
-		t.Fatalf("run1 mismatch: %+v", wb.calls[1])
-	}
-	if !wb.calls[2].single || wb.calls[2].addr != fallbackAddr || !bytes.Equal(wb.calls[2].payloads[0], []byte("f1")) {
-		t.Fatalf("run2 mismatch: %+v", wb.calls[2])
-	}
-	if wb.calls[3].single || wb.calls[3].addr != expectRestoredA || len(wb.calls[3].payloads) != 2 {
-		t.Fatalf("run3 mismatch: %+v", wb.calls[3])
+	for i, want := range wants {
+		if wb.calls[i].addr != want.addr || !bytes.Equal(wb.calls[i].payload, []byte(want.payload)) {
+			t.Fatalf("call[%d]=%+v want=(%v, %q)", i, wb.calls[i], want.addr, want.payload)
+		}
 	}
 }
 

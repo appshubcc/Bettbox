@@ -107,7 +107,7 @@ require (
 	github.com/mroth/weightedrand/v2 v2.1.0 // indirect
 	github.com/oasisprotocol/deoxysii v0.0.0-20220228165953-2091330c22b7 // indirect
 	github.com/openacid/low v0.1.21 // indirect
-	github.com/oschwald/maxminddb-golang v1.12.0 // indirect
+	github.com/oschwald/maxminddb-golang v1.12.0
 	github.com/pierrec/lz4/v4 v4.1.30 // indirect
 	github.com/pires/go-proxyproto v0.8.0 // indirect
 	github.com/rasky/go-lzo v0.0.0-20200203143853-96a758eda86e // indirect
@@ -149,6 +149,6 @@ require (
 
 replace google.golang.org/protobuf => github.com/metacubex/protobuf-go v0.0.0-20260306035419-7ceee0674686
 
-replace github.com/metacubex/mipstack => github.com/appshubcc/mipstack v0.0.0-20261218025531-8ce5fbc0ca43
+replace github.com/metacubex/mipstack => github.com/appshubcc/mipstack v0.0.0-20261218025450-ecae13274063
 
-replace github.com/metacubex/sing-tun => github.com/appshubcc/sing-tun v0.4.31-0.20261218025700-023886007adb
+replace github.com/metacubex/sing-tun => github.com/appshubcc/sing-tun v0.4.31-0.20261220073011-7f8c72c22eb9

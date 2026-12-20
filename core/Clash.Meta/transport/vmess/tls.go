@@ -120,7 +120,6 @@ func StreamTLSConn(ctx context.Context, conn net.Conn, cfg *TLSConfig) (net.Conn
 		if err != nil {
 			return nil, err
 		}
-		tlsC.SetUTLSClientSessionCache(tlsConfig, clientFingerprint, tlsC.SessionCacheScope(conn))
 		tlsConn := tlsC.UClient(conn, tlsConfig, clientFingerprint)
 		err = tlsConn.HandshakeContext(ctx)
 		if err != nil {
@@ -137,7 +136,6 @@ func StreamTLSConn(ctx context.Context, conn net.Conn, cfg *TLSConfig) (net.Conn
 		return nil, err
 	}
 
-	tlsC.SetClientSessionCache(tlsConfig, tlsC.SessionCacheScope(conn))
 	tlsConn := tls.Client(conn, tlsConfig)
 
 	err = tlsConn.HandshakeContext(ctx)

@@ -2,6 +2,7 @@ package vless
 
 import (
 	"encoding/binary"
+	"errors"
 	"io"
 	"net"
 
@@ -14,21 +15,28 @@ type PacketConn struct {
 }
 
 func (c *PacketConn) WriteTo(b []byte, addr net.Addr) (int, error) {
-	err := binary.Write(c.Conn, binary.BigEndian, uint16(len(b)))
+	if len(b) > 0xffff {
+		return 0, errors.New("vless udp packet too large")
+	}
+	frameLen := 2 + len(b)
+	buf := pool.Get(frameLen)
+	binary.BigEndian.PutUint16(buf[:2], uint16(len(b)))
+	copy(buf[2:], b)
+	_, err := c.Conn.Write(buf[:frameLen])
+	_ = pool.Put(buf)
 	if err != nil {
 		return 0, err
 	}
-
-	return c.Conn.Write(b)
+	return len(b), nil
 }
 
 func (c *PacketConn) ReadFrom(b []byte) (int, net.Addr, error) {
-	var length uint16
-	err := binary.Read(c.Conn, binary.BigEndian, &length)
-	if err != nil {
+	var hdr [2]byte
+	if _, err := io.ReadFull(c.Conn, hdr[:]); err != nil {
 		return 0, nil, err
 	}
-	if len(b) < int(length) {
+	length := int(binary.BigEndian.Uint16(hdr[:]))
+	if len(b) < length {
 		return 0, nil, io.ErrShortBuffer
 	}
 	n, err := io.ReadFull(c.Conn, b[:length])
@@ -36,16 +44,16 @@ func (c *PacketConn) ReadFrom(b []byte) (int, net.Addr, error) {
 }
 
 func (c *PacketConn) WaitReadFrom() (data []byte, put func(), addr net.Addr, err error) {
-	var length uint16
-	err = binary.Read(c.Conn, binary.BigEndian, &length)
-	if err != nil {
+	var hdr [2]byte
+	if _, err = io.ReadFull(c.Conn, hdr[:]); err != nil {
 		return
 	}
-	readBuf := pool.Get(int(length))
+	length := int(binary.BigEndian.Uint16(hdr[:]))
+	readBuf := pool.Get(length)
 	put = func() {
 		_ = pool.Put(readBuf)
 	}
-	n, err := io.ReadFull(c.Conn, readBuf)
+	n, err := io.ReadFull(c.Conn, readBuf[:length])
 	if err != nil {
 		put()
 		put = nil

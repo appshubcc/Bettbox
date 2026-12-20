@@ -209,6 +209,7 @@ func NewHysteria2(option Hysteria2Option) (*Hysteria2, error) {
 		MaxStreamReceiveWindow:         option.MaxStreamReceiveWindow,
 		InitialConnectionReceiveWindow: option.InitialConnectionReceiveWindow,
 		MaxConnectionReceiveWindow:     option.MaxConnectionReceiveWindow,
+		InitialPacketSize:              1200,
 	}
 
 	clientOptions := hysteria2.ClientOptions{

@@ -22,12 +22,10 @@ func TestListenPacketAvoidSrcPort(t *testing.T) {
 	defer releaseDirectSrcPort(otherActivePort)
 
 	calls := 0
-	pc, err := listenPacketAvoidSrcPort(func() (net.PacketConn, error) {
+	pc, err := avoidActiveDirectSrcPort(first, func() (net.PacketConn, error) {
 		calls++
 		switch calls {
 		case 1:
-			return first, nil
-		case 2:
 			return second, nil
 		default:
 			return net.ListenPacket("udp", "127.0.0.1:0")
@@ -38,8 +36,8 @@ func TestListenPacketAvoidSrcPort(t *testing.T) {
 	}
 	defer pc.Close()
 
-	if calls != 3 {
-		t.Fatalf("expected 3 listen calls (skipping ownPort and otherActivePort), got %d", calls)
+	if calls != 2 {
+		t.Fatalf("expected 2 retry listen calls (skipping ownPort and otherActivePort), got %d", calls)
 	}
 	got := uint16(pc.LocalAddr().(*net.UDPAddr).Port)
 	if got == ownPort || got == otherActivePort {

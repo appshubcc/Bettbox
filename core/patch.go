@@ -91,8 +91,13 @@ func hasPatchValue(data json.RawMessage) bool {
 	return len(data) > 0 && string(data) != "null"
 }
 
+const defaultGlobalUA = "ClashMetaForAndroid/2.12.33 Bettbox"
+
 func applyPatch(raw *config.RawConfig, params *PatchParams) (string, error) {
 	defaults := config.DefaultRawConfig()
+	if raw.GlobalUA == defaults.GlobalUA {
+		raw.GlobalUA = defaultGlobalUA
+	}
 	if hasPatchValue(params.General) {
 		if err := yaml.Unmarshal(params.General, raw); err != nil {
 			return "", fmt.Errorf("patch general: %w", err)
@@ -101,7 +106,7 @@ func applyPatch(raw *config.RawConfig, params *PatchParams) (string, error) {
 			GlobalUA *string `json:"global-ua"`
 		}
 		if err := json.Unmarshal(params.General, &nullable); err == nil && nullable.GlobalUA == nil {
-			raw.GlobalUA = defaults.GlobalUA
+			raw.GlobalUA = defaultGlobalUA
 		}
 	}
 	if strings.TrimSpace(raw.Tun.CongestionController) == "" {

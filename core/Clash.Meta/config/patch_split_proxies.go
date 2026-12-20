@@ -189,6 +189,9 @@ func ScanProxyItems(buf []byte) (start, end int, items []int, ok bool) {
 }
 
 func unmarshalSplitProxies(buf []byte) (*RawConfig, bool) {
+	if len(buf) < splitProxiesMinBytes {
+		return nil, false
+	}
 	start, end, items, ok := ScanProxyItems(buf)
 	if !ok || len(items) == 0 || end-items[0] < splitProxiesMinBytes {
 		return nil, false

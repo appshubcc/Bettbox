@@ -142,6 +142,7 @@ func NewShadowQuic(option ShadowQuicOption) (*ShadowQuic, error) {
 		MaxIncomingStreams:             int64(option.MaxOpenStreams),
 		MaxIncomingUniStreams:          int64(option.MaxOpenStreams),
 		DisablePathMTUDiscovery:        option.DisableMTUDiscovery,
+		InitialPacketSize:              1200,
 		MaxDatagramFrameSize:           int64(option.MaxDatagramFrameSize),
 		EnableDatagrams:                true,
 	}

@@ -75,11 +75,10 @@ func TestApplyPatchGeneral(t *testing.T) {
 	if _, err := applyPatch(rawCfg, params); err != nil {
 		t.Fatal(err)
 	}
-	defaults := config.DefaultRawConfig()
 	if rawCfg.Mode != tunnel.Global || rawCfg.LogLevel != log.DEBUG || rawCfg.MixedPort != 7891 {
 		t.Errorf("general values were not applied: %v %v %d", rawCfg.Mode, rawCfg.LogLevel, rawCfg.MixedPort)
 	}
-	if rawCfg.GlobalUA != defaults.GlobalUA {
+	if rawCfg.GlobalUA != defaultGlobalUA {
 		t.Errorf("null global-ua should fall back to the default, got %q", rawCfg.GlobalUA)
 	}
 	if rawCfg.Secret != "keep" {

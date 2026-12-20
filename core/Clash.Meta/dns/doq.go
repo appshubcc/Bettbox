@@ -75,8 +75,9 @@ func newDoQ(addr string, resolver resolver.Resolver, params map[string]string, p
 		addr:   addr,
 		dialer: newDNSDialer(resolver, proxyAdapter, proxyName),
 		quicConfig: &quic.Config{
-			KeepAlivePeriod: QUICKeepAlivePeriod,
-			TokenStore:      newQUICTokenStore(),
+			KeepAlivePeriod:   QUICKeepAlivePeriod,
+			TokenStore:        newQUICTokenStore(),
+			InitialPacketSize: 1200,
 		},
 	}
 

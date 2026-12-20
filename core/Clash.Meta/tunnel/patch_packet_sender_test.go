@@ -17,7 +17,7 @@ func TestPacketSenderInlineNATAndSpill(t *testing.T) {
 	if s.ctx != nil || s.cancel != nil {
 		t.Fatal("expected lazy context to start nil")
 	}
-	if s.mapping.originToTarget != nil || s.mapping.targetToOrigin != nil {
+	if s.mapping.originToTarget.m != nil || s.mapping.targetToOrigin.m != nil {
 		t.Fatal("expected maps to start nil")
 	}
 
@@ -25,7 +25,7 @@ func TestPacketSenderInlineNATAndSpill(t *testing.T) {
 	realIP1 := netip.MustParseAddr("1.1.1.1")
 	s.AddMapping(&C.Metadata{DstIP: fakeIP}, &C.Metadata{DstIP: realIP1})
 
-	if s.mapping.originToTarget != nil || s.mapping.targetToOrigin != nil {
+	if s.mapping.originToTarget.m != nil || s.mapping.targetToOrigin.m != nil {
 		t.Fatal("single mapping should stay inline without allocating maps")
 	}
 	if got := s.mapping.lookupTarget(&C.Metadata{DstIP: fakeIP}); got != realIP1 {
@@ -45,7 +45,7 @@ func TestPacketSenderInlineNATAndSpill(t *testing.T) {
 	realIP2 := netip.MustParseAddr("9.9.9.9")
 	s.AddMapping(hostMeta, &C.Metadata{DstIP: realIP2})
 
-	if s.mapping.originToTarget == nil || s.mapping.targetToOrigin == nil {
+	if s.mapping.originToTarget.m == nil || s.mapping.targetToOrigin.m == nil {
 		t.Fatal("second distinct target should spill to maps")
 	}
 	if got := s.mapping.lookupTarget(&C.Metadata{DstIP: fakeIP}); got != realIP1 {
@@ -127,9 +127,11 @@ type mockUDPPacket struct {
 	mu      sync.Mutex
 }
 
-func (p *mockUDPPacket) Data() []byte                                 { return p.data }
+func (p *mockUDPPacket) Data() []byte                                   { return p.data }
 func (p *mockUDPPacket) WriteBack(b []byte, addr net.Addr) (int, error) { return len(b), nil }
-func (p *mockUDPPacket) LocalAddr() net.Addr                          { return &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 12345} }
+func (p *mockUDPPacket) LocalAddr() net.Addr {
+	return &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 12345}
+}
 func (p *mockUDPPacket) Drop() {
 	p.mu.Lock()
 	p.dropped = true
@@ -144,11 +146,13 @@ type mockPacketConn struct {
 	doneCh   chan struct{}
 }
 
-func (c *mockPacketConn) WaitReadFrom() ([]byte, func(), net.Addr, error) { return nil, nil, nil, net.ErrClosed }
-func (c *mockPacketConn) Chains() C.Chain                                 { return nil }
-func (c *mockPacketConn) ProviderChains() C.Chain                         { return nil }
-func (c *mockPacketConn) AppendToChains(a C.ProxyAdapter)                 {}
-func (c *mockPacketConn) RemoteDestination() string                       { return "" }
+func (c *mockPacketConn) WaitReadFrom() ([]byte, func(), net.Addr, error) {
+	return nil, nil, nil, net.ErrClosed
+}
+func (c *mockPacketConn) Chains() C.Chain                 { return nil }
+func (c *mockPacketConn) ProviderChains() C.Chain         { return nil }
+func (c *mockPacketConn) AppendToChains(a C.ProxyAdapter) {}
+func (c *mockPacketConn) RemoteDestination() string       { return "" }
 func (c *mockPacketConn) ResolveUDP(ctx context.Context, m *C.Metadata) error {
 	c.mu.Lock()
 	c.resolveN++
@@ -191,8 +195,43 @@ func TestPacketSenderSendZeroAllocHotPath(t *testing.T) {
 	if s.ctx != nil {
 		t.Fatal("pure-IP flow should not allocate lazy context")
 	}
-	if s.mapping.originToTarget != nil || s.mapping.targetToOrigin != nil {
+	if s.mapping.originToTarget.m != nil || s.mapping.targetToOrigin.m != nil {
 		t.Fatal("single-target flow should not allocate NAT maps")
 	}
 	s.Close()
+}
+
+func TestPacketSenderMappingZeroAllocLookup(t *testing.T) {
+	ip1 := netip.MustParseAddr("198.18.0.10")
+	real1 := netip.MustParseAddr("1.1.1.1")
+	ip2 := netip.MustParseAddr("198.18.0.11")
+	real2 := netip.MustParseAddr("8.8.8.8")
+
+	var m packetSenderMapping
+	meta1 := &C.Metadata{DstIP: ip1}
+	meta2 := &C.Metadata{DstIP: ip2}
+	m.add(meta1, &C.Metadata{DstIP: real1})
+
+	if allocs := testing.AllocsPerRun(100, func() {
+		if got := m.lookupTarget(meta1); got != real1 {
+			t.Fatalf("inline lookup=%v want=%v", got, real1)
+		}
+		if got := m.lookupOrigin(real1); got != ip1 {
+			t.Fatalf("inline reverse=%v want=%v", got, ip1)
+		}
+	}); allocs != 0 {
+		t.Fatalf("inline mapping lookup allocs = %.1f, want 0", allocs)
+	}
+
+	m.add(meta2, &C.Metadata{DstIP: real2})
+	if allocs := testing.AllocsPerRun(100, func() {
+		if got := m.lookupTarget(meta2); got != real2 {
+			t.Fatalf("spilled lookup=%v want=%v", got, real2)
+		}
+		if got := m.lookupOrigin(real2); got != ip2 {
+			t.Fatalf("spilled reverse=%v want=%v", got, ip2)
+		}
+	}); allocs != 0 {
+		t.Fatalf("spilled mapping lookup allocs = %.1f, want 0", allocs)
+	}
 }

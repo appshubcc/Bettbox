@@ -168,6 +168,7 @@ func NewTransport(dialRaw DialRawFunc, wrapTLS WrapTLSFunc, dialQUIC DialQUICFun
 				MaxIncomingStreams: -1, // don't allow the server to create bidirectional streams
 				KeepAlivePeriod:    keepAlivePeriod,
 				MaxIdleTimeout:     ConnIdleTimeout,
+				InitialPacketSize:  1200,
 			},
 			Dial: func(ctx context.Context, addr string, tlsCfg *tls.Config, cfg *quic.Config) (*quic.Conn, error) {
 				return dialQUIC(ctx, cfg)

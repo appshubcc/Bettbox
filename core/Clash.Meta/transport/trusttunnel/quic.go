@@ -27,6 +27,7 @@ func (c *Client) quicRoundTripper(tlsConfig *vmess.TLSConfig, congestionControlN
 			MaxIdleTimeout:             DefaultQuicMaxIdleTimeout,
 			InitialStreamReceiveWindow: DefaultQuicStreamReceiveWindow,
 			DisablePathMTUDiscovery:    !(runtime.GOOS == "windows" || runtime.GOOS == "linux" || runtime.GOOS == "android" || runtime.GOOS == "darwin"),
+			InitialPacketSize:          1200,
 			Allow0RTT:                  false,
 		},
 		Dial: func(ctx context.Context, addr string, tlsCfg *tls.Config, cfg *quic.Config) (*quic.Conn, error) {

@@ -10,9 +10,13 @@ import (
 	"github.com/metacubex/sing/common/auth"
 )
 
-type contextKey string
+type ctxKeyAdditionsType struct{}
+type ctxKeyInAddrType struct{}
 
-var ctxKeyAdditions = contextKey("Additions")
+var (
+	ctxKeyAdditions = ctxKeyAdditionsType{}
+	ctxKeyInAddr    = ctxKeyInAddrType{}
+)
 
 func WithAdditions(ctx context.Context, additions ...inbound.Addition) context.Context {
 	return context.WithValue(ctx, ctxKeyAdditions, additions)
@@ -32,8 +36,6 @@ func getAdditions(ctx context.Context) (additions []inbound.Addition) {
 	}
 	return
 }
-
-var ctxKeyInAddr = contextKey("InAddr")
 
 func WithInAddr(ctx context.Context, inAddr net.Addr) context.Context {
 	return context.WithValue(ctx, ctxKeyInAddr, inAddr)

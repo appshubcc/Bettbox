@@ -14,110 +14,73 @@ var canceledUDPContext = func() context.Context {
 	return ctx
 }()
 
-type packetSenderMapping struct {
-	inlineFwdSet    bool
-	inlineFwdHost   string
-	inlineFwdIP     netip.Addr
-	inlineFwdTarget netip.Addr
-
-	inlineRevSet    bool
-	inlineRevTarget netip.Addr
-	inlineRevOrigin netip.Addr
-
-	originToTarget map[string]netip.Addr
-	targetToOrigin map[netip.Addr]netip.Addr
+type originKey struct {
+	host string
+	ip   netip.Addr
 }
 
-func (m *packetSenderMapping) matchInlineOrigin(meta *C.Metadata) bool {
-	if m.inlineFwdHost != "" {
-		return meta.Host == m.inlineFwdHost
+func makeOriginKey(meta *C.Metadata) originKey {
+	if meta.Host != "" {
+		return originKey{host: meta.Host}
 	}
-	return meta.Host == "" && meta.DstIP == m.inlineFwdIP
+	return originKey{ip: meta.DstIP}
 }
 
-func (m *packetSenderMapping) inlineOriginKey() string {
-	if m.inlineFwdHost != "" {
-		return m.inlineFwdHost
-	}
-	if m.inlineFwdIP.IsValid() {
-		return m.inlineFwdIP.String()
-	}
-	return "<nil>"
+type addrMap[K comparable] struct {
+	inlineSet bool
+	inlineKey K
+	inlineVal netip.Addr
+	m         map[K]netip.Addr
 }
 
-func (m *packetSenderMapping) add(originMetadata *C.Metadata, metadata *C.Metadata) {
-	originAddr := originMetadata.DstIP
-	targetAddr := metadata.DstIP
-
-	if m.originToTarget == nil {
-		if !m.inlineFwdSet {
-			if originMetadata.Host != "" {
-				m.inlineFwdHost = originMetadata.Host
-			} else {
-				m.inlineFwdIP = originMetadata.DstIP
-			}
-			m.inlineFwdTarget = targetAddr
-			m.inlineFwdSet = true
-		} else if m.matchInlineOrigin(originMetadata) {
-			if !m.inlineFwdTarget.IsValid() {
-				m.inlineFwdTarget = targetAddr
-			}
-		} else {
-			m.originToTarget = make(map[string]netip.Addr, 2)
-			m.originToTarget[m.inlineOriginKey()] = m.inlineFwdTarget
-			originKey := originMetadata.String()
-			if addr := m.originToTarget[originKey]; !addr.IsValid() {
-				m.originToTarget[originKey] = targetAddr
-			}
+func (a *addrMap[K]) put(k K, v netip.Addr) {
+	if a.m == nil {
+		if !a.inlineSet {
+			a.inlineKey = k
+			a.inlineVal = v
+			a.inlineSet = true
+			return
 		}
-	} else {
-		originKey := originMetadata.String()
-		if addr := m.originToTarget[originKey]; !addr.IsValid() {
-			m.originToTarget[originKey] = targetAddr
+		if a.inlineKey == k {
+			if !a.inlineVal.IsValid() {
+				a.inlineVal = v
+			}
+			return
 		}
+		a.m = make(map[K]netip.Addr, 2)
+		a.m[a.inlineKey] = a.inlineVal
 	}
-
-	if m.targetToOrigin == nil {
-		if !m.inlineRevSet {
-			m.inlineRevTarget = targetAddr
-			m.inlineRevOrigin = originAddr
-			m.inlineRevSet = true
-		} else if m.inlineRevTarget == targetAddr {
-			if !m.inlineRevOrigin.IsValid() {
-				m.inlineRevOrigin = originAddr
-			}
-		} else {
-			m.targetToOrigin = make(map[netip.Addr]netip.Addr, 2)
-			m.targetToOrigin[m.inlineRevTarget] = m.inlineRevOrigin
-			if addr := m.targetToOrigin[targetAddr]; !addr.IsValid() {
-				m.targetToOrigin[targetAddr] = originAddr
-			}
-		}
-	} else {
-		if addr := m.targetToOrigin[targetAddr]; !addr.IsValid() {
-			m.targetToOrigin[targetAddr] = originAddr
-		}
+	if cur := a.m[k]; !cur.IsValid() {
+		a.m[k] = v
 	}
 }
 
-func (m *packetSenderMapping) lookupTarget(meta *C.Metadata) netip.Addr {
-	if m.originToTarget == nil {
-		if m.inlineFwdSet && m.matchInlineOrigin(meta) {
-			return m.inlineFwdTarget
+func (a *addrMap[K]) get(k K) netip.Addr {
+	if a.m == nil {
+		if a.inlineSet && a.inlineKey == k {
+			return a.inlineVal
 		}
 		return netip.Addr{}
 	}
-	return m.originToTarget[meta.String()]
+	return a.m[k]
+}
+
+type packetSenderMapping struct {
+	originToTarget addrMap[originKey]
+	targetToOrigin addrMap[netip.Addr]
+}
+
+func (m *packetSenderMapping) add(originMetadata *C.Metadata, metadata *C.Metadata) {
+	m.originToTarget.put(makeOriginKey(originMetadata), metadata.DstIP)
+	m.targetToOrigin.put(metadata.DstIP, originMetadata.DstIP)
+}
+
+func (m *packetSenderMapping) lookupTarget(meta *C.Metadata) netip.Addr {
+	return m.originToTarget.get(makeOriginKey(meta))
 }
 
 func (m *packetSenderMapping) lookupOrigin(targetAddr netip.Addr) netip.Addr {
-	if m.targetToOrigin == nil {
-		if m.inlineRevSet && m.inlineRevTarget == targetAddr && m.inlineRevOrigin.IsValid() {
-			return m.inlineRevOrigin
-		}
-		return targetAddr
-	}
-	if originAddr := m.targetToOrigin[targetAddr]; originAddr.IsValid() {
+	if originAddr := m.targetToOrigin.get(targetAddr); originAddr.IsValid() {
 		return originAddr
 	}
 	return targetAddr

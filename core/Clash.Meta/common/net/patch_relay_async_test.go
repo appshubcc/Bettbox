@@ -254,36 +254,6 @@ func (c *mockHandshakeExtendedConn) SetDeadline(t time.Time) error      { return
 func (c *mockHandshakeExtendedConn) SetReadDeadline(t time.Time) error  { return nil }
 func (c *mockHandshakeExtendedConn) SetWriteDeadline(t time.Time) error { return nil }
 
-func TestGoAsyncUnboundedNoDeadlock(t *testing.T) {
-	const count = 48
-	started := make(chan struct{}, count)
-	release := make(chan struct{})
-	var done atomic.Int32
-	for i := 0; i < count; i++ {
-		GoAsync(func() {
-			started <- struct{}{}
-			<-release
-			done.Add(1)
-		})
-	}
-	deadline := time.After(3 * time.Second)
-	for i := 0; i < count; i++ {
-		select {
-		case <-started:
-		case <-deadline:
-			close(release)
-			t.Fatalf("only %d/%d tasks started; worker pool blocked", i, count)
-		}
-	}
-	close(release)
-	for wait := 0; wait < 100 && done.Load() < count; wait++ {
-		time.Sleep(10 * time.Millisecond)
-	}
-	if got := done.Load(); got != count {
-		t.Fatalf("expected %d done, got %d", count, got)
-	}
-}
-
 func TestRelayAsyncCachesUnwrapAcrossWakeups(t *testing.T) {
 	left := newMockAsyncReadableConn()
 	right := newMockCountedConn()

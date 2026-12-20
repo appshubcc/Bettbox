@@ -14,7 +14,6 @@ import (
 	"time"
 
 	"github.com/gobwas/ws"
-	tlsC "github.com/metacubex/mihomo/component/tls"
 	"github.com/metacubex/tls"
 )
 
@@ -163,10 +162,10 @@ func dialWS(ctx context.Context, serverAddress string, opts TunnelDialOptions) (
 		},
 	}
 	if scheme == "wss" {
-		tlsConfig := tlsC.WithClientSessionCache(&tls.Config{
+		tlsConfig := &tls.Config{
 			ServerName: serverName,
 			MinVersion: tls.VersionTLS12,
-		}, dialAddr)
+		}
 		d.TLSClient = func(conn net.Conn, hostname string) net.Conn {
 			return tls.Client(conn, tlsConfig)
 		}

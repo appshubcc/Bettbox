@@ -5,9 +5,11 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"net/netip"
 	"strconv"
 	"strings"
 	"sync"
+	"syscall"
 
 	N "github.com/metacubex/mihomo/common/net"
 	"github.com/metacubex/mihomo/common/utils"
@@ -433,15 +435,23 @@ func (v *Vmess) ListenPacketContext(ctx context.Context, metadata *C.Metadata) (
 		safeConnClose(c, err)
 	}(c)
 
+	// nativeDeadline=true requires every wrapper layer in StreamConnContext to
+	// forward SetReadDeadline to the underlying TCP conn (tunnel closes the
+	// session immediately on read timeout). Verify if adding new TCP plugins.
+	_, rawNativeDeadline := c.(syscall.Conn)
+	nativeDeadline := rawNativeDeadline &&
+		(v.option.Network == "" || v.option.Network == "tcp") &&
+		v.option.TLSMirrorOpts.PrimaryKey == ""
+
 	c, err = v.StreamConnContext(ctx, c, metadata)
 	if err != nil {
 		return nil, fmt.Errorf("%s connect error: %s", v.addr, err.Error())
 	}
 
 	if pc, ok := c.(net.PacketConn); ok {
-		return NewPacketConn(N.NewThreadSafePacketConn(pc), v), nil
+		return newPacketConn(N.NewThreadSafePacketConn(pc), v, nativeDeadline), nil
 	}
-	return NewPacketConn(&vmessPacketConn{Conn: c, rAddr: metadata.UDPAddr()}, v), nil
+	return newPacketConn(newVmessPacketConn(c, metadata.UDPAddr()), v, nativeDeadline), nil
 }
 
 // ProxyInfo implements C.ProxyAdapter
@@ -655,16 +665,49 @@ func NewVmess(option VmessOption) (*Vmess, error) {
 
 type vmessPacketConn struct {
 	net.Conn
-	rAddr  net.Addr
-	access sync.Mutex
+	rAddr     net.Addr
+	rAddrPort netip.AddrPort
+	rAddrStr  string
+	access    sync.Mutex
 }
 
-// WriteTo implments C.PacketConn.WriteTo
+func newVmessPacketConn(c net.Conn, rAddr net.Addr) *vmessPacketConn {
+	uc := &vmessPacketConn{
+		Conn:  c,
+		rAddr: rAddr,
+	}
+	if ua, ok := rAddr.(*net.UDPAddr); ok && ua != nil {
+		ap := ua.AddrPort()
+		if ap.IsValid() {
+			uc.rAddrPort = netip.AddrPortFrom(ap.Addr().Unmap(), ap.Port())
+		}
+	}
+	if rAddr != nil {
+		uc.rAddrStr = rAddr.String()
+	}
+	return uc
+}
+
+func (uc *vmessPacketConn) matchRemoteAddr(addr net.Addr) bool {
+	if addr == uc.rAddr {
+		return true
+	}
+	if addr == nil || uc.rAddr == nil {
+		return false
+	}
+	if uc.rAddrPort.IsValid() {
+		if ua, ok := addr.(*net.UDPAddr); ok && ua != nil {
+			ap := ua.AddrPort()
+			return ap.IsValid() && netip.AddrPortFrom(ap.Addr().Unmap(), ap.Port()) == uc.rAddrPort
+		}
+	}
+	return uc.rAddrStr == addr.String()
+}
+
+// WriteTo implements C.PacketConn.WriteTo
 // Since VMess doesn't support full cone NAT by design, we verify if addr matches uc.rAddr, and drop the packet if not.
 func (uc *vmessPacketConn) WriteTo(b []byte, addr net.Addr) (int, error) {
-	allowedAddr := uc.rAddr
-	destAddr := addr
-	if allowedAddr.String() != destAddr.String() {
+	if !uc.matchRemoteAddr(addr) {
 		return 0, ErrUDPRemoteAddrMismatch
 	}
 	uc.access.Lock()

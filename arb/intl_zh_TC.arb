@@ -1472,6 +1472,7 @@
   "overlayRoutes": "組網網段",
   "overlayAddRoutingRules": "新增分流規則",
   "overlayRulesExist": "分流規則已存在",
+  "deleteNodeRulesTip": "同時刪除關聯的 {count} 條分流規則",
   "overlayHelp": "使用說明",
   "overlayHelpTitle": "{name} 使用說明",
   "overlayHelpTailscale1": "儲存後在「組網狀態」點選「連線」（auth-key 留空也可直接儲存）",

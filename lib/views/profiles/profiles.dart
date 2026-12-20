@@ -122,14 +122,11 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
   Future<void> _handleDeleteNodes() async {
     final selected = _selectedNodes;
     if (selected == null || selected.isEmpty) return;
-    final res = await globalState.showMessage(
-      title: appLocalizations.tip,
-      message: TextSpan(
-        text: appLocalizations.deleteMultipTip(appLocalizations.node),
-      ),
+    final deleted = await globalState.appController.deleteNodes(
+      selected,
+      message: appLocalizations.deleteMultipTip(appLocalizations.node),
     );
-    if (res != true || !mounted) return;
-    ref.read(nodesProvider.notifier).removeAll(selected);
+    if (!deleted || !mounted) return;
     setState(() => _selectedNodes = null);
   }
 

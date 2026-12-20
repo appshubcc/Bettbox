@@ -875,6 +875,7 @@ func resolveSharedRules(raw *config.RawConfig, shared *PatchSharedRules) []strin
 			if !targets[shared.Fallback] {
 				continue
 			}
+			log.Warnln("[APP] fallback shared rule target %s -> %s: %s", rule.target, shared.Fallback, value)
 			rule.target = shared.Fallback
 			value = rule.String()
 		}

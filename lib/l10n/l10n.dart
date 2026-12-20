@@ -12655,6 +12655,18 @@ class AppLocalizations {
     );
   }
 
+  /// `{count, plural, one{Also remove {count} associated routing rule} other{Also remove {count} associated routing rules}}`
+  String deleteNodeRulesTip(num count) {
+    return Intl.plural(
+      count,
+      one: 'Also remove $count associated routing rule',
+      other: 'Also remove $count associated routing rules',
+      name: 'deleteNodeRulesTip',
+      desc: '',
+      args: [count],
+    );
+  }
+
   /// `Guide`
   String get overlayHelp {
     return Intl.message('Guide', name: 'overlayHelp', desc: '', args: []);

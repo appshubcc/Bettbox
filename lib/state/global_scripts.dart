@@ -99,7 +99,10 @@ extension GlobalStateScripts on GlobalState {
   List<Map<String, dynamic>> _scriptNodes(Profile profile) =>
       nodesScripted(profile) ? config.nodes.scriptProxies : const [];
 
-  Future<String> _writeScriptedConfig(Profile profile) async {
+  Future<String> _writeScriptedConfig(
+    Profile profile, {
+    bool silent = false,
+  }) async {
     if (!_scriptActive(profile)) return '';
     final managed = profile.runsManagedScript;
     try {
@@ -110,7 +113,8 @@ extension GlobalStateScripts on GlobalState {
             )
           : config.scriptProps.scriptOf(profile);
       if (script == null) return '';
-      final refresh = managed && providerRefreshProfileId == profile.id;
+      final refresh =
+          !silent && managed && providerRefreshProfileId == profile.id;
       if (refresh) providerRefreshProfileId = null;
       return await writeScriptedConfig(
         profile,
@@ -121,7 +125,9 @@ extension GlobalStateScripts on GlobalState {
       );
     } catch (e) {
       commonPrint.error('Execution failed: $e', module: 'Script');
-      showNotifier('${appLocalizations.profileParseErrorDesc}: $e');
+      if (!silent) {
+        showNotifier('${appLocalizations.profileParseErrorDesc}: $e');
+      }
       if (!managed) return '';
       if (ManagedScript.syncedVersion(config.managedProps) != null) {
         final bundled = await writeBundledManagedConfig(profile);
@@ -416,11 +422,15 @@ extension GlobalStateScripts on GlobalState {
     );
   }
 
-  Future<Map<String, dynamic>?> _readScriptedSnippet(Profile profile) async {
+  Future<Map<String, dynamic>?> _readScriptedSnippet(
+    Profile profile, {
+    bool silent = false,
+  }) async {
     final String path;
     try {
-      path = await _writeScriptedConfig(profile);
+      path = await _writeScriptedConfig(profile, silent: silent);
     } catch (_) {
+      if (silent) rethrow;
       return null;
     }
     if (path.isEmpty) return null;
@@ -505,10 +515,11 @@ extension GlobalStateScripts on GlobalState {
   Future<Map<String, dynamic>> getProfileSnippet(
     String profileId, {
     bool effective = false,
+    bool silent = false,
   }) async {
     final profile = config.profiles.getProfile(profileId);
     if (effective && profile != null) {
-      final scripted = await _readScriptedSnippet(profile);
+      final scripted = await _readScriptedSnippet(profile, silent: silent);
       if (scripted != null) return scripted;
     }
     final ageSecretKey = profile?.ageSecretKey;

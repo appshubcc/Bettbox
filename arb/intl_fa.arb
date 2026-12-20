@@ -1472,6 +1472,7 @@
   "overlayRoutes": "زیرشبکه‌ها",
   "overlayAddRoutingRules": "افزودن قوانین مسیریابی",
   "overlayRulesExist": "قوانین مسیریابی از قبل وجود دارند",
+  "deleteNodeRulesTip": "{count} قانون مسیریابی مرتبط نیز حذف خواهد شد",
   "overlayHelp": "راهنما",
   "overlayHelpTitle": "راهنمای {name}",
   "overlayHelpTailscale1": "ذخیره کنید و سپس در بخش وضعیت شبکه روی «اتصال» بزنید (auth-key می‌تواند خالی بماند)",

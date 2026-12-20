@@ -1476,6 +1476,7 @@
   "overlayRoutes": "Подсети",
   "overlayAddRoutingRules": "Добавить правила маршрутизации",
   "overlayRulesExist": "Правила маршрутизации уже добавлены",
+  "deleteNodeRulesTip": "Также будут удалены связанные правила маршрутизации ({count})",
   "overlayHelp": "Справка",
   "overlayHelpTitle": "Справка {name}",
   "overlayHelpTailscale1": "Сохраните, затем нажмите «Подключить» в карточке состояния (auth-key можно оставить пустым)",

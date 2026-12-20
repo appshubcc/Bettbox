@@ -1472,6 +1472,7 @@
   "overlayRoutes": "ネットワークルート",
   "overlayAddRoutingRules": "ルーティングルールを追加",
   "overlayRulesExist": "ルーティングルールは既に存在します",
+  "deleteNodeRulesTip": "関連する {count} 件のルーティングルールも削除されます",
   "overlayHelp": "使い方",
   "overlayHelpTitle": "{name} の使い方",
   "overlayHelpTailscale1": "保存後、「ネットワーク状態」で「接続」をタップします（auth-key は空欄のままでも保存可能）",

@@ -451,14 +451,10 @@ class EditNodeViewState extends ConsumerState<EditNodeView> {
   Future<void> handleDelete() async {
     final node = widget.node;
     if (node == null) return;
-    final res = await globalState.showMessage(
-      title: appLocalizations.tip,
-      message: TextSpan(
-        text: appLocalizations.deleteTip(appLocalizations.node),
-      ),
-    );
-    if (res != true || !mounted) return;
-    ref.read(nodesProvider.notifier).remove(node.id);
+    final deleted = await globalState.appController.deleteNodes({
+      node.id,
+    }, message: appLocalizations.deleteTip(appLocalizations.node));
+    if (!deleted || !mounted) return;
     Navigator.of(context).pop();
   }
 

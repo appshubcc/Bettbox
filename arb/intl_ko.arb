@@ -1472,6 +1472,7 @@
   "overlayRoutes": "네트워크 대역",
   "overlayAddRoutingRules": "라우팅 규칙 추가",
   "overlayRulesExist": "라우팅 규칙이 이미 존재합니다",
+  "deleteNodeRulesTip": "연결된 라우팅 규칙 {count}개도 함께 삭제됩니다",
   "overlayHelp": "사용 안내",
   "overlayHelpTitle": "{name} 사용 안내",
   "overlayHelpTailscale1": "저장 후 '네트워크 상태'에서 '연결'을 누르세요(auth-key는 비워 두고 저장 가능)",

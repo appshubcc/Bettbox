@@ -4,6 +4,8 @@ import 'package:bett_box/common/common.dart';
 import 'package:bett_box/enum/enum.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'clash_config.dart';
+
 part 'generated/node.freezed.dart';
 part 'generated/node.g.dart';
 
@@ -162,4 +164,111 @@ extension ProxyNodesExt on List<ProxyNode> {
           !node.isLanding)
         node.name,
   ];
+
+  Map<String, String> ruleTargets(
+    String profileId,
+    ClashConfigSnippet snippet, {
+    required bool managed,
+    bool scripted = false,
+  }) {
+    final used = _usedRuleTargets(snippet);
+    final targets = <String, String>{};
+    for (final node in this) {
+      if (!node.activeOf(profileId, managed: managed, scripted: scripted) ||
+          node.name.isEmpty) {
+        continue;
+      }
+      targets[node.id] = uniqueRuleTarget(node.name, used);
+    }
+    return targets;
+  }
+
+  ({Set<String> removed, Set<String> kept}) removedRuleTargets(
+    String profileId,
+    ClashConfigSnippet snippet, {
+    required Set<String> removedIds,
+    required bool managed,
+    bool scripted = false,
+  }) {
+    final used = _usedRuleTargets(snippet);
+    final kept = Set<String>.of(used);
+    final removed = <String>{};
+    final activeIds = <String>{};
+    for (final node in this) {
+      if (!node.activeOf(profileId, managed: managed, scripted: scripted) ||
+          node.name.isEmpty) {
+        continue;
+      }
+      activeIds.add(node.id);
+      final target = uniqueRuleTarget(node.name, used);
+      if (removedIds.contains(node.id)) {
+        removed.add(target);
+      } else {
+        kept.add(target);
+      }
+    }
+    for (final node in this) {
+      if (!removedIds.contains(node.id) ||
+          activeIds.contains(node.id) ||
+          node.name.isEmpty) {
+        continue;
+      }
+      removed.add(uniqueRuleTarget(node.name, used));
+    }
+    return (removed: removed, kept: kept);
+  }
 }
+
+const _reservedRuleTargets = {
+  'DIRECT',
+  'REJECT',
+  'REJECT-DROP',
+  'COMPATIBLE',
+  'PASS',
+  'PASS-RULE',
+  'GLOBAL',
+};
+
+Set<String> _usedRuleTargets(ClashConfigSnippet snippet) => {
+  ...snippet.proxies,
+  for (final group in snippet.proxyGroups) group.name,
+  ..._reservedRuleTargets,
+};
+
+String uniqueRuleTarget(String name, Set<String> used) {
+  var candidate = name;
+  for (var index = 2; !used.add(candidate); index++) {
+    candidate = '$name $index';
+  }
+  return candidate;
+}
+
+bool mayBeRuleTargetOf(String target, Iterable<String> names) {
+  for (final name in names) {
+    if (name.isEmpty) continue;
+    if (target == name) return true;
+    if (!target.startsWith(name)) continue;
+    if (target.length <= name.length + 1 ||
+        target.codeUnitAt(name.length) != 0x20) {
+      continue;
+    }
+    final suffix = target.substring(name.length + 1);
+    final index = int.tryParse(suffix);
+    if (index != null && index >= 2 && index.toString() == suffix) {
+      return true;
+    }
+  }
+  return false;
+}
+
+List<({Rule rule, String target})> nodeIpRules(List<Rule> rules) => [
+  for (final rule in rules)
+    if (ParsedRule.parseString(rule.value)
+        case ParsedRule(
+          ruleAction: RuleAction.IP_CIDR || RuleAction.IP_CIDR6,
+          src: false,
+          ruleTarget: final target?,
+        )
+        when target.isNotEmpty)
+      (rule: rule, target: target),
+];

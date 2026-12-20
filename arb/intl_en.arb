@@ -1471,6 +1471,7 @@
   "overlayRoutes": "Network routes",
   "overlayAddRoutingRules": "Add routing rules",
   "overlayRulesExist": "Routing rules already exist",
+  "deleteNodeRulesTip": "{count, plural, one{Also remove {count} associated routing rule} other{Also remove {count} associated routing rules}}",
   "overlayHelp": "Guide",
   "overlayHelpTitle": "{name} Guide",
   "overlayHelpTailscale1": "Save, then tap Connect in Network status (auth-key can be left blank)",

@@ -324,8 +324,7 @@ extension AppControllerRecovery on AppController {
         otherFiles.add(entry);
       }
     }
-    final staging = await Directory(await appPath.tempPath)
-        .createTemp('restore');
+    final staging = await createRestoreStaging(homeDirPath);
     try {
       final staged = <String, String>{};
       final failures = <String, String>{};
@@ -366,7 +365,9 @@ extension AppControllerRecovery on AppController {
           if (!failures.containsKey(profile.id)) profile,
       ];
     } finally {
-      await staging.delete(recursive: true);
+      try {
+        await staging.delete(recursive: true);
+      } catch (_) {}
     }
   }
 

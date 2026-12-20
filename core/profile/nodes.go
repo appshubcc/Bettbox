@@ -13,6 +13,7 @@ import (
 	"github.com/metacubex/mihomo/adapter/outbound"
 	"github.com/metacubex/mihomo/common/utils"
 	"github.com/metacubex/mihomo/config"
+	"github.com/metacubex/mihomo/constant/features"
 )
 
 type PatchNode struct {
@@ -90,6 +91,8 @@ type parseNodesResult struct {
 	Invalid     int              `json:"invalid"`
 	Error       string           `json:"error"`
 	Unsupported bool             `json:"unsupported,omitempty"`
+	Reason      string           `json:"reason,omitempty"`
+	Detail      string           `json:"detail,omitempty"`
 }
 
 func nodeMappings(value any) []map[string]any {
@@ -119,15 +122,19 @@ func parseNodes(text string) ([]map[string]any, int, error) {
 		return nil, 0, errors.New("empty content")
 	}
 	mappings, yamlErr := yamlNodeMappings(text)
+	skipped := 0
 	if len(mappings) == 0 {
-		converted, err := convertShareLinks(text)
+		converted, skippedLines, err := convertShareLinks(text)
 		if err != nil {
-			if yamlErr != nil && !strings.Contains(text, "://") {
+			var importErr *importError
+			specific := errors.As(err, &importErr) && importErr.Reason != importReasonInvalid && importErr.Reason != importReasonNoLinks
+			if yamlErr != nil && !specific && !strings.Contains(text, "://") {
 				return nil, 0, yamlErr
 			}
 			return nil, 0, err
 		}
 		mappings = converted
+		skipped = skippedLines
 	}
 	valid := make([]map[string]any, 0, len(mappings))
 	var lastErr error
@@ -150,9 +157,13 @@ func parseNodes(text string) ([]map[string]any, int, error) {
 			valid = append(valid, mapping)
 			continue
 		}
+		if err := checkUnsupportedProxy(mapping); err != nil {
+			lastErr = moreSpecificImportError(lastErr, err)
+			continue
+		}
 		proxy, err := adapter.ParseProxy(mapping)
 		if err != nil {
-			lastErr = err
+			lastErr = moreSpecificImportError(lastErr, err)
 			continue
 		}
 		_ = proxy.Close()
@@ -162,9 +173,48 @@ func parseNodes(text string) ([]map[string]any, int, error) {
 		if lastErr == nil {
 			lastErr = errors.New("no proxies found")
 		}
-		return nil, len(mappings), lastErr
+		return nil, len(mappings) + skipped, lastErr
 	}
-	return valid, len(mappings) - len(valid), nil
+	return valid, len(mappings) - len(valid) + skipped, nil
+}
+
+func checkUnsupportedProxy(mapping map[string]any) error {
+	kind, _ := mapping["type"].(string)
+	kind = strings.ToLower(kind)
+	network, _ := mapping["network"].(string)
+	network = strings.ToLower(network)
+	switch kind {
+	case "naive":
+		if features.NoNaive {
+			return &importError{Reason: importReasonUnsupportedTransport, Detail: "naive"}
+		}
+	case "vmess":
+		if network == "xhttp" || network == "quic" {
+			return &importError{Reason: importReasonUnsupportedTransport, Detail: "vmess+" + network}
+		}
+	case "vless":
+		switch network {
+		case "kcp", "mkcp":
+			return &importError{Reason: importReasonUnsupportedTransport, Detail: "vless+kcp"}
+		case "quic":
+			return &importError{Reason: importReasonUnsupportedTransport, Detail: "vless+quic"}
+		}
+	case "trojan":
+		switch network {
+		case "", "tcp", "ws", "grpc":
+		default:
+			return &importError{Reason: importReasonUnsupportedTransport, Detail: "trojan+" + network}
+		}
+	case "hysteria2":
+		if obfs, _ := mapping["obfs"].(string); obfs != "" {
+			switch strings.ToLower(obfs) {
+			case "none", "salamander", "gecko":
+			default:
+				return &importError{Reason: importReasonUnsupportedTransport, Detail: "hysteria2 obfs " + strings.ToLower(obfs)}
+			}
+		}
+	}
+	return nil
 }
 
 func HandleParseNodes(text string) string {
@@ -175,6 +225,11 @@ func HandleParseNodes(text string) string {
 	if err != nil {
 		result.Error = err.Error()
 		result.Unsupported = errors.Is(err, overlay.ErrUnsupported)
+		var importErr *importError
+		if errors.As(err, &importErr) && importErr.Reason != importReasonInvalid {
+			result.Reason = importErr.Reason
+			result.Detail = importErr.Detail
+		}
 	}
 	data, err := json.Marshal(result)
 	if err != nil {

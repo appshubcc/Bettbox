@@ -2,7 +2,6 @@ package convert
 
 import (
 	"bytes"
-	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"net/url"
@@ -69,8 +68,8 @@ func ConvertsV2Ray(buf []byte) ([]map[string]any, error) {
 
 			proxies = append(proxies, hysteria)
 
-		case "hysteria2", "hy2", "hysteria2+realm", "hy2+realm":
-			realmMode := strings.HasSuffix(scheme, "+realm")
+		case "hysteria2", "hy2", "hysteria2+realm", "hy2+realm", "hysteria2+realm+http", "hy2+realm+http":
+			realmMode := strings.Contains(scheme, "+realm")
 			hopLine, ports := splitHysteria2Ports(line)
 			urlHysteria2, err := url.Parse(hopLine)
 			if err != nil {
@@ -118,6 +117,7 @@ func ConvertsV2Ray(buf []byte) ([]map[string]any, error) {
 				hysteria2["password"] = decoded
 			}
 
+			applyHysteria2Compat(scheme, query, hysteria2)
 			proxies = append(proxies, hysteria2)
 
 		case "tuic":
@@ -161,6 +161,7 @@ func ConvertsV2Ray(buf []byte) ([]map[string]any, error) {
 				tuic["udp-relay-mode"] = udpRelayMode
 			}
 
+			applyTuicCompat(query, tuic)
 			proxies = append(proxies, tuic)
 
 		case "trojan":
@@ -189,7 +190,7 @@ func ConvertsV2Ray(buf []byte) ([]map[string]any, error) {
 				trojan["alpn"] = strings.Split(alpn, ",")
 			}
 
-			network := strings.ToLower(query.Get("type"))
+			network := normalizeVShareNetwork(query.Get("type"))
 			if network != "" {
 				trojan["network"] = network
 			}
@@ -226,6 +227,7 @@ func ConvertsV2Ray(buf []byte) ([]map[string]any, error) {
 				trojan["fingerprint"] = pcs
 			}
 
+			applyTrojanCompat(query, trojan)
 			proxies = append(proxies, trojan)
 
 		case "vless":
@@ -254,8 +256,8 @@ func ConvertsV2Ray(buf []byte) ([]map[string]any, error) {
 		case "vmess":
 			// V2RayN-styled share link
 			// https://github.com/2dust/v2rayN/wiki/%E5%88%86%E4%BA%AB%E9%93%BE%E6%8E%A5%E6%A0%BC%E5%BC%8F%E8%AF%B4%E6%98%8E(ver-2)
-			dcBuf, err := tryDecodeBase64([]byte(body))
-			if err != nil {
+			dcBuf, ok := decodeBase64Loose(body)
+			if !ok {
 				// Xray VMessAEAD share link
 				urlVMess, err := url.Parse(line)
 				if err != nil {
@@ -316,7 +318,7 @@ func ConvertsV2Ray(buf []byte) ([]map[string]any, error) {
 
 			network, ok := values["net"].(string)
 			if ok {
-				network = strings.ToLower(network)
+				network = normalizeVShareNetwork(network)
 				if values["type"] == "http" {
 					network = "http"
 				} else if network == "http" {
@@ -408,9 +410,11 @@ func ConvertsV2Ray(buf []byte) ([]map[string]any, error) {
 				vmess["grpc-opts"] = grpcOpts
 			}
 
+			applyVmessJSONCompat(values, vmess)
 			proxies = append(proxies, vmess)
 
 		case "ss":
+			line = normalizeSSShareLine(line)
 			urlSS, err := url.Parse(line)
 			if err != nil {
 				continue
@@ -420,8 +424,8 @@ func ConvertsV2Ray(buf []byte) ([]map[string]any, error) {
 			port := urlSS.Port()
 
 			if port == "" {
-				dcBuf, err := encRaw.DecodeString(urlSS.Host)
-				if err != nil {
+				dcBuf, ok := decodeBase64Loose(urlSS.Host)
+				if !ok {
 					continue
 				}
 
@@ -438,18 +442,13 @@ func ConvertsV2Ray(buf []byte) ([]map[string]any, error) {
 			)
 			cipher = cipherRaw
 			if password, found = urlSS.User.Password(); !found {
-				dcBuf, err := base64.RawURLEncoding.DecodeString(cipherRaw)
-				if err != nil {
-					dcBuf, _ = enc.DecodeString(cipherRaw)
+				dcBuf, ok := decodeBase64Loose(cipherRaw)
+				if !ok {
+					continue
 				}
 				cipher, password, found = strings.Cut(string(dcBuf), ":")
 				if !found {
 					continue
-				}
-				err = VerifyMethod(cipher, password)
-				if err != nil {
-					dcBuf, _ = encRaw.DecodeString(cipherRaw)
-					cipher, password, found = strings.Cut(string(dcBuf), ":")
 				}
 			}
 
@@ -557,56 +556,9 @@ func ConvertsV2Ray(buf []byte) ([]map[string]any, error) {
 			proxies = append(proxies, ssr)
 
 		case "socks", "socks5", "socks5h", "http", "https":
-			link, err := url.Parse(line)
-			if err != nil {
-				continue
+			if proxy, ok := parseSocksOrHTTPShareLine(scheme, line, names); ok {
+				proxies = append(proxies, proxy)
 			}
-			server := link.Hostname()
-			if server == "" {
-				continue
-			}
-			portStr := link.Port()
-			if portStr == "" {
-				continue
-			}
-			remarks := link.Fragment
-			if remarks == "" {
-				remarks = fmt.Sprintf("%s:%s", server, portStr)
-			}
-			name := uniqueName(names, remarks)
-			encodeStr := link.User.String()
-			var username, password string
-			if encodeStr != "" {
-				decodeStr := string(DecodeBase64([]byte(encodeStr)))
-				splitStr := strings.Split(decodeStr, ":")
-
-				// todo: should use url.QueryUnescape ?
-				username = splitStr[0]
-				if len(splitStr) == 2 {
-					password = splitStr[1]
-				}
-			}
-			socks := make(map[string]any, 10)
-			socks["name"] = name
-			socks["type"] = func() string {
-				switch scheme {
-				case "socks", "socks5", "socks5h":
-					return "socks5"
-				case "http", "https":
-					return "http"
-				}
-				return scheme
-			}()
-			socks["server"] = server
-			socks["port"] = portStr
-			socks["username"] = username
-			socks["password"] = password
-			socks["skip-cert-verify"] = true
-			if scheme == "https" {
-				socks["tls"] = true
-			}
-
-			proxies = append(proxies, socks)
 
 		case "anytls":
 			// https://github.com/anytls/anytls-go/blob/main/docs/uri_scheme.md
@@ -649,6 +601,7 @@ func ConvertsV2Ray(buf []byte) ([]map[string]any, error) {
 			anytls["skip-cert-verify"] = insecureBool
 			anytls["udp"] = true
 
+			applyAnyTLSCompat(query, anytls)
 			proxies = append(proxies, anytls)
 
 		case "mierus":
@@ -718,6 +671,21 @@ func ConvertsV2Ray(buf []byte) ([]map[string]any, error) {
 				}
 
 				proxies = append(proxies, mieru)
+			}
+
+		case "wireguard", "wg":
+			if proxy, ok := parseWireGuardShareLine(line, names); ok {
+				proxies = append(proxies, proxy)
+			}
+
+		case "naive+https", "naive+quic":
+			if proxy, ok := parseNaiveShareLine(scheme, line, names); ok {
+				proxies = append(proxies, proxy)
+			}
+
+		case "masque":
+			if proxy, ok := parseMasqueShareLine(line, names); ok {
+				proxies = append(proxies, proxy)
 			}
 		}
 	}

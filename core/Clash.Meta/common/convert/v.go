@@ -64,7 +64,7 @@ func handleVShareLink(names map[string]int, url *url.URL, scheme string, proxy m
 		proxy["xudp"] = true
 	}
 
-	network := strings.ToLower(query.Get("type"))
+	network := normalizeVShareNetwork(query.Get("type"))
 	if network == "" {
 		network = "tcp"
 	}
@@ -169,6 +169,7 @@ func handleVShareLink(names map[string]int, url *url.URL, scheme string, proxy m
 		proxy["xhttp-opts"] = xhttpOpts
 	}
 
+	applyVShareCompat(query, scheme, proxy)
 	return nil
 }
 

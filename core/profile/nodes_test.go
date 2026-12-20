@@ -2,14 +2,21 @@ package profile
 
 import (
 	"context"
+	"crypto/ecdsa"
+	"crypto/elliptic"
+	"crypto/rand"
+	"crypto/x509"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
+	mrand "math/rand"
 	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
+	"net/url"
 	"reflect"
 	"slices"
 	"strconv"
@@ -20,6 +27,7 @@ import (
 
 	"github.com/metacubex/mihomo/config"
 	"github.com/metacubex/mihomo/constant"
+	"github.com/metacubex/mihomo/constant/features"
 	"github.com/metacubex/mihomo/constant/provider"
 	"github.com/metacubex/mihomo/tunnel"
 )
@@ -499,5 +507,273 @@ func TestPatchNodesScripted(t *testing.T) {
 		if _, ok := cfg.Proxies[name]; !ok {
 			t.Errorf("%s missing", name)
 		}
+	}
+}
+
+const compatTestUUID = "3f6a1b2c-1111-4222-8333-444455556666"
+
+var compatRealityKey = base64.RawURLEncoding.EncodeToString(make([]byte, 32))
+
+func escapeCompat(s string) string { return strings.ReplaceAll(url.QueryEscape(s), "+", "%20") }
+
+func mustParseOneNode(t *testing.T, link string) map[string]any {
+	t.Helper()
+	nodes, invalid, err := parseNodes(link)
+	if err != nil || len(nodes) != 1 || invalid != 0 {
+		t.Fatalf("parse %q: nodes=%d invalid=%d err=%v", link, len(nodes), invalid, err)
+	}
+	return nodes[0]
+}
+
+func expectImportReason(t *testing.T, text, reason, detail string) {
+	t.Helper()
+	_, _, err := parseNodes(text)
+	var importErr *importError
+	if !errors.As(err, &importErr) || importErr.Reason != reason || (detail != "" && importErr.Detail != detail) {
+		t.Fatalf("parse %q: want reason %s/%s, got %v", text, reason, detail, err)
+	}
+	var result parseNodesResult
+	_ = json.Unmarshal([]byte(HandleParseNodes(text)), &result)
+	if result.Reason != reason || (detail != "" && result.Detail != detail) {
+		t.Fatalf("HandleParseNodes reason=%q detail=%q, want %q/%q", result.Reason, result.Detail, reason, detail)
+	}
+}
+
+func expectProxyField(t *testing.T, proxy map[string]any, key string, want any) {
+	t.Helper()
+	got := proxy[key]
+	if fmt.Sprint(got) != fmt.Sprint(want) {
+		t.Fatalf("%s = %#v, want %#v (proxy %v)", key, got, want, proxy)
+	}
+}
+
+func TestShareLinkShadowsocksAndSocks(t *testing.T) {
+	proxy := mustParseOneNode(t, "ss://YWVzLTEyOC1nY206b2M%2Fb2pIeHReTFdzRyRJNGJkUnQ@1.2.3.4:8388#trunc")
+	expectProxyField(t, proxy, "password", "oc?ojHxt^LWsG$I4bdRt")
+	expectProxyField(t, proxy, "cipher", "aes-128-gcm")
+
+	proxy = mustParseOneNode(t, "ss://YWVzLTEyOC1nY206b2M/b2pIeHReTFdzRyRJNGJkUnQ@1.2.3.4:8388#raw")
+	expectProxyField(t, proxy, "password", "oc?ojHxt^LWsG$I4bdRt")
+
+	rng := mrand.New(mrand.NewSource(7))
+	chars := []rune("abcXYZ0189?>~!@#$%^&*密码")
+	for _, method := range []string{"aes-256-gcm", "aes-128-gcm", "chacha20-ietf-poly1305"} {
+		for i := 0; i < 100; i++ {
+			pw := make([]rune, 6+rng.Intn(18))
+			for j := range pw {
+				pw[j] = chars[rng.Intn(len(chars))]
+			}
+			b := base64.StdEncoding.EncodeToString([]byte(method + ":" + string(pw)))
+			link := "ss://" + url.PathEscape(strings.TrimRight(b, "=")) + "@1.2.3.4:8388#n"
+			p := mustParseOneNode(t, link)
+			if p["password"] != string(pw) || p["cipher"] != method {
+				t.Fatalf("%s %q decoded as %v / %v", method, string(pw), p["cipher"], p["password"])
+			}
+		}
+	}
+
+	proxy = mustParseOneNode(t, "ss://YWVzLTI1Ni1nY206cGFzc0AxLjIuMy40OjgzODg=#legacy")
+	expectProxyField(t, proxy, "cipher", "aes-256-gcm")
+	expectProxyField(t, proxy, "password", "pass")
+	expectProxyField(t, proxy, "name", "legacy")
+
+	proxy = mustParseOneNode(t, "socks://dTp4Pnk%2Feg@1.2.3.4:1080#slash")
+	expectProxyField(t, proxy, "username", "u")
+	expectProxyField(t, proxy, "password", "x>y?z")
+
+	proxy = mustParseOneNode(t, "socks://dTp4Pnk/eg@1.2.3.4:1080#rawslash")
+	expectProxyField(t, proxy, "username", "u")
+	expectProxyField(t, proxy, "password", "x>y?z")
+
+	proxy = mustParseOneNode(t, "socks://user:p%40ss@1.2.3.4:1080#plain")
+	expectProxyField(t, proxy, "username", "user")
+	expectProxyField(t, proxy, "password", "p@ss")
+
+	proxy = mustParseOneNode(t, "socks://Og@1.2.3.4:1080#")
+	expectProxyField(t, proxy, "username", "")
+	expectProxyField(t, proxy, "name", "1.2.3.4:1080")
+}
+
+func TestShareLinkTuicVmessVlessTrojanHy2(t *testing.T) {
+	proxy := mustParseOneNode(t, "tuic://"+escapeCompat(compatTestUUID+":tpass")+"@example.com:443?sni=example.com&alpn=h3&allow_insecure=1&congestion_control=bbr#tuic")
+	expectProxyField(t, proxy, "uuid", compatTestUUID)
+	expectProxyField(t, proxy, "password", "tpass")
+	expectProxyField(t, proxy, "skip-cert-verify", true)
+	if _, ok := proxy["token"]; ok {
+		t.Fatalf("token kept: %v", proxy)
+	}
+
+	vmessLink := func(payload map[string]any) string {
+		raw, _ := json.Marshal(payload)
+		return "vmess://" + base64.StdEncoding.EncodeToString(raw)
+	}
+	echRaw := base64.StdEncoding.EncodeToString([]byte("ech-config-list"))
+	ng := map[string]any{
+		"v": "2", "ps": "ng", "add": "example.com", "port": "443", "id": compatTestUUID, "aid": "0",
+		"scy": "auto", "net": "tcp", "type": "none", "host": "", "path": "", "tls": "tls", "sni": "example.com",
+		"alpn": "", "fp": "chrome", "insecure": true, "pcs": "sha256fp", "ech": strings.TrimRight(echRaw, "="),
+	}
+	proxy = mustParseOneNode(t, vmessLink(ng))
+	if _, ok := proxy["alpn"]; ok {
+		t.Fatalf("empty alpn kept: %v", proxy["alpn"])
+	}
+	expectProxyField(t, proxy, "client-fingerprint", "chrome")
+	expectProxyField(t, proxy, "skip-cert-verify", true)
+	expectProxyField(t, proxy, "fingerprint", "sha256fp")
+	expectProxyField(t, proxy, "ech-opts", map[string]any{"enable": true, "config": echRaw})
+
+	kcp := map[string]any{
+		"v": 2, "ps": "kcp", "add": "example.com", "port": 443, "id": compatTestUUID, "aid": 0,
+		"net": "kcp", "type": "wechat-video", "path": "seed1", "tls": "",
+	}
+	proxy = mustParseOneNode(t, vmessLink(kcp))
+	expectProxyField(t, proxy, "network", "kcp")
+	expectProxyField(t, proxy, "mkcp-opts", map[string]any{"seed": "seed1", "header": "wechat-video"})
+
+	proxy = mustParseOneNode(t, "vmess://"+compatTestUUID+"@example.com:443?type=kcp&seed=s1#aead-kcp")
+	expectProxyField(t, proxy, "mkcp-opts", map[string]any{"seed": "s1"})
+
+	expectImportReason(t, vmessLink(map[string]any{"v": 2, "ps": "x", "add": "example.com", "port": 443, "id": compatTestUUID, "net": "xhttp", "path": "/x", "tls": "tls"}), importReasonUnsupportedTransport, "vmess+xhttp")
+	expectImportReason(t, vmessLink(map[string]any{"v": 2, "ps": "q", "add": "example.com", "port": 443, "id": compatTestUUID, "net": "quic"}), importReasonUnsupportedTransport, "vmess+quic")
+
+	proxy = mustParseOneNode(t, "vless://"+compatTestUUID+"@e.com:443?encryption=none&security=none&type=raw#raw")
+	expectProxyField(t, proxy, "network", "tcp")
+
+	proxy = mustParseOneNode(t, "vless://"+compatTestUUID+"@e.com:443?encryption=none&security=tls&sni=e.com&type=splithttp&path=%2Fs#sh")
+	expectProxyField(t, proxy, "network", "xhttp")
+	expectProxyField(t, proxy, "xhttp-opts", map[string]any{"path": "/s"})
+
+	proxy = mustParseOneNode(t, "vless://"+compatTestUUID+"@e.com:443?encryption=none&security=tls&sni=e.com&ech=cloudflare-ech.com+https://1.1.1.1/dns-query&type=tcp#ech-plus")
+	expectProxyField(t, proxy, "ech-opts", map[string]any{"enable": true, "query-server-name": "cloudflare-ech.com"})
+
+	expectImportReason(t, "vless://"+compatTestUUID+"@e.com:443?encryption=none&security=none&type=kcp&seed=a#k", importReasonUnsupportedTransport, "vless+kcp")
+	expectImportReason(t, "vless://"+compatTestUUID+"@e.com:443?encryption=none&security=none&type=quic#q", importReasonUnsupportedTransport, "vless+quic")
+
+	proxy = mustParseOneNode(t, "trojan://pw@example.com:443?security=reality&sni=www.apple.com&fp=chrome&pbk="+compatRealityKey+"&sid=ab&support-x25519mlkem768=1&type=tcp&headerType=none#tr")
+	expectProxyField(t, proxy, "reality-opts", map[string]any{"public-key": compatRealityKey, "short-id": "ab", "support-x25519mlkem768": true})
+	expectImportReason(t, "trojan://pw@example.com:443?security=tls&sni=e.com&type=xhttp&path=%2Fx#tx", importReasonUnsupportedTransport, "trojan+xhttp")
+	expectImportReason(t, "trojan://pw@example.com:443?security=tls&sni=e.com&headerType=http#th", importReasonUnsupportedTransport, "trojan+tcp-http")
+
+	proxy = mustParseOneNode(t, "hysteria2://"+escapeCompat("hy:pw")+"@example.com:443?sni=example.com&alpn=h3&insecure=1&obfs=salamander&obfs-password=o%20b&mport=20000:30000,40000#hy")
+	expectProxyField(t, proxy, "ports", "20000-30000,40000")
+	expectProxyField(t, proxy, "password", "hy:pw")
+
+	proxy = mustParseOneNode(t, "hysteria2://pw@example.com:443?sni=example.com&obfs=gecko&obfs-password=x&minPacketSize=120&maxPacketSize=1200#gecko")
+	expectProxyField(t, proxy, "obfs", "gecko")
+	expectProxyField(t, proxy, "obfs-min-packet-size", 120)
+	expectProxyField(t, proxy, "obfs-max-packet-size", 1200)
+
+	expectImportReason(t, "hysteria2://pw@example.com:443?sni=example.com&obfs=custom&obfs-password=x#badobfs", importReasonUnsupportedTransport, "hysteria2 obfs custom")
+
+	proxy = mustParseOneNode(t, "hysteria2://pw@example.com:20000-30000?sni=example.com&allow_insecure=1&ech="+escapeCompat(echRaw)+"#hop")
+	expectProxyField(t, proxy, "ports", "20000-30000")
+	expectProxyField(t, proxy, "skip-cert-verify", true)
+	expectProxyField(t, proxy, "ech-opts", map[string]any{"enable": true, "config": echRaw})
+
+	proxy = mustParseOneNode(t, "hysteria2+realm+http://tok@realm.example.com:8080/myrealm?sni=example.com&auth=pw#r")
+	realm := proxy["realm-opts"].(map[string]any)
+	if realm["server-url"] != "http://realm.example.com:8080" || realm["realm-id"] != "myrealm" {
+		t.Fatalf("realm opts %v", realm)
+	}
+}
+
+func TestShareLinkWireGuardNaiveMasque(t *testing.T) {
+	privBytes := make([]byte, 32)
+	privBytes[0], privBytes[1], privBytes[31] = 0xfb, 0xff, 0x40
+	pubBytes := make([]byte, 32)
+	pubBytes[0], pubBytes[1], pubBytes[31] = 0xfb, 0xef, 0x01
+	priv := base64.StdEncoding.EncodeToString(privBytes)
+	pub := base64.StdEncoding.EncodeToString(pubBytes)
+	link := "wireguard://" + strings.TrimRight(priv, "=") + "@1.2.3.4:51820?publickey=" + strings.TrimRight(pub, "=") +
+		"&reserved=" + escapeCompat("1,2,3") + "&address=" + escapeCompat("10.0.0.2/32, fd00::2/128") + "&mtu=1280&dns=" + escapeCompat("1.1.1.1,8.8.8.8") + "#wg"
+	proxy := mustParseOneNode(t, link)
+	expectProxyField(t, proxy, "type", "wireguard")
+	expectProxyField(t, proxy, "private-key", priv)
+	expectProxyField(t, proxy, "public-key", pub)
+	expectProxyField(t, proxy, "reserved", []int{1, 2, 3})
+	expectProxyField(t, proxy, "ip", "10.0.0.2/32")
+	expectProxyField(t, proxy, "ipv6", "fd00::2/128")
+	expectProxyField(t, proxy, "mtu", 1280)
+
+	naiveLink := "naive+https://" + escapeCompat("us:er") + ":" + escapeCompat("p@ss") + "@example.com:443?sni=example.com&insecure-concurrency=2#nv"
+	if features.NoNaive {
+		expectImportReason(t, naiveLink, importReasonUnsupportedTransport, "naive")
+		expectImportReason(t, "name: nv\ntype: naive\nserver: example.com\nport: 443", importReasonUnsupportedTransport, "naive")
+	} else {
+		proxy = mustParseOneNode(t, naiveLink)
+		expectProxyField(t, proxy, "type", "naive")
+		expectProxyField(t, proxy, "username", "us:er")
+		expectProxyField(t, proxy, "password", "p@ss")
+		expectProxyField(t, proxy, "protocol", "https")
+		expectProxyField(t, proxy, "insecure-concurrency", 2)
+		if _, ok := proxy["udp"]; ok {
+			t.Fatalf("unexpected udp field on naive proxy: %v", proxy)
+		}
+
+		proxy = mustParseOneNode(t, "naive+quic://secret@example.com#nq")
+		expectProxyField(t, proxy, "protocol", "quic")
+		expectProxyField(t, proxy, "port", 443)
+		expectProxyField(t, proxy, "password", "secret")
+	}
+
+	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	privDER, _ := x509.MarshalECPrivateKey(key)
+	pubDER, _ := x509.MarshalPKIXPublicKey(&key.PublicKey)
+	mPriv := base64.StdEncoding.EncodeToString(privDER)
+	mPub := base64.StdEncoding.EncodeToString(pubDER)
+	mLink := "masque://" + escapeCompat(mPriv) + "@example.com:443?publickey=" + escapeCompat(mPub) +
+		"&address=" + escapeCompat("172.16.0.2/32,2606:4700::2/128") + "&dns=1.1.1.1#mq"
+	proxy = mustParseOneNode(t, mLink)
+	expectProxyField(t, proxy, "type", "masque")
+	expectProxyField(t, proxy, "private-key", mPriv)
+	expectProxyField(t, proxy, "ip", "172.16.0.2/32")
+	expectProxyField(t, proxy, "ipv6", "2606:4700::2/128")
+}
+
+func TestShareLinkImportReasonsAndSkipped(t *testing.T) {
+	expectImportReason(t, "v2rayn://"+base64.StdEncoding.EncodeToString([]byte(`{"ConfigType":5}`)), importReasonInnerFormat, "")
+	expectImportReason(t, "nekobox://AAAA", importReasonInnerFormat, "")
+	expectImportReason(t, "https://sub.example.com:8443/api/v1/client/subscribe?token=abc", importReasonSubscriptionURL, "")
+	expectImportReason(t, "https://sub.example.com:8443/?token=abc", importReasonSubscriptionURL, "")
+	expectImportReason(t, "https://example.com/sub", importReasonSubscriptionURL, "")
+	expectImportReason(t, "clash://install-config?url=https%3A%2F%2Fexample.com%2Fsub", importReasonSubscriptionURL, "")
+	expectImportReason(t, "mihomo://install-config?url=https%3A%2F%2Fexample.com%2Fsub", importReasonSubscriptionURL, "")
+	expectImportReason(t, "sing-box://import-remote-profile?url=https%3A%2F%2Fexample.com%2Fsub", importReasonSubscriptionURL, "")
+	expectImportReason(t, "hello world", importReasonNoLinks, "")
+	expectImportReason(t, "{\n  \"outbounds\": [{\"protocol\": \"vless\"}]\n}", importReasonFullConfig, "")
+	expectImportReason(t, "// leading comment\n{\n  \"outbounds\": [{\"protocol\": \"vless\"}]\n}", importReasonFullConfig, "")
+	expectImportReason(t, "```json\n{\n  // comment\n  \"outbounds\": [{\"protocol\": \"vless\"}]\n}\n```", importReasonFullConfig, "")
+	expectImportReason(t, "foo://bar@x.com:1#f", importReasonUnsupportedScheme, "foo")
+	expectImportReason(t, "链接: foo://bar@x.com:1#f\nnot a link", importReasonUnsupportedScheme, "foo")
+
+	httpsProxy := mustParseOneNode(t, "https://1.2.3.4:443#https-proxy")
+	expectProxyField(t, httpsProxy, "type", "http")
+	expectProxyField(t, httpsProxy, "tls", true)
+
+	proxy := mustParseOneNode(t, "vless://"+compatTestUUID+"@e.com:443?encryption=none&security=tls&type=tcp#HK https://t.me/channel")
+	expectProxyField(t, proxy, "name", "HK https://t.me/channel")
+
+	priv := base64.StdEncoding.EncodeToString(make([]byte, 32))
+	text := strings.Join([]string{
+		"免费节点分享：",
+		"频道：https://t.me/channel",
+		"wireguard://" + escapeCompat(priv) + "@1.2.3.4:51820?publickey=" + escapeCompat(priv) + "&address=10.0.0.2#wg",
+		"vless://" + compatTestUUID + "@e.com:443?encryption=none&security=tls&type=tcp#ok",
+		"v2rayn://AAAA",
+		"foo://bar@x.com:1",
+	}, "\r\n")
+	nodes, invalid, err := parseNodes(text)
+	if err != nil || len(nodes) != 2 || invalid != 2 {
+		t.Fatalf("nodes=%d invalid=%d err=%v", len(nodes), invalid, err)
+	}
+	var result parseNodesResult
+	_ = json.Unmarshal([]byte(HandleParseNodes(text)), &result)
+	if result.Invalid != 2 || result.Reason != "" {
+		t.Fatalf("result %+v", result)
+	}
+
+	nodes, invalid, err = parseNodes("节点 socks://Og@1.2.3.4:1080#a vless://" + compatTestUUID + "@e.com:443?encryption=none&type=tcp#b")
+	if err != nil || len(nodes) != 2 || invalid != 0 {
+		t.Fatalf("one-line paste: nodes=%d invalid=%d err=%v", len(nodes), invalid, err)
 	}
 }

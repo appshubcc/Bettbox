@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("x\r\r\r\r\r\rx0000000000\n")

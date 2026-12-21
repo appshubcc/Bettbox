@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("ׁ߾\u07b2Ԍׁ߾\u07b2\xd4")

@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("short-id:   00000Xshort-id: 00short-id:00")

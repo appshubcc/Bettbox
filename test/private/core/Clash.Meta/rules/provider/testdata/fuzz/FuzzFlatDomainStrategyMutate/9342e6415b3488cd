@@ -1,0 +1,4 @@
+go test fuzz v1
+string("a00\x80a")
+[]byte("010")
+string("0")

@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("geodAt\xe0000")

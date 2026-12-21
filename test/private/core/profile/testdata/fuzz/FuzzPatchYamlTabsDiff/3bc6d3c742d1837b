@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("Ґڨ͉\xd2\xd2")

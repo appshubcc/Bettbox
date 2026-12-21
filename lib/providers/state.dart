@@ -905,7 +905,7 @@ int? getDelay(Ref ref, {required String proxyName, String? testUrl}) {
 @riverpod
 SelectedMap selectedMap(Ref ref) {
   final selectedMap = ref.watch(
-    currentProfileProvider.select((state) => state?.selectedMap ?? {}),
+    currentProfileProvider.select((state) => state?.selectedMap ?? const {}),
   );
   return selectedMap;
 }
@@ -913,7 +913,7 @@ SelectedMap selectedMap(Ref ref) {
 @riverpod
 Set<String> unfoldSet(Ref ref) {
   final unfoldSet = ref.watch(
-    currentProfileProvider.select((state) => state?.unfoldSet ?? {}),
+    currentProfileProvider.select((state) => state?.unfoldSet ?? const {}),
   );
   return unfoldSet;
 }
@@ -1022,12 +1022,19 @@ String? getProxyName(Ref ref, String groupName) {
 }
 
 @riverpod
+Map<String, Group> groupMap(Ref ref) {
+  final groups = ref.watch(groupsProvider);
+  return {for (final group in groups) group.name: group};
+}
+
+@riverpod
 String? getSelectedProxyName(Ref ref, String groupName) {
   final proxyName = ref.watch(getProxyNameProvider(groupName));
-  final group = ref.watch(
-    groupsProvider.select((state) => state.getGroup(groupName)),
+  return ref.watch(
+    groupMapProvider.select(
+      (map) => map[groupName]?.getCurrentSelectedName(proxyName ?? ''),
+    ),
   );
-  return group?.getCurrentSelectedName(proxyName ?? '');
 }
 
 @riverpod

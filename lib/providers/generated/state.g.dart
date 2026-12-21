@@ -1622,7 +1622,7 @@ final class SelectedMapProvider
   }
 }
 
-String _$selectedMapHash() => r'0d7a3610d9005e74e1a88595d7e22897dc8240a5';
+String _$selectedMapHash() => r'8470cf079c5812b928339a943d4b4fcb7ba95402';
 
 @ProviderFor(unfoldSet)
 final unfoldSetProvider = UnfoldSetProvider._();
@@ -1663,7 +1663,7 @@ final class UnfoldSetProvider
   }
 }
 
-String _$unfoldSetHash() => r'59a5b417611533069462ddf31eca080ab2f74ac9';
+String _$unfoldSetHash() => r'ee12a2a9b9f4d8114e11406d3592a80cfa6250e7';
 
 @ProviderFor(getHotKeyAction)
 final getHotKeyActionProvider = GetHotKeyActionFamily._();
@@ -1977,6 +1977,53 @@ final class GetProxyNameFamily extends $Family
   String toString() => r'getProxyNameProvider';
 }
 
+@ProviderFor(groupMap)
+final groupMapProvider = GroupMapProvider._();
+
+final class GroupMapProvider
+    extends
+        $FunctionalProvider<
+          Map<String, Group>,
+          Map<String, Group>,
+          Map<String, Group>
+        >
+    with $Provider<Map<String, Group>> {
+  GroupMapProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'groupMapProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$groupMapHash();
+
+  @$internal
+  @override
+  $ProviderElement<Map<String, Group>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  Map<String, Group> create(Ref ref) {
+    return groupMap(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Map<String, Group> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Map<String, Group>>(value),
+    );
+  }
+}
+
+String _$groupMapHash() => r'21dc47a594e4824a5d1044951cf56d38c589df37';
+
 @ProviderFor(getSelectedProxyName)
 final getSelectedProxyNameProvider = GetSelectedProxyNameFamily._();
 
@@ -2035,7 +2082,7 @@ final class GetSelectedProxyNameProvider
 }
 
 String _$getSelectedProxyNameHash() =>
-    r'13aeae1fede234983d262d824a85c7375f9e4e78';
+    r'612e5ff5fed5ac9017410e0591dd860d38626b11';
 
 final class GetSelectedProxyNameFamily extends $Family
     with $FunctionalFamilyOverride<String?, String> {

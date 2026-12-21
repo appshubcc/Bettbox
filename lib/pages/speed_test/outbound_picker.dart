@@ -233,11 +233,38 @@ class _OutboundPickerState extends State<_OutboundPicker> {
     });
   }
 
+  List<Proxy> _filteredProxies(Group group, bool nodesOnly) {
+    return [
+      for (final proxy in group.all)
+        if (!_hiddenProxyTypes.contains(proxy.type) &&
+            !widget.excluded.contains(proxy.name) &&
+            !(nodesOnly && outboundBatchExcludedTypes.contains(proxy.type)))
+          proxy,
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final batch = widget.batch;
     final pickGroup = widget.pickGroup;
     final nodesOnly = batch || pickGroup;
+    final entries = <(Group, List<Proxy>?)>[
+      for (final group in widget.groups)
+        (
+          group,
+          _expandedGroups.contains(group.name)
+              ? _filteredProxies(group, nodesOnly)
+              : null,
+        ),
+    ];
+    var totalHeight = pickGroup ? 0.0 : 76.0;
+    for (final (_, proxies) in entries) {
+      totalHeight += 66.0;
+      if (proxies != null && proxies.isNotEmpty) {
+        final rows = (proxies.length + 1) ~/ 2;
+        totalHeight += 8.0 + rows * 56.0 + (rows - 1) * 8.0;
+      }
+    }
     return CommonDialog(
       title:
           widget.title ??
@@ -246,78 +273,95 @@ class _OutboundPickerState extends State<_OutboundPicker> {
               : appLocalizations.speedTestPickNode),
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
       overrideScroll: true,
-      child: ListView(
-        shrinkWrap: true,
-        padding: EdgeInsets.zero,
-        children: [
-          if (batch)
-            _QuickOutboundCard(
-              title: appLocalizations.mediaBatchAll,
-              subtitle: appLocalizations.mediaBatchAllDesc,
-              icon: Icons.done_all_rounded,
-              isSelected: false,
-              onTap: () =>
-                  Navigator.of(context)
-                      .pop((scope: OutboundBatchScope.all, name: '')),
-            )
-          else if (!pickGroup)
-            Row(
-              children: [
-                Expanded(
-                  child: _QuickOutboundCard(
-                    title: appLocalizations.speedTestFollowRules,
-                    subtitle: appLocalizations.speedTestRoute,
-                    icon: Icons.alt_route_rounded,
-                    isSelected: widget.selected.isEmpty,
-                    onTap: () => _select(''),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final maxHeight = constraints.maxHeight;
+          final height = maxHeight.isFinite
+              ? min(totalHeight, maxHeight)
+              : totalHeight;
+          return SizedBox(
+            height: height,
+            child: CustomScrollView(
+              slivers: [
+                if (batch)
+                  SliverPadding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    sliver: SliverToBoxAdapter(
+                      child: _QuickOutboundCard(
+                        title: appLocalizations.mediaBatchAll,
+                        subtitle: appLocalizations.mediaBatchAllDesc,
+                        icon: Icons.done_all_rounded,
+                        isSelected: false,
+                        onTap: () =>
+                            Navigator.of(context)
+                                .pop((scope: OutboundBatchScope.all, name: '')),
+                      ),
+                    ),
+                  )
+                else if (!pickGroup)
+                  SliverPadding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    sliver: SliverToBoxAdapter(
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: _QuickOutboundCard(
+                              title: appLocalizations.speedTestFollowRules,
+                              subtitle: appLocalizations.speedTestRoute,
+                              icon: Icons.alt_route_rounded,
+                              isSelected: widget.selected.isEmpty,
+                              onTap: () => _select(''),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: _QuickOutboundCard(
+                              title: appLocalizations.direct,
+                              subtitle: 'DIRECT',
+                              icon: Icons.arrow_outward_rounded,
+                              isSelected: widget.selected == 'DIRECT',
+                              onTap: () => _select('DIRECT'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _QuickOutboundCard(
-                    title: appLocalizations.direct,
-                    subtitle: 'DIRECT',
-                    icon: Icons.arrow_outward_rounded,
-                    isSelected: widget.selected == 'DIRECT',
-                    onTap: () => _select('DIRECT'),
+                for (final (group, proxies) in entries) ...[
+                  SliverPadding(
+                    padding: EdgeInsets.only(
+                      bottom: proxies != null && proxies.isNotEmpty ? 8 : 10,
+                    ),
+                    sliver: SliverToBoxAdapter(
+                      child: _OutboundGroupCard(
+                        group: group,
+                        isExpanded: proxies != null,
+                        isSelected: !batch && widget.selected == group.name,
+                        onToggle: () => _toggleGroup(group.name),
+                        onPick: nodesOnly ? () => _pickGroup(group.name) : null,
+                        pickLabel: batch
+                            ? appLocalizations.mediaBatchGroup
+                            : appLocalizations.pick,
+                      ),
+                    ),
                   ),
-                ),
+                  if (proxies != null && proxies.isNotEmpty)
+                    SliverPadding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      sliver: _OutboundProxyGrid(
+                        group: group,
+                        proxies: proxies,
+                        testUrl: group.testUrl,
+                        selected: widget.selected,
+                        highlightActive: !batch,
+                        onSelect: _select,
+                      ),
+                    ),
+                ],
               ],
             ),
-          if (!pickGroup) const SizedBox(height: 12),
-          for (final group in widget.groups) ...[
-            _OutboundGroupCard(
-              group: group,
-              isExpanded: _expandedGroups.contains(group.name),
-              isSelected: !batch && widget.selected == group.name,
-              onToggle: () => _toggleGroup(group.name),
-              onPick: nodesOnly ? () => _pickGroup(group.name) : null,
-              pickLabel: batch
-                  ? appLocalizations.mediaBatchGroup
-                  : appLocalizations.pick,
-            ),
-            if (_expandedGroups.contains(group.name)) ...[
-              const SizedBox(height: 8),
-              _OutboundProxyGrid(
-                group: group,
-                proxies: group.all
-                    .where(
-                      (p) =>
-                          !_hiddenProxyTypes.contains(p.type) &&
-                          !widget.excluded.contains(p.name) &&
-                          !(nodesOnly &&
-                              outboundBatchExcludedTypes.contains(p.type)),
-                    )
-                    .toList(),
-                testUrl: group.testUrl,
-                selected: widget.selected,
-                highlightActive: !batch,
-                onSelect: _select,
-              ),
-            ],
-            const SizedBox(height: 10),
-          ],
-        ],
+          );
+        },
       ),
     );
   }
@@ -645,42 +689,28 @@ class _OutboundProxyGrid extends ConsumerWidget {
         ref.watch(getSelectedProxyNameProvider(group.name)) ?? group.now ?? '';
     final hasManualSelection = proxies.any((p) => p.name == selected);
 
-    const columns = 2;
-    final rowCount = (proxies.length / columns).ceil();
-
-    return Column(
-      children: [
-        for (var i = 0; i < rowCount; i++) ...[
-          if (i > 0) const SizedBox(height: 8),
-          Row(
-            children: [
-              for (var c = 0; c < columns; c++) ...[
-                if (c > 0) const SizedBox(width: 8),
-                Expanded(
-                  child: Builder(
-                    builder: (context) {
-                      final idx = i * columns + c;
-                      if (idx >= proxies.length) return const SizedBox();
-                      final proxy = proxies[idx];
-                      final isSelected = hasManualSelection
-                          ? selected == proxy.name
-                          : highlightActive &&
-                                (activeProxyName == proxy.name ||
-                                    selected == proxy.name);
-                      return _OutboundProxyCard(
-                        proxy: proxy,
-                        testUrl: testUrl,
-                        isSelected: isSelected,
-                        onTap: () => onSelect(proxy.name),
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ],
-      ],
+    return SliverGrid.builder(
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisSpacing: 8,
+        crossAxisSpacing: 8,
+        mainAxisExtent: 56,
+      ),
+      itemCount: proxies.length,
+      addAutomaticKeepAlives: false,
+      itemBuilder: (_, index) {
+        final proxy = proxies[index];
+        final isSelected = hasManualSelection
+            ? selected == proxy.name
+            : highlightActive &&
+                  (activeProxyName == proxy.name || selected == proxy.name);
+        return _OutboundProxyCard(
+          proxy: proxy,
+          testUrl: testUrl,
+          isSelected: isSelected,
+          onTap: () => onSelect(proxy.name),
+        );
+      },
     );
   }
 }

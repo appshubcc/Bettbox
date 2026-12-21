@@ -229,38 +229,41 @@ class CommonCard extends StatelessWidget {
     final shape = RoundedSuperellipseBorder(
       borderRadius: BorderRadius.circular(actualRadius),
     );
-    Widget buildCard(WidgetStatesController? controller) {
-      Widget card = OutlinedButton(
-        statesController: controller,
-        onLongPress: onLongPress,
-        clipBehavior: clipBehavior,
-        style: ButtonStyle(
-          padding: const WidgetStatePropertyAll(EdgeInsets.zero),
-          shape: WidgetStatePropertyAll(shape),
-          iconColor: WidgetStatePropertyAll(context.colorScheme.primary),
-          iconSize: WidgetStateProperty.all(20),
-          backgroundColor: WidgetStateProperty.resolveWith(
-            (states) => getBackgroundColor(context, states),
-          ),
-          side: WidgetStateProperty.resolveWith(
-            (states) => getBorderSide(context, states),
-          ),
-          overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-          splashFactory: NoSplash.splashFactory,
-          minimumSize: WidgetStatePropertyAll(isInteractive ? null : Size.zero),
-          tapTargetSize: isInteractive
-              ? null
-              : MaterialTapTargetSize.shrinkWrap,
+    final hasShadows =
+        (elevated || subtle) && WallpaperScope.translucencyOf(context) == null;
+    Widget buildCard(BuildContext context, Set<WidgetState> states) {
+      final colorScheme = context.colorScheme;
+      final cardShape = shape.copyWith(side: getBorderSide(context, states));
+      Widget content = IconTheme.merge(
+        data: IconThemeData(color: colorScheme.primary, size: 20),
+        child: Align(
+          alignment: Alignment.center,
+          widthFactor: 1.0,
+          heightFactor: 1.0,
+          child: childWidget,
         ),
-        onPressed: onPressed,
-        child: _selectable
-            ? Semantics(selected: isSelected, child: childWidget)
-            : childWidget,
       );
-
-      final hasShadows =
-          (elevated || subtle) &&
-          WallpaperScope.translucencyOf(context) == null;
+      if (isInteractive) {
+        content = ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 64, minHeight: 40),
+          child: content,
+        );
+      } else if (_selectable) {
+        content = Semantics(selected: isSelected, child: content);
+      }
+      Widget card = Material(
+        type: MaterialType.card,
+        color: getBackgroundColor(context, states),
+        shape: cardShape,
+        clipBehavior: clipBehavior,
+        animationDuration: Duration.zero,
+        textStyle: context.textTheme.labelLarge?.copyWith(
+          color: isInteractive
+              ? colorScheme.primary
+              : colorScheme.onSurface.withValues(alpha: 0.38),
+        ),
+        child: content,
+      );
       if (hasShadows) {
         final shadows = subtle
             ? (isLight ? _lightSubtleShadows : _darkSubtleShadows)
@@ -274,8 +277,13 @@ class CommonCard extends StatelessWidget {
     }
 
     final card = isInteractive
-        ? _CardPressScale(builder: buildCard)
-        : buildCard(null);
+        ? _InteractiveCard(
+            onPressed: onPressed,
+            onLongPress: onLongPress,
+            selected: _selectable ? isSelected : null,
+            builder: buildCard,
+          )
+        : buildCard(context, const <WidgetState>{});
 
     return switch (enterAnimated) {
       true => FadeScaleEnterBox(child: card),
@@ -284,47 +292,110 @@ class CommonCard extends StatelessWidget {
   }
 }
 
-class _CardPressScale extends StatefulWidget {
-  const _CardPressScale({required this.builder});
+class _InteractiveCard extends StatefulWidget {
+  const _InteractiveCard({
+    required this.builder,
+    required this.onPressed,
+    required this.onLongPress,
+    required this.selected,
+  });
 
-  final Widget Function(WidgetStatesController controller) builder;
+  final Widget Function(BuildContext context, Set<WidgetState> states) builder;
+  final VoidCallback? onPressed;
+  final VoidCallback? onLongPress;
+  final bool? selected;
 
   @override
-  State<_CardPressScale> createState() => _CardPressScaleState();
+  State<_InteractiveCard> createState() => _InteractiveCardState();
 }
 
-class _CardPressScaleState extends State<_CardPressScale> {
-  final _controller = WidgetStatesController();
-  bool _pressed = false;
+class _InteractiveCardState extends State<_InteractiveCard>
+    with SingleTickerProviderStateMixin {
+  static final _scaleTween = Tween<double>(begin: 1.0, end: 0.98);
 
-  @override
-  void initState() {
-    super.initState();
-    _controller.addListener(_handleStates);
+  final _states = <WidgetState>{};
+  AnimationController? _scaleController;
+  CurvedAnimation? _curvedScale;
+  Animation<double>? _scaleAnimation;
+
+  void _updateState(WidgetState state, bool active) {
+    final changed = active ? _states.add(state) : _states.remove(state);
+    if (!changed || !mounted) return;
+    setState(() {});
   }
 
-  void _handleStates() {
-    final pressed = _controller.value.contains(WidgetState.pressed);
-    if (pressed == _pressed) return;
-    setState(() => _pressed = pressed);
+  void _setPressed(bool pressed) {
+    final changed = pressed
+        ? _states.add(WidgetState.pressed)
+        : _states.remove(WidgetState.pressed);
+    if (!changed || !mounted) return;
+    if (pressed) {
+      final controller = _scaleController ??= AnimationController(
+        vsync: this,
+        duration: const Duration(milliseconds: 100),
+        reverseDuration: const Duration(milliseconds: 260),
+      );
+      final curved = _curvedScale ??= CurvedAnimation(
+        parent: controller,
+        curve: Curves.easeOut,
+        reverseCurve: Curves.easeOutBack.flipped,
+      );
+      _scaleAnimation ??= _scaleTween.animate(curved);
+      controller.forward();
+    } else {
+      _scaleController?.reverse();
+    }
+    setState(() {});
+  }
+
+  void _handleActivate(Intent _) {
+    widget.onPressed?.call();
   }
 
   @override
   void dispose() {
-    _controller.removeListener(_handleStates);
-    _controller.dispose();
+    _curvedScale?.dispose();
+    _scaleController?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedScale(
-      scale: _pressed ? 0.98 : 1.0,
-      duration: _pressed
-          ? const Duration(milliseconds: 100)
-          : const Duration(milliseconds: 260),
-      curve: _pressed ? Curves.easeOut : Curves.easeOutBack,
-      child: widget.builder(_controller),
+    return ScaleTransition(
+      scale: _scaleAnimation ?? kAlwaysCompleteAnimation,
+      child: Semantics(
+        container: true,
+        button: true,
+        enabled: true,
+        selected: widget.selected,
+        onTap: widget.onPressed,
+        onLongPress: widget.onLongPress,
+        child: FocusableActionDetector(
+          mouseCursor: SystemMouseCursors.click,
+          onShowHoverHighlight: (value) =>
+              _updateState(WidgetState.hovered, value),
+          onShowFocusHighlight: (value) =>
+              _updateState(WidgetState.focused, value),
+          actions: {
+            ActivateIntent: CallbackAction<ActivateIntent>(
+              onInvoke: _handleActivate,
+            ),
+            ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
+              onInvoke: _handleActivate,
+            ),
+          },
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTap: widget.onPressed,
+            onLongPress: widget.onLongPress,
+            onTapDown: (_) => _setPressed(true),
+            onTapUp: (_) => _setPressed(false),
+            onTapCancel: () => _setPressed(false),
+            child: widget.builder(context, _states),
+          ),
+        ),
+      ),
     );
   }
 }

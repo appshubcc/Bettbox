@@ -70,7 +70,17 @@ class EmojiText extends StatelessWidget {
     this.textAlign,
   });
 
+  static bool _isAscii(String text) {
+    for (var i = 0; i < text.length; i++) {
+      if (text.codeUnitAt(i) > 0x7F) return false;
+    }
+    return true;
+  }
+
   static List<({int end, bool emoji})> _segmentsOf(String text) {
+    if (text.isEmpty || _isAscii(text)) {
+      return const <({int end, bool emoji})>[];
+    }
     final cached = _segmentCache.remove(text);
     if (cached != null) {
       _segmentCache[text] = cached;
@@ -109,16 +119,11 @@ class EmojiText extends StatelessWidget {
     return _segmentsOf(text).isNotEmpty;
   }
 
-  static List<TextSpan> buildSpans(String text, TextStyle style) {
-    if (text.isEmpty) {
-      return const [];
-    }
-
-    final segments = _segmentsOf(text);
-    if (segments.isEmpty) {
-      return [TextSpan(text: text, style: style)];
-    }
-
+  static List<TextSpan> _buildSpansFromSegments(
+    String text,
+    List<({int end, bool emoji})> segments,
+    TextStyle style,
+  ) {
     final emojiStyle = style.merge(_emojiFontStyle);
     final spans = <TextSpan>[];
     var start = 0;
@@ -134,12 +139,40 @@ class EmojiText extends StatelessWidget {
     return spans;
   }
 
+  static List<TextSpan> buildSpans(String text, TextStyle style) {
+    if (text.isEmpty) {
+      return const [];
+    }
+
+    final segments = _segmentsOf(text);
+    if (segments.isEmpty) {
+      return [TextSpan(text: text, style: style)];
+    }
+
+    return _buildSpansFromSegments(text, segments, style);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final segments = _segmentsOf(text);
+    if (segments.isEmpty) {
+      return Text(
+        text,
+        style: style,
+        textAlign: textAlign ?? TextAlign.start,
+        maxLines: maxLines,
+        overflow: overflow ?? TextOverflow.clip,
+      );
+    }
     final defaultStyle = DefaultTextStyle.of(context).style;
-
     return Text.rich(
-      TextSpan(children: buildSpans(text, defaultStyle.merge(style))),
+      TextSpan(
+        children: _buildSpansFromSegments(
+          text,
+          segments,
+          defaultStyle.merge(style),
+        ),
+      ),
       textAlign: textAlign ?? TextAlign.start,
       maxLines: maxLines,
       overflow: overflow ?? TextOverflow.clip,

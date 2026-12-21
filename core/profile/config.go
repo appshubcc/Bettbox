@@ -22,7 +22,7 @@ import (
 var (
 	AgeMutex      sync.Mutex
 	ValidateSetup func(*SetupParams) string
-	shortIDRegexp = regexp.MustCompile(`(?m)(short-id\s*:\s*)([0-9a-fA-F]+)(\s*(?:$|[,\s#\}]))`)
+	shortIDRegexp = regexp.MustCompile(`(?m)\b(short-id[\s\x{2028}\x{2029}]*:[\s\x{2028}\x{2029}]*)([0-9a-fA-F]+)([\s\x{2028}\x{2029}]*(?:$|[,\s#\}\x{2028}\x{2029}]))`)
 )
 
 type ValidateConfigParams struct {

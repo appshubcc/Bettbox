@@ -28,6 +28,42 @@ class _TrafficUsageState extends ConsumerState<TrafficUsage> {
   Size? _downloadTextSize;
 
   @override
+  void initState() {
+    super.initState();
+    dashboardRefreshManager.dashboardSettled.addListener(
+      _handleDashboardSettled,
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || dashboardRefreshManager.isDashboardTransitioning) {
+        return;
+      }
+      _playDonutEntry(const Duration(milliseconds: 120));
+    });
+  }
+
+  @override
+  void dispose() {
+    dashboardRefreshManager.dashboardSettled.removeListener(
+      _handleDashboardSettled,
+    );
+    super.dispose();
+  }
+
+  void _handleDashboardSettled() {
+    if (!mounted || ref.read(currentPageLabelProvider) != PageLabel.dashboard) {
+      return;
+    }
+    final delay = dashboardRefreshManager.lastDashboardSlideAnimated
+        ? const Duration(milliseconds: 60)
+        : const Duration(milliseconds: 120);
+    _playDonutEntry(delay);
+  }
+
+  void _playDonutEntry(Duration delay) {
+    _donutKey.currentState?.replayEntryAnimation(delay: delay);
+  }
+
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     // dependency changes when clear cache
@@ -151,6 +187,7 @@ class _TrafficUsageState extends ConsumerState<TrafficUsage> {
                       aspectRatio: 1,
                       child: DonutChart(
                         key: _donutKey,
+                        autoPlayEntry: false,
                         trackColor: context.colorScheme.surfaceContainerHighest
                             .withValues(alpha: 0.35),
                         data: [
@@ -208,7 +245,9 @@ class _TrafficUsageState extends ConsumerState<TrafficUsage> {
   Widget build(BuildContext context) {
     ref.listen<PageLabel>(currentPageLabelProvider, (prev, next) {
       if (next == PageLabel.dashboard && prev != PageLabel.dashboard) {
-        _donutKey.currentState?.replayEntryAnimation();
+        _donutKey.currentState?.prepareEntryAnimation();
+      } else if (next != PageLabel.dashboard && prev == PageLabel.dashboard) {
+        _donutKey.currentState?.cancelEntryAnimation();
       }
     });
 
@@ -247,6 +286,7 @@ class _TrafficUsageState extends ConsumerState<TrafficUsage> {
                             aspectRatio: 1,
                             child: DonutChart(
                               key: _donutKey,
+                              autoPlayEntry: false,
                               trackColor: context
                                   .colorScheme
                                   .surfaceContainerHighest

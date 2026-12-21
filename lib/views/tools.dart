@@ -19,6 +19,7 @@ import 'package:bett_box/views/config/sniffer.dart';
 import 'package:bett_box/views/config/tunnel.dart';
 import 'package:bett_box/views/connection/connections.dart';
 import 'package:bett_box/views/hotkey.dart';
+import 'package:bett_box/views/logs.dart';
 import 'package:bett_box/views/other_setting.dart';
 import 'package:bett_box/views/profiles/scripts.dart';
 import 'package:bett_box/views/resources.dart';
@@ -192,6 +193,9 @@ class _ToolViewState extends ConsumerState<ToolsView> {
   Widget _buildNavigationPage(NavigationItem navigationItem) {
     if (navigationItem.label == PageLabel.connections) {
       return const ConnectionsView(respectCurrentPage: false);
+    }
+    if (navigationItem.label == PageLabel.logs) {
+      return const LogsView(respectCurrentPage: false);
     }
     return navigationItem.builder(context);
   }

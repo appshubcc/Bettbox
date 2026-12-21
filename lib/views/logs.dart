@@ -241,7 +241,9 @@ class _LogScrollController extends ScrollController {
 }
 
 class LogsView extends ConsumerStatefulWidget implements WallpaperTarget {
-  const LogsView({super.key});
+  final bool respectCurrentPage;
+
+  const LogsView({super.key, this.respectCurrentPage = true});
 
   @override
   WallpaperPage get wallpaperPage => WallpaperPage.logs;
@@ -253,11 +255,29 @@ class LogsView extends ConsumerStatefulWidget implements WallpaperTarget {
 class _LogsViewState extends ConsumerState<LogsView>
     with WidgetsBindingObserver {
   var _autoScroll = false;
+  ProviderSubscription<PageLabel>? _pageLabelSubscription;
+
+  bool get _isActivePage =>
+      !widget.respectCurrentPage ||
+      ref.read(currentPageLabelProvider) == PageLabel.logs;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    if (widget.respectCurrentPage) {
+      _pageLabelSubscription = ref.listenManual(currentPageLabelProvider, (
+        prev,
+        next,
+      ) {
+        if (prev == next) return;
+        if (next == PageLabel.logs) {
+          _initLogs();
+        } else if (prev == PageLabel.logs) {
+          clashCore.stopLog();
+        }
+      });
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       context.afterRouteTransition(_initLogs);
@@ -265,10 +285,10 @@ class _LogsViewState extends ConsumerState<LogsView>
   }
 
   void _initLogs() async {
-    if (!mounted) return;
+    if (!mounted || !_isActivePage) return;
     clashCore.startLog();
     final history = await clashCore.getLogs();
-    if (!mounted) return;
+    if (!mounted || !_isActivePage) return;
     if (history.isNotEmpty) {
       ref.read(logsProvider.notifier).mergeHistory(history);
     }
@@ -286,6 +306,7 @@ class _LogsViewState extends ConsumerState<LogsView>
 
   @override
   void dispose() {
+    _pageLabelSubscription?.close();
     WidgetsBinding.instance.removeObserver(this);
     clashCore.stopLog();
     super.dispose();

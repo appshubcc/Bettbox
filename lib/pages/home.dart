@@ -478,13 +478,26 @@ class _HomePageViewState extends ConsumerState<_HomePageView> {
       next,
     ) {
       if (prev == next) return;
+      if (next == PageLabel.dashboard) {
+        final animated =
+            ref.read(isMobileViewProvider) &&
+            ref.read(appSettingProvider).enableNavBarHapticFeedback &&
+            !context.reduceMotion;
+        dashboardRefreshManager.beginDashboardEnter(animated: animated);
+      } else {
+        dashboardRefreshManager.cancelDashboardEnter();
+      }
       final transition = _toPage(next);
-      if (next != PageLabel.dashboard || system.isDesktop) return;
+      final slide = _slide;
+      if (next != PageLabel.dashboard) return;
       transition.whenComplete(() {
         if (!mounted ||
+            slide != _slide ||
             ref.read(currentPageLabelProvider) != PageLabel.dashboard) {
           return;
         }
+        dashboardRefreshManager.markDashboardSettled();
+        if (system.isDesktop) return;
         dashboardRefreshManager.triggerImmediateTick();
         globalState.appController.updateTraffic();
       });

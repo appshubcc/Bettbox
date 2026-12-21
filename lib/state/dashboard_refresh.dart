@@ -14,8 +14,29 @@ class DashboardRefreshManager {
   final tick1s = ValueNotifier<int>(0);
   final tick2s = ValueNotifier<int>(0);
   final tick5s = ValueNotifier<int>(0);
+  final dashboardSettled = ValueNotifier<int>(0);
+  var _dashboardTransitioning = false;
+  var _dashboardSlideAnimated = false;
 
   bool get isRunning => _isRunning;
+
+  bool get isDashboardTransitioning => _dashboardTransitioning;
+
+  bool get lastDashboardSlideAnimated => _dashboardSlideAnimated;
+
+  void beginDashboardEnter({required bool animated}) {
+    _dashboardTransitioning = true;
+    _dashboardSlideAnimated = animated;
+  }
+
+  void cancelDashboardEnter() {
+    _dashboardTransitioning = false;
+  }
+
+  void markDashboardSettled() {
+    _dashboardTransitioning = false;
+    dashboardSettled.value++;
+  }
 
   Future<bool> isActive() => _isActive();
 

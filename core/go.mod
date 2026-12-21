@@ -12,7 +12,7 @@ require (
 	golang.org/x/sync v0.11.0
 )
 
-require github.com/metacubex/naiveproxy-go v0.0.0-20261220113427-550d0f20674e // indirect
+require github.com/metacubex/naiveproxy-go v0.0.0-20261220234805-e610e4928f72 // indirect
 
 require (
 	github.com/RyuaNerin/go-krypto v1.3.0 // indirect

@@ -512,34 +512,42 @@ impl PlanBuilder<'_> {
             return;
         }
         let family = layer.family();
-        let mut loopback = vec![loopback_conditions(family).1];
+
+        // WFP rejects two conditions on the same field inside one filter
+        // (`FWP_E_DUPLICATE_CONDITION`), so native and IPv4-mapped loopback
+        // get separate filters instead of two FWPM_CONDITION_IP_REMOTE_ADDRESS
+        // conditions on a single filter.
+        let mut loopback_variants: Vec<(&str, Condition)> =
+            vec![("", loopback_conditions(family).1)];
         if family == Family::V6 {
-            loopback.push(mapped_loopback_conditions().1);
+            loopback_variants.push(("-v4mapped", mapped_loopback_conditions().1));
         }
 
         for &port in sanitize_proxy_ports(self.input.proxy_ports).iter() {
-            // Nothing but the GUI health probe may reach the local proxy
-            // listeners, so the core cannot fall back to DIRECT for app traffic.
-            let mut guard_conditions = loopback.clone();
-            guard_conditions.push(Condition::RemotePort(port));
-            self.push(
-                layer,
-                "lockdown-local-proxy",
-                Action::Block,
-                WEIGHT_BLOCK_LOCAL_PROXY,
-                guard_conditions,
-            );
-            if let Some(gui_app_id) = self.input.gui_app_id {
-                let mut probe_conditions = loopback.clone();
-                probe_conditions.push(Condition::RemotePort(port));
-                probe_conditions.push(Condition::AppId(gui_app_id.to_vec()));
+            for (suffix, remote_loopback) in &loopback_variants {
+                // Nothing but the GUI health probe may reach the local proxy
+                // listeners, so the core cannot fall back to DIRECT for app
+                // traffic.
                 self.push(
                     layer,
-                    "lockdown-gui-probe",
-                    Action::Permit,
-                    WEIGHT_PERMIT_GUI_PROXY,
-                    probe_conditions,
+                    &format!("lockdown-local-proxy-{port}{suffix}"),
+                    Action::Block,
+                    WEIGHT_BLOCK_LOCAL_PROXY,
+                    vec![remote_loopback.clone(), Condition::RemotePort(port)],
                 );
+                if let Some(gui_app_id) = self.input.gui_app_id {
+                    self.push(
+                        layer,
+                        &format!("lockdown-gui-probe-{port}{suffix}"),
+                        Action::Permit,
+                        WEIGHT_PERMIT_GUI_PROXY,
+                        vec![
+                            remote_loopback.clone(),
+                            Condition::RemotePort(port),
+                            Condition::AppId(gui_app_id.to_vec()),
+                        ],
+                    );
+                }
             }
         }
     }
@@ -674,11 +682,23 @@ mod tests {
             proxy_ports: &[7890],
         });
         for layer in [Layer::ConnectV4, Layer::ConnectV6] {
-            let probe = weight_of(&lockdown, layer, "lockdown-gui-probe");
-            let guard = weight_of(&lockdown, layer, "lockdown-local-proxy");
+            let probes: Vec<_> = lockdown
+                .iter()
+                .filter(|f| f.layer == layer && f.name.contains(": lockdown-gui-probe-"))
+                .collect();
+            let guards: Vec<_> = lockdown
+                .iter()
+                .filter(|f| f.layer == layer && f.name.contains(": lockdown-local-proxy-"))
+                .collect();
+            assert!(!probes.is_empty(), "{layer:?}");
+            assert!(!guards.is_empty(), "{layer:?}");
+            for probe in &probes {
+                for guard in &guards {
+                    assert!(probe.weight > guard.weight, "{layer:?}");
+                }
+            }
             let loopback = weight_of(&lockdown, layer, "loopback");
-            assert!(probe > guard, "{layer:?}");
-            assert!(guard > loopback, "{layer:?}");
+            assert!(guards.iter().all(|guard| guard.weight > loopback), "{layer:?}");
         }
     }
 
@@ -806,25 +826,138 @@ mod tests {
         assert_eq!(find(&plan, Layer::ConnectV4, "core").len(), 1);
 
         for layer in [Layer::ConnectV4, Layer::ConnectV6] {
-            let guard = find(&plan, layer, "lockdown-local-proxy");
-            assert_eq!(guard.len(), 1);
-            assert!(!guard[0].permits());
-            let probe = find(&plan, layer, "lockdown-gui-probe");
-            assert_eq!(probe.len(), 1);
-            assert!(probe[0].permits());
-            assert!(probe[0].weight > guard[0].weight);
-            assert!(guard[0].weight > find(&plan, layer, "loopback")[0].weight);
-            // Native and IPv4-mapped loopback are both guarded.
-            let expected_conditions = if layer == Layer::ConnectV6 { 3 } else { 2 };
-            assert_eq!(guard[0].conditions.len(), expected_conditions, "{layer:?}");
-            assert!(guard[0].conditions.contains(&Condition::RemotePort(7890)));
-            assert_eq!(
-                probe[0].conditions.last(),
-                Some(&Condition::AppId(b"gui".to_vec()))
-            );
+            let variants = if layer == Layer::ConnectV6 { 2 } else { 1 };
+            let guards: Vec<_> = plan
+                .iter()
+                .filter(|f| f.layer == layer && f.name.contains(": lockdown-local-proxy-"))
+                .collect();
+            assert_eq!(guards.len(), variants, "{layer:?}");
+            let probes: Vec<_> = plan
+                .iter()
+                .filter(|f| f.layer == layer && f.name.contains(": lockdown-gui-probe-"))
+                .collect();
+            assert_eq!(probes.len(), variants, "{layer:?}");
+
+            let loopback_weight = find(&plan, layer, "loopback")[0].weight;
+            for guard in &guards {
+                assert!(!guard.permits());
+                assert_eq!(guard.conditions.len(), 2, "{layer:?}");
+                assert!(guard.conditions.contains(&Condition::RemotePort(7890)));
+                assert!(guard.weight > loopback_weight, "{layer:?}");
+            }
+            for probe in &probes {
+                assert!(probe.permits());
+                assert_eq!(probe.conditions.len(), 3, "{layer:?}");
+                assert!(probe.conditions.contains(&Condition::RemotePort(7890)));
+                assert_eq!(
+                    probe.conditions.last(),
+                    Some(&Condition::AppId(b"gui".to_vec()))
+                );
+                assert!(probe.weight > guards[0].weight, "{layer:?}");
+            }
+
+            // Native and IPv4-mapped loopback are guarded by separate filters
+            // (one condition per field per filter).
+            if layer == Layer::ConnectV6 {
+                let native = Condition::RemoteAddr6(Net6::new(Ipv6Addr::LOCALHOST, 128));
+                let mapped = Condition::RemoteAddr6(Net6::new(
+                    Ipv4Addr::new(127, 0, 0, 0).to_ipv6_mapped(),
+                    104,
+                ));
+                assert!(guards.iter().any(|g| g.conditions.contains(&native)));
+                assert!(guards.iter().any(|g| g.conditions.contains(&mapped)));
+            }
         }
         for layer in [Layer::RecvAcceptV4, Layer::RecvAcceptV6] {
-            assert!(find(&plan, layer, "lockdown-local-proxy").is_empty());
+            assert!(plan
+                .iter()
+                .all(|f| f.layer != layer || !f.name.contains("lockdown-")));
+        }
+    }
+
+    #[test]
+    fn lockdown_with_multiple_ports_has_unique_filter_keys() {
+        let plan = build(&PlanInput {
+            core_app_id: b"core",
+            gui_app_id: Some(b"gui"),
+            tun_luid: Some(1),
+            allow_lan: false,
+            lockdown: true,
+            proxy_ports: &[7890, 7891, 7890, 0],
+        });
+        let mut keys: Vec<Guid> = plan.iter().map(|f| f.key).collect();
+        let total = keys.len();
+        keys.sort_by_key(|k| k.to_u128());
+        keys.dedup();
+        assert_eq!(keys.len(), total, "duplicate filter keys in lockdown plan");
+
+        let mut names: Vec<&str> = plan.iter().map(|f| f.name.as_str()).collect();
+        names.sort_unstable();
+        names.dedup();
+        assert_eq!(names.len(), total, "duplicate filter names in lockdown plan");
+
+        for layer in [Layer::ConnectV4, Layer::ConnectV6] {
+            let variants = if layer == Layer::ConnectV6 { 2 } else { 1 };
+            for port in [7890u16, 7891] {
+                let guards = plan
+                    .iter()
+                    .filter(|f| {
+                        f.layer == layer
+                            && f.name.contains(": lockdown-local-proxy-")
+                            && f.conditions.contains(&Condition::RemotePort(port))
+                    })
+                    .count();
+                let probes = plan
+                    .iter()
+                    .filter(|f| {
+                        f.layer == layer
+                            && f.name.contains(": lockdown-gui-probe-")
+                            && f.conditions.contains(&Condition::RemotePort(port))
+                    })
+                    .count();
+                assert_eq!(guards, variants, "{layer:?} port {port}");
+                assert_eq!(probes, variants, "{layer:?} port {port}");
+            }
+        }
+    }
+
+    #[test]
+    fn no_filter_repeats_a_condition_field() {
+        fn field_tag(condition: &Condition) -> u8 {
+            match condition {
+                Condition::AppId(_) => 0,
+                Condition::LocalAddr4(_) | Condition::LocalAddr6(_) => 1,
+                Condition::RemoteAddr4(_) | Condition::RemoteAddr6(_) => 2,
+                Condition::LocalPort(_) => 3,
+                Condition::RemotePort(_) => 4,
+                Condition::Protocol(_) => 5,
+                Condition::InterfaceLuid(_) => 6,
+            }
+        }
+
+        let armed = build(&input(b"core", Some(b"gui"), &[7890, 7891]));
+        let lockdown = build(&PlanInput {
+            core_app_id: b"core",
+            gui_app_id: Some(b"gui"),
+            tun_luid: Some(1),
+            allow_lan: true,
+            lockdown: true,
+            proxy_ports: &[7890, 7891],
+        });
+        for plan in [&armed, &lockdown] {
+            for filter in plan {
+                let mut tags: Vec<u8> =
+                    filter.conditions.iter().map(field_tag).collect();
+                let total = tags.len();
+                tags.sort_unstable();
+                tags.dedup();
+                assert_eq!(
+                    tags.len(),
+                    total,
+                    "filter {} repeats a condition field",
+                    filter.name
+                );
+            }
         }
     }
 
@@ -841,6 +974,9 @@ mod tests {
         for layer in Layer::ALL {
             assert!(find(&plan, layer, "lockdown-local-proxy").is_empty());
             assert!(find(&plan, layer, "lockdown-gui-probe").is_empty());
+            assert!(plan
+                .iter()
+                .all(|f| f.layer != layer || !f.name.contains("lockdown-")));
             assert_eq!(find(&plan, layer, "block-all").len(), 1);
         }
     }

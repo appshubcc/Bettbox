@@ -28,7 +28,7 @@ use stub as imp;
 #[cfg(windows)]
 use windows as imp;
 
-use anyhow::{anyhow, Context, Result};
+use anyhow::{anyhow, bail, Context, Result};
 use once_cell::sync::Lazy;
 use serde::{Deserialize, Serialize};
 use std::sync::{Mutex, MutexGuard};
@@ -277,6 +277,15 @@ pub fn reset() -> Result<KillSwitchStatus> {
         ensure_supported()?;
         let removed = imp::remove_all()?;
         imp::close_session();
+        let remaining = imp::count_filters()
+            .context("failed to verify the Kill Switch rule count after reset")?;
+        if remaining > 0 {
+            rt.filter_count = remaining;
+            bail!(
+                "{remaining} Bettbox WFP filter(s) are still installed; \
+                 stop the helper service and run reset-killswitch again"
+            );
+        }
         rt.config = None;
         rt.lockdown = false;
         rt.filter_count = 0;

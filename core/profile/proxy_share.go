@@ -772,5 +772,9 @@ func mieruShareLink(m shareMapping) string {
 	setQuery(query, "handshake-mode", m.str("handshake-mode"))
 	setQuery(query, "traffic-pattern", m.str("traffic-pattern"))
 	user := url.UserPassword(m.str("username"), m.str("password"))
-	return shareURL("mierus", user, m.str("server"), query, m.str("name"))
+	host := m.str("server")
+	if strings.Contains(host, ":") && !strings.HasPrefix(host, "[") {
+		host = "[" + host + "]"
+	}
+	return shareURL("mierus", user, host, query, m.str("name"))
 }

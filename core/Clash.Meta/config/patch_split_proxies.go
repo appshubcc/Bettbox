@@ -25,6 +25,10 @@ func isFlowIndicator(c byte) bool {
 	return c == ',' || c == '[' || c == ']' || c == '{' || c == '}'
 }
 
+func isDocumentMarker(line []byte) bool {
+	return (bytes.HasPrefix(line, []byte("---")) || bytes.HasPrefix(line, []byte("..."))) && isYAMLSpace(line, 3)
+}
+
 func isBlockScalarHeader(rest []byte) bool {
 	i := 0
 	for i < len(rest) && (rest[i] == '+' || rest[i] == '-' || rest[i] >= '0' && rest[i] <= '9') {
@@ -117,6 +121,7 @@ func lexYAMLLine(line []byte, from int) (closed bool, scalarCol int) {
 
 func ScanProxyItems(buf []byte) (start, end int, items []int, ok bool) {
 	start, end, indent, scalarCol := -1, -1, -1, -1
+	leading := true
 	for offset := 0; offset < len(buf); {
 		lineStart := offset
 		line := buf[offset:]
@@ -140,6 +145,13 @@ func ScanProxyItems(buf []byte) (start, end int, items []int, ok bool) {
 		if trimmed[0] == '\t' {
 			return -1, -1, nil, false
 		}
+		if depth == 0 && (line[0] == '%' || isDocumentMarker(line)) {
+			if leading && (line[0] == '%' || line[0] == '-' && len(bytes.TrimLeft(line[3:], " \t")) == 0) {
+				continue
+			}
+			return -1, -1, nil, false
+		}
+		leading = false
 		if depth == 0 && bytes.HasPrefix(line, proxiesKey) && !isProxiesKeyLine(line) {
 			return -1, -1, nil, false
 		}

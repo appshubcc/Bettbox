@@ -220,7 +220,8 @@ pub mod core {
                         continue;
                     }
                     log_message("Dev helper service exiting after core exit".to_string());
-                    std::process::exit(0);
+                    crate::service::hub::request_shutdown();
+                    break;
                 }
                 Ok(None) => {}
                 Err(e) => {
@@ -486,6 +487,34 @@ pub mod process {
             } else {
                 format!("Process {} not found", process_name)
             }
+        }
+    }
+}
+
+pub mod memory {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    use std::time::Duration;
+
+    const IDLE_TRIM_DELAY: Duration = Duration::from_secs(30);
+
+    static GENERATION: AtomicU64 = AtomicU64::new(0);
+
+    pub fn schedule_trim() {
+        let generation = GENERATION.fetch_add(1, Ordering::SeqCst) + 1;
+        tokio::spawn(async move {
+            tokio::time::sleep(IDLE_TRIM_DELAY).await;
+            if GENERATION.load(Ordering::SeqCst) == generation {
+                trim_working_set();
+            }
+        });
+    }
+
+    fn trim_working_set() {
+        use windows::Win32::System::ProcessStatus::K32EmptyWorkingSet;
+        use windows::Win32::System::Threading::GetCurrentProcess;
+
+        unsafe {
+            let _ = K32EmptyWorkingSet(GetCurrentProcess());
         }
     }
 }

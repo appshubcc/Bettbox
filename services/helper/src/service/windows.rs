@@ -3,7 +3,7 @@ use crate::service::hub::run_service;
 use std::ffi::OsString;
 use std::time::Duration;
 
-use tokio::runtime::Runtime;
+use tokio::runtime::Builder;
 
 use windows_service::{
     define_windows_service,
@@ -43,7 +43,7 @@ pub fn start_service() -> Result<()> {
 define_windows_service!(service_entry, service_main);
 
 pub fn service_main(_arguments: Vec<OsString>) {
-    if let Ok(rt) = Runtime::new() {
+    if let Ok(rt) = Builder::new_current_thread().enable_all().build() {
         rt.block_on(async {
             if let Err(e) = run_windows_service().await {
                 let log_name = if service_name().contains("Dev") {
@@ -78,10 +78,7 @@ async fn run_windows_service() -> anyhow::Result<()> {
             match event {
                 ServiceControl::Interrogate => ServiceControlHandlerResult::NoError,
                 ServiceControl::Stop => {
-                    std::thread::spawn(|| {
-                        crate::service::hub::stop();
-                        std::process::exit(0);
-                    });
+                    crate::service::hub::request_shutdown();
                     ServiceControlHandlerResult::NoError
                 }
                 _ => ServiceControlHandlerResult::NotImplemented,

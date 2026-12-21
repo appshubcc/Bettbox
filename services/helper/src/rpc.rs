@@ -78,10 +78,9 @@ async fn handle_request(request: HelperRequest) -> HelperResponse {
                 "Received helper.stop_service request [{}]",
                 request.id
             ));
-            std::thread::spawn(|| {
-                std::thread::sleep(std::time::Duration::from_millis(100));
-                ops::core::stop_core();
-                std::process::exit(0);
+            tokio::spawn(async {
+                tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+                crate::service::hub::request_shutdown();
             });
             HelperResponse::empty_success(&request.id)
         }

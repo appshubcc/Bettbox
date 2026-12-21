@@ -69,7 +69,10 @@ begin
     end;
 
     if IsProcessRunning('{{HELPER_EXECUTABLE_NAME}}') then
+    begin
+      Exec('sc', 'config {{HELPER_SERVICE_NAME}} start= disabled', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
       Exec('taskkill', '/f /im {{HELPER_EXECUTABLE_NAME}}', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+    end;
   end;
 
   { Fallback: force-kill if still running }
@@ -195,6 +198,7 @@ begin
 
   RegWriteMultiStringValue(HKEY_LOCAL_MACHINE, 'SYSTEM\CurrentControlSet\Services\' + ServiceName, 'Environment', EnvData);
 
+  Exec('sc', 'failure ' + ServiceName + ' reset= 86400 actions= restart/1000/restart/5000/restart/5000', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
   Exec('sc', 'start ' + ServiceName, '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
 

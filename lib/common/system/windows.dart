@@ -297,6 +297,12 @@ class Windows {
       'sc',
       'start',
       appHelperService,
+      '&',
+      'sc',
+      'failure',
+      appHelperService,
+      'reset= 86400',
+      'actions= restart/1000/restart/5000/restart/5000',
     ].join(' ');
 
     return runas('cmd.exe', command);

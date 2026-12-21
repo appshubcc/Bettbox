@@ -41,6 +41,7 @@ pub mod named_pipe {
                 if let Err(e) = handle_connection(&mut pipe).await {
                     crate::ops::logs::log_message(format!("IPC connection error: {}", e));
                 }
+                crate::ops::memory::schedule_trim();
             });
         }
     }

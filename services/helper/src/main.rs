@@ -1,7 +1,7 @@
 #[cfg(not(all(feature = "windows-service", target_os = "windows")))]
 use crate::service::hub::run_service;
 #[cfg(not(all(feature = "windows-service", target_os = "windows")))]
-use tokio::runtime::Runtime;
+use tokio::runtime::Builder;
 
 mod ipc;
 mod ops;
@@ -15,7 +15,7 @@ pub fn main() -> windows_service::Result<()> {
 
 #[cfg(not(all(feature = "windows-service", target_os = "windows")))]
 fn main() {
-    if let Ok(rt) = Runtime::new() {
+    if let Ok(rt) = Builder::new_current_thread().enable_all().build() {
         rt.block_on(async {
             let _ = run_service().await;
         });

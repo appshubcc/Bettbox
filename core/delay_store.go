@@ -44,6 +44,10 @@ const (
 	delayShrinkTests        = 3
 	delayShrinkPrior        = 60
 	delayHalfLife           = 12 * delayHourSpan
+	delayIdleAgeRatio       = 0.1
+	delayConfidentTests     = 20
+	delayFirstAllowance     = 100
+	delayFirstRatio         = 3
 	delaySpikeRatio         = 2
 	delaySpikeMargin        = 100
 	delaySwingFloor         = 150
@@ -295,7 +299,7 @@ func markDelayGrace() {
 	s.mu.Unlock()
 }
 
-func recordDelaySample(url, name string, delay uint16) {
+func recordDelaySample(url, name string, delay uint16, unified bool) {
 	if isStaleDelay(delayKey{url: url, name: name}) {
 		return
 	}
@@ -312,7 +316,7 @@ func recordDelaySample(url, name string, delay uint16) {
 		name:    name,
 		sec:     now.Unix(),
 		delay:   delay,
-		unified: adapter.UnifiedDelay.Load(),
+		unified: unified,
 	})
 	count := len(s.pending)
 	if s.timer == nil {
@@ -322,6 +326,14 @@ func recordDelaySample(url, name string, delay uint16) {
 	if count%delayStoreFlushLimit == 0 {
 		go flushDelayStore(false)
 	}
+}
+
+func recordFirstDelay(url, name string, elapsed time.Duration, delay uint16) {
+	first := elapsed.Milliseconds() - int64(delay)
+	if !adapter.UnifiedDelay.Load() || first <= int64(delay) {
+		return
+	}
+	recordDelaySample(url, name, uint16(min(first, 0x7fff)), false)
 }
 
 func flushDelayStore(force bool) {
@@ -810,6 +822,7 @@ func sweepDelayStore(tx *bbolt.Tx, now int64) error {
 type delaySeries struct {
 	buckets []delayBucket
 	current []delayRaw
+	first   []delayBucket
 }
 
 func summarizeDelaySeries(buckets []delayBucket, raws []delayRaw, unified bool, now int64) delaySeries {
@@ -895,6 +908,9 @@ func loadDelaySeries(url string, names []string, now int64) map[string]delaySeri
 		value := stored[name]
 		raws := appendDelayRaws(value.buckets, value.raws, samples[name], now)
 		series := summarizeDelaySeries(value.buckets, raws, unified, now)
+		if unified {
+			series.first = summarizeDelaySeries(value.buckets, raws, false, now).buckets
+		}
 		if len(series.buckets) > 0 {
 			result[name] = series
 		}
@@ -929,6 +945,7 @@ type delayStats struct {
 	Swing        int     `json:"swing"`
 	SpikeRate    float64 `json:"spike-rate"`
 	Score        int     `json:"score"`
+	First        int     `json:"-"`
 }
 
 func clampUnit(value float64) float64 {
@@ -951,19 +968,29 @@ func weightedQuantile(sorted []weighted, total, q float64) int {
 	return sorted[len(sorted)-1].delay
 }
 
-func computeDelayStats(buckets []delayBucket, now int64) delayStats {
+func computeDelayStats(buckets []delayBucket) delayStats {
 	stats := delayStats{Swing: -1, SpikeRate: -1, Score: -1}
 	if len(buckets) == 0 {
 		return stats
 	}
 	weights := make([]float64, len(buckets))
+	newest := buckets[len(buckets)-1].hour()
+	active := 0
+	for i := len(buckets) - 1; i >= 0; i-- {
+		hour := buckets[i].hour()
+		if i < len(buckets)-1 && hour != buckets[i+1].hour() {
+			active++
+		}
+		age := float64(active) + float64(newest-hour-int64(active))*delayIdleAgeRatio
+		weights[i] = math.Pow(0.5, age*delayHourSpan/delayHalfLife)
+	}
 	points := make([]weighted, 0, 2*len(buckets))
 	var okWeight, totalWeight float64
+	alive := 0
 	for i, bucket := range buckets {
-		age := math.Max(0, float64(now-bucket.start()-delayHourSpan/2))
-		w := math.Pow(0.5, age/delayHalfLife)
-		weights[i] = w
+		w := weights[i]
 		stats.Tests += bucket.total()
+		alive += bucket.ok()
 		okWeight += w * float64(bucket.ok())
 		totalWeight += w * float64(bucket.total())
 		if ok := bucket.ok(); ok > 0 {
@@ -1012,9 +1039,17 @@ func computeDelayStats(buckets []delayBucket, now int64) delayStats {
 	}
 	stats.SpikeRate = spikeWeight / aliveWeight
 	median := float64(stats.Median)
-	penalty := clampUnit(float64(stats.Swing)/math.Max(median, delaySwingFloor)) +
-		clampUnit(stats.SpikeRate/delaySpikeScale)
+	penalty := (clampUnit(float64(stats.Swing)/math.Max(median, delaySwingFloor)) +
+		clampUnit(stats.SpikeRate/delaySpikeScale)) * math.Min(1, float64(alive)/delayConfidentTests)
 	stats.Score = shrinkDelayScore(100*math.Pow(stats.Availability, delayAvailabilityPower)*(1-delayPenaltyWeight*penalty), stats.Tests)
+	return stats
+}
+
+func seriesDelayStats(series delaySeries) delayStats {
+	stats := computeDelayStats(series.buckets)
+	if first := computeDelayStats(series.first); first.Tests >= delayMinScoreTests {
+		stats.First = first.Median
+	}
 	return stats
 }
 
@@ -1065,7 +1100,7 @@ func rankDelayTargets(targets []delayRankTarget, now int64) ([]delayRanked, []de
 	loaded := loadDelayTargets(targets, now)
 	items := make([]delayRanked, 0, len(targets))
 	for _, target := range targets {
-		items = append(items, delayRanked{name: target.Name, proxy: target.Proxy, stats: computeDelayStats(loaded[target.Name].buckets, now)})
+		items = append(items, delayRanked{name: target.Name, proxy: target.Proxy, stats: seriesDelayStats(loaded[target.Name])})
 	}
 	return items, rankDelayStats(items)
 }
@@ -1081,7 +1116,8 @@ func delayRankCost(stats delayStats) float64 {
 		return math.Inf(1)
 	}
 	score := float64(stats.Score) / 100
-	return (float64(stats.Median) + delayRankOffset) / (score * score)
+	latency := max(float64(stats.Median), float64(stats.First-delayFirstAllowance)/delayFirstRatio)
+	return (latency + delayRankOffset) / (score * score)
 }
 
 func rankDelayStats(items []delayRanked) []delayRanked {
@@ -1122,7 +1158,7 @@ func handleGetDelayHistory(paramsString string) string {
 	series := loadDelaySeries(url, []string{params.Name}, now)[params.Name]
 	result := delayHistoryResult{
 		Points: delayChartPoints(series, now),
-		Stats:  computeDelayStats(series.buckets, now),
+		Stats:  computeDelayStats(series.buckets),
 	}
 	if params.Member != "" && result.Stats.Score >= 0 {
 		_, ranked := rankDelayTargets(delayRankTargets(params.Members), now)

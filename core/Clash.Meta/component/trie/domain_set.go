@@ -268,6 +268,9 @@ func (ss *DomainSet) keys(f func(key string, nodeId int) bool) {
 			currentKey = append(currentKey, nextLabel)
 			nextNodeId := bmIdx - nodeId + 1 // countZeros(ss.labelBitmap, ss.ranks, bmIdx+1)
 			nextBmIdx := selectIthOne(ss.labelBitmap, ss.ranks, ss.selects, nextNodeId-1) + 1
+			if nextBmIdx <= bmIdx {
+				panic(errInvalidFlatDomainSet)
+			}
 			if !traverse(nextNodeId, nextBmIdx) {
 				return false
 			}

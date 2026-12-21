@@ -40,8 +40,9 @@ use windows::Win32::NetworkManagement::WindowsFilteringPlatform::{
     FWPM_PROVIDER_FLAG_PERSISTENT, FWPM_SESSION0, FWPM_SESSION_FLAG_DYNAMIC, FWPM_SUBLAYER0,
     FWPM_SUBLAYER_FLAG_PERSISTENT, FWP_ACTION_BLOCK, FWP_ACTION_PERMIT, FWP_BYTE_BLOB,
     FWP_BYTE_BLOB_TYPE, FWP_CONDITION_VALUE0, FWP_CONDITION_VALUE0_0, FWP_DATA_TYPE,
-    FWP_MATCH_EQUAL, FWP_UINT16, FWP_UINT64, FWP_UINT8, FWP_V4_ADDR_AND_MASK, FWP_V4_ADDR_MASK,
-    FWP_V6_ADDR_AND_MASK, FWP_V6_ADDR_MASK, FWP_VALUE0, FWP_VALUE0_0,
+    FWP_MATCH_EQUAL, FWP_MATCH_FLAGS_ALL_SET, FWP_MATCH_TYPE, FWP_UINT16, FWP_UINT32, FWP_UINT64,
+    FWP_UINT8, FWP_V4_ADDR_AND_MASK, FWP_V4_ADDR_MASK, FWP_V6_ADDR_AND_MASK, FWP_V6_ADDR_MASK,
+    FWP_VALUE0, FWP_VALUE0_0,
 };
 use windows::Win32::Networking::WinSock::AF_UNSPEC;
 use windows::Win32::Security::PSECURITY_DESCRIPTOR;
@@ -518,15 +519,22 @@ impl ConditionStorage {
     }
 }
 
+fn condition_match_type(condition: &Condition) -> FWP_MATCH_TYPE {
+    match condition {
+        Condition::Reauthorize => FWP_MATCH_FLAGS_ALL_SET,
+        _ => FWP_MATCH_EQUAL,
+    }
+}
+
 fn condition_value(
     condition: &Condition,
     storage: &mut ConditionStorage,
 ) -> (WGuid, FWP_DATA_TYPE, FWP_CONDITION_VALUE0_0) {
     use windows::Win32::NetworkManagement::WindowsFilteringPlatform::{
-        FWPM_CONDITION_ALE_APP_ID, FWPM_CONDITION_IP_LOCAL_ADDRESS,
+        FWPM_CONDITION_ALE_APP_ID, FWPM_CONDITION_FLAGS, FWPM_CONDITION_IP_LOCAL_ADDRESS,
         FWPM_CONDITION_IP_LOCAL_INTERFACE, FWPM_CONDITION_IP_LOCAL_PORT,
         FWPM_CONDITION_IP_PROTOCOL, FWPM_CONDITION_IP_REMOTE_ADDRESS,
-        FWPM_CONDITION_IP_REMOTE_PORT,
+        FWPM_CONDITION_IP_REMOTE_PORT, FWP_CONDITION_FLAG_IS_REAUTHORIZE,
     };
 
     match condition {
@@ -630,6 +638,13 @@ fn condition_value(
                 FWP_CONDITION_VALUE0_0 { uint64: value_ptr },
             )
         }
+        Condition::Reauthorize => (
+            FWPM_CONDITION_FLAGS,
+            FWP_UINT32,
+            FWP_CONDITION_VALUE0_0 {
+                uint32: FWP_CONDITION_FLAG_IS_REAUTHORIZE,
+            },
+        ),
     }
 }
 
@@ -650,7 +665,7 @@ fn add_filter(engine: HANDLE, spec: &FilterSpec, persistent: bool) -> Result<()>
         let (field, data_type, value) = condition_value(condition, &mut storage);
         conditions.push(FWPM_FILTER_CONDITION0 {
             fieldKey: field,
-            matchType: FWP_MATCH_EQUAL,
+            matchType: condition_match_type(condition),
             conditionValue: FWP_CONDITION_VALUE0 {
                 r#type: data_type,
                 Anonymous: value,
@@ -986,10 +1001,10 @@ mod tests {
     use crate::killswitch::plan::{Net4, Net6};
     use std::net::{Ipv4Addr, Ipv6Addr};
     use windows::Win32::NetworkManagement::WindowsFilteringPlatform::{
-        FWPM_CONDITION_ALE_APP_ID, FWPM_CONDITION_IP_LOCAL_ADDRESS,
+        FWPM_CONDITION_ALE_APP_ID, FWPM_CONDITION_FLAGS, FWPM_CONDITION_IP_LOCAL_ADDRESS,
         FWPM_CONDITION_IP_LOCAL_INTERFACE, FWPM_CONDITION_IP_LOCAL_PORT,
         FWPM_CONDITION_IP_PROTOCOL, FWPM_CONDITION_IP_REMOTE_ADDRESS,
-        FWPM_CONDITION_IP_REMOTE_PORT, FWP_MATCH_TYPE,
+        FWPM_CONDITION_IP_REMOTE_PORT, FWP_CONDITION_FLAG_IS_REAUTHORIZE,
     };
 
     #[test]
@@ -1086,11 +1101,26 @@ mod tests {
         // Pointer-carrying conditions keep their storage alive in `storage`:
         // AppId blob, IPv6 addr/mask and interface LUID.
         assert_eq!(storage.len(), 3);
+
+        let (field, data_type, value) =
+            condition_value(&Condition::Reauthorize, &mut storage);
+        assert_eq!(field, FWPM_CONDITION_FLAGS);
+        assert_eq!(data_type, FWP_UINT32);
+        assert_eq!(unsafe { value.uint32 }, FWP_CONDITION_FLAG_IS_REAUTHORIZE);
+        assert_eq!(storage.len(), 3, "inline flags need no heap storage");
     }
 
     #[test]
-    fn match_type_is_equality() {
+    fn match_type_is_equality_except_reauthorization_flags() {
         assert_eq!(FWP_MATCH_EQUAL, FWP_MATCH_TYPE(0));
+        assert_eq!(
+            condition_match_type(&Condition::RemotePort(53)),
+            FWP_MATCH_EQUAL
+        );
+        assert_eq!(
+            condition_match_type(&Condition::Reauthorize),
+            FWP_MATCH_FLAGS_ALL_SET
+        );
     }
 
     #[test]

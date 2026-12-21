@@ -1246,6 +1246,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "killSwitchResetDone": MessageLookupByLibrary.simpleMessage(
       "네트워크 규칙을 제거했습니다",
     ),
+    "killSwitchResetFailed": MessageLookupByLibrary.simpleMessage(
+      "네트워크 규칙을 제거하지 못했습니다. 관리자 권한 명령 프롬프트에서 reset-killswitch를 실행하세요.",
+    ),
     "killSwitchRulesLost": MessageLookupByLibrary.simpleMessage(
       "킬 스위치 규칙이 유실되었습니다(Helper Service 재시작). 복원할 수 없습니다.",
     ),

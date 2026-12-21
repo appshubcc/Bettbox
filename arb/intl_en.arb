@@ -1547,6 +1547,7 @@
   "killSwitchResetDesc": "Force-remove every Bettbox network rule. Use this if you lost network access",
   "killSwitchResetConfirm": "Remove all Bettbox network rules now? Traffic will no longer be filtered until the Kill Switch is enabled again.",
   "killSwitchResetDone": "Network rules removed",
+  "killSwitchResetFailed": "Could not remove network rules. Run reset-killswitch from an elevated prompt.",
   "killSwitchRequireTun": "Kill Switch requires TUN mode",
   "killSwitchRequireTunDesc": "The Kill Switch blocks every connection that does not go through the Bettbox tunnel, so TUN mode must be enabled. Enable TUN now?",
   "killSwitchHelperUnavailable": "The Kill Switch needs the Bettbox Helper Service, which is not available in this build (debug or portable mode).",

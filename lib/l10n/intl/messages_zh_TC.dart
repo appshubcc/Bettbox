@@ -1119,6 +1119,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "強制移除所有 Bettbox 網路規則，無法存取網路時可使用",
     ),
     "killSwitchResetDone": MessageLookupByLibrary.simpleMessage("網路規則已移除"),
+    "killSwitchResetFailed": MessageLookupByLibrary.simpleMessage(
+      "無法移除網路規則。請在系統管理員命令提示字元中執行 reset-killswitch。",
+    ),
     "killSwitchRulesLost": MessageLookupByLibrary.simpleMessage(
       "斷網保護規則已遺失（Helper Service 已重新啟動）且無法復原。",
     ),

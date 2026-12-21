@@ -13365,6 +13365,16 @@ class AppLocalizations {
     );
   }
 
+  /// `Could not remove network rules. Run reset-killswitch from an elevated prompt.`
+  String get killSwitchResetFailed {
+    return Intl.message(
+      'Could not remove network rules. Run reset-killswitch from an elevated prompt.',
+      name: 'killSwitchResetFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Kill Switch requires TUN mode`
   String get killSwitchRequireTun {
     return Intl.message(

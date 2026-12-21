@@ -307,7 +307,7 @@ void main() {
       await manager.sync();
       await manager.runWatchdogTick();
       await manager.onCoreRestarted();
-      await manager.reset();
+      expect(await manager.reset(), isFalse);
 
       expect(backend.calls, isEmpty);
       expect(manager.snapshot.value.supported, isFalse);
@@ -493,7 +493,7 @@ void main() {
       await manager.beforeStart();
       await manager.runWatchdogTick();
 
-      await manager.reset();
+      expect(await manager.reset(), isTrue);
 
       expect(backend.resetCount, 1);
       expect(backend.active, isFalse);
@@ -503,6 +503,136 @@ void main() {
       await manager.sync();
       expect(backend.enableCount, 1);
     });
+
+    test('a failed reset reports failure and keeps the armed state', () async {
+      await manager.beforeStart();
+      backend.error = const HelperRpcException(
+        'KILLSWITCH_RESET_FAILED',
+        '2 filters remain',
+      );
+
+      expect(await manager.reset(), isFalse);
+
+      expect(backend.resetCount, 1);
+      expect(manager.snapshot.value.phase, KillSwitchPhase.armed);
+      expect(manager.snapshot.value.error, '2 filters remain');
+      expect(manager.watchdogRunning, isTrue);
+
+      // With the setting off, a later sync retries removal once the helper
+      // answers again instead of treating the guard as already disarmed.
+      env.settings = const VpnProps();
+      backend.error = null;
+      await manager.sync();
+      expect(backend.disableCount, 1);
+      expect(backend.active, isFalse);
+      expect(manager.snapshot.value.phase, KillSwitchPhase.inactive);
+      expect(manager.snapshot.value.error, isNull);
+    });
+
+    test(
+      'strict mode keeps persistent rules disarming after a helper outage',
+      () async {
+        env.settings = const VpnProps(
+          killSwitchEnabled: true,
+          killSwitchStrictMode: true,
+        );
+        await manager.beforeStart();
+        expect(backend.active, isTrue);
+
+        // The periodic health check cannot reach the helper while the
+        // persistent strict-mode rules may still be installed in the kernel.
+        backend.error = const HelperRpcException(
+          'KILLSWITCH_STATUS_FAILED',
+          'helper unavailable',
+        );
+        helperHealthy = false;
+        await manager.runWatchdogTick();
+
+        expect(manager.snapshot.value.phase, KillSwitchPhase.armed);
+        expect(
+          manager.snapshot.value.error,
+          appLocalizations.killSwitchRulesLost,
+        );
+
+        // Turning the setting off while the helper is still down must attempt
+        // disable() and keep the state retryable instead of skipping it.
+        env.settings = const VpnProps(killSwitchStrictMode: true);
+        await manager.sync();
+        expect(backend.disableCount, 1);
+        expect(manager.snapshot.value.phase, KillSwitchPhase.armed);
+        expect(manager.snapshot.value.error, 'helper unavailable');
+
+        // Once the helper answers again, the next sync removes the rules.
+        backend.error = null;
+        helperHealthy = true;
+        await manager.sync();
+        expect(backend.disableCount, 2);
+        expect(backend.active, isFalse);
+        expect(manager.snapshot.value.phase, KillSwitchPhase.inactive);
+        expect(manager.snapshot.value.error, isNull);
+      },
+    );
+
+    test(
+      'strict mode stays retryable when the helper cannot be started',
+      () async {
+        env.settings = const VpnProps(
+          killSwitchEnabled: true,
+          killSwitchStrictMode: true,
+        );
+        manager = build(helperReady: false);
+        backend.error = const HelperRpcException(
+          'KILLSWITCH_STATUS_FAILED',
+          'helper unavailable',
+        );
+
+        await manager.beforeStart();
+        expect(backend.enableCount, 0);
+        expect(manager.watchdogRunning, isTrue);
+        expect(
+          manager.snapshot.value.error,
+          appLocalizations.killSwitchHelperInstallFailed,
+        );
+
+        // Turning the setting off while the helper is unreachable still tries
+        // disable() and keeps retrying instead of skipping removal.
+        env.settings = const VpnProps(killSwitchStrictMode: true);
+        await manager.sync();
+        expect(backend.disableCount, 1);
+        expect(manager.snapshot.value.error, 'helper unavailable');
+
+        backend.error = null;
+        await manager.sync();
+        expect(backend.disableCount, 2);
+        expect(backend.active, isFalse);
+        expect(manager.snapshot.value.phase, KillSwitchPhase.inactive);
+        expect(manager.snapshot.value.error, isNull);
+      },
+    );
+
+    test(
+      'a pending disable retries after a standard-mode helper outage',
+      () async {
+        await manager.beforeStart();
+        backend.active = false;
+        backend.error = const HelperRpcException(
+          'KILLSWITCH_STATUS_FAILED',
+          'helper unavailable',
+        );
+        helperHealthy = false;
+        await manager.runWatchdogTick();
+        expect(manager.snapshot.value.phase, KillSwitchPhase.inactive);
+        expect(manager.watchdogRunning, isTrue);
+
+        env.settings = const VpnProps();
+        backend.error = null;
+        helperHealthy = true;
+        await manager.sync();
+
+        expect(backend.disableCount, 1);
+        expect(manager.snapshot.value.error, isNull);
+      },
+    );
 
     test('keeps the armed state until disable succeeds', () async {
       env.settings = const VpnProps(
@@ -730,6 +860,55 @@ void main() {
         );
       },
     );
+
+    test('gives up when the response body stalls after headers', () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => server.close(force: true));
+      server.listen((request) async {
+        request.response.contentLength = 100;
+        request.response.write('partial');
+        await request.response.flush();
+        // Never finish the body.
+      });
+
+      final result = await probeThroughProxy(
+        port: server.port,
+        url: 'http://example.com/generate_204',
+        timeout: const Duration(milliseconds: 200),
+      ).timeout(const Duration(seconds: 3));
+
+      expect(result, isFalse);
+    });
+
+    test('the watchdog finishes a tick when a probe stalls', () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => server.close(force: true));
+      server.listen((request) async {
+        request.response.contentLength = 100;
+        request.response.write('partial');
+        await request.response.flush();
+        // Never finish the body.
+      });
+      env.mixedPort = server.port;
+      final real = KillSwitchManager(
+        backend: backend,
+        environment: env.read,
+        ensureHelper: () async => true,
+        helperHealthy: () async => true,
+        probeTimeout: const Duration(milliseconds: 150),
+        startGrace: Duration.zero,
+        tunBindDelays: const [Duration.zero],
+      );
+      addTearDown(real.dispose);
+      await real.beforeStart();
+
+      await real.runWatchdogTick().timeout(const Duration(seconds: 3));
+      expect(real.snapshot.value.failures, 1);
+
+      // A second tick runs, proving `_probing` was not left stuck true.
+      await real.runWatchdogTick().timeout(const Duration(seconds: 3));
+      expect(real.snapshot.value.failures, 2);
+    });
 
     test('never cuts on an unusable configuration', () async {
       expect(

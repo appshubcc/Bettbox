@@ -30,12 +30,14 @@ pub const SUBLAYER_WEIGHT: u16 = 0x7FFF;
 ///
 /// The tiers are strictly ordered so the outcome never depends on the
 /// unspecified ordering of equal-weight filters:
-///   GUI probe > loopback proxy guard > critical permits > DNS block > LAN > catch-all.
+///   GUI probe > loopback proxy guard > critical permits > DNS block > LAN
+///   > reauthorization teardown > catch-all.
 pub const WEIGHT_PERMIT_GUI_PROXY: u64 = 1200;
 pub const WEIGHT_BLOCK_LOCAL_PROXY: u64 = 1100;
 pub const WEIGHT_PERMIT_CRITICAL: u64 = 1000;
 pub const WEIGHT_BLOCK_DNS: u64 = 900;
 pub const WEIGHT_PERMIT_LAN: u64 = 800;
+pub const WEIGHT_BLOCK_REAUTH: u64 = 700;
 pub const WEIGHT_BLOCK_ALL: u64 = 100;
 
 pub const PROTOCOL_TCP: u8 = 6;
@@ -210,6 +212,13 @@ pub enum Condition {
     Protocol(u8),
     /// `FWPM_CONDITION_IP_LOCAL_INTERFACE` — the interface LUID.
     InterfaceLuid(u64),
+    /// Matches only ALE reauthorizations (`FWP_CONDITION_FLAG_IS_REAUTHORIZE`).
+    ///
+    /// WFP re-evaluates existing ALE flows when a policy change adds or removes
+    /// filters at their authorization layer; a block filter matching this flag
+    /// tears those flows down unless a higher-weight permit still matches the
+    /// current policy.
+    Reauthorize,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -461,6 +470,25 @@ impl PlanBuilder<'_> {
             self.build_armed_layer(layer);
         }
 
+        // ---- Established-flow teardown ------------------------------------
+        // Adding/removing filters is an ALE policy change, which makes WFP
+        // reauthorize every existing ALE flow on its next packet with
+        // `FWP_CONDITION_FLAG_IS_REAUTHORIZE`; a blocked reauthorization tears
+        // the flow down. This explicit reauth-block sits above the catch-all
+        // and below every permit, so an already-open non-permitted TCP/UDP
+        // flow cannot keep passing packets while loopback, DHCP, TUN, core and
+        // LAN permits still reauthorize. A transport-layer block is
+        // deliberately avoided: ALE_APP_ID only exists at ALE layers, so a
+        // global transport block would also cut the verified core's upstream
+        // sockets that carry the tunnel.
+        self.push(
+            layer,
+            "reauth-block",
+            Action::Block,
+            WEIGHT_BLOCK_REAUTH,
+            vec![Condition::Reauthorize],
+        );
+
         // ---- Fail-closed catch-all ----------------------------------------
         self.push(
             layer,
@@ -628,6 +656,42 @@ mod tests {
             assert_eq!(catch_all.len(), 1, "{layer:?}");
             assert!(catch_all[0].conditions.is_empty());
             assert!(!catch_all[0].permits());
+        }
+    }
+
+    #[test]
+    fn reauth_blocks_tear_down_existing_flows_below_every_permit() {
+        let armed = build(&input(b"core", Some(b"gui"), &[7890]));
+        let lockdown = build(&PlanInput {
+            core_app_id: b"core",
+            gui_app_id: Some(b"gui"),
+            tun_luid: Some(0x99),
+            allow_lan: true,
+            lockdown: true,
+            proxy_ports: &[7890],
+        });
+        for plan in [&armed, &lockdown] {
+            for layer in Layer::ALL {
+                let reauth = find(plan, layer, "reauth-block");
+                assert_eq!(reauth.len(), 1, "{layer:?}");
+                assert!(!reauth[0].permits(), "{layer:?}");
+                assert_eq!(reauth[0].conditions, vec![Condition::Reauthorize]);
+                assert_eq!(reauth[0].weight, WEIGHT_BLOCK_REAUTH, "{layer:?}");
+
+                // Permitted traffic must survive reauthorization, so every
+                // permit outranks the teardown filter; the catch-all stays
+                // below it.
+                for filter in plan.iter().filter(|f| f.layer == layer && f.permits()) {
+                    assert!(
+                        filter.weight > reauth[0].weight,
+                        "{} ({:?}) is shadowed during reauthorization",
+                        filter.name,
+                        layer
+                    );
+                }
+                let catch_all = find(plan, layer, "block-all")[0];
+                assert!(reauth[0].weight > catch_all.weight, "{layer:?}");
+            }
         }
     }
 
@@ -994,6 +1058,7 @@ mod tests {
                 Condition::RemotePort(_) => 4,
                 Condition::Protocol(_) => 5,
                 Condition::InterfaceLuid(_) => 6,
+                Condition::Reauthorize => 7,
             }
         }
 

@@ -1552,6 +1552,7 @@
   "killSwitchResetDesc": "Принудительно удалить все сетевые правила Bettbox. Используйте, если пропал доступ к сети",
   "killSwitchResetConfirm": "Удалить все сетевые правила Bettbox сейчас? Трафик не будет фильтроваться, пока Kill Switch не будет включён снова.",
   "killSwitchResetDone": "Сетевые правила удалены",
+  "killSwitchResetFailed": "Не удалось удалить сетевые правила. Запустите reset-killswitch в командной строке от имени администратора.",
   "killSwitchRequireTun": "Kill Switch требует режим TUN",
   "killSwitchRequireTunDesc": "Kill Switch блокирует все соединения, которые не проходят через туннель Bettbox, поэтому режим TUN должен быть включён. Включить TUN сейчас?",
   "killSwitchHelperUnavailable": "Для Kill Switch нужна служба Bettbox Helper Service, недоступная в этой сборке (отладочная или портативная).",

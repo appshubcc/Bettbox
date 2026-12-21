@@ -1548,6 +1548,7 @@
   "killSwitchResetDesc": "Bettbox 네트워크 규칙을 모두 강제로 제거합니다. 네트워크에 연결할 수 없을 때 사용하세요",
   "killSwitchResetConfirm": "Bettbox 네트워크 규칙을 모두 제거할까요? 킬 스위치를 다시 활성화할 때까지 트래픽이 필터링되지 않습니다.",
   "killSwitchResetDone": "네트워크 규칙을 제거했습니다",
+  "killSwitchResetFailed": "네트워크 규칙을 제거하지 못했습니다. 관리자 권한 명령 프롬프트에서 reset-killswitch를 실행하세요.",
   "killSwitchRequireTun": "킬 스위치에는 TUN 모드가 필요합니다",
   "killSwitchRequireTunDesc": "킬 스위치는 Bettbox 터널을 거치지 않는 모든 연결을 차단하므로 TUN 모드를 활성화해야 합니다. 지금 TUN을 활성화할까요?",
   "killSwitchHelperUnavailable": "킬 스위치에는 Bettbox Helper Service가 필요하지만 이 빌드(디버그 또는 휴대용)에서는 사용할 수 없습니다.",

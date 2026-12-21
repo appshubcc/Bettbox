@@ -1548,6 +1548,7 @@
   "killSwitchResetDesc": "حذف اجباری همهٔ قوانین شبکهٔ Bettbox. در صورت قطع دسترسی به شبکه استفاده کنید",
   "killSwitchResetConfirm": "همهٔ قوانین شبکهٔ Bettbox اکنون حذف شوند؟ تا فعال‌سازی دوبارهٔ کلید قطع، ترافیک فیلتر نخواهد شد.",
   "killSwitchResetDone": "قوانین شبکه حذف شدند",
+  "killSwitchResetFailed": "قوانین شبکه حذف نشدند. دستور reset-killswitch را از خط فرمان با دسترسی مدیر اجرا کنید.",
   "killSwitchRequireTun": "کلید قطع به حالت TUN نیاز دارد",
   "killSwitchRequireTunDesc": "کلید قطع همهٔ اتصال‌هایی را که از تونل Bettbox عبور نمی‌کنند مسدود می‌کند، بنابراین حالت TUN باید فعال باشد. اکنون TUN فعال شود؟",
   "killSwitchHelperUnavailable": "کلید قطع به سرویس Bettbox Helper Service نیاز دارد که در این نسخه (اشکال‌زدایی یا قابل‌حمل) در دسترس نیست.",

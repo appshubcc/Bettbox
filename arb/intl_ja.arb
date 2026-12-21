@@ -1548,6 +1548,7 @@
   "killSwitchResetDesc": "Bettbox のネットワーク規則をすべて強制的に削除します。ネットワークに接続できない場合に使用してください",
   "killSwitchResetConfirm": "Bettbox のネットワーク規則をすべて削除しますか? キルスイッチを再度有効にするまで、通信はフィルタリングされません。",
   "killSwitchResetDone": "ネットワーク規則を削除しました",
+  "killSwitchResetFailed": "ネットワーク規則を削除できませんでした。管理者権限のコマンド プロンプトで reset-killswitch を実行してください。",
   "killSwitchRequireTun": "キルスイッチには TUN モードが必要です",
   "killSwitchRequireTunDesc": "キルスイッチは Bettbox トンネルを通らない接続をすべてブロックするため、TUN モードを有効にする必要があります。今すぐ TUN を有効にしますか?",
   "killSwitchHelperUnavailable": "キルスイッチには Bettbox Helper Service が必要ですが、このビルド (デバッグ版またはポータブル版) では利用できません。",

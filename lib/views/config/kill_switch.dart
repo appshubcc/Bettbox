@@ -28,7 +28,15 @@ Future<void> _resetKillSwitch(WidgetRef ref) async {
   ref
       .read(vpnSettingProvider.notifier)
       .updateState((state) => state.copyWith(killSwitchEnabled: false));
-  await killSwitchManager.reset();
+  final reset = await killSwitchManager.reset();
+  if (!reset) {
+    final error = killSwitchManager.snapshot.value.error;
+    final message = error == null || error.isEmpty
+        ? appLocalizations.killSwitchResetFailed
+        : '${appLocalizations.killSwitchResetFailed} $error';
+    globalState.showNotifier(message);
+    return;
+  }
   globalState.showNotifier(appLocalizations.killSwitchResetDone);
 }
 

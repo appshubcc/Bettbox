@@ -1491,6 +1491,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "killSwitchResetDone": MessageLookupByLibrary.simpleMessage(
       "قوانین شبکه حذف شدند",
     ),
+    "killSwitchResetFailed": MessageLookupByLibrary.simpleMessage(
+      "قوانین شبکه حذف نشدند. دستور reset-killswitch را از خط فرمان با دسترسی مدیر اجرا کنید.",
+    ),
     "killSwitchRulesLost": MessageLookupByLibrary.simpleMessage(
       "قوانین کلید قطع از دست رفتند (سرویس Helper Service دوباره راه‌اندازی شد) و بازیابی نشدند.",
     ),

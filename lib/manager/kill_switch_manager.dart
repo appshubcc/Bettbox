@@ -221,13 +221,18 @@ Future<bool> probeThroughProxy({
   }
   final client = HttpClient()..connectionTimeout = timeout;
   client.findProxy = (_) => 'PROXY 127.0.0.1:$port';
+  HttpClientRequest? request;
   try {
-    final request = await client.getUrl(uri).timeout(timeout);
+    request = await client.getUrl(uri).timeout(timeout);
     request.followRedirects = false;
     final response = await request.close().timeout(timeout);
-    await response.drain<void>();
+    // A proxy (or upstream) can send response headers and then stall the body.
+    // Bound the drain as well and abort the request on timeout so the socket
+    // cannot keep this probe (and the watchdog's `_probing` flag) busy.
+    await response.drain<void>().timeout(timeout);
     return response.statusCode >= 200 && response.statusCode < 400;
-  } catch (_) {
+  } catch (e, stackTrace) {
+    request?.abort(e, stackTrace);
     return false;
   } finally {
     client.close(force: true);
@@ -502,28 +507,37 @@ class KillSwitchManager {
   }
 
   /// Emergency recovery: remove every Bettbox WFP rule.
-  Future<void> reset() async {
-    await _lock.synchronized(() async {
+  ///
+  /// Returns `true` only when the helper confirmed that no Bettbox rules
+  /// remain. On failure the previous armed/lockdown state is preserved so the
+  /// UI cannot report success and the next sync/watchdog can retry.
+  Future<bool> reset() async {
+    return _lock.synchronized(() async {
       _stopWatchdog();
       final env = _environment();
       if (!env.isSupported) {
-        return;
+        return false;
       }
       _busy = true;
       _publish();
       try {
         _status = await _backend.reset();
         _error = null;
-      } catch (e) {
-        _error = _describe(e);
-        commonPrint.error('Kill Switch reset failed: $e', module: _module);
-      } finally {
         _armed = false;
         _lockdown = false;
         _retry = false;
         _failures = 0;
         _successes = 0;
         _suspended = true;
+        commonPrint.log('Kill Switch reset', module: _module);
+        return true;
+      } catch (e) {
+        _error = _describe(e);
+        _retry = true;
+        commonPrint.error('Kill Switch reset failed: $e', module: _module);
+        _updateWatchdog(env);
+        return false;
+      } finally {
         _busy = false;
         _publish();
       }
@@ -558,7 +572,8 @@ class KillSwitchManager {
     }
     final env = _environment();
     final now = DateTime.now();
-    final verifyDue = !now.isBefore(_nextHealthCheck) &&
+    final verifyDue =
+        !now.isBefore(_nextHealthCheck) &&
         _guardWanted(env) &&
         !env.isExiting &&
         (_armed || _retry);
@@ -628,25 +643,38 @@ class KillSwitchManager {
         ? await _ensureHelper()
         : await _helperHealthy();
     if (!helperReady) {
-      _armed = false;
-      _lockdown = false;
-      _error = interactive
-          ? appLocalizations.killSwitchHelperInstallFailed
-          : appLocalizations.killSwitchRulesLost;
       if (interactive) {
-        _retry = false;
-        _stopWatchdog();
+        _error = appLocalizations.killSwitchHelperInstallFailed;
+        if (settings.killSwitchStrictMode) {
+          // Strict Mode rules are persistent and may still be active in the
+          // kernel even though the helper cannot be reached. Keep the uncertain
+          // state (and `_retry`) so a later disable() removes them once the
+          // helper is back, instead of skipping it as inactive.
+          _retry = true;
+          _updateWatchdog(env);
+        } else {
+          _armed = false;
+          _lockdown = false;
+          _retry = false;
+          _stopWatchdog();
+        }
         _publish();
         _notify(_error!);
-      } else {
-        // A periodic check must not cancel the watchdog while the helper is
-        // restarting: standard-mode filters are dynamic and vanish with the
-        // service, so keep retrying until it answers again or the setting is
-        // turned off.
-        _retry = true;
-        _updateWatchdog(env);
-        _publish();
+        return;
       }
+      // A periodic check must not cancel the watchdog while the helper is
+      // restarting. Standard-mode filters are dynamic and vanish with the
+      // service; Strict Mode filters are persistent and may still be active,
+      // so keep the uncertain armed/lockdown state (and `_retry`) so a later
+      // disable() actually removes them instead of being skipped as inactive.
+      if (!settings.killSwitchStrictMode) {
+        _armed = false;
+        _lockdown = false;
+      }
+      _retry = true;
+      _error = appLocalizations.killSwitchRulesLost;
+      _updateWatchdog(env);
+      _publish();
       return;
     }
     await _armInner(env);
@@ -700,9 +728,8 @@ class KillSwitchManager {
 
   Future<void> _disarmInner() async {
     _stopWatchdog();
-    if (!_armed) {
+    if (!_armed && !_retry) {
       _lockdown = false;
-      _retry = false;
       _failures = 0;
       _successes = 0;
       _publish();
@@ -723,15 +750,18 @@ class KillSwitchManager {
       _error = _describe(e);
       commonPrint.error('Kill Switch disarm failed: $e', module: _module);
       // The helper may have removed the filters before the reply was lost, or
-      // may still have them installed. Only clear the armed state once the
-      // helper confirms there are no rules left; otherwise keep it so the next
-      // sync retries disable() instead of skipping it.
-      if (await _reconcileWithHelper() && !_armed) {
-        _lockdown = false;
+      // may still have them installed. Only clear the pending/mounted state
+      // once the helper confirms what is really in the kernel; otherwise keep
+      // `_armed`/`_retry` so the next sync retries disable() instead of
+      // skipping it as inactive.
+      if (await _reconcileWithHelper()) {
         _retry = false;
-        _failures = 0;
-        _successes = 0;
-        _error = null;
+        if (!_armed) {
+          _lockdown = false;
+          _failures = 0;
+          _successes = 0;
+          _error = null;
+        }
       }
     } finally {
       _busy = false;
@@ -784,9 +814,13 @@ class KillSwitchManager {
       if (!await _reconcileWithHelper()) {
         // The helper is restarting or unreachable. Standard-mode filters are
         // dynamic and vanish with it, but keep the watchdog alive so a later
-        // tick re-arms as soon as the service answers again.
-        _armed = false;
-        _lockdown = false;
+        // tick re-arms as soon as the service answers again. Strict Mode
+        // filters are persistent: keep the uncertain armed/lockdown state so
+        // a later disable() still removes them once the helper returns.
+        if (!env.settings.killSwitchStrictMode) {
+          _armed = false;
+          _lockdown = false;
+        }
         _retry = true;
         _error = appLocalizations.killSwitchRulesLost;
         _updateWatchdog(env);
@@ -794,6 +828,7 @@ class KillSwitchManager {
       }
       if (_armed) {
         _retry = false;
+        _error = null;
         return;
       }
     }
@@ -888,9 +923,7 @@ class KillSwitchManager {
     // waiting for the helper to come back. Every tick re-checks whether
     // probing makes sense (proxy started, TUN up, not restarting) and
     // periodically verifies that the rules are still installed.
-    final shouldRun = !env.isExiting &&
-        _guardWanted(env) &&
-        (_armed || _retry);
+    final shouldRun = !env.isExiting && _guardWanted(env) && (_armed || _retry);
     if (!shouldRun) {
       _stopWatchdog();
       return;

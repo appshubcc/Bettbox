@@ -1481,6 +1481,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "killSwitchResetDone": MessageLookupByLibrary.simpleMessage(
       "Network rules removed",
     ),
+    "killSwitchResetFailed": MessageLookupByLibrary.simpleMessage(
+      "Could not remove network rules. Run reset-killswitch from an elevated prompt.",
+    ),
     "killSwitchRulesLost": MessageLookupByLibrary.simpleMessage(
       "The Kill Switch rules were lost (helper service restarted) and could not be restored.",
     ),

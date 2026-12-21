@@ -1246,6 +1246,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "killSwitchResetDone": MessageLookupByLibrary.simpleMessage(
       "ネットワーク規則を削除しました",
     ),
+    "killSwitchResetFailed": MessageLookupByLibrary.simpleMessage(
+      "ネットワーク規則を削除できませんでした。管理者権限のコマンド プロンプトで reset-killswitch を実行してください。",
+    ),
     "killSwitchRulesLost": MessageLookupByLibrary.simpleMessage(
       "キルスイッチの規則が失われました (Helper Service が再起動しました)。復元できませんでした。",
     ),

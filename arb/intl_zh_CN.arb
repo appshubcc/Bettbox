@@ -1548,6 +1548,7 @@
   "killSwitchResetDesc": "强制移除所有 Bettbox 网络规则，网络无法访问时可使用",
   "killSwitchResetConfirm": "立即移除所有 Bettbox 网络规则？在重新启用断网保护之前，流量不会再被过滤。",
   "killSwitchResetDone": "网络规则已移除",
+  "killSwitchResetFailed": "无法移除网络规则。请在管理员命令提示符中运行 reset-killswitch。",
   "killSwitchRequireTun": "断网保护需要 TUN 模式",
   "killSwitchRequireTunDesc": "断网保护会阻止所有未经过 Bettbox 隧道的连接，因此必须启用 TUN 模式。是否立即启用 TUN？",
   "killSwitchHelperUnavailable": "断网保护需要 Bettbox Helper Service，当前版本（调试版或便携版）不可用。",

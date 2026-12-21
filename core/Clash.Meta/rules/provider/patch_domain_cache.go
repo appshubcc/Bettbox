@@ -66,6 +66,10 @@ func (d *flatDomainStrategy) recoverCorrupt() {
 }
 
 func (d *flatDomainStrategy) DumpMrs(f func(key string) bool) {
+	if d.broken.Load() {
+		return
+	}
+	defer d.recoverCorrupt()
 	d.domainStrategy.DumpMrs(f)
 	runtime.KeepAlive(d)
 }

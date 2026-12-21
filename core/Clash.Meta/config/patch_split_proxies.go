@@ -131,6 +131,9 @@ func ScanProxyItems(buf []byte) (start, end int, items []int, ok bool) {
 			offset = len(buf)
 		}
 		line = bytes.TrimRight(line, " \t\r")
+		if bytes.IndexAny(line, "\r\u0085\u2028\u2029") >= 0 {
+			return -1, -1, nil, false
+		}
 		trimmed := bytes.TrimLeft(line, " ")
 		depth := len(line) - len(trimmed)
 		if scalarCol >= 0 {
@@ -151,6 +154,9 @@ func ScanProxyItems(buf []byte) (start, end int, items []int, ok bool) {
 			}
 			return -1, -1, nil, false
 		}
+		if leading && depth > 0 {
+			return -1, -1, nil, false
+		}
 		leading = false
 		if depth == 0 && bytes.HasPrefix(line, proxiesKey) && !isProxiesKeyLine(line) {
 			return -1, -1, nil, false
@@ -162,7 +168,12 @@ func ScanProxyItems(buf []byte) (start, end int, items []int, ok bool) {
 		if closed, scalarCol = lexYAMLLine(line, depth); !closed {
 			return -1, -1, nil, false
 		}
+		item := trimmed[0] == '-' && isYAMLSpace(trimmed, 1)
+		keyLine := !item && bytes.IndexByte(line, ':') >= 0 && bytes.IndexByte([]byte("{[]},&*!|>%@`?:-"), line[0]) < 0
 		if start < 0 || end >= 0 {
+			if depth == 0 && !keyLine {
+				return -1, -1, nil, false
+			}
 			if depth == 0 && isProxiesKeyLine(line) {
 				if end >= 0 {
 					return -1, -1, nil, false
@@ -174,10 +185,9 @@ func ScanProxyItems(buf []byte) (start, end int, items []int, ok bool) {
 			}
 			continue
 		}
-		item := trimmed[0] == '-' && isYAMLSpace(trimmed, 1)
 		if indent < 0 {
 			if !item {
-				if depth != 0 {
+				if depth != 0 || !keyLine {
 					return -1, -1, nil, false
 				}
 				end = lineStart
@@ -188,7 +198,12 @@ func ScanProxyItems(buf []byte) (start, end int, items []int, ok bool) {
 		if depth == indent && item {
 			items = append(items, lineStart)
 		} else if depth == 0 {
+			if !keyLine {
+				return -1, -1, nil, false
+			}
 			end = lineStart
+		} else if depth < indent {
+			return -1, -1, nil, false
 		}
 	}
 	if start < 0 {
@@ -206,6 +221,9 @@ func unmarshalSplitProxies(buf []byte) (*RawConfig, bool) {
 	}
 	start, end, items, ok := ScanProxyItems(buf)
 	if !ok || len(items) == 0 || end-items[0] < splitProxiesMinBytes {
+		return nil, false
+	}
+	if yaml.Unmarshal(buf[start:items[0]], new(any)) != nil {
 		return nil, false
 	}
 	rest := make([]byte, 0, len(buf)-(end-start))

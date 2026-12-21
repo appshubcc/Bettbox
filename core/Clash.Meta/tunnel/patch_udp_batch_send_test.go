@@ -141,6 +141,9 @@ func TestPacketSenderSendBatchGroupingAndAccounting(t *testing.T) {
 	case <-time.After(2 * time.Second):
 		t.Fatalf("timed out waiting for batch send")
 	}
+	for deadline := time.Now().Add(2 * time.Second); rawPkts[len(rawPkts)-1].dropped.Load() == 0 && time.Now().Before(deadline); {
+		time.Sleep(time.Millisecond)
+	}
 	s.Close()
 
 	base.mu.Lock()

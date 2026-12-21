@@ -5,6 +5,10 @@ extension GlobalStateTasks on GlobalState {
     if (tasks != null) {
       this.tasks = tasks;
     }
+    if (backgroundMode.value && !_keepBackgroundTrafficUpdates) {
+      stopUpdateTasks();
+      return;
+    }
     final token = ++_taskLoopToken;
     timer?.cancel();
     timer = null;

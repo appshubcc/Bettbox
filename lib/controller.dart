@@ -117,6 +117,10 @@ class AppController {
 
   AppController(this.context, WidgetRef ref) : _ref = ref;
 
+  bool get shouldCorePushForeground =>
+      !globalState.backgroundMode.value ||
+      (system.isDesktop && _ref.read(vpnSettingProvider).trayEnhancement);
+
   bool get _closeConnectionsOnSwitch => system.isAndroid
       ? _ref.read(vpnSettingProvider).quickResponse
       : _ref.read(appSettingProvider).closeConnections;
@@ -702,6 +706,7 @@ class AppController {
         if (!isInit) {
           await clashCore.init();
           await clashCore.setState(globalState.getCoreState());
+          clashCore.setForeground(shouldCorePushForeground);
         }
       } finally {
         _initCoreFuture = null;

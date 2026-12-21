@@ -835,7 +835,7 @@ func ensureLogSubscriber() {
 			entry := logEntry{Event: logData, Time: time.Now().UnixMilli()}
 			recordLogHistory(entry)
 			if !isStreamingLogs.Load() {
-				if logData.LogLevel != log.ERROR {
+				if logData.LogLevel != log.ERROR || !isPushForeground() {
 					continue
 				}
 			}
@@ -1235,12 +1235,14 @@ func init() {
 		noteSmartSample(url)
 	}
 	route.SwitchProxiesCallback = func(group string, _ string) {
-		notifyGroupsChanged()
+		notifyGroupsChanged(true)
 		noteSmartGroup(group)
 	}
-	route.StateChangedCallback = notifyGroupsChanged
+	route.StateChangedCallback = func() {
+		notifyGroupsChanged(true)
+	}
 	adapterProvider.OnProxiesUpdated = func(string) {
-		notifyGroupsChanged()
+		notifyGroupsChanged(false)
 		scheduleSmartPick()
 	}
 	statistic.DefaultRequestNotify = func(c statistic.Tracker) {

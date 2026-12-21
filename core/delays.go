@@ -187,6 +187,12 @@ func handleSetForeground(value bool) {
 	}
 }
 
+func isPushForeground() bool {
+	delayPushLock.Lock()
+	defer delayPushLock.Unlock()
+	return pushForeground
+}
+
 func isGroupPushEnabled() bool {
 	delayPushLock.Lock()
 	enabled := delayPushEnabledLocked()
@@ -201,8 +207,8 @@ func currentGroupsChangeSeq() uint64 {
 	return seq
 }
 
-func notifyGroupsChanged() {
-	enabled := isGroupPushEnabled()
+func notifyGroupsChanged(force bool) {
+	enabled := force || isGroupPushEnabled()
 	groupNowsLock.Lock()
 	groupsChangeSeq++
 	if lastGroupNows == nil {

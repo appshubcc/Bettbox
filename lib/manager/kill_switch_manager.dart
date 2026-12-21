@@ -253,6 +253,7 @@ class KillSwitchManager {
     Future<bool> Function()? ensureHelper,
     Future<bool> Function()? helperHealthy,
     this.watchdogInterval = defaultWatchdogInterval,
+    this.healthCheckInterval = defaultHealthCheckInterval,
     this.failureThreshold = defaultFailureThreshold,
     this.recoveryThreshold = defaultRecoveryThreshold,
     this.probeTimeout = defaultProbeTimeout,
@@ -302,6 +303,7 @@ class KillSwitchManager {
   final Future<bool> Function() _helperHealthy;
 
   final Duration watchdogInterval;
+  final Duration healthCheckInterval;
   final int failureThreshold;
   final int recoveryThreshold;
   final Duration probeTimeout;
@@ -324,6 +326,12 @@ class KillSwitchManager {
 
   bool _armed = false;
   bool _lockdown = false;
+
+  /// The guard should still be installed, but the helper was unavailable on
+  /// the last non-interactive attempt. Keeps the watchdog retrying without
+  /// prompting for elevation.
+  bool _retry = false;
+
   bool _busy = false;
   String? _error;
   int _failures = 0;
@@ -444,6 +452,7 @@ class KillSwitchManager {
     }
     _armed = false;
     _lockdown = false;
+    _retry = false;
     _failures = 0;
     _successes = 0;
     _publish();
@@ -511,6 +520,7 @@ class KillSwitchManager {
       } finally {
         _armed = false;
         _lockdown = false;
+        _retry = false;
         _failures = 0;
         _successes = 0;
         _suspended = true;
@@ -520,13 +530,39 @@ class KillSwitchManager {
     });
   }
 
+  /// Lift the auto-cutoff lockdown while keeping the guard armed.
+  ///
+  /// Lockdown revokes the core's unrestricted outbound permit, so the core
+  /// cannot open new upstream connections while it is in force. The Reconnect
+  /// action releases the lockdown first so the core can retry; the watchdog
+  /// locks down again if the upstream is still dead.
+  Future<void> releaseLockdown() async {
+    await _lock.synchronized(() async {
+      if (!_armed || !_lockdown) {
+        return;
+      }
+      await _setLockdown(false, report: false);
+      if (!_lockdown) {
+        _failures = 0;
+        _successes = 0;
+        _graceUntil = DateTime.now().add(startGrace);
+      }
+      _publish();
+    });
+  }
+
   /// Run the watchdog once. Exposed for tests; the periodic timer calls it.
   Future<void> runWatchdogTick() async {
     if (_probing) {
       return;
     }
     final env = _environment();
-    if (!_shouldProbe(env)) {
+    final now = DateTime.now();
+    final verifyDue = !now.isBefore(_nextHealthCheck) &&
+        _guardWanted(env) &&
+        !env.isExiting &&
+        (_armed || _retry);
+    if (!_shouldProbe(env) && !verifyDue) {
       return;
     }
     _probing = true;
@@ -545,9 +581,12 @@ class KillSwitchManager {
           await _onProbeFailure();
         }
       }
-      final now = DateTime.now();
-      if (!now.isBefore(_nextHealthCheck)) {
-        _nextHealthCheck = now.add(defaultHealthCheckInterval);
+      final checkNow = DateTime.now();
+      if (!checkNow.isBefore(_nextHealthCheck) &&
+          _guardWanted(env) &&
+          !env.isExiting &&
+          (_armed || _retry)) {
+        _nextHealthCheck = checkNow.add(healthCheckInterval);
         await _verifyStillArmed();
       }
     } catch (e) {
@@ -570,6 +609,7 @@ class KillSwitchManager {
     if (!env.isSupported) {
       _armed = false;
       _lockdown = false;
+      _retry = false;
       _stopWatchdog();
       _publish();
       return;
@@ -589,17 +629,32 @@ class KillSwitchManager {
         : await _helperHealthy();
     if (!helperReady) {
       _armed = false;
+      _lockdown = false;
       _error = interactive
           ? appLocalizations.killSwitchHelperInstallFailed
           : appLocalizations.killSwitchRulesLost;
-      _stopWatchdog();
-      _publish();
       if (interactive) {
+        _retry = false;
+        _stopWatchdog();
+        _publish();
         _notify(_error!);
+      } else {
+        // A periodic check must not cancel the watchdog while the helper is
+        // restarting: standard-mode filters are dynamic and vanish with the
+        // service, so keep retrying until it answers again or the setting is
+        // turned off.
+        _retry = true;
+        _updateWatchdog(env);
+        _publish();
       }
       return;
     }
     await _armInner(env);
+    if (!interactive && !_armed) {
+      _retry = true;
+      _updateWatchdog(env);
+      _publish();
+    }
   }
 
   Future<void> _armInner(KillSwitchEnvironment env) async {
@@ -619,6 +674,7 @@ class KillSwitchManager {
       );
       _armed = _status.active;
       _lockdown = _status.lockdown;
+      _retry = false;
       _error = null;
       _failures = 0;
       _successes = 0;
@@ -644,12 +700,11 @@ class KillSwitchManager {
 
   Future<void> _disarmInner() async {
     _stopWatchdog();
-    final wasArmed = _armed;
-    _armed = false;
-    _lockdown = false;
-    _failures = 0;
-    _successes = 0;
-    if (!wasArmed) {
+    if (!_armed) {
+      _lockdown = false;
+      _retry = false;
+      _failures = 0;
+      _successes = 0;
       _publish();
       return;
     }
@@ -657,11 +712,27 @@ class KillSwitchManager {
     _publish();
     try {
       _status = await _backend.disable();
+      _armed = false;
+      _lockdown = false;
+      _retry = false;
+      _failures = 0;
+      _successes = 0;
       _error = null;
       commonPrint.log('Kill Switch disarmed', module: _module);
     } catch (e) {
       _error = _describe(e);
       commonPrint.error('Kill Switch disarm failed: $e', module: _module);
+      // The helper may have removed the filters before the reply was lost, or
+      // may still have them installed. Only clear the armed state once the
+      // helper confirms there are no rules left; otherwise keep it so the next
+      // sync retries disable() instead of skipping it.
+      if (await _reconcileWithHelper() && !_armed) {
+        _lockdown = false;
+        _retry = false;
+        _failures = 0;
+        _successes = 0;
+        _error = null;
+      }
     } finally {
       _busy = false;
       _publish();
@@ -669,15 +740,17 @@ class KillSwitchManager {
   }
 
   /// Adopt the helper's view of the kernel as the truth.
-  Future<void> _reconcileWithHelper() async {
+  Future<bool> _reconcileWithHelper() async {
     try {
       _status = await _backend.status();
       _armed = _status.active;
       _lockdown = _status.lockdown;
+      return true;
     } catch (e) {
-      _armed = false;
-      _lockdown = false;
+      // The helper is unreachable: keep the previous view instead of assuming
+      // the guard is gone, and report that the status could not be confirmed.
       commonPrint.debug('Kill Switch status unavailable: $e', module: _module);
+      return false;
     }
   }
 
@@ -699,20 +772,39 @@ class KillSwitchManager {
   /// Detect rules that vanished behind the manager's back (helper restart in
   /// standard mode) and restore them without prompting for elevation.
   Future<void> _verifyStillArmed() async {
-    if (!_armed) {
+    final wasArmed = _armed;
+    if (!_armed && !_retry) {
       return;
     }
-    await _reconcileWithHelper();
-    if (_armed || _environment().isExiting) {
+    final env = _environment();
+    if (!_guardWanted(env) || env.isExiting) {
       return;
+    }
+    if (_armed) {
+      if (!await _reconcileWithHelper()) {
+        // The helper is restarting or unreachable. Standard-mode filters are
+        // dynamic and vanish with it, but keep the watchdog alive so a later
+        // tick re-arms as soon as the service answers again.
+        _armed = false;
+        _lockdown = false;
+        _retry = true;
+        _error = appLocalizations.killSwitchRulesLost;
+        _updateWatchdog(env);
+        return;
+      }
+      if (_armed) {
+        _retry = false;
+        return;
+      }
     }
     commonPrint.warn(
       'Kill Switch rules are gone, attempting to re-arm',
       module: _module,
     );
     _suspended = false;
+    _retry = true;
     await _syncInner(interactive: false);
-    if (!_armed) {
+    if (!_armed && wasArmed) {
       _notify(appLocalizations.killSwitchRulesLost);
     }
   }
@@ -732,7 +824,7 @@ class KillSwitchManager {
       return false;
     }
     final graceUntil = _graceUntil;
-    return graceUntil == null || DateTime.now().isAfter(graceUntil);
+    return graceUntil == null || !DateTime.now().isBefore(graceUntil);
   }
 
   Future<void> _onProbeSuccess() async {
@@ -751,7 +843,7 @@ class KillSwitchManager {
     }
   }
 
-  Future<void> _setLockdown(bool enabled) async {
+  Future<void> _setLockdown(bool enabled, {bool report = true}) async {
     try {
       _status = await _backend.setLockdown(enabled);
       _lockdown = _status.lockdown;
@@ -759,6 +851,9 @@ class KillSwitchManager {
     } catch (e) {
       _error = _describe(e);
       commonPrint.error('Lockdown change failed: $e', module: _module);
+      return;
+    }
+    if (!report) {
       return;
     }
     if (_lockdown) {
@@ -780,11 +875,22 @@ class KillSwitchManager {
     }
   }
 
+  /// Whether the settings and app state call for the guard to be active.
+  bool _guardWanted(KillSwitchEnvironment env) {
+    return env.isSupported &&
+        env.settings.killSwitchEnabled &&
+        (env.settings.killSwitchStrictMode ||
+            (env.isTunConfigured && !_suspended));
+  }
+
   void _updateWatchdog(KillSwitchEnvironment env) {
-    // The timer runs for as long as the guard is armed; every tick re-checks
-    // whether probing makes sense (proxy started, TUN up, not restarting) and
+    // The timer runs while the guard is armed, or while a failed re-arm is
+    // waiting for the helper to come back. Every tick re-checks whether
+    // probing makes sense (proxy started, TUN up, not restarting) and
     // periodically verifies that the rules are still installed.
-    final shouldRun = _armed && !env.isExiting;
+    final shouldRun = !env.isExiting &&
+        _guardWanted(env) &&
+        (_armed || _retry);
     if (!shouldRun) {
       _stopWatchdog();
       return;
@@ -794,6 +900,9 @@ class KillSwitchManager {
       (_) => unawaited(runWatchdogTick()),
     );
   }
+
+  @visibleForTesting
+  bool get watchdogRunning => _watchdog != null;
 
   void _stopWatchdog() {
     _watchdog?.cancel();
@@ -868,9 +977,11 @@ class KillSwitchManager {
 }
 
 /// One-click recovery from lockdown: restart the core so it re-establishes
-/// the upstream tunnel. Lockdown is released by the watchdog as soon as the
-/// proxy answers again.
+/// the upstream tunnel. The lockdown is released first because it removes the
+/// core's outbound permit; the watchdog re-engages it if the upstream is still
+/// unreachable.
 Future<void> killSwitchReconnect() async {
+  await killSwitchManager.releaseLockdown();
   try {
     await globalState.appController.restartCore();
   } catch (e) {

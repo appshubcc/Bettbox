@@ -24,6 +24,13 @@ class FakeBackend implements KillSwitchBackend {
   /// Fails only `enable`, like a WFP error inside the helper.
   Object? enableError;
 
+  /// Fails only `disable`.
+  Object? disableError;
+
+  /// When true, a failing `disable` still removed the rules first, like a
+  /// reply lost after the helper applied the removal.
+  bool disableApplied = false;
+
   int get enableCount => calls.where((call) => call == 'enable').length;
   int get disableCount => calls.where((call) => call == 'disable').length;
   int get resetCount => calls.where((call) => call == 'reset').length;
@@ -84,12 +91,24 @@ class FakeBackend implements KillSwitchBackend {
   }
 
   @override
-  Future<KillSwitchStatus> disable() => _run('disable', () {
-    active = false;
-    lockdown = false;
-    mode = 'none';
-    return current;
-  });
+  Future<KillSwitchStatus> disable() async {
+    final failure = disableError;
+    if (failure != null) {
+      calls.add('disable');
+      if (disableApplied) {
+        active = false;
+        lockdown = false;
+        mode = 'none';
+      }
+      throw failure;
+    }
+    return _run('disable', () {
+      active = false;
+      lockdown = false;
+      mode = 'none';
+      return current;
+    });
+  }
 
   @override
   Future<KillSwitchStatus> setLockdown(bool enabled) => _run('lockdown', () {
@@ -158,6 +177,7 @@ void main() {
     int failureThreshold = 3,
     int recoveryThreshold = 2,
     bool helperReady = true,
+    Duration healthCheckInterval = KillSwitchManager.defaultHealthCheckInterval,
   }) {
     return KillSwitchManager(
       backend: backend,
@@ -167,6 +187,7 @@ void main() {
       helperHealthy: () async => helperHealthy,
       failureThreshold: failureThreshold,
       recoveryThreshold: recoveryThreshold,
+      healthCheckInterval: healthCheckInterval,
       startGrace: Duration.zero,
       tunBindDelays: const [Duration.zero],
     );
@@ -388,7 +409,54 @@ void main() {
         manager.snapshot.value.error,
         appLocalizations.killSwitchRulesLost,
       );
+      expect(manager.watchdogRunning, isTrue);
     });
+
+    test(
+      'keeps retrying after a periodic check finds the helper down',
+      () async {
+        manager = build(healthCheckInterval: Duration.zero);
+        await manager.beforeStart();
+        expect(manager.watchdogRunning, isTrue);
+
+        // The helper restarts: both its status RPC and health check fail, and
+        // the kernel purged the standard-mode dynamic filters.
+        backend.active = false;
+        helperHealthy = false;
+        backend.error = const HelperRpcException(
+          'KILLSWITCH_STATUS_FAILED',
+          'helper unavailable',
+        );
+        await manager.runWatchdogTick();
+
+        expect(
+          backend.enableCount,
+          1,
+          reason: 'no elevation prompt from a timer',
+        );
+        expect(manager.snapshot.value.phase, KillSwitchPhase.inactive);
+        expect(
+          manager.snapshot.value.error,
+          appLocalizations.killSwitchRulesLost,
+        );
+        expect(manager.watchdogRunning, isTrue);
+
+        // Still down: the retry stays alive without prompting.
+        await manager.runWatchdogTick();
+        expect(backend.enableCount, 1);
+        expect(manager.watchdogRunning, isTrue);
+
+        // The service answers again: the next periodic check re-arms.
+        backend.error = null;
+        helperHealthy = true;
+        await manager.runWatchdogTick();
+
+        expect(backend.enableCount, 2);
+        expect(backend.active, isTrue);
+        expect(manager.snapshot.value.phase, KillSwitchPhase.armed);
+        expect(manager.snapshot.value.error, isNull);
+      },
+    );
 
     test('core restart rebinds the TUN adapter', () async {
       await manager.beforeStart();
@@ -434,6 +502,55 @@ void main() {
       // Nothing re-arms it until the proxy is started again.
       await manager.sync();
       expect(backend.enableCount, 1);
+    });
+
+    test('keeps the armed state until disable succeeds', () async {
+      env.settings = const VpnProps(
+        killSwitchEnabled: true,
+        killSwitchStrictMode: true,
+      );
+      await manager.beforeStart();
+      expect(backend.active, isTrue);
+      expect(manager.snapshot.value.phase, KillSwitchPhase.armed);
+
+      // Turning the setting off fails while the helper is unreachable.
+      env.settings = const VpnProps();
+      backend.error = const HelperRpcException(
+        'KILLSWITCH_DISABLE_FAILED',
+        'helper unavailable',
+      );
+      await manager.sync();
+
+      expect(backend.disableCount, 1);
+      expect(manager.snapshot.value.enabled, isFalse);
+      expect(manager.snapshot.value.phase, KillSwitchPhase.armed);
+      expect(manager.snapshot.value.error, 'helper unavailable');
+
+      // The next sync retries disable() instead of skipping it as !wasArmed.
+      backend.error = null;
+      await manager.sync();
+
+      expect(backend.disableCount, 2);
+      expect(backend.active, isFalse);
+      expect(manager.snapshot.value.phase, KillSwitchPhase.inactive);
+      expect(manager.snapshot.value.error, isNull);
+    });
+
+    test('adopts the helper status when a disable reply is lost', () async {
+      await manager.beforeStart();
+      env.settings = const VpnProps();
+      backend.disableError = const HelperRpcException(
+        'KILLSWITCH_DISABLE_FAILED',
+        'connection reset',
+      );
+      backend.disableApplied = true;
+
+      await manager.sync();
+
+      expect(backend.disableCount, 1);
+      expect(backend.active, isFalse);
+      expect(manager.snapshot.value.phase, KillSwitchPhase.inactive);
+      expect(manager.snapshot.value.error, isNull);
     });
   });
 
@@ -532,6 +649,29 @@ void main() {
 
       expect(backend.enableArgs.last['lockdown'], isFalse);
       expect(backend.lockdown, isFalse);
+    });
+
+    test('reconnect releases lockdown while keeping the guard armed', () async {
+      healthy = false;
+      await manager.beforeStart();
+      for (var i = 0; i < 3; i++) {
+        await manager.runWatchdogTick();
+      }
+      expect(backend.lockdown, isTrue);
+      expect(manager.snapshot.value.isLockedDown, isTrue);
+      expect(backend.lockdownCount, 1);
+
+      await manager.releaseLockdown();
+
+      expect(backend.lockdown, isFalse);
+      expect(backend.lockdownCount, 2);
+      expect(backend.disableCount, 0);
+      expect(manager.snapshot.value.phase, KillSwitchPhase.armed);
+      expect(manager.snapshot.value.error, isNull);
+
+      // Releasing when not locked down is a no-op.
+      await manager.releaseLockdown();
+      expect(backend.lockdownCount, 2);
     });
 
     test('disarming stops the watchdog', () async {

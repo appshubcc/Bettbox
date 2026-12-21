@@ -442,19 +442,22 @@ impl PlanBuilder<'_> {
 
         // The verified core binary: reaches dynamic proxy nodes/subscriptions
         // without hardcoding server addresses.
-        if outbound {
-            self.push(
-                layer,
-                "core",
-                Action::Permit,
-                WEIGHT_PERMIT_CRITICAL,
-                vec![Condition::AppId(self.input.core_app_id.to_vec())],
-            );
-        }
-
+        //
+        // Lockdown deliberately drops this permit: an unrestricted core AppId
+        // would also let DIRECT flows leave through the physical adapter. Only
+        // loopback, DHCP and the GUI health probe survive lockdown.
         if self.input.lockdown {
             self.build_lockdown_layer(layer);
         } else {
+            if outbound {
+                self.push(
+                    layer,
+                    "core",
+                    Action::Permit,
+                    WEIGHT_PERMIT_CRITICAL,
+                    vec![Condition::AppId(self.input.core_app_id.to_vec())],
+                );
+            }
             self.build_armed_layer(layer);
         }
 
@@ -822,8 +825,17 @@ mod tests {
             assert_eq!(find(&plan, layer, "dhcp").len(), 1);
             assert_eq!(find(&plan, layer, "block-all").len(), 1);
         }
-        // The core may still reach the upstream so the tunnel can recover.
-        assert_eq!(find(&plan, Layer::ConnectV4, "core").len(), 1);
+        // The core's unrestricted permit is revoked so it cannot carry DIRECT
+        // traffic out the physical adapter while locked down. The GUI probe
+        // filters below stay exempted so health checks can still reach the
+        // local proxy listeners.
+        for layer in Layer::ALL {
+            assert!(
+                plan.iter().all(|f| f.layer != layer
+                    || !f.conditions.contains(&Condition::AppId(b"core".to_vec()))),
+                "core AppId permit survived lockdown on {layer:?}"
+            );
+        }
 
         for layer in [Layer::ConnectV4, Layer::ConnectV6] {
             let variants = if layer == Layer::ConnectV6 { 2 } else { 1 };
@@ -872,6 +884,56 @@ mod tests {
             assert!(plan
                 .iter()
                 .all(|f| f.layer != layer || !f.name.contains("lockdown-")));
+        }
+    }
+
+    #[test]
+    fn lockdown_removes_the_core_permit_but_keeps_the_gui_probe() {
+        let plan = build(&PlanInput {
+            core_app_id: b"core-app",
+            gui_app_id: Some(b"gui-app"),
+            tun_luid: Some(0x99),
+            allow_lan: true,
+            lockdown: true,
+            proxy_ports: &[7890],
+        });
+        for layer in Layer::ALL {
+            let core_permits = plan
+                .iter()
+                .filter(|f| {
+                    f.layer == layer
+                        && f.permits()
+                        && f.conditions
+                            .contains(&Condition::AppId(b"core-app".to_vec()))
+                })
+                .count();
+            assert_eq!(
+                core_permits, 0,
+                "core AppId permit survived lockdown on {layer:?}"
+            );
+
+            // The GUI probe exemption is what lets the watchdog reach the
+            // local proxy listener; it must stay on the outbound layers.
+            let gui_permits = plan
+                .iter()
+                .filter(|f| {
+                    f.layer == layer
+                        && f.permits()
+                        && f.name.contains(": lockdown-gui-probe-")
+                        && f.conditions
+                            .contains(&Condition::AppId(b"gui-app".to_vec()))
+                })
+                .count();
+            let expected_gui = match layer {
+                Layer::ConnectV4 => 1,
+                Layer::ConnectV6 => 2,
+                Layer::RecvAcceptV4 | Layer::RecvAcceptV6 => 0,
+            };
+            assert_eq!(gui_permits, expected_gui, "{layer:?}");
+
+            // Loopback IPC and DHCP still survive lockdown.
+            assert_eq!(find(&plan, layer, "loopback").len(), 1, "{layer:?}");
+            assert_eq!(find(&plan, layer, "dhcp").len(), 1, "{layer:?}");
         }
     }
 

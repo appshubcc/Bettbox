@@ -52,9 +52,9 @@ func newTrafficInfo(host, process string, chain []string, direct bool, up, down 
 	return info
 }
 
-func TestTrafficStatsDefaultsOffWithMonthLimit(t *testing.T) {
+func TestTrafficStatsDefaultsOffWithYearLimit(t *testing.T) {
 	options := state.DefaultTrafficStatsOptions()
-	if options.Enable || options.RetentionDays != 7 {
+	if options.Enable || options.RetentionDays != 90 {
 		t.Fatalf("unexpected defaults: %+v", options)
 	}
 	collector := newTrafficCollector()
@@ -247,11 +247,36 @@ func TestTrafficStatsIPWithoutHost(t *testing.T) {
 	}
 }
 
+func TestTrafficStatsRetentionKeepsWholeMonth(t *testing.T) {
+	now := time.Date(2026, 12, 31, 12, 0, 0, 0, time.UTC)
+	useTrafficNow(t, now)
+	for _, test := range []struct {
+		days  int
+		since string
+	}{{30, "2026-12-01"}, {90, "2026-10-02"}, {365, "2025-12-31"}} {
+		collector := newTestTrafficCollector(t, 0)
+		options := enabledTrafficOptions(0)
+		options.RetentionDays = test.days
+		collector.configure(options, "")
+		for i := range 400 {
+			key := now.AddDate(0, 0, -i).Format(trafficDayLayout)
+			if err := writeStoreFile(collector.dayFile(key), &trafficDay{Total: trafficPair{1, 1}}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		collector.flush()
+		result := collector.query(TrafficStatsQuery{Start: "2026-12-01", End: "2026-12-31"})
+		if result.Since != test.since || result.Up != 31 {
+			t.Fatalf("retention %d: since %s, month total %d", test.days, result.Since, result.Up)
+		}
+	}
+}
+
 func TestTrafficStatsFlushWritesDailyShards(t *testing.T) {
 	useTrafficNow(t, time.Date(2026, 10, 24, 3, 0, 0, 0, time.UTC))
 	collector := newTestTrafficCollector(t, 0)
 	options := enabledTrafficOptions(0)
-	options.RetentionDays = 3
+	options.RetentionDays = 2
 	collector.configure(options, "")
 	yesterday := &trafficDay{Total: trafficPair{1, 1}, Hosts: map[string]*trafficEntry{}}
 	for i := range trafficHostLimit + 5 {

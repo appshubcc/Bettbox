@@ -26,7 +26,7 @@ const (
 	trafficFlushInterval   = 5 * time.Minute
 	trafficScreenOffFlush  = 15 * time.Minute
 	trafficDayLayout       = "2006-01-02"
-	trafficMaxRetention    = 30
+	trafficMaxRetention    = 365
 	trafficHostLimit       = 200
 	trafficSubLimit        = 20
 	trafficProcessLimit    = 100
@@ -667,7 +667,7 @@ func (c *trafficCollector) flush() {
 	cutoff := ""
 	if c.cleaned != today {
 		c.cleaned = today
-		cutoff = now.AddDate(0, 0, -c.options.RetentionDays+1).Format(trafficDayLayout)
+		cutoff = now.AddDate(0, 0, -c.options.RetentionDays).Format(trafficDayLayout)
 	}
 	c.mu.Unlock()
 

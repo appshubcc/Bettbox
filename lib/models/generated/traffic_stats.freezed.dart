@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$TrafficStatsProps {
 
- bool get enable; bool get detail; int get retentionDays; bool get siteIcon;
+ bool get enable; bool get detail;@JsonKey(fromJson: _retentionDaysFromJson) int get retentionDays; bool get siteIcon;
 /// Create a copy of TrafficStatsProps
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -54,7 +54,7 @@ abstract mixin class $TrafficStatsPropsCopyWith<$Res>  {
   factory $TrafficStatsPropsCopyWith(TrafficStatsProps value, $Res Function(TrafficStatsProps) _then) = _$TrafficStatsPropsCopyWithImpl;
 @useResult
 $Res call({
- bool enable, bool detail, int retentionDays, bool siteIcon
+ bool enable, bool detail,@JsonKey(fromJson: _retentionDaysFromJson) int retentionDays, bool siteIcon
 });
 
 
@@ -162,7 +162,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool enable,  bool detail,  int retentionDays,  bool siteIcon)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool enable,  bool detail, @JsonKey(fromJson: _retentionDaysFromJson)  int retentionDays,  bool siteIcon)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TrafficStatsProps() when $default != null:
 return $default(_that.enable,_that.detail,_that.retentionDays,_that.siteIcon);case _:
@@ -183,7 +183,7 @@ return $default(_that.enable,_that.detail,_that.retentionDays,_that.siteIcon);ca
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool enable,  bool detail,  int retentionDays,  bool siteIcon)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool enable,  bool detail, @JsonKey(fromJson: _retentionDaysFromJson)  int retentionDays,  bool siteIcon)  $default,) {final _that = this;
 switch (_that) {
 case _TrafficStatsProps():
 return $default(_that.enable,_that.detail,_that.retentionDays,_that.siteIcon);case _:
@@ -203,7 +203,7 @@ return $default(_that.enable,_that.detail,_that.retentionDays,_that.siteIcon);ca
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool enable,  bool detail,  int retentionDays,  bool siteIcon)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool enable,  bool detail, @JsonKey(fromJson: _retentionDaysFromJson)  int retentionDays,  bool siteIcon)?  $default,) {final _that = this;
 switch (_that) {
 case _TrafficStatsProps() when $default != null:
 return $default(_that.enable,_that.detail,_that.retentionDays,_that.siteIcon);case _:
@@ -218,12 +218,12 @@ return $default(_that.enable,_that.detail,_that.retentionDays,_that.siteIcon);ca
 @JsonSerializable()
 
 class _TrafficStatsProps implements TrafficStatsProps {
-  const _TrafficStatsProps({this.enable = false, this.detail = true, this.retentionDays = 7, this.siteIcon = true});
+  const _TrafficStatsProps({this.enable = false, this.detail = true, @JsonKey(fromJson: _retentionDaysFromJson) this.retentionDays = defaultTrafficStatsRetention, this.siteIcon = true});
   factory _TrafficStatsProps.fromJson(Map<String, dynamic> json) => _$TrafficStatsPropsFromJson(json);
 
 @override@JsonKey() final  bool enable;
 @override@JsonKey() final  bool detail;
-@override@JsonKey() final  int retentionDays;
+@override@JsonKey(fromJson: _retentionDaysFromJson) final  int retentionDays;
 @override@JsonKey() final  bool siteIcon;
 
 /// Create a copy of TrafficStatsProps
@@ -261,7 +261,7 @@ abstract mixin class _$TrafficStatsPropsCopyWith<$Res> implements $TrafficStatsP
   factory _$TrafficStatsPropsCopyWith(_TrafficStatsProps value, $Res Function(_TrafficStatsProps) _then) = __$TrafficStatsPropsCopyWithImpl;
 @override @useResult
 $Res call({
- bool enable, bool detail, int retentionDays, bool siteIcon
+ bool enable, bool detail,@JsonKey(fromJson: _retentionDaysFromJson) int retentionDays, bool siteIcon
 });
 
 

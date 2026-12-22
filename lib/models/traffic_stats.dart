@@ -7,14 +7,23 @@ part 'generated/traffic_stats.g.dart';
 
 const defaultTrafficStatsProps = TrafficStatsProps();
 
-const trafficStatsRetentionOptions = [7, 14, 30];
+const defaultTrafficStatsRetention = 90;
+
+const trafficStatsRetentionOptions = [30, defaultTrafficStatsRetention, 365];
+
+int _retentionDaysFromJson(int days) =>
+    trafficStatsRetentionOptions.contains(days)
+    ? days
+    : defaultTrafficStatsRetention;
 
 @freezed
 abstract class TrafficStatsProps with _$TrafficStatsProps {
   const factory TrafficStatsProps({
     @Default(false) bool enable,
     @Default(true) bool detail,
-    @Default(7) int retentionDays,
+    @JsonKey(fromJson: _retentionDaysFromJson)
+    @Default(defaultTrafficStatsRetention)
+    int retentionDays,
     @Default(true) bool siteIcon,
   }) = _TrafficStatsProps;
 

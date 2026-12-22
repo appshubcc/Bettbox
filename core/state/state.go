@@ -57,7 +57,7 @@ func DefaultTrafficStatsOptions() TrafficStatsOptions {
 	return TrafficStatsOptions{
 		Enable:        false,
 		Detail:        true,
-		RetentionDays: 7,
+		RetentionDays: 90,
 		TzOffset:      offset / 60,
 	}
 }

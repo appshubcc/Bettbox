@@ -10,7 +10,9 @@ _TrafficStatsProps _$TrafficStatsPropsFromJson(Map<String, dynamic> json) =>
     _TrafficStatsProps(
       enable: json['enable'] as bool? ?? false,
       detail: json['detail'] as bool? ?? true,
-      retentionDays: (json['retentionDays'] as num?)?.toInt() ?? 7,
+      retentionDays: json['retentionDays'] == null
+          ? defaultTrafficStatsRetention
+          : _retentionDaysFromJson((json['retentionDays'] as num).toInt()),
       siteIcon: json['siteIcon'] as bool? ?? true,
     );
 

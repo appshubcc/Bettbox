@@ -142,6 +142,7 @@ void main() {
     expect(DashboardWidget.trafficUsage.sizes, [
       DashboardTileSize.tall,
       DashboardTileSize.wide,
+      DashboardTileSize.large,
     ]);
     expect(DashboardWidget.memoryInfo.resizable, isTrue);
     expect(DashboardWidget.ipv6Switch.resizable, isFalse);

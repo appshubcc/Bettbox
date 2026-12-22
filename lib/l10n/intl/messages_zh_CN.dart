@@ -887,7 +887,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "fruitSaladScheme": MessageLookupByLibrary.simpleMessage("果缤纷"),
     "fullRestart": MessageLookupByLibrary.simpleMessage("冷重启"),
     "fullRestartDesc": MessageLookupByLibrary.simpleMessage("完整重启内核，内存释放更加彻底"),
-    "general": MessageLookupByLibrary.simpleMessage("常规"),
+    "general": MessageLookupByLibrary.simpleMessage("通用"),
     "generalDesc": MessageLookupByLibrary.simpleMessage("修改全局通用设置"),
     "generate": MessageLookupByLibrary.simpleMessage("生成"),
     "generateFromPrivateKey": MessageLookupByLibrary.simpleMessage(

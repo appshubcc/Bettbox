@@ -290,7 +290,7 @@
   "secretCopied": "密码已复制到剪贴板",
   "ipv6Desc": "开启后将可以接收 IPv6 流量",
   "app": "应用",
-  "general": "常规",
+  "general": "通用",
   "vpnSystemProxyDesc": "为 VpnService 附加 HTTP 代理",
   "systemProxyDesc": "设置系统代理",
   "unifiedDelay": "统一延迟",

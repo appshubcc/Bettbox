@@ -67,6 +67,44 @@ void showOutboundModeSheet(BuildContext context) {
   );
 }
 
+List<Widget> get _tunItems => [
+  if (system.isDesktop) const TUNItem(),
+  if (system.isDesktop) const DnsHijackItem(),
+  if (system.isWindows || system.isLinux) const StrictRouteItem(),
+  const IcmpForwardingItem(),
+  if (system.isDesktop) const NetworkInterfaceItem(),
+  if (AppIdentity.isStandard) const TunStackItem(),
+];
+
+List<Widget> get _vpnItems => [
+  const VPNItem(),
+  const AllowBypassItem(),
+  if (system.isWindows || system.isLinux) const StrictRouteItem(),
+  if (AppIdentity.isStandard) const TunStackItem(),
+];
+
+List<Widget> get _systemProxyItems => [
+  system.isAndroid ? const VpnSystemProxyItem() : const SystemProxyItem(),
+  const BypassDomainItem(),
+];
+
+void showNetworkSheet(BuildContext context) {
+  showSheet(
+    context: context,
+    props: const SheetProps(expandable: false),
+    builder: (_, type) {
+      return AdaptiveSheetScaffold(
+        type: type,
+        body: generateListView(shrinkWrap: true, [
+          ...generateSection(items: system.isAndroid ? _vpnItems : _tunItems),
+          ...generateSection(items: _systemProxyItems),
+        ]),
+        title: appLocalizations.network,
+      );
+    },
+  );
+}
+
 void showTunSheet(BuildContext context) {
   showSheet(
     context: context,
@@ -76,16 +114,7 @@ void showTunSheet(BuildContext context) {
         type: type,
         body: generateListView(
           shrinkWrap: true,
-          generateSection(
-            items: [
-              if (system.isDesktop) const TUNItem(),
-              if (system.isDesktop) const DnsHijackItem(),
-              if (system.isWindows || system.isLinux) const StrictRouteItem(),
-              const IcmpForwardingItem(),
-              if (system.isDesktop) const NetworkInterfaceItem(),
-              if (AppIdentity.isStandard) const TunStackItem(),
-            ],
-          ),
+          generateSection(items: _tunItems),
         ),
         title: appLocalizations.tun,
       );
@@ -102,14 +131,7 @@ void showVpnSheet(BuildContext context) {
         type: type,
         body: generateListView(
           shrinkWrap: true,
-          generateSection(
-            items: [
-              const VPNItem(),
-              if (system.isWindows || system.isLinux) const StrictRouteItem(),
-              const IcmpForwardingItem(),
-              if (AppIdentity.isStandard) const TunStackItem(),
-            ],
-          ),
+          generateSection(items: _vpnItems),
         ),
         title: 'VPN',
       );
@@ -126,14 +148,7 @@ void showSystemProxySheet(BuildContext context) {
         type: type,
         body: generateListView(
           shrinkWrap: true,
-          generateSection(
-            items: [
-              system.isAndroid
-                  ? const VpnSystemProxyItem()
-                  : const SystemProxyItem(),
-              const BypassDomainItem(),
-            ],
-          ),
+          generateSection(items: _systemProxyItems),
         ),
         title: appLocalizations.systemProxy,
       );

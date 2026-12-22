@@ -288,14 +288,13 @@ class _OutboundStatusChips extends ConsumerWidget {
         _StatusChip(
           label: system.isAndroid ? 'VPN' : 'TUN',
           active: isStart && tunEnable && (system.isAndroid || realTunEnable),
-          onTap: () =>
-              system.isAndroid ? showVpnSheet(context) : showTunSheet(context),
+          onTap: () => showNetworkSheet(context),
         ),
         const SizedBox(width: 6),
         _StatusChip(
           label: appLocalizations.systemProxy,
           active: isStart && systemProxyEnable,
-          onTap: () => showSystemProxySheet(context),
+          onTap: () => showNetworkSheet(context),
         ),
       ],
     );

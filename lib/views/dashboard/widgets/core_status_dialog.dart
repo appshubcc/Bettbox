@@ -4,7 +4,6 @@ import 'dart:math';
 import 'package:bett_box/clash/clash.dart';
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/models/models.dart';
-import 'package:bett_box/pages/pages.dart';
 import 'package:bett_box/state.dart';
 import 'package:bett_box/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
@@ -338,22 +337,37 @@ class _CoreStatusDialogState extends State<CoreStatusDialog> {
     );
   }
 
-  Widget _buildRingCard(List<(String, int?)> items) {
-    final total = items.fold<int>(0, (sum, item) => sum + (item.$2 ?? 0));
+  Widget _buildCountCard(List<(String, int?)> items) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 14),
       decoration: panelTileDecoration(context),
       child: Row(
         children: [
           for (final (label, count) in items)
             Expanded(
-              child: ToolRing(
-                size: 62,
-                label: label,
-                value: count != null ? _formatCount(count) : '-',
-                unit: '',
-                ratio: total > 0 ? (count ?? 0) / total : 0,
-                color: count != null ? context.colorScheme.primary : null,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    count != null ? _formatCount(count) : '-',
+                    style: context.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      height: 1.1,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    label,
+                    style: context.textTheme.labelSmall?.copyWith(
+                      color: context.colorScheme.onSurfaceVariant,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
               ),
             ),
         ],
@@ -494,7 +508,7 @@ class _CoreStatusDialogState extends State<CoreStatusDialog> {
     final geodataUseText = status?.geodataUse.trim() ?? '';
     final hasGeodata = geodataUseText.isNotEmpty && geodataUseText != 'None';
 
-    final ringItems = [
+    final countItems = [
       (appLocalizations.rulesCount, status?.rules),
       (appLocalizations.proxiesCount, status?.proxies),
       (appLocalizations.proxyGroupsCount, status?.proxyGroups),
@@ -575,7 +589,7 @@ class _CoreStatusDialogState extends State<CoreStatusDialog> {
               ],
             ),
             _buildSectionHeader(appLocalizations.profileAndRules),
-            _buildRingCard(ringItems),
+            _buildCountCard(countItems),
             if (metricItems.isNotEmpty) ...[
               const SizedBox(height: 8),
               _buildMetricGrid(metricItems),

@@ -833,7 +833,7 @@
   "heapObjects": "堆積物件",
   "memoryFreed": "已釋放 {size}",
   "memoryAlreadyOptimal": "記憶體已處於最佳狀態",
-  "profileAndRules": "設定檔規則",
+  "profileAndRules": "設定檔與規則",
   "rulesCount": "路由規則",
   "proxiesCount": "代理節點",
   "proxyGroupsCount": "代理組",

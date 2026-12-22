@@ -1678,7 +1678,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "process": MessageLookupByLibrary.simpleMessage("进程"),
     "processPath": MessageLookupByLibrary.simpleMessage("进程路径"),
     "profile": MessageLookupByLibrary.simpleMessage("配置"),
-    "profileAndRules": MessageLookupByLibrary.simpleMessage("配置文件规则"),
+    "profileAndRules": MessageLookupByLibrary.simpleMessage("配置与规则"),
     "profileAutoUpdateIntervalInvalidValidationDesc":
         MessageLookupByLibrary.simpleMessage("请输入有效间隔时间格式"),
     "profileAutoUpdateIntervalNullValidationDesc":

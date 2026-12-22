@@ -119,8 +119,8 @@ class _ConnectionsCountState extends State<ConnectionsCount> {
                 ],
               ),
             )
-          : Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 72, 14),
+          : DashboardMarkPadding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [

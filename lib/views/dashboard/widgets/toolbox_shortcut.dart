@@ -30,12 +30,12 @@ class ToolboxShortcut extends ConsumerWidget {
     final items = orderedToolboxEntries(saved);
     final child = switch (size) {
       DashboardTileSize.tall => Padding(
-        padding: const EdgeInsets.fromLTRB(9, 8, 9, 12),
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          spacing: 6,
           children: [
             for (final item in items.take(3))
-              _ToolEntry(item: item, showLabel: true),
+              Expanded(child: _ToolEntry(item: item, showLabel: true)),
           ],
         ),
       ),
@@ -44,10 +44,10 @@ class ToolboxShortcut extends ConsumerWidget {
         child: Align(
           alignment: Alignment.bottomCenter,
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            spacing: 6,
             children: [
               for (final item in items.take(size.cross * 3))
-                _ToolEntry(item: item),
+                Expanded(child: _ToolEntry(item: item)),
             ],
           ),
         ),
@@ -96,19 +96,20 @@ class _ToolEntryState extends State<_ToolEntry> {
       tween: ColorTween(
         end: active ? item.color : colorScheme.onSurfaceVariant,
       ),
-      builder: (_, color, _) => AppIcon(item.icon, size: 20, color: color),
+      builder: (_, color, _) => AppIcon(item.icon, size: 18, color: color),
     );
     final child = AnimatedContainer(
       duration: _duration,
       curve: Curves.easeOut,
-      height: widget.showLabel ? 34 : 32,
-      width: widget.showLabel ? null : 44,
+      height: widget.showLabel ? null : 30,
       padding: widget.showLabel
-          ? const EdgeInsets.symmetric(horizontal: 7)
+          ? const EdgeInsets.symmetric(horizontal: 10)
           : EdgeInsets.zero,
       decoration: ShapeDecoration(
-        color: item.color.withValues(alpha: active ? 0.14 : 0),
-        shape: const StadiumBorder(),
+        color: active
+            ? item.color.withValues(alpha: 0.14)
+            : dashboardBlockColor(colorScheme),
+        shape: dashboardBlockShape,
       ),
       child: widget.showLabel
           ? Row(
@@ -140,7 +141,7 @@ class _ToolEntryState extends State<_ToolEntry> {
         onPointerUp: (_) => setState(() => _pressed = false),
         onPointerCancel: (_) => setState(() => _pressed = false),
         child: InkWell(
-          customBorder: const StadiumBorder(),
+          customBorder: dashboardBlockShape,
           splashColor: Colors.transparent,
           highlightColor: Colors.transparent,
           hoverColor: Colors.transparent,

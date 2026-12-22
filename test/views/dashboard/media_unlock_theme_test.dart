@@ -51,10 +51,15 @@ void main() {
     return tester.widget<Text>(find.text(name).first).style?.color;
   }
 
-  for (final (label, child) in <(String, Widget)>[
-    ('MediaUnlock', const MediaUnlock()),
-    ('MediaUnlockSmall', const MediaUnlockSmall()),
-  ]) {
+  for (final (label, child, expected)
+      in <(String, Widget, Color Function(ColorScheme))>[
+        ('MediaUnlock', const MediaUnlock(), (scheme) => scheme.onSurface),
+        (
+          'MediaUnlockSmall',
+          const MediaUnlockSmall(),
+          (scheme) => scheme.onSurfaceVariant,
+        ),
+      ]) {
     testWidgets('$label 在主题切换后立即使用新的配色', (tester) async {
       await tester.pumpWidget(buildApp(Brightness.light, child));
       await tester.pumpAndSettle();
@@ -66,7 +71,7 @@ void main() {
       final darkColor = platformLabelColor(tester);
 
       expect(darkColor, isNot(lightColor));
-      expect(darkColor, Theme.of(context).colorScheme.onSurface);
+      expect(darkColor, expected(Theme.of(context).colorScheme));
     });
   }
 }

@@ -105,8 +105,8 @@ class _FcmStatusState extends State<FcmStatus> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Container(
-              height: globalState.measure.titleMediumHeight + 16,
-              padding: baseInfoEdgeInsets.copyWith(bottom: 0),
+              height: globalState.measure.titleMediumHeight + 14,
+              padding: baseInfoEdgeInsets.copyWith(top: 14.ap, bottom: 0),
               child: Row(
                 mainAxisSize: MainAxisSize.max,
                 children: [

@@ -54,10 +54,7 @@ class IntranetIP extends StatelessWidget {
             : info.ip.isEmpty
             ? appLocalizations.noNetwork
             : info.ip;
-        final local = [
-          appLocalizations.natLocalIp,
-          if (info?.type.isNotEmpty ?? false) info?.type,
-        ].join(' · ');
+        final type = info?.type ?? '';
         final gateway = info?.gateway ?? '';
         return DashboardTileCard(
           size: size,
@@ -65,33 +62,50 @@ class IntranetIP extends StatelessWidget {
             label: appLocalizations.intranetIP,
             iconData: Icons.devices,
           ),
+          actions: [
+            if (isTall && type.isNotEmpty)
+              Text(
+                type,
+                maxLines: 1,
+                style: context.textTheme.labelSmall?.copyWith(
+                  color: context.colorScheme.onSurfaceVariant,
+                ),
+              ),
+          ],
           mark: DashboardDecor.icon(context, Icons.devices, 80),
           markBottom: isTall,
           markAngle: isTall ? 0.3 : -0.3,
           onPressed: () => _showMoreIpInfoDialog(context),
           child: isTall
               ? Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 12, 0),
+                  padding: const EdgeInsets.fromLTRB(16, 10, 12, 14),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      for (final item in [
-                        _buildItem(context, local, ip),
-                        _buildItem(
-                          context,
-                          appLocalizations.defaultGateway,
-                          gateway,
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          ip,
+                          maxLines: 1,
+                          style: context.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            height: 1.2,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
                         ),
-                        _buildItem(
-                          context,
-                          appLocalizations.systemDns,
-                          info?.dns.firstOrNull ?? '',
-                        ),
-                      ])
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 6),
-                          child: item,
-                        ),
+                      ),
+                      _buildItem(
+                        context,
+                        appLocalizations.defaultGateway,
+                        gateway,
+                      ),
+                      _buildItem(
+                        context,
+                        appLocalizations.systemDns,
+                        info?.dns.firstOrNull ?? '',
+                      ),
                     ],
                   ),
                 )

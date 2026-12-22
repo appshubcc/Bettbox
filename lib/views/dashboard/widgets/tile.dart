@@ -132,6 +132,28 @@ class DashboardDecor extends ConsumerWidget {
   }
 }
 
+class DashboardMarkPadding extends ConsumerWidget {
+  final EdgeInsets padding;
+  final Widget child;
+
+  const DashboardMarkPadding({
+    super.key,
+    required this.padding,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final visible = ref.watch(
+      appSettingProvider.select((state) => state.dashboardWatermark),
+    );
+    return Padding(
+      padding: visible ? padding.copyWith(right: 72) : padding,
+      child: child,
+    );
+  }
+}
+
 class DashboardTileCard extends StatelessWidget {
   final DashboardTileSize size;
   final Info info;
@@ -187,6 +209,15 @@ class DashboardTileCard extends StatelessWidget {
     );
   }
 }
+
+Color dashboardBlockColor(ColorScheme colorScheme) =>
+    colorScheme.onSurface.withValues(
+      alpha: colorScheme.brightness == Brightness.light ? 0.04 : 0.06,
+    );
+
+const dashboardBlockShape = RoundedSuperellipseBorder(
+  borderRadius: BorderRadius.all(Radius.circular(12)),
+);
 
 class DashboardCapsules extends StatelessWidget {
   final List<double> values;

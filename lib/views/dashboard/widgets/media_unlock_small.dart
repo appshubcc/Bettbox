@@ -10,6 +10,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:flutter_svg/svg.dart';
 
+import 'tile.dart';
+
 class MediaUnlockSmall extends ConsumerStatefulWidget {
   const MediaUnlockSmall({super.key});
 
@@ -122,9 +124,13 @@ class _MediaUnlockSmallState extends ConsumerState<MediaUnlockSmall> {
       );
     }
 
-    return SizedBox(
+    return Container(
       key: ValueKey(platform),
-      height: 24.ap,
+      padding: EdgeInsets.symmetric(horizontal: 8.ap),
+      decoration: ShapeDecoration(
+        color: dashboardBlockColor(context.colorScheme),
+        shape: dashboardBlockShape,
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -133,20 +139,21 @@ class _MediaUnlockSmallState extends ConsumerState<MediaUnlockSmall> {
             height: 20.ap,
             child: Center(child: icon),
           ),
-          SizedBox(width: 8.ap),
+          SizedBox(width: 6.ap),
           Expanded(
             child: Text(
               platform.defaultName,
               style: context.textTheme.labelMedium?.copyWith(
                 fontWeight: FontWeight.w500,
                 fontSize: 12.ap,
-                color: context.colorScheme.onSurface,
+                letterSpacing: 0,
+                color: context.colorScheme.onSurfaceVariant,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          SizedBox(width: 8.ap),
+          SizedBox(width: 4.ap),
           if (status == MediaUnlockStatus.testing)
             RepaintBoundary(
               child: SizedBox(
@@ -167,10 +174,13 @@ class _MediaUnlockSmallState extends ConsumerState<MediaUnlockSmall> {
               statusDisplay,
               textAlign: TextAlign.right,
               style: context.textTheme.labelSmall?.copyWith(
-                fontSize: 10.5.ap,
-                fontWeight: FontWeight.w400,
+                fontSize: (isError ? 11 : 12).ap,
+                letterSpacing: 0,
+                fontWeight: FontWeight.w600,
                 fontFeatures: const [FontFeature.tabularFigures()],
-                color: color,
+                color: status == MediaUnlockStatus.unlocked
+                    ? context.colorScheme.onSurface
+                    : color,
               ),
               maxLines: 1,
             ),
@@ -226,7 +236,7 @@ class _MediaUnlockSmallState extends ConsumerState<MediaUnlockSmall> {
             child: Column(
               children: [
                 InfoHeader(
-                  padding: baseInfoEdgeInsets.copyWith(bottom: 0),
+                  padding: baseInfoEdgeInsets.copyWith(top: 14.ap, bottom: 0),
                   info: Info(
                     label: appLocalizations.mediaUnlock,
                     iconData: Icons.link_rounded,
@@ -266,18 +276,20 @@ class _MediaUnlockSmallState extends ConsumerState<MediaUnlockSmall> {
                 ),
                 Expanded(
                   child: Padding(
-                    padding: EdgeInsets.fromLTRB(16.ap, 8.ap, 16.ap, 12.ap),
+                    padding: EdgeInsets.fromLTRB(12.ap, 8.ap, 12.ap, 12.ap),
                     child: Column(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      spacing: 6.ap,
                       children: [
                         for (final p in displayedPlatforms)
-                          _buildPlatformRow(
-                            p,
-                            state.results[p],
-                            state.isLoading,
-                            context,
-                            isItemTesting: state.testingPlatforms.contains(p),
-                            colorfulIcons: colorfulIcons,
+                          Expanded(
+                            child: _buildPlatformRow(
+                              p,
+                              state.results[p],
+                              state.isLoading,
+                              context,
+                              isItemTesting: state.testingPlatforms.contains(p),
+                              colorfulIcons: colorfulIcons,
+                            ),
                           ),
                       ],
                     ),

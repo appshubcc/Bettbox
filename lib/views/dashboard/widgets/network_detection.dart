@@ -117,10 +117,18 @@ class _NetworkDetectionState extends ConsumerState<NetworkDetection> {
     );
   }
 
-  Widget _buildHeader(BuildContext context, IpInfo? ipInfo) {
+  Widget _buildHeader(
+    BuildContext context,
+    IpInfo? ipInfo, [
+    String trailing = '',
+  ]) {
     return Container(
-      height: globalState.measure.titleMediumHeight + 16,
-      padding: baseInfoEdgeInsets.copyWith(bottom: 0),
+      height: globalState.measure.titleMediumHeight + 14,
+      padding: baseInfoEdgeInsets.copyWith(
+        top: 14.ap,
+        bottom: 0,
+        right: trailing.isEmpty ? null : 0,
+      ),
       child: Row(
         children: [
           ipInfo != null
@@ -137,45 +145,77 @@ class _NetworkDetectionState extends ConsumerState<NetworkDetection> {
                   color: context.colorScheme.onSurfaceVariant,
                 ),
           const SizedBox(width: 8),
-          Flexible(
-            child: TooltipText(
-              text: Text(
-                appLocalizations.networkDetection,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: context.textTheme.titleSmall?.copyWith(
-                  color: context.colorScheme.onSurfaceVariant,
+          Expanded(
+            child: Row(
+              children: [
+                Flexible(
+                  child: TooltipText(
+                    text: Text(
+                      appLocalizations.networkDetection,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.textTheme.titleSmall?.copyWith(
+                        color: context.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 2),
+                AspectRatio(
+                  aspectRatio: 1,
+                  child: _buildSettingsButton(context),
+                ),
+              ],
+            ),
+          ),
+          if (trailing.isNotEmpty) ...[
+            const SizedBox(width: 12),
+            DashboardMarkPadding(
+              padding: EdgeInsets.only(right: 16.ap),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 160),
+                child: Text(
+                  trailing,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.textTheme.bodySmall?.copyWith(
+                    letterSpacing: 0,
+                    color: context.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             ),
-          ),
-          const SizedBox(width: 2),
-          AspectRatio(aspectRatio: 1, child: _buildSettingsButton(context)),
+          ],
         ],
       ),
     );
   }
 
-  Widget _buildDetail(BuildContext context, String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: context.textTheme.labelSmall?.copyWith(
-              color: context.colorScheme.onSurfaceVariant,
-            ),
+  Widget _buildDetail(
+    BuildContext context,
+    String label,
+    String value, {
+    int maxLines = 1,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: context.textTheme.labelSmall?.copyWith(
+            color: context.colorScheme.onSurfaceVariant,
           ),
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: context.textTheme.bodyMedium?.toLight,
+        ),
+        Text(
+          value,
+          maxLines: maxLines,
+          overflow: TextOverflow.ellipsis,
+          style: context.textTheme.bodyMedium?.toLight.copyWith(
+            height: 1.25,
+            letterSpacing: 0,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -203,17 +243,25 @@ class _NetworkDetectionState extends ConsumerState<NetworkDetection> {
                   ipInfo.asName ?? ipInfo.isp,
                 ].where((item) => item?.isNotEmpty ?? false).join(' ');
           final countryCode = ipInfo?.countryCode ?? '';
+          final isIpv6 = ipInfo?.ip.contains(':') ?? false;
           final ipText = ipInfo != null
               ? _buildRiskMark(
                   context,
                   Text(
                     ipInfo.ip,
-                    style: context.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      height: 1.2,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                    maxLines: 1,
+                    style:
+                        (isIpv6
+                                ? context.textTheme.bodySmall
+                                : context.textTheme.titleMedium)
+                            ?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              height: 1.2,
+                              letterSpacing: isIpv6 ? 0 : null,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                    maxLines: isIpv6 && isTall ? 2 : 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                 )
@@ -247,33 +295,31 @@ class _NetworkDetectionState extends ConsumerState<NetworkDetection> {
                     ? MainAxisAlignment.start
                     : MainAxisAlignment.spaceBetween,
                 children: [
-                  _buildHeader(context, ipInfo),
+                  _buildHeader(context, ipInfo, isTall ? '' : location),
                   if (isTall)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 10, 12, 0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(
-                            height: globalState.measure.titleMediumHeight + 2,
-                            child: Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              child: ipText,
-                            ),
-                          ),
-                          if (location.isNotEmpty)
-                            _buildDetail(
-                              context,
-                              appLocalizations.countryOrRegion,
-                              location,
-                            ),
-                          if (operator.isNotEmpty)
-                            _buildDetail(
-                              context,
-                              appLocalizations.operatorOrAsn,
-                              operator,
-                            ),
-                        ],
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 12, 14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            ipText,
+                            if (location.isNotEmpty)
+                              _buildDetail(
+                                context,
+                                appLocalizations.countryOrRegion,
+                                location,
+                              ),
+                            if (operator.isNotEmpty)
+                              _buildDetail(
+                                context,
+                                appLocalizations.operatorOrAsn,
+                                operator,
+                                maxLines: isIpv6 ? 1 : 2,
+                              ),
+                          ],
+                        ),
                       ),
                     )
                   else
@@ -281,27 +327,38 @@ class _NetworkDetectionState extends ConsumerState<NetworkDetection> {
                       padding: baseInfoEdgeInsets.copyWith(top: 0),
                       child: SizedBox(
                         height: globalState.measure.titleMediumHeight + 2,
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                          textBaseline: TextBaseline.alphabetic,
-                          children: [
-                            Flexible(child: ipText),
-                            if (ipInfo != null) ...[
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Text(
-                                  [location, operator]
-                                      .where((item) => item.isNotEmpty)
-                                      .join(' · '),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: context.textTheme.bodySmall?.copyWith(
-                                    color: context.colorScheme.onSurfaceVariant,
+                        child: LayoutBuilder(
+                          builder: (_, box) => Row(
+                            crossAxisAlignment: CrossAxisAlignment.baseline,
+                            textBaseline: TextBaseline.alphabetic,
+                            children: [
+                              ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  maxWidth: ipInfo == null
+                                      ? box.maxWidth
+                                      : box.maxWidth * 0.78,
+                                ),
+                                child: ipText,
+                              ),
+                              if (ipInfo != null) ...[
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    operator,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: context.textTheme.bodySmall
+                                        ?.copyWith(
+                                          letterSpacing: 0,
+                                          color: context
+                                              .colorScheme
+                                              .onSurfaceVariant,
+                                        ),
                                   ),
                                 ),
-                              ),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
                       ),
                     ),
@@ -333,8 +390,8 @@ class _NetworkDetectionState extends ConsumerState<NetworkDetection> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Container(
-                  height: globalState.measure.titleMediumHeight + 16,
-                  padding: baseInfoEdgeInsets.copyWith(bottom: 0),
+                  height: globalState.measure.titleMediumHeight + 14,
+                  padding: baseInfoEdgeInsets.copyWith(top: 14.ap, bottom: 0),
                   child: Row(
                     mainAxisSize: MainAxisSize.max,
                     children: [

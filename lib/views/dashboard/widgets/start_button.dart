@@ -218,8 +218,8 @@ class _StartButtonState extends ConsumerState<StartButton>
                 ],
               ),
             )
-          : Padding(
-              padding: const EdgeInsets.only(right: 72),
+          : DashboardMarkPadding(
+              padding: const EdgeInsets.only(right: 16),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

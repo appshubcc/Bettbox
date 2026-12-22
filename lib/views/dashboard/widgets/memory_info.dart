@@ -136,8 +136,9 @@ class _MemoryInfoState extends State<MemoryInfo> {
       markAngle: 0.28,
       onPressed: () => showCoreStatusDialog(context),
       actions: [
-        SizedBox.square(
-          dimension: 24,
+        SizedBox(
+          width: 24,
+          height: 20,
           child: IconButton(
             padding: EdgeInsets.zero,
             onPressed: () => _showMemoryInfoDialog(context),
@@ -200,8 +201,8 @@ class _MemoryInfoState extends State<MemoryInfo> {
                 ),
               );
             }
-            return Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 72, 14),
+            return DashboardMarkPadding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -242,8 +243,8 @@ class _MemoryInfoState extends State<MemoryInfo> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Container(
-              height: globalState.measure.titleMediumHeight + 16,
-              padding: baseInfoEdgeInsets.copyWith(bottom: 0),
+              height: globalState.measure.titleMediumHeight + 14,
+              padding: baseInfoEdgeInsets.copyWith(top: 14.ap, bottom: 0),
               child: Row(
                 mainAxisSize: MainAxisSize.max,
                 children: [

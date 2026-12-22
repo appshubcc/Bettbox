@@ -31,6 +31,12 @@ final _bridgeInterfaceRegExp = RegExp(
   caseSensitive: false,
 );
 
+@visibleForTesting
+bool isExcludedLocalInterface(String name) {
+  return _virtualInterfaceRegExp.hasMatch(name) ||
+      _bridgeInterfaceRegExp.hasMatch(name);
+}
+
 class Utils {
   Color? getDelayColor(int? delay) {
     if (delay == null) return null;

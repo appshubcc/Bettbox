@@ -39,6 +39,7 @@ import 'common/archive.dart'
         restoreBackupFiles;
 import 'common/common.dart';
 import 'common/dav_client.dart';
+import 'common/network_matcher.dart';
 import 'common/profile_recovery.dart';
 import 'models/models.dart';
 import 'views/config/network.dart' show showVpnRestartTip;
@@ -272,6 +273,7 @@ class AppController {
 
   Future<void> _updateStatus(bool isStart) async {
     if (isStart) {
+      final wasAlreadyRunning = _ref.read(runTimeProvider.notifier).isStart;
       await _fastStart();
       if (globalState.isStart) {
         final mode = _ref.read(patchClashConfigProvider).mode;
@@ -279,6 +281,10 @@ class AppController {
       }
       if (globalState.isStart && !_ref.read(runTimeProvider.notifier).isStart) {
         _ref.read(runTimeProvider.notifier).value = 0;
+      } else if (globalState.isStart &&
+          wasAlreadyRunning &&
+          _ref.read(isSmartStoppedProvider)) {
+        _ref.read(isSmartStoppedProvider.notifier).set(false);
       }
       if (globalState.isStart) _scheduleUpdateCheck();
       unawaited(_autoDownloadAppUpdate());

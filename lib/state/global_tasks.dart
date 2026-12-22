@@ -245,6 +245,11 @@ extension GlobalStateTasks on GlobalState {
   Future<void> handleStop([bool includeVpnService = true]) async {
     startTime = null;
     await clashCore.stopListener();
+    try {
+      await clashCore.closeConnections();
+    } catch (e) {
+      commonPrint.debug('Close connections on stop ignored: $e');
+    }
     if (!includeVpnService) {
       stopUpdateTasks();
       return;

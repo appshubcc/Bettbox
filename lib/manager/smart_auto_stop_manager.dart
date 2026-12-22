@@ -24,6 +24,8 @@ class SmartAutoStopManager extends ConsumerStatefulWidget {
 class _SmartAutoStopManagerState extends ConsumerState<SmartAutoStopManager> {
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
 
+  Timer? _debounceTimer;
+
   final _checkLock = Lock();
 
   int _checkSequence = 0;
@@ -42,38 +44,6 @@ class _SmartAutoStopManagerState extends ConsumerState<SmartAutoStopManager> {
     }
     _initNativeNetworkListener();
     _syncSmartStopped();
-  }
-
-  void _syncSmartStopped() async {
-    if (!system.isAndroid) return;
-    try {
-      final isStopped = await service?.isSmartStopped() ?? false;
-      if (mounted) {
-        final wasStopped = ref.read(isSmartStoppedProvider);
-        ref.read(isSmartStoppedProvider.notifier).set(isStopped);
-        if (isStopped && !wasStopped) {
-          globalState.stopUpdateTasks();
-          globalState.startTime = null;
-          if (ref.read(runTimeProvider) != null) {
-            ref.read(runTimeProvider.notifier).value = null;
-          }
-        }
-      }
-    } catch (_) {}
-  }
-
-  void _initNativeNetworkListener() {
-    _nativeEventCallback = (String method, dynamic arguments) async {
-      if (method == 'networkChanged') {
-        _syncSmartStopped();
-      }
-    };
-    service?.addNativeEventCallback(_nativeEventCallback);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
     ref.listenManual(vpnSettingProvider, (prev, next) {
       if (prev?.smartAutoStop != next.smartAutoStop ||
           prev?.smartAutoStopNetworks != next.smartAutoStopNetworks) {
@@ -103,6 +73,33 @@ class _SmartAutoStopManagerState extends ConsumerState<SmartAutoStopManager> {
     });
   }
 
+  void _syncSmartStopped() async {
+    if (!system.isAndroid) return;
+    try {
+      final isStopped = await service?.isSmartStopped() ?? false;
+      if (mounted) {
+        final wasStopped = ref.read(isSmartStoppedProvider);
+        ref.read(isSmartStoppedProvider.notifier).set(isStopped);
+        if (isStopped && !wasStopped) {
+          globalState.stopUpdateTasks();
+          globalState.startTime = null;
+          if (ref.read(runTimeProvider) != null) {
+            ref.read(runTimeProvider.notifier).value = null;
+          }
+        }
+      }
+    } catch (_) {}
+  }
+
+  void _initNativeNetworkListener() {
+    _nativeEventCallback = (String method, dynamic arguments) async {
+      if (method == 'networkChanged') {
+        _syncSmartStopped();
+      }
+    };
+    service?.addNativeEventCallback(_nativeEventCallback);
+  }
+
   void _initConnectivityListener() {
     _connectivitySubscription = Connectivity().onConnectivityChanged.listen((
       results,
@@ -118,15 +115,30 @@ class _SmartAutoStopManagerState extends ConsumerState<SmartAutoStopManager> {
     }
     final vpnProps = ref.read(vpnSettingProvider);
     if (!vpnProps.smartAutoStop) {
-      _clearOverride();
-      final isSmartStopped = ref.read(isSmartStoppedProvider);
-      if (isSmartStopped) {
-        ref.read(isSmartStoppedProvider.notifier).set(false);
-        _restartVpn();
-      }
+      _debounceTimer?.cancel();
+      _checkSequence++;
+      unawaited(_handleSmartAutoStopDisabled());
       return;
     }
-    _checkCurrentNetwork();
+    unawaited(_checkCurrentNetwork());
+  }
+
+  Future<void> _handleSmartAutoStopDisabled() async {
+    await _checkLock.synchronized(() async {
+      if (!mounted) return;
+      if (ref.read(vpnSettingProvider).smartAutoStop) return;
+      _clearOverride();
+      if (ref.read(isSmartStoppedProvider)) {
+        ref.read(isSmartStoppedProvider.notifier).set(false);
+        final restarted = await _restartVpn();
+        if (!restarted && mounted && ref.read(runTimeProvider) == null) {
+          commonPrint.warn(
+            'Restart after disabling smart auto-stop did not start proxy',
+            module: 'AutoStop',
+          );
+        }
+      }
+    });
   }
 
   Future<void> _requestServiceCheck() async {
@@ -147,13 +159,13 @@ class _SmartAutoStopManagerState extends ConsumerState<SmartAutoStopManager> {
 
   void _debouncedCheckCurrentNetwork() {
     final currentSequence = ++_checkSequence;
-
-    Future.delayed(const Duration(milliseconds: 1000), () async {
-      if (currentSequence != _checkSequence) {
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(const Duration(milliseconds: 1000), () {
+      if (!mounted || currentSequence != _checkSequence) {
         commonPrint.debug('Outdated check skipped', module: 'AutoStop');
         return;
       }
-      await _checkCurrentNetwork();
+      unawaited(_checkCurrentNetwork());
     });
   }
 
@@ -164,7 +176,6 @@ class _SmartAutoStopManagerState extends ConsumerState<SmartAutoStopManager> {
       if (!vpnProps.smartAutoStop) return;
 
       final networks = vpnProps.smartAutoStopNetworks;
-      final isSmartStopped = ref.read(isSmartStoppedProvider);
 
       var shouldStop = false;
       if (networks.isEmpty) {
@@ -197,18 +208,28 @@ class _SmartAutoStopManagerState extends ConsumerState<SmartAutoStopManager> {
         );
       }
 
-      if (shouldStop && !isSmartStopped) {
+      final currentVpnProps = ref.read(vpnSettingProvider);
+      if (!currentVpnProps.smartAutoStop) return;
+      final currentSmartStopped = ref.read(isSmartStoppedProvider);
+
+      if (shouldStop && !currentSmartStopped) {
         final isRunning =
             ref.read(runTimeProvider) != null || globalState.isStart;
         if (isRunning) {
           ref.read(isSmartStoppedProvider.notifier).set(true);
           commonPrint.log('Network matched, stopping', module: 'AutoStop');
-          await _stopVpn();
+          final stopped = await _stopVpn();
+          if (!stopped && mounted) {
+            ref.read(isSmartStoppedProvider.notifier).set(false);
+          }
         }
-      } else if (!shouldStop && isSmartStopped) {
+      } else if (!shouldStop && currentSmartStopped) {
         ref.read(isSmartStoppedProvider.notifier).set(false);
         commonPrint.log('Network unmatched, restarting', module: 'AutoStop');
-        await _restartVpn();
+        final restarted = await _restartVpn();
+        if (!restarted && mounted) {
+          ref.read(isSmartStoppedProvider.notifier).set(true);
+        }
       }
     });
   }
@@ -236,16 +257,31 @@ class _SmartAutoStopManagerState extends ConsumerState<SmartAutoStopManager> {
     }
   }
 
-  Future<void> _stopVpn() async {
-    await globalState.appController.updateStatus(false);
+  Future<bool> _stopVpn() async {
+    try {
+      await globalState.appController.updateStatus(false);
+      return !globalState.isStart &&
+          (!mounted || ref.read(runTimeProvider) == null);
+    } catch (e) {
+      commonPrint.warn('Smart stop failed: $e', module: 'AutoStop');
+      return false;
+    }
   }
 
-  Future<void> _restartVpn() async {
-    await globalState.appController.updateStatus(true);
+  Future<bool> _restartVpn() async {
+    try {
+      await globalState.appController.updateStatus(true);
+      return globalState.isStart ||
+          (mounted && ref.read(runTimeProvider) != null);
+    } catch (e) {
+      commonPrint.warn('Smart restart failed: $e', module: 'AutoStop');
+      return false;
+    }
   }
 
   @override
   void dispose() {
+    _debounceTimer?.cancel();
     _connectivitySubscription?.cancel();
     service?.removeNativeEventCallback(_nativeEventCallback);
     super.dispose();

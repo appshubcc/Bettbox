@@ -513,7 +513,6 @@
   "geoipCode": "GeoIP 코드",
   "fallbackConcurrent": "폴백 동시 쿼리",
   "fallbackConcurrentDesc": "기본 DNS와 폴백 DNS 동시 조회",
-  "fallbackFilter": "폴백 필터",
   "nodeDns": "노드 사설 DNS",
   "nodeDnsDesc": "프로필의 사설 DNS 확인 정책 유지",
   "overrideDnsInactive": "관리 모드 또는 오버라이드 스크립트가 켜져 있으면 자체 DNS를 사용하며 아래 덮어쓰기 옵션은 적용되지 않습니다",
@@ -1595,5 +1594,8 @@
   "delayHistoryUsage": "사용 용량 {size} · 현재 프로필 {count}개",
   "delayHistoryOff": "지연 기록이 꺼져 있음",
   "delayHistoryOffDesc": "켜면 측정 결과를 로컬에 기록해 추이 표시와 건강도 계산에 사용하며 최대 7일 보관합니다",
-  "enable": "켜기"
+  "enable": "켜기",
+  "startup": "시작",
+  "display": "표시",
+  "notification": "알림"
 }

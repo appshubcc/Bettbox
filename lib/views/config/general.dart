@@ -25,7 +25,7 @@ class LogLevelItem extends ConsumerWidget {
     return ListItem<LogLevel>.options(
       leading: const AppIcon(Icons.info_outline),
       title: Text(appLocalizations.logLevel),
-      subtitle: Text(logLevel.label),
+      trailing: ListItemValue(logLevel.label),
       delegate: OptionsDelegate<LogLevel>(
         title: appLocalizations.logLevel,
         options: LogLevel.values,
@@ -68,7 +68,7 @@ class _UaItemState extends ConsumerState<UaItem> {
     return ListItem(
       leading: const AppIcon(Icons.computer_outlined),
       title: const Text('UA'),
-      subtitle: Text(
+      trailing: ListItemValue(
         isCustom ? appLocalizations.custom : appLocalizations.defaultText,
       ),
       onTap: () async {
@@ -96,7 +96,7 @@ class KeepAliveIntervalItem extends ConsumerWidget {
     return ListItem.input(
       leading: const AppIcon(Icons.timer_outlined),
       title: Text(appLocalizations.keepAliveIntervalDesc),
-      subtitle: Text('$keepAliveInterval ${appLocalizations.seconds}'),
+      trailing: ListItemValue('$keepAliveInterval ${appLocalizations.seconds}'),
       delegate: InputDelegate(
         title: appLocalizations.keepAliveIntervalDesc,
         suffixText: appLocalizations.seconds,
@@ -258,7 +258,7 @@ class PortItem extends ConsumerWidget {
     return ListItem(
       leading: const AppIcon(Icons.adjust_outlined),
       title: Text(appLocalizations.port),
-      subtitle: Text('$mixedPort'),
+      trailing: ListItemValue('$mixedPort'),
       onTap: () {
         handleShowPortDialog();
       },
@@ -308,7 +308,7 @@ class AllowLanItem extends ConsumerWidget {
       title: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(appLocalizations.allowLan),
+          Flexible(child: Text(appLocalizations.allowLan)),
           Tooltip(
             message: appLocalizations.userAuth,
             child: Material(
@@ -376,7 +376,7 @@ class FindProcessItem extends ConsumerWidget {
     return ListItem<FindProcessMode>.options(
       leading: const AppIcon(Icons.polymer_outlined),
       title: Text(appLocalizations.findProcessMode),
-      subtitle: Text(_label(findProcessMode)),
+      trailing: ListItemValue(_label(findProcessMode)),
       delegate: OptionsDelegate<FindProcessMode>(
         title: appLocalizations.findProcessMode,
         options: FindProcessMode.values,
@@ -604,21 +604,26 @@ class _SecretDialogState extends ConsumerState<_SecretDialog> {
   }
 }
 
-List<Widget> get generalItems => generateSection(
-  items: [
-    const LogLevelItem(),
-    const UaItem(),
-    if (system.isDesktop) const KeepAliveIntervalItem(),
-    const TestUrlItem(),
-    const PortItem(),
-    const FindProcessItem(),
-    const Ipv6Item(),
-    const AllowLanItem(),
-    const UnifiedDelayItem(),
-    const TcpConcurrentItem(),
-    const ExternalControllerItem(),
-  ],
-);
+List<Widget> get generalItems => [
+  ...generateSection(
+    items: const [LogLevelItem(), UaItem(), FindProcessItem()],
+  ),
+  ...generateSection(
+    title: appLocalizations.network,
+    items: [
+      const PortItem(),
+      const AllowLanItem(),
+      const Ipv6Item(),
+      const TcpConcurrentItem(),
+      if (system.isDesktop) const KeepAliveIntervalItem(),
+    ],
+  ),
+  ...generateSection(
+    title: appLocalizations.startTest,
+    items: const [TestUrlItem(), UnifiedDelayItem()],
+  ),
+  ...generateSection(items: const [ExternalControllerItem()]),
+];
 
 class GeneralListView extends StatelessWidget {
   const GeneralListView({super.key});

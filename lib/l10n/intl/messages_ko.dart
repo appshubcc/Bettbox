@@ -734,6 +734,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "새로운 버전을 발견했습니다",
     ),
     "discovery": MessageLookupByLibrary.simpleMessage("새 버전 발견"),
+    "display": MessageLookupByLibrary.simpleMessage("표시"),
     "dnsCacheCleared": MessageLookupByLibrary.simpleMessage(
       "FakeIP 및 DNS 캐시를 지웠습니다",
     ),
@@ -915,7 +916,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "기본 DNS와 폴백 DNS 동시 조회",
     ),
     "fallbackDesc": MessageLookupByLibrary.simpleMessage("주로 해외 도메인 해석에 사용"),
-    "fallbackFilter": MessageLookupByLibrary.simpleMessage("폴백 필터"),
     "fast": MessageLookupByLibrary.simpleMessage("빠름"),
     "fcmAndroidTip": MessageLookupByLibrary.simpleMessage(
       " 시스템 권한 문제로 Android에서는 더 정확한 결과를 위해 네트워크 설정의 \'VPN 우회 허용\' 옵션을 꺼야 할 수 있습니다",
@@ -1645,6 +1645,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "현재 프록시 그룹은 선택할 수 없습니다",
     ),
     "notUnlocked": MessageLookupByLibrary.simpleMessage("잠김"),
+    "notification": MessageLookupByLibrary.simpleMessage("알림"),
     "notificationHighPriority": MessageLookupByLibrary.simpleMessage("높은 우선순위"),
     "notificationHighPriorityDesc": MessageLookupByLibrary.simpleMessage(
       "포그라운드 높은 우선순위 알림 설정",
@@ -2296,6 +2297,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "startSwitchTonal": MessageLookupByLibrary.simpleMessage("틴트"),
     "startTest": MessageLookupByLibrary.simpleMessage("지연 시간 테스트"),
     "startVpn": MessageLookupByLibrary.simpleMessage("시작 중..."),
+    "startup": MessageLookupByLibrary.simpleMessage("시작"),
     "status": MessageLookupByLibrary.simpleMessage("상태"),
     "statusDesc": MessageLookupByLibrary.simpleMessage("끄면 시스템 DNS를 사용합니다"),
     "stop": MessageLookupByLibrary.simpleMessage("정지"),

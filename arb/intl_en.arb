@@ -513,7 +513,6 @@
   "geoipCode": "GeoIP Code",
   "fallbackConcurrent": "Fallback Concurrent",
   "fallbackConcurrentDesc": "Query default DNS and Fallback synchronously",
-  "fallbackFilter": "Fallback Filter",
   "nodeDns": "Node Private DNS",
   "nodeDnsDesc": "Keep the profile's private DNS resolution policy",
   "overrideDnsInactive": "With managed mode or an override script on, the built-in DNS is used and the override options below no longer apply",
@@ -1594,5 +1593,8 @@
   "delayHistoryUsage": "{size} on disk · {count} records in this profile",
   "delayHistoryOff": "Latency history is off",
   "delayHistoryOffDesc": "When on, each test result is stored locally to draw trends and score health, kept up to 7 days",
-  "enable": "Turn on"
+  "enable": "Turn on",
+  "startup": "Startup",
+  "display": "Display",
+  "notification": "Notifications"
 }

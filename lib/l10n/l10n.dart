@@ -4310,16 +4310,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Fallback Filter`
-  String get fallbackFilter {
-    return Intl.message(
-      'Fallback Filter',
-      name: 'fallbackFilter',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Node Private DNS`
   String get nodeDns {
     return Intl.message(
@@ -13797,6 +13787,26 @@ class AppLocalizations {
   /// `Turn on`
   String get enable {
     return Intl.message('Turn on', name: 'enable', desc: '', args: []);
+  }
+
+  /// `Startup`
+  String get startup {
+    return Intl.message('Startup', name: 'startup', desc: '', args: []);
+  }
+
+  /// `Display`
+  String get display {
+    return Intl.message('Display', name: 'display', desc: '', args: []);
+  }
+
+  /// `Notifications`
+  String get notification {
+    return Intl.message(
+      'Notifications',
+      name: 'notification',
+      desc: '',
+      args: [],
+    );
   }
 }
 

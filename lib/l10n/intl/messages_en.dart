@@ -866,6 +866,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "New Version Available",
     ),
     "discovery": MessageLookupByLibrary.simpleMessage("New Version Found"),
+    "display": MessageLookupByLibrary.simpleMessage("Display"),
     "dnsCacheCleared": MessageLookupByLibrary.simpleMessage(
       "FakeIP and DNS cache cleared",
     ),
@@ -1085,7 +1086,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "fallbackDesc": MessageLookupByLibrary.simpleMessage(
       "Usually offshore DNS",
     ),
-    "fallbackFilter": MessageLookupByLibrary.simpleMessage("Fallback Filter"),
     "fast": MessageLookupByLibrary.simpleMessage("Fast"),
     "fcmAndroidTip": MessageLookupByLibrary.simpleMessage(
       " Due to system permission reasons, on Android you may need to disable \"Allow bypass VPN\" in network settings to get more accurate results",
@@ -1949,6 +1949,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Current proxy group cannot be selected.",
     ),
     "notUnlocked": MessageLookupByLibrary.simpleMessage("Not Unlocked"),
+    "notification": MessageLookupByLibrary.simpleMessage("Notifications"),
     "notificationHighPriority": MessageLookupByLibrary.simpleMessage(
       "High Priority",
     ),
@@ -2748,6 +2749,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "startSwitchTonal": MessageLookupByLibrary.simpleMessage("Tonal"),
     "startTest": MessageLookupByLibrary.simpleMessage("Delay Test"),
     "startVpn": MessageLookupByLibrary.simpleMessage("Starting..."),
+    "startup": MessageLookupByLibrary.simpleMessage("Startup"),
     "status": MessageLookupByLibrary.simpleMessage("Status"),
     "statusDesc": MessageLookupByLibrary.simpleMessage(
       "Uses system DNS when disabled",

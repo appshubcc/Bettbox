@@ -132,7 +132,7 @@ class HttpPortSnifferItem extends ConsumerWidget {
 
     return ListItem(
       title: Text(appLocalizations.httpPortSniffer),
-      subtitle: Text(ports.isEmpty ? '80, 8080-8880' : ports),
+      trailing: ListItemValue(ports.isEmpty ? '80, 8080-8880' : ports),
       onTap: () => _showHttpDialog(context, ref, httpConfig),
     );
   }
@@ -184,7 +184,7 @@ class TlsPortSnifferItem extends ConsumerWidget {
 
     return ListItem(
       title: Text(appLocalizations.tlsPortSniffer),
-      subtitle: Text(ports.isEmpty ? '443, 8443' : ports),
+      trailing: ListItemValue(ports.isEmpty ? '443, 8443' : ports),
       onTap: () => _showTlsDialog(context, ref, tlsConfig),
     );
   }
@@ -236,7 +236,7 @@ class QuicPortSnifferItem extends ConsumerWidget {
 
     return ListItem(
       title: Text(appLocalizations.quicPortSniffer),
-      subtitle: Text(ports.isEmpty ? '443, 8443' : ports),
+      trailing: ListItemValue(ports.isEmpty ? '443, 8443' : ports),
       onTap: () => _showQuicDialog(context, ref, quicConfig),
     );
   }
@@ -517,18 +517,28 @@ class SkipDstAddressWidget extends ConsumerWidget {
   }
 }
 
-final snifferItems = <Widget>[
+List<Widget> get snifferItems => [
   ...generateSection(items: const [OverrideSnifferItem()]),
   ...generateSection(
-    title: appLocalizations.options,
+    title: appLocalizations.general,
     items: const [
       SnifferStatusItem(),
       ForceDnsMappingItem(),
       ParsePureIpItem(),
       OverrideDestinationItem(),
+    ],
+  ),
+  ...generateSection(
+    title: appLocalizations.snifferPorts,
+    items: const [
       HttpPortSnifferItem(),
       TlsPortSnifferItem(),
       QuicPortSnifferItem(),
+    ],
+  ),
+  ...generateSection(
+    title: appLocalizations.natPhaseFiltering,
+    items: const [
       ForceDomainWidget(),
       SkipDomainWidget(),
       SkipSrcAddressWidget(),

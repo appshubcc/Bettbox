@@ -513,7 +513,6 @@
   "geoipCode": "کد GeoIP",
   "fallbackConcurrent": "استعلام همزمان فالبک",
   "fallbackConcurrentDesc": "استعلام همزمان از DNS اصلی و فالبک",
-  "fallbackFilter": "فیلتر فالبک",
   "nodeDns": "DNS خصوصی گره‌ها",
   "nodeDnsDesc": "حفظ سیاست تفکیک DNS خصوصی پروفایل",
   "overrideDnsInactive": "با فعال بودن حالت مدیریت‌شده یا اسکریپت اورراید، از DNS داخلی استفاده می‌شود و گزینه‌های بازنویسی زیر دیگر اعمال نمی‌شوند",
@@ -1595,5 +1594,8 @@
   "delayHistoryUsage": "فضای اشغال‌شده {size} · {count} رکورد در این پروفایل",
   "delayHistoryOff": "ثبت سابقه تأخیر خاموش است",
   "delayHistoryOffDesc": "با روشن کردن، نتیجه هر آزمون به‌صورت محلی تا ۷ روز برای نمایش روند و محاسبه سلامت ذخیره می‌شود",
-  "enable": "روشن کردن"
+  "enable": "روشن کردن",
+  "startup": "راه‌اندازی",
+  "display": "نمایش",
+  "notification": "اعلان‌ها"
 }

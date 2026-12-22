@@ -105,7 +105,7 @@ class ListenItem extends ConsumerWidget {
     );
     return ListItem.input(
       title: Text(appLocalizations.listen),
-      subtitle: Text(listen),
+      trailing: ListItemValue(listen),
       delegate: InputDelegate(
         title: appLocalizations.listen,
         value: listen,
@@ -211,7 +211,7 @@ class DnsModeItem extends ConsumerWidget {
     };
     return ListItem<DnsMode>.options(
       title: Text(appLocalizations.dnsMode),
-      subtitle: Text(label(enhancedMode)),
+      trailing: ListItemValue(label(enhancedMode)),
       delegate: OptionsDelegate(
         title: appLocalizations.dnsMode,
         options: const [DnsMode.normal, DnsMode.fakeIp, DnsMode.redirHost],
@@ -240,7 +240,7 @@ class FakeIpRangeItem extends ConsumerWidget {
     );
     return ListItem.input(
       title: Text(appLocalizations.fakeipRange),
-      subtitle: Text(fakeIpRange),
+      trailing: ListItemValue(fakeIpRange),
       delegate: InputDelegate(
         title: appLocalizations.fakeipRange,
         value: fakeIpRange,
@@ -272,16 +272,18 @@ class FakeIpRangeV6Item extends ConsumerWidget {
       patchClashConfigProvider.select((state) => (state.dns, state.ipv6)),
     );
     final fakeIpRangeV6 = dns.fakeIpRangeV6;
-    final displaySubtitle = fakeIpRangeV6.isNotEmpty
+    final displayValue = fakeIpRangeV6.isNotEmpty
         ? fakeIpRangeV6
         : dns.effectiveFakeIpRangeV6(ipv6Enabled: ipv6);
 
     return ListItem.input(
       title: Text(appLocalizations.fakeipRangeV6),
-      subtitle: Text(displaySubtitle),
+      trailing: ListItemValue(
+        displayValue.isEmpty ? appLocalizations.disabled : displayValue,
+      ),
       delegate: InputDelegate(
         title: appLocalizations.fakeipRangeV6,
-        value: displaySubtitle,
+        value: displayValue,
         validator: (value) {
           return null;
         },
@@ -289,7 +291,7 @@ class FakeIpRangeV6Item extends ConsumerWidget {
           if (value == null) {
             return;
           }
-          if (value == displaySubtitle && fakeIpRangeV6.isEmpty) {
+          if (value == displayValue && fakeIpRangeV6.isEmpty) {
             return;
           }
           ref
@@ -317,7 +319,7 @@ class FakeIpFilterModeItem extends ConsumerWidget {
 
     return ListItem<FilterMode>.options(
       title: Text(appLocalizations.fakeIpFilterMode),
-      subtitle: Text(label(fakeIpFilterMode)),
+      trailing: ListItemValue(label(fakeIpFilterMode)),
       delegate: OptionsDelegate(
         title: appLocalizations.fakeIpFilterMode,
         options: const [FilterMode.blacklist, FilterMode.whitelist],
@@ -387,7 +389,7 @@ class FakeIpTtlItem extends ConsumerWidget {
     );
     return ListItem.input(
       title: Text(appLocalizations.fakeipTtl),
-      subtitle: Text(fakeIpTtl.toString()),
+      trailing: ListItemValue(fakeIpTtl.toString()),
       delegate: InputDelegate(
         title: appLocalizations.fakeipTtl,
         value: fakeIpTtl.toString(),
@@ -503,7 +505,7 @@ class CacheAlgorithmItem extends ConsumerWidget {
     );
     return ListItem<CacheAlgorithm>.options(
       title: Text(appLocalizations.cacheAlgorithm),
-      subtitle: Text(cacheAlgorithm.name),
+      trailing: ListItemValue(cacheAlgorithm.name),
       delegate: OptionsDelegate(
         title: appLocalizations.cacheAlgorithm,
         options: CacheAlgorithm.values,
@@ -786,7 +788,7 @@ class GeoipCodeItem extends ConsumerWidget {
     );
     return ListItem.input(
       title: Text(appLocalizations.geoipCode),
-      subtitle: Text(geoipCode),
+      trailing: ListItemValue(geoipCode),
       delegate: InputDelegate(
         title: appLocalizations.geoipCode,
         value: geoipCode,
@@ -895,37 +897,47 @@ class DnsListView extends ConsumerWidget {
         ],
       ),
       ...generateSection(
-        title: appLocalizations.options,
-        items: [
-          const StatusItem(),
-          const ListenItem(),
-          const CacheAlgorithmItem(),
-          const UseHostsItem(),
-          const UseSystemHostsItem(),
-          const IPv6Item(),
-          const RespectRulesItem(),
-          const PreferH3Item(),
-          const DnsModeItem(),
-          const FakeIpRangeItem(),
-          const FakeIpRangeV6Item(),
-          const FakeIpFilterModeItem(),
-          const FakeIpFilterItem(),
-          const FakeIpTtlItem(),
-          const DefaultNameserverItem(),
-          const NameserverPolicyItem(),
-          const NameserverItem(),
-          const FallbackItem(),
-          const ProxyServerNameserverItem(),
-          const DirectNameserverItem(),
-          if (hasDirectNameserver) const DirectNameserverFollowPolicyItem(),
+        title: appLocalizations.general,
+        items: const [
+          StatusItem(),
+          DnsModeItem(),
+          ListenItem(),
+          CacheAlgorithmItem(),
+          IPv6Item(),
+          RespectRulesItem(),
+          PreferH3Item(),
+          UseHostsItem(),
+          UseSystemHostsItem(),
         ],
       ),
       ...generateSection(
-        title: appLocalizations.fallbackFilter,
+        title: 'FakeIP',
         items: const [
+          FakeIpRangeItem(),
+          FakeIpRangeV6Item(),
+          FakeIpTtlItem(),
+          FakeIpFilterModeItem(),
+          FakeIpFilterItem(),
+        ],
+      ),
+      ...generateSection(
+        title: appLocalizations.dnsQueryServer,
+        items: [
+          const NameserverItem(),
+          const DefaultNameserverItem(),
+          const ProxyServerNameserverItem(),
+          const DirectNameserverItem(),
+          if (hasDirectNameserver) const DirectNameserverFollowPolicyItem(),
+          const NameserverPolicyItem(),
+        ],
+      ),
+      ...generateSection(
+        title: appLocalizations.fallback,
+        items: const [
+          FallbackItem(),
+          FallbackConcurrentItem(),
           GeoipItem(),
           GeoipCodeItem(),
-          FallbackConcurrentItem(),
           IpcidrItem(),
         ],
       ),

@@ -863,6 +863,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "نسخه جدیدی پیدا شد",
     ),
     "discovery": MessageLookupByLibrary.simpleMessage("نسخه جدید یافت شد"),
+    "display": MessageLookupByLibrary.simpleMessage("نمایش"),
     "dnsCacheCleared": MessageLookupByLibrary.simpleMessage(
       "کش FakeIP و DNS پاک شد",
     ),
@@ -1080,7 +1081,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "fallbackDesc": MessageLookupByLibrary.simpleMessage(
       "استفاده برای دامنه‌های خارجی",
     ),
-    "fallbackFilter": MessageLookupByLibrary.simpleMessage("فیلتر فالبک"),
     "fast": MessageLookupByLibrary.simpleMessage("سریع"),
     "fcmAndroidTip": MessageLookupByLibrary.simpleMessage(
       " به دلیل محدودیت‌های مجوز سیستم، در Android ممکن است برای نتایج دقیق‌تر لازم باشد گزینه \'میانبر زدن VPN\' را در تنظیمات شبکه غیرفعال کنید",
@@ -1964,6 +1964,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "گروه پروکسی فعلی قابل انتخاب نیست",
     ),
     "notUnlocked": MessageLookupByLibrary.simpleMessage("مسدود"),
+    "notification": MessageLookupByLibrary.simpleMessage("اعلان‌ها"),
     "notificationHighPriority": MessageLookupByLibrary.simpleMessage(
       "اولویت بالا",
     ),
@@ -2777,6 +2778,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "startSwitchTonal": MessageLookupByLibrary.simpleMessage("رنگی ملایم"),
     "startTest": MessageLookupByLibrary.simpleMessage("تست تاخیر"),
     "startVpn": MessageLookupByLibrary.simpleMessage("در حال شروع..."),
+    "startup": MessageLookupByLibrary.simpleMessage("راه‌اندازی"),
     "status": MessageLookupByLibrary.simpleMessage("وضعیت"),
     "statusDesc": MessageLookupByLibrary.simpleMessage(
       "در صورت غیرفعال بودن از DNS سیستم استفاده می‌شود",

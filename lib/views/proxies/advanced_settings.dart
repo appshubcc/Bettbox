@@ -16,17 +16,21 @@ class ProxiesAdvancedSettings extends ConsumerWidget
     return ScrollEdgeRise(
       builder: (_, rise) => ListView(
         padding: EdgeInsets.only(top: 8 + rise, bottom: 20),
-        children: generateSection(
-          items: [
-            const _NodeExclusionWithInverseItem(),
-            const _ConcurrencyLimitItem(),
-            const _HealthCheckTimeoutItem(),
-            const _TestIntervalItem(),
-            const _TestToleranceItem(),
-            const _DelayAnimationItem(),
-            const _IconConfigItem(),
-          ],
-        ),
+        children: [
+          ...generateSection(
+            items: const [_NodeExclusionWithInverseItem(), _IconConfigItem()],
+          ),
+          ...generateSection(
+            title: appLocalizations.startTest,
+            items: const [
+              _ConcurrencyLimitItem(),
+              _HealthCheckTimeoutItem(),
+              _TestIntervalItem(),
+              _TestToleranceItem(),
+              _DelayAnimationItem(),
+            ],
+          ),
+        ],
       ),
     );
   }

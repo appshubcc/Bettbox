@@ -95,7 +95,7 @@ class NtpServerItem extends ConsumerWidget {
 
     return ListItem<String>.options(
       title: Text(appLocalizations.ntpServer),
-      subtitle: Text(server),
+      trailing: ListItemValue(server),
       delegate: OptionsDelegate<String>(
         title: appLocalizations.ntpServer,
         options: _options,
@@ -156,7 +156,7 @@ class NtpPortItem extends ConsumerWidget {
     );
     return ListItem.input(
       title: Text(appLocalizations.ntpPort),
-      subtitle: Text(port.toString()),
+      trailing: ListItemValue(port.toString()),
       delegate: InputDelegate(
         title: appLocalizations.ntpPort,
         value: port.toString(),
@@ -197,7 +197,7 @@ class NtpIntervalItem extends ConsumerWidget {
     );
     return ListItem.input(
       title: Text(appLocalizations.ntpInterval),
-      subtitle: Text(interval.toString()),
+      trailing: ListItemValue(interval.toString()),
       delegate: InputDelegate(
         title: appLocalizations.ntpInterval,
         value: interval.toString(),
@@ -228,7 +228,7 @@ class NtpIntervalItem extends ConsumerWidget {
   }
 }
 
-final ntpItems = <Widget>[
+List<Widget> get ntpItems => [
   ...generateSection(items: const [OverrideNtpItem()]),
   ...generateSection(
     title: appLocalizations.options,

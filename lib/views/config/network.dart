@@ -289,7 +289,7 @@ class TunStackItem extends ConsumerWidget {
 
     return ListItem.options(
       title: Text(appLocalizations.stackMode),
-      subtitle: Text(stack.name),
+      trailing: ListItemValue(stack.name),
       delegate: OptionsDelegate<TunStack>(
         value: stack,
         options: TunStack.values,
@@ -320,7 +320,7 @@ class NetworkInterfaceItem extends ConsumerWidget {
 
     return ListItem(
       title: Text(appLocalizations.networkInterface),
-      subtitle: Text(
+      trailing: ListItemValue(
         interfaceName.isEmpty ? appLocalizations.auto : interfaceName,
       ),
       onTap: () async {
@@ -465,7 +465,9 @@ class MtuItem extends ConsumerWidget {
 
     return ListItem.options(
       title: const Text('MTU'),
-      subtitle: Text(isCustom ? '$mtu (${appLocalizations.custom})' : '$mtu'),
+      trailing: ListItemValue(
+        isCustom ? '$mtu (${appLocalizations.custom})' : '$mtu',
+      ),
       delegate: OptionsDelegate<String>(
         value: isCustom ? 'custom' : '$mtu',
         options: ['9000', '4064', 'custom'],
@@ -517,7 +519,7 @@ class ProfileSwitchModeItem extends ConsumerWidget {
 
     return ListItem.options(
       title: Text(appLocalizations.profileSwitchMode),
-      subtitle: Text(_text(mode)),
+      trailing: ListItemValue(_text(mode)),
       delegate: OptionsDelegate<ProfileSwitchMode>(
         value: mode,
         options: ProfileSwitchMode.values,
@@ -670,7 +672,7 @@ class BypassPrivateRouteItem extends ConsumerWidget {
       title: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(appLocalizations.bypassPrivateRoute),
+          Flexible(child: Text(appLocalizations.bypassPrivateRoute)),
           Tooltip(
             message: appLocalizations.edit,
             child: Material(
@@ -725,6 +727,7 @@ class NetworkListView extends ConsumerWidget {
             const AllowBypassItem(),
             const VpnSystemProxyItem(),
             if (vpnSystemProxy) const BypassDomainItem(),
+            const BypassPrivateRouteItem(),
           ],
         ),
       if (system.isDesktop)
@@ -733,20 +736,26 @@ class NetworkListView extends ConsumerWidget {
           items: const [SystemProxyItem(), BypassDomainItem()],
         ),
       ...generateSection(
-        title: appLocalizations.options,
+        title: 'TUN',
         items: [
           if (system.isDesktop) const TUNItem(),
           if (system.isWindows || system.isLinux) const StrictRouteItem(),
-          const IcmpForwardingItem(),
           if (system.isDesktop) const DnsHijackItem(),
-          const EndpointIndependentNatItem(),
-          if (system.isDesktop) const NetworkInterfaceItem(),
           if (AppIdentity.isStandard) const TunStackItem(),
           const MtuItem(),
-          if (system.isDesktop) const ProfileSwitchModeItem(),
-          const BypassPrivateRouteItem(),
+          const IcmpForwardingItem(),
+          const EndpointIndependentNatItem(),
         ],
       ),
+      if (system.isDesktop)
+        ...generateSection(
+          title: appLocalizations.other,
+          items: const [
+            NetworkInterfaceItem(),
+            BypassPrivateRouteItem(),
+            ProfileSwitchModeItem(),
+          ],
+        ),
     ];
     return generateListView(networkItems);
   }

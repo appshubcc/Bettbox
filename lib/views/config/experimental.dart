@@ -113,7 +113,7 @@ class DialerIp4pConvertItem extends ConsumerWidget {
   }
 }
 
-final experimentalItems = <Widget>[
+List<Widget> get experimentalItems => [
   ...generateSection(items: const [OverrideExperimentalItem()]),
   ...generateSection(
     title: appLocalizations.options,

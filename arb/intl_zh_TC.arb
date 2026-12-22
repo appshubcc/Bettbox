@@ -56,7 +56,7 @@
   "storeFixDesc": "修復 Google Play 商店下載異常",
   "loopbackProtection": "迴環保護",
   "loopbackProtectionDesc": "阻斷網路錯誤引起的迴環流量",
-  "disableQuic": "禁用QUIC",
+  "disableQuic": "禁用 QUIC",
   "disableQuicDesc": "停用 QUIC 以緩解特定網路問題",
   "disableQuicBypassDirect": "繞過直連",
   "disableQuicBypassDirectDesc": "自動放行網路中的直連 QUIC 流量",
@@ -67,7 +67,7 @@
   "networkSpeedNotificationDesc": "在通知欄顯示網速和訂閱資訊",
   "alwaysShowTitleBar": "標題按鈕",
   "alwaysShowTitleBarDesc": "始終顯示右上角的標題欄按鈕",
-  "keepDockIcon": "常駐DOCK",
+  "keepDockIcon": "常駐 DOCK",
   "keepDockIconDesc": "在 Dock 欄保留應用圖標",
   "trayEnhancement": "托盤增強",
   "trayEnhancementDesc": "在系統托盤區菜單中控制代理組",
@@ -511,9 +511,8 @@
   "fallback": "Fallback",
   "fallbackDesc": "一般情況下使用境外 DNS",
   "geoipCode": "GeoIP 代碼",
-  "fallbackConcurrent": "Fallback併發",
+  "fallbackConcurrent": "Fallback 併發",
   "fallbackConcurrentDesc": "使用預設 DNS 和 Fallback 同步查詢",
-  "fallbackFilter": "Fallback 過濾",
   "nodeDns": "節點私有 DNS",
   "nodeDnsDesc": "保留訂閱中的私有 DNS 解析策略",
   "overrideDnsInactive": "託管模式或覆寫腳本開啟時，將使用自帶 DNS，以下覆寫選項不再生效",
@@ -1595,5 +1594,8 @@
   "delayHistoryUsage": "本機佔用 {size} · 目前設定檔 {count} 筆",
   "delayHistoryOff": "延遲歷史記錄未開啟",
   "delayHistoryOffDesc": "開啟後會在本機記錄每次測速結果，用於繪製走勢和計算健康度，最多保留 7 天",
-  "enable": "開啟"
+  "enable": "開啟",
+  "startup": "啟動",
+  "display": "顯示",
+  "notification": "通知"
 }

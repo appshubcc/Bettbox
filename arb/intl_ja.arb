@@ -513,7 +513,6 @@
   "geoipCode": "GeoIPコード",
   "fallbackConcurrent": "フォールバック並行検索",
   "fallbackConcurrentDesc": "デフォルトDNSとフォールバックDNSを同時に照会",
-  "fallbackFilter": "フォールバックフィルター",
   "nodeDns": "ノードのプライベート DNS",
   "nodeDnsDesc": "プロファイル内のプライベート DNS 解決ポリシーを保持",
   "overrideDnsInactive": "マネージドモードまたはオーバーライドスクリプトが有効な場合は内蔵の DNS を使用し、以下の上書きオプションは適用されません",
@@ -1595,5 +1594,8 @@
   "delayHistoryUsage": "使用容量 {size} · 現在のプロファイル {count} 件",
   "delayHistoryOff": "遅延履歴の記録はオフです",
   "delayHistoryOffDesc": "オンにすると測定結果をローカルに記録し、推移の表示と健全度の算出に使います（最大 7 日）",
-  "enable": "オンにする"
+  "enable": "オンにする",
+  "startup": "起動",
+  "display": "表示",
+  "notification": "通知"
 }

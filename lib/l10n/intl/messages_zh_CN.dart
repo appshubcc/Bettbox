@@ -254,7 +254,7 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m108(appName) =>
       "新版本安装包已下载就绪，为保障服务正常，升级前将会主动关闭正在运行中的 ${appName}，点击确认后开始安装";
 
-  static String m109(label) => "${label}必须为URL";
+  static String m109(label) => "${label}必须为 URL";
 
   static String m110(count) => "${Intl.plural(count, other: '年')}";
 
@@ -350,7 +350,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "agree": MessageLookupByLibrary.simpleMessage("同意"),
     "allApps": MessageLookupByLibrary.simpleMessage("所有应用"),
     "allocatedMemory": MessageLookupByLibrary.simpleMessage("已分配"),
-    "allowBypass": MessageLookupByLibrary.simpleMessage("允许绕过VPN"),
+    "allowBypass": MessageLookupByLibrary.simpleMessage("允许绕过 VPN"),
     "allowBypassDesc": MessageLookupByLibrary.simpleMessage("开启后部分应用可绕过 VPN"),
     "allowLan": MessageLookupByLibrary.simpleMessage("局域网代理"),
     "allowLanDesc": MessageLookupByLibrary.simpleMessage("允许通过局域网访问代理"),
@@ -581,7 +581,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "customDashboardTitle": MessageLookupByLibrary.simpleMessage("个性标题"),
     "customRuleSetUrl": MessageLookupByLibrary.simpleMessage("自定义规则集地址"),
     "customScriptOptions": MessageLookupByLibrary.simpleMessage("自定义规则开关"),
-    "customUrl": MessageLookupByLibrary.simpleMessage("自定义URL"),
+    "customUrl": MessageLookupByLibrary.simpleMessage("自定义 URL"),
     "cut": MessageLookupByLibrary.simpleMessage("剪切"),
     "dancingSquare": MessageLookupByLibrary.simpleMessage("方块起舞"),
     "dark": MessageLookupByLibrary.simpleMessage("深色"),
@@ -649,12 +649,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "directNameserver": MessageLookupByLibrary.simpleMessage("直连域名服务器"),
     "directNameserverDesc": MessageLookupByLibrary.simpleMessage("用于解析直连出口的域名"),
     "directNameserverFollowPolicy": MessageLookupByLibrary.simpleMessage(
-      "直连DNS遵循规则",
+      "直连 DNS 遵循规则",
     ),
     "disableDelayHistoryTitle": MessageLookupByLibrary.simpleMessage(
       "关闭并删除记录？",
     ),
-    "disableQuic": MessageLookupByLibrary.simpleMessage("禁用QUIC"),
+    "disableQuic": MessageLookupByLibrary.simpleMessage("禁用 QUIC"),
     "disableQuicBypassDirect": MessageLookupByLibrary.simpleMessage("绕过直连"),
     "disableQuicBypassDirectDesc": MessageLookupByLibrary.simpleMessage(
       "自动放行网络中的直连 QUIC 流量",
@@ -672,6 +672,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "discoverNewVersion": MessageLookupByLibrary.simpleMessage("发现新版本"),
     "discovery": MessageLookupByLibrary.simpleMessage("发现新版本"),
+    "display": MessageLookupByLibrary.simpleMessage("显示"),
     "dnsCacheCleared": MessageLookupByLibrary.simpleMessage(
       "已清理 FakeIP 与 DNS 缓存",
     ),
@@ -694,7 +695,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "dnsHostsProfile": MessageLookupByLibrary.simpleMessage("配置 Hosts"),
     "dnsMatchedRule": MessageLookupByLibrary.simpleMessage("匹配规则"),
     "dnsMiss": MessageLookupByLibrary.simpleMessage("未命中"),
-    "dnsMode": MessageLookupByLibrary.simpleMessage("DNS模式"),
+    "dnsMode": MessageLookupByLibrary.simpleMessage("DNS 模式"),
     "dnsMoreItems": m26,
     "dnsNotConfigured": MessageLookupByLibrary.simpleMessage("未配置"),
     "dnsNotEnabled": MessageLookupByLibrary.simpleMessage("当前配置文件未启用 DNS"),
@@ -788,7 +789,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "在菜单栏显示上传和下载速率",
     ),
     "enabled": MessageLookupByLibrary.simpleMessage("已开启"),
-    "endpointIndependentNat": MessageLookupByLibrary.simpleMessage("NAT增强"),
+    "endpointIndependentNat": MessageLookupByLibrary.simpleMessage("NAT 增强"),
     "endpointIndependentNatConfirmDesc": MessageLookupByLibrary.simpleMessage(
       "启用 Endpoint-Independent NAT 功能，性能可能会略有下降，此功能仅建议您在必要且熟悉的情况下开启",
     ),
@@ -821,21 +822,20 @@ class MessageLookup extends MessageLookupByLibrary {
     "fadingCube": MessageLookupByLibrary.simpleMessage("方影微漾"),
     "fadingFour": MessageLookupByLibrary.simpleMessage("四方烁动"),
     "fadingGrid": MessageLookupByLibrary.simpleMessage("栅格隐现"),
-    "fakeIpFilterMode": MessageLookupByLibrary.simpleMessage("FakeIP过滤模式"),
+    "fakeIpFilterMode": MessageLookupByLibrary.simpleMessage("FakeIP 过滤模式"),
     "fakeIpFilterModeDesc": MessageLookupByLibrary.simpleMessage(
       "指定 FakeIP 过滤模式",
     ),
     "fakeipFilter": MessageLookupByLibrary.simpleMessage("FakeIP 过滤列表"),
     "fakeipRange": MessageLookupByLibrary.simpleMessage("FakeIP 范围"),
-    "fakeipRangeV6": MessageLookupByLibrary.simpleMessage("FakeIPv6范围"),
+    "fakeipRangeV6": MessageLookupByLibrary.simpleMessage("FakeIPv6 范围"),
     "fakeipTtl": MessageLookupByLibrary.simpleMessage("FakeIP 有效时间"),
     "fallback": MessageLookupByLibrary.simpleMessage("Fallback"),
-    "fallbackConcurrent": MessageLookupByLibrary.simpleMessage("Fallback并发"),
+    "fallbackConcurrent": MessageLookupByLibrary.simpleMessage("Fallback 并发"),
     "fallbackConcurrentDesc": MessageLookupByLibrary.simpleMessage(
       "使用默认 DNS 和 Fallback 同步查询",
     ),
     "fallbackDesc": MessageLookupByLibrary.simpleMessage("一般情况下使用境外 DNS"),
-    "fallbackFilter": MessageLookupByLibrary.simpleMessage("Fallback过滤"),
     "fast": MessageLookupByLibrary.simpleMessage("快"),
     "fcmAndroidTip": MessageLookupByLibrary.simpleMessage(
       "因系统权限原因，Android 端您可能需要关闭网络中的\"允许绕过 VPN\"选项，以获得更加准确的结果",
@@ -928,7 +928,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "hourGlass": MessageLookupByLibrary.simpleMessage("沙漏翻转"),
     "hours": m38,
     "httpPortSniffer": MessageLookupByLibrary.simpleMessage("HTTP 端口嗅探"),
-    "icmpForwarding": MessageLookupByLibrary.simpleMessage("ICMP转发"),
+    "icmpForwarding": MessageLookupByLibrary.simpleMessage("ICMP 转发"),
     "icmpForwardingDesc": MessageLookupByLibrary.simpleMessage(
       "开启后将支持 ICMP Ping",
     ),
@@ -1142,7 +1142,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "joinGroups": MessageLookupByLibrary.simpleMessage("加入代理组"),
     "just": MessageLookupByLibrary.simpleMessage("刚刚"),
     "keepAliveIntervalDesc": MessageLookupByLibrary.simpleMessage("TCP 保持活动间隔"),
-    "keepDockIcon": MessageLookupByLibrary.simpleMessage("常驻DOCK"),
+    "keepDockIcon": MessageLookupByLibrary.simpleMessage("常驻 DOCK"),
     "keepDockIconDesc": MessageLookupByLibrary.simpleMessage("在 Dock 栏保留应用图标"),
     "key": MessageLookupByLibrary.simpleMessage("键"),
     "lanFirewallTip": MessageLookupByLibrary.simpleMessage(
@@ -1483,6 +1483,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "notRecommended": MessageLookupByLibrary.simpleMessage("不推荐"),
     "notSelectedTip": MessageLookupByLibrary.simpleMessage("当前代理组无法选中"),
     "notUnlocked": MessageLookupByLibrary.simpleMessage("未解锁"),
+    "notification": MessageLookupByLibrary.simpleMessage("通知"),
     "notificationHighPriority": MessageLookupByLibrary.simpleMessage("高优先级"),
     "notificationHighPriorityDesc": MessageLookupByLibrary.simpleMessage(
       "调整当前通知栏为前台高优先级",
@@ -1612,7 +1613,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "托管模式或覆写脚本开启时，将使用自带 DNS，以下覆写选项不再生效",
     ),
     "overrideExperimental": MessageLookupByLibrary.simpleMessage(
-      "覆写Experimental",
+      "覆写 Experimental",
     ),
     "overrideExperimentalDesc": MessageLookupByLibrary.simpleMessage(
       "开启后将覆盖配置中的实验性配置",
@@ -1760,7 +1761,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "recoveryStrategy_compatible": MessageLookupByLibrary.simpleMessage("兼容"),
     "recoveryStrategy_override": MessageLookupByLibrary.simpleMessage("覆盖"),
     "recoverySuccess": MessageLookupByLibrary.simpleMessage("恢复成功"),
-    "redirPort": MessageLookupByLibrary.simpleMessage("Redir端口"),
+    "redirPort": MessageLookupByLibrary.simpleMessage("Redir 端口"),
     "redo": MessageLookupByLibrary.simpleMessage("重做"),
     "refreshAppList": MessageLookupByLibrary.simpleMessage("刷新应用列表"),
     "refreshAppListConfirm": MessageLookupByLibrary.simpleMessage("是否刷新应用列表？"),
@@ -1972,7 +1973,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "snifferStatus": MessageLookupByLibrary.simpleMessage("状态"),
     "snifferStatusDesc": MessageLookupByLibrary.simpleMessage("开启嗅探服务设置"),
-    "socksPort": MessageLookupByLibrary.simpleMessage("Socks端口"),
+    "socksPort": MessageLookupByLibrary.simpleMessage("Socks 端口"),
     "sort": MessageLookupByLibrary.simpleMessage("排序"),
     "source": MessageLookupByLibrary.simpleMessage("来源"),
     "sourceIp": MessageLookupByLibrary.simpleMessage("源 IP"),
@@ -2076,6 +2077,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "startSwitchTonal": MessageLookupByLibrary.simpleMessage("淡色"),
     "startTest": MessageLookupByLibrary.simpleMessage("延迟测试"),
     "startVpn": MessageLookupByLibrary.simpleMessage("正在启动"),
+    "startup": MessageLookupByLibrary.simpleMessage("启动"),
     "status": MessageLookupByLibrary.simpleMessage("状态"),
     "statusDesc": MessageLookupByLibrary.simpleMessage("关闭后将使用系统 DNS"),
     "stop": MessageLookupByLibrary.simpleMessage("停止"),
@@ -2106,7 +2108,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tailscaleDesc": MessageLookupByLibrary.simpleMessage(
       "加入 Tailnet，保存后在状态卡片中登录",
     ),
-    "tcpConcurrent": MessageLookupByLibrary.simpleMessage("TCP并发"),
+    "tcpConcurrent": MessageLookupByLibrary.simpleMessage("TCP 并发"),
     "tcpConcurrentDesc": MessageLookupByLibrary.simpleMessage("开启后允许 TCP 并发连接"),
     "testFailed": MessageLookupByLibrary.simpleMessage("失败"),
     "testInterval": MessageLookupByLibrary.simpleMessage("测速间隔"),
@@ -2150,7 +2152,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "toolboxEditTipTv": MessageLookupByLibrary.simpleMessage("选中卡片后按确认键切换大小"),
     "tools": MessageLookupByLibrary.simpleMessage("更多"),
     "totalTraffic": MessageLookupByLibrary.simpleMessage("传输总量"),
-    "tproxyPort": MessageLookupByLibrary.simpleMessage("Tproxy端口"),
+    "tproxyPort": MessageLookupByLibrary.simpleMessage("Tproxy 端口"),
     "traceroute": MessageLookupByLibrary.simpleMessage("路由追踪"),
     "tracerouteContinuous": MessageLookupByLibrary.simpleMessage("持续"),
     "tracerouteDesc": MessageLookupByLibrary.simpleMessage(
@@ -2276,7 +2278,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "usageStyleSingle": MessageLookupByLibrary.simpleMessage("单行"),
     "useCustomUa": MessageLookupByLibrary.simpleMessage("使用指定 UA"),
     "useGlobalScriptOverride": MessageLookupByLibrary.simpleMessage("按配置指定脚本"),
-    "useHosts": MessageLookupByLibrary.simpleMessage("使用Hosts"),
+    "useHosts": MessageLookupByLibrary.simpleMessage("使用 Hosts"),
     "useSystemHosts": MessageLookupByLibrary.simpleMessage("使用系统 Hosts"),
     "userAuth": MessageLookupByLibrary.simpleMessage("用户验证"),
     "userAuthEmpty": MessageLookupByLibrary.simpleMessage("未配置验证用户，局域网连接无需凭据"),

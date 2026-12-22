@@ -322,7 +322,7 @@ class ShowStartSwitchItem extends ConsumerWidget {
       title: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(appLocalizations.showStartSwitch),
+          Flexible(child: Text(appLocalizations.showStartSwitch)),
           TitleSettingButton(
             tooltip: appLocalizations.settings,
             onTap: () => _showSettingDialog(ref),
@@ -516,7 +516,7 @@ class SidebarFlyoutItem extends ConsumerWidget {
       title: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(appLocalizations.sidebarFlyout),
+          Flexible(child: Text(appLocalizations.sidebarFlyout)),
           TitleSettingButton(
             tooltip: appLocalizations.settings,
             onTap: () => _showSettingDialog(ref),
@@ -642,23 +642,36 @@ class ApplicationSettingView extends ConsumerWidget {
     final autoCheckUpdate = ref.watch(
       appSettingProvider.select((state) => state.autoCheckUpdate),
     );
-    List<Widget> items = [
-      AutoLaunchItem(),
-      if (system.isDesktop) ...[SilentLaunchItem()],
-      AutoRunItem(),
-      if (system.isAndroid) ...[HiddenItem()],
-      if (system.isDesktop) ...[
-        if (system.isWindows || system.isLinux) const AlwaysShowTitleBarItem(),
-      ],
-      const ShowStartSwitchItem(),
-      if (system.isDesktop) const SidebarFlyoutItem(),
-      if (system.isAndroid) const NavBarHapticFeedbackItem(),
-      if (system.isMacOS) const KeepDockIconItem(),
-      UsageItem(),
-      AutoCheckUpdateItem(),
-      if (autoCheckUpdate && appUpdater.isSupported)
-        const AutoDownloadUpdateItem(),
-    ];
-    return generateListView(generateSection(items: items));
+    return generateListView([
+      ...generateSection(
+        title: appLocalizations.startup,
+        items: [
+          const AutoLaunchItem(),
+          if (system.isDesktop) const SilentLaunchItem(),
+          const AutoRunItem(),
+        ],
+      ),
+      ...generateSection(
+        title: appLocalizations.display,
+        items: [
+          const ShowStartSwitchItem(),
+          if (system.isDesktop) const SidebarFlyoutItem(),
+          if (system.isWindows || system.isLinux)
+            const AlwaysShowTitleBarItem(),
+          if (system.isMacOS) const KeepDockIconItem(),
+          if (system.isAndroid) const NavBarHapticFeedbackItem(),
+          if (system.isAndroid) const HiddenItem(),
+          const UsageItem(),
+        ],
+      ),
+      ...generateSection(
+        title: appLocalizations.autoUpdate,
+        items: [
+          const AutoCheckUpdateItem(),
+          if (autoCheckUpdate && appUpdater.isSupported)
+            const AutoDownloadUpdateItem(),
+        ],
+      ),
+    ]);
   }
 }

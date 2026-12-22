@@ -599,6 +599,30 @@ bool _itemHasLeading(Widget widget) {
   return false;
 }
 
+class ListItemValue extends StatelessWidget {
+  final String value;
+
+  const ListItemValue(this.value, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 140),
+      child: Text(
+        value,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        textAlign: TextAlign.end,
+        textWidthBasis: TextWidthBasis.longestLine,
+        style: context.textTheme.bodyMedium?.copyWith(
+          fontSize: 13.5,
+          color: context.colorScheme.onSurfaceVariant.opacity80,
+        ),
+      ),
+    );
+  }
+}
+
 class ListHeader extends StatelessWidget {
   final String title;
   final String? subTitle;

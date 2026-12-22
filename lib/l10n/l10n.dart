@@ -13808,6 +13808,21 @@ class AppLocalizations {
       args: [],
     );
   }
+
+  /// `Nodes`
+  String get infoNodes {
+    return Intl.message('Nodes', name: 'infoNodes', desc: '', args: []);
+  }
+
+  /// `Groups`
+  String get infoGroups {
+    return Intl.message('Groups', name: 'infoGroups', desc: '', args: []);
+  }
+
+  /// `Rules`
+  String get infoRules {
+    return Intl.message('Rules', name: 'infoRules', desc: '', args: []);
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

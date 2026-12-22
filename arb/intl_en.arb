@@ -1596,5 +1596,8 @@
   "enable": "Turn on",
   "startup": "Startup",
   "display": "Display",
-  "notification": "Notifications"
+  "notification": "Notifications",
+  "infoNodes": "Nodes",
+  "infoGroups": "Groups",
+  "infoRules": "Rules"
 }

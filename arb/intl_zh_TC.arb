@@ -1597,5 +1597,8 @@
   "enable": "開啟",
   "startup": "啟動",
   "display": "顯示",
-  "notification": "通知"
+  "notification": "通知",
+  "infoNodes": "節點",
+  "infoGroups": "代理組",
+  "infoRules": "規則"
 }

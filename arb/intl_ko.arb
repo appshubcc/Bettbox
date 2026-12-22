@@ -1597,5 +1597,8 @@
   "enable": "켜기",
   "startup": "시작",
   "display": "표시",
-  "notification": "알림"
+  "notification": "알림",
+  "infoNodes": "노드",
+  "infoGroups": "그룹",
+  "infoRules": "규칙"
 }

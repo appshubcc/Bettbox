@@ -1256,6 +1256,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "inbound": MessageLookupByLibrary.simpleMessage("ورودی"),
     "inboundWithUser": m40,
     "infiniteTime": MessageLookupByLibrary.simpleMessage("نامحدود"),
+    "infoGroups": MessageLookupByLibrary.simpleMessage("گروه‌ها"),
+    "infoNodes": MessageLookupByLibrary.simpleMessage("گره‌ها"),
+    "infoRules": MessageLookupByLibrary.simpleMessage("قوانین"),
     "init": MessageLookupByLibrary.simpleMessage("راه‌اندازی اولیه"),
     "injectNode": MessageLookupByLibrary.simpleMessage("تزریق به این پیکربندی"),
     "injectNodeDesc": MessageLookupByLibrary.simpleMessage(

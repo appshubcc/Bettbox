@@ -1597,5 +1597,8 @@
   "enable": "开启",
   "startup": "启动",
   "display": "显示",
-  "notification": "通知"
+  "notification": "通知",
+  "infoNodes": "节点",
+  "infoGroups": "代理组",
+  "infoRules": "规则"
 }

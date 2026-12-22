@@ -1055,6 +1055,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "inbound": MessageLookupByLibrary.simpleMessage("インバウンド"),
     "inboundWithUser": m40,
     "infiniteTime": MessageLookupByLibrary.simpleMessage("無期限"),
+    "infoGroups": MessageLookupByLibrary.simpleMessage("グループ"),
+    "infoNodes": MessageLookupByLibrary.simpleMessage("ノード"),
+    "infoRules": MessageLookupByLibrary.simpleMessage("ルール"),
     "init": MessageLookupByLibrary.simpleMessage("初期化"),
     "injectNode": MessageLookupByLibrary.simpleMessage("この設定に注入"),
     "injectNodeDesc": MessageLookupByLibrary.simpleMessage(

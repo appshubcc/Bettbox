@@ -1255,6 +1255,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "inbound": MessageLookupByLibrary.simpleMessage("Inbound"),
     "inboundWithUser": m40,
     "infiniteTime": MessageLookupByLibrary.simpleMessage("Never Expires"),
+    "infoGroups": MessageLookupByLibrary.simpleMessage("Groups"),
+    "infoNodes": MessageLookupByLibrary.simpleMessage("Nodes"),
+    "infoRules": MessageLookupByLibrary.simpleMessage("Rules"),
     "init": MessageLookupByLibrary.simpleMessage("Init"),
     "injectNode": MessageLookupByLibrary.simpleMessage(
       "Inject into this profile",

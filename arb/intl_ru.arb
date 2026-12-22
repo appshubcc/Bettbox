@@ -1601,5 +1601,8 @@
   "enable": "Включить",
   "startup": "Запуск",
   "display": "Отображение",
-  "notification": "Уведомления"
+  "notification": "Уведомления",
+  "infoNodes": "Узлы",
+  "infoGroups": "Группы",
+  "infoRules": "Правила"
 }

@@ -14,6 +14,7 @@ import 'memory_info.dart';
 import 'network_detection.dart';
 import 'network_speed.dart';
 import 'profile_info.dart';
+import 'providers_info.dart';
 import 'start_button.dart';
 import 'toolbox_shortcut.dart';
 import 'traffic_usage.dart';
@@ -47,6 +48,7 @@ Widget buildDashboardTile(DashboardTile tile) {
     DashboardWidget.intranetIp => IntranetIP(size: size),
     DashboardWidget.memoryInfo => MemoryInfo(size: size),
     DashboardWidget.connectionsCount => ConnectionsCount(size: size),
+    DashboardWidget.providersInfo => ProvidersInfo(size: size),
     DashboardWidget.startButton => StartButton(size: size),
     DashboardWidget.toolboxShortcut => ToolboxShortcut(size: size),
     _ => widget.widget.child,

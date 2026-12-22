@@ -505,6 +505,7 @@ enum DashboardWidget {
     intranetIp ||
     memoryInfo ||
     connectionsCount ||
+    providersInfo ||
     toolboxShortcut ||
     startButton => const [
       DashboardTileSize.small,

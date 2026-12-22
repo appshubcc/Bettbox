@@ -759,7 +759,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "dashboard": MessageLookupByLibrary.simpleMessage("Home"),
     "dashboardAverage": m8,
     "dashboardPanel": MessageLookupByLibrary.simpleMessage("Dashboard"),
-    "dashboardPanelHttps": MessageLookupByLibrary.simpleMessage("Use HTTPS"),
     "dashboardPanelHttpsDesc": MessageLookupByLibrary.simpleMessage(
       "Access the encrypted online panel by default",
     ),
@@ -3032,6 +3031,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Script per Profile",
     ),
     "useHosts": MessageLookupByLibrary.simpleMessage("Use Hosts"),
+    "useHttpsLink": MessageLookupByLibrary.simpleMessage("Use HTTPS links"),
     "useSystemHosts": MessageLookupByLibrary.simpleMessage("Use System Hosts"),
     "userAuth": MessageLookupByLibrary.simpleMessage("User Authentication"),
     "userAuthEmpty": MessageLookupByLibrary.simpleMessage(

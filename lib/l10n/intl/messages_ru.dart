@@ -779,9 +779,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "dashboard": MessageLookupByLibrary.simpleMessage("Главная"),
     "dashboardAverage": m8,
     "dashboardPanel": MessageLookupByLibrary.simpleMessage("Панель"),
-    "dashboardPanelHttps": MessageLookupByLibrary.simpleMessage(
-      "Открывать по HTTPS",
-    ),
     "dashboardPanelHttpsDesc": MessageLookupByLibrary.simpleMessage(
       "Открывать зашифрованную онлайн-панель по умолчанию",
     ),
@@ -3162,6 +3159,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Скрипт для профилей",
     ),
     "useHosts": MessageLookupByLibrary.simpleMessage("Использовать hosts"),
+    "useHttpsLink": MessageLookupByLibrary.simpleMessage(
+      "Использовать ссылки HTTPS",
+    ),
     "useSystemHosts": MessageLookupByLibrary.simpleMessage(
       "Использовать системные hosts",
     ),

@@ -145,25 +145,50 @@ class TestUrlItem extends ConsumerWidget {
         child: Text(testUrl),
       ),
       onTap: () async {
-        await globalState.showAdaptiveSheet(
-          child: _TestUrlDialog(currentUrl: testUrl),
-        );
+        await globalState.showAdaptiveSheet(child: const _TestUrlDialog());
       },
     );
   }
 }
 
 class _TestUrlDialog extends ConsumerWidget {
-  final String currentUrl;
+  const _TestUrlDialog();
 
-  const _TestUrlDialog({required this.currentUrl});
+  static String _withScheme(String url, {required bool https}) =>
+      url.replaceFirst(
+        RegExp(r'^https?', caseSensitive: false),
+        https ? 'https' : 'http',
+      );
+
+  Widget _buildSwitch(
+    BuildContext context, {
+    required String label,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: context.textTheme.bodyMedium)),
+          Switch(value: value, onChanged: onChanged),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context, ref) {
-    final isPresetUrl = presetTestUrls.contains(currentUrl);
-    final overrideTestUrl = ref.watch(
-      appSettingProvider.select((state) => state.overrideTestUrl),
+    final (currentUrl, overrideTestUrl) = ref.watch(
+      appSettingProvider.select(
+        (state) => (state.testUrl, state.overrideTestUrl),
+      ),
     );
+    final https = !currentUrl.toLowerCase().startsWith('http://');
+    final presetUrls = [
+      for (final url in presetTestUrls) _withScheme(url, https: https),
+    ];
+    final isPresetUrl = presetUrls.contains(currentUrl);
 
     return CommonDialog(
       title: appLocalizations.testUrl,
@@ -171,28 +196,28 @@ class _TestUrlDialog extends ConsumerWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  appLocalizations.overrideTestUrl,
-                  style: context.textTheme.bodyMedium,
+          _buildSwitch(
+            context,
+            label: appLocalizations.overrideTestUrl,
+            value: overrideTestUrl,
+            onChanged: (value) => ref
+                .read(appSettingProvider.notifier)
+                .updateState((state) => state.copyWith(overrideTestUrl: value)),
+          ),
+          _buildSwitch(
+            context,
+            label: appLocalizations.useHttpsLink,
+            value: https,
+            onChanged: (value) => ref
+                .read(appSettingProvider.notifier)
+                .updateState(
+                  (state) => state.copyWith(
+                    testUrl: _withScheme(state.testUrl, https: value),
+                  ),
                 ),
-                Switch(
-                  value: overrideTestUrl,
-                  onChanged: (value) => ref
-                      .read(appSettingProvider.notifier)
-                      .updateState(
-                        (state) => state.copyWith(overrideTestUrl: value),
-                      ),
-                ),
-              ],
-            ),
           ),
           const SizedBox(height: 8),
-          for (final url in presetTestUrls)
+          for (final url in presetUrls)
             OptionItem(
               text: url,
               selected: currentUrl == url,

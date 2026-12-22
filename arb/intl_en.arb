@@ -766,7 +766,7 @@
   "onlinePanel": "Online Panel",
   "openDashboard": "Open {name}",
   "dashboardPanel": "Dashboard",
-  "dashboardPanelHttps": "Use HTTPS",
+  "useHttpsLink": "Use HTTPS links",
   "dashboardPanelHttpsDesc": "Access the encrypted online panel by default",
   "custom": "Custom",
   "customScriptOptions": "Custom Rule Switch",

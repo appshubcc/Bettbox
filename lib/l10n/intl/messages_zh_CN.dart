@@ -589,7 +589,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "dashboard": MessageLookupByLibrary.simpleMessage("首页"),
     "dashboardAverage": m8,
     "dashboardPanel": MessageLookupByLibrary.simpleMessage("面板"),
-    "dashboardPanelHttps": MessageLookupByLibrary.simpleMessage("使用 HTTPS 访问"),
     "dashboardPanelHttpsDesc": MessageLookupByLibrary.simpleMessage(
       "默认访问加密后的在线面板",
     ),
@@ -2282,6 +2281,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "useCustomUa": MessageLookupByLibrary.simpleMessage("使用指定 UA"),
     "useGlobalScriptOverride": MessageLookupByLibrary.simpleMessage("按配置指定脚本"),
     "useHosts": MessageLookupByLibrary.simpleMessage("使用 Hosts"),
+    "useHttpsLink": MessageLookupByLibrary.simpleMessage("使用 HTTPS 链接"),
     "useSystemHosts": MessageLookupByLibrary.simpleMessage("使用系统 Hosts"),
     "userAuth": MessageLookupByLibrary.simpleMessage("用户验证"),
     "userAuthEmpty": MessageLookupByLibrary.simpleMessage("未配置验证用户，局域网连接无需凭据"),

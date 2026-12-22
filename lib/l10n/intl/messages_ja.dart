@@ -647,7 +647,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "dashboard": MessageLookupByLibrary.simpleMessage("ホーム"),
     "dashboardAverage": m8,
     "dashboardPanel": MessageLookupByLibrary.simpleMessage("ダッシュボード"),
-    "dashboardPanelHttps": MessageLookupByLibrary.simpleMessage("HTTPS でアクセス"),
     "dashboardPanelHttpsDesc": MessageLookupByLibrary.simpleMessage(
       "デフォルトで暗号化されたオンラインパネルにアクセス",
     ),
@@ -2562,6 +2561,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "プロファイルごとのスクリプト",
     ),
     "useHosts": MessageLookupByLibrary.simpleMessage("Hostsを使用"),
+    "useHttpsLink": MessageLookupByLibrary.simpleMessage("HTTPS リンクを使用"),
     "useSystemHosts": MessageLookupByLibrary.simpleMessage("システムHostsを使用"),
     "userAuth": MessageLookupByLibrary.simpleMessage("ユーザー認証"),
     "userAuthEmpty": MessageLookupByLibrary.simpleMessage(

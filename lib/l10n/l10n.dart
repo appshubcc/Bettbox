@@ -6405,11 +6405,11 @@ class AppLocalizations {
     );
   }
 
-  /// `Use HTTPS`
-  String get dashboardPanelHttps {
+  /// `Use HTTPS links`
+  String get useHttpsLink {
     return Intl.message(
-      'Use HTTPS',
-      name: 'dashboardPanelHttps',
+      'Use HTTPS links',
+      name: 'useHttpsLink',
       desc: '',
       args: [],
     );

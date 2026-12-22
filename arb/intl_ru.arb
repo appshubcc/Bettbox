@@ -778,7 +778,7 @@
   "onlinePanel": "Онлайн-панель",
   "openDashboard": "Открыть {name}",
   "dashboardPanel": "Панель",
-  "dashboardPanelHttps": "Открывать по HTTPS",
+  "useHttpsLink": "Использовать ссылки HTTPS",
   "dashboardPanelHttpsDesc": "Открывать зашифрованную онлайн-панель по умолчанию",
   "tolerance": "Допуск",
   "useGlobalScriptOverride": "Скрипт для профилей",

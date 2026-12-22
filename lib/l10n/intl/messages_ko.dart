@@ -643,7 +643,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "dashboard": MessageLookupByLibrary.simpleMessage("홈"),
     "dashboardAverage": m8,
     "dashboardPanel": MessageLookupByLibrary.simpleMessage("대시보드"),
-    "dashboardPanelHttps": MessageLookupByLibrary.simpleMessage("HTTPS로 접속"),
     "dashboardPanelHttpsDesc": MessageLookupByLibrary.simpleMessage(
       "기본적으로 암호화된 온라인 패널에 접속",
     ),
@@ -2544,6 +2543,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "프로필별 스크립트",
     ),
     "useHosts": MessageLookupByLibrary.simpleMessage("Hosts 사용"),
+    "useHttpsLink": MessageLookupByLibrary.simpleMessage("HTTPS 링크 사용"),
     "useSystemHosts": MessageLookupByLibrary.simpleMessage("시스템 Hosts 사용"),
     "userAuth": MessageLookupByLibrary.simpleMessage("사용자 인증"),
     "userAuthEmpty": MessageLookupByLibrary.simpleMessage(

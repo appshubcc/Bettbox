@@ -77,7 +77,7 @@ const defaultTestUrl = 'https://www.gstatic.com/generate_204';
 
 // Preset test URLs
 const presetTestUrls = [
-  'https://g.cn/generate_204',
+  'https://captive.apple.com',
   'https://www.gstatic.com/generate_204',
   'https://www.google.com/generate_204',
   'https://cp.cloudflare.com/generate_204',

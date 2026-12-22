@@ -767,7 +767,7 @@
   "onlinePanel": "온라인 패널",
   "openDashboard": "{name} 열기",
   "dashboardPanel": "대시보드",
-  "dashboardPanelHttps": "HTTPS로 접속",
+  "useHttpsLink": "HTTPS 링크 사용",
   "dashboardPanelHttpsDesc": "기본적으로 암호화된 온라인 패널에 접속",
   "custom": "사용자 지정",
   "customScriptOptions": "커스텀 규칙",

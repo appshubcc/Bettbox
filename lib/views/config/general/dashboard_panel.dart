@@ -95,7 +95,7 @@ class _DashboardPanelSheet extends ConsumerWidget {
           items: [
             ListItem.switchItem(
               leading: const AppIcon(Icons.lock_outline),
-              title: Text(appLocalizations.dashboardPanelHttps),
+              title: Text(appLocalizations.useHttpsLink),
               subtitle: Text(appLocalizations.dashboardPanelHttpsDesc),
               delegate: SwitchDelegate(
                 value: https,

@@ -591,7 +591,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "dashboard": MessageLookupByLibrary.simpleMessage("首頁"),
     "dashboardAverage": m8,
     "dashboardPanel": MessageLookupByLibrary.simpleMessage("面板"),
-    "dashboardPanelHttps": MessageLookupByLibrary.simpleMessage("使用 HTTPS 存取"),
     "dashboardPanelHttpsDesc": MessageLookupByLibrary.simpleMessage(
       "預設存取加密後的線上面板",
     ),
@@ -2294,6 +2293,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "useCustomUa": MessageLookupByLibrary.simpleMessage("使用指定 UA"),
     "useGlobalScriptOverride": MessageLookupByLibrary.simpleMessage("按配置指定腳本"),
     "useHosts": MessageLookupByLibrary.simpleMessage("使用 Hosts"),
+    "useHttpsLink": MessageLookupByLibrary.simpleMessage("使用 HTTPS 連結"),
     "useSystemHosts": MessageLookupByLibrary.simpleMessage("使用系統 Hosts"),
     "userAuth": MessageLookupByLibrary.simpleMessage("用戶驗證"),
     "userAuthEmpty": MessageLookupByLibrary.simpleMessage("未設定驗證用戶，局域網連線無需憑據"),

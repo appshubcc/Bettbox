@@ -767,7 +767,7 @@
   "onlinePanel": "پنل آنلاین",
   "openDashboard": "باز کردن {name}",
   "dashboardPanel": "داشبورد",
-  "dashboardPanelHttps": "دسترسی با HTTPS",
+  "useHttpsLink": "استفاده از لینک HTTPS",
   "dashboardPanelHttpsDesc": "دسترسی پیش‌فرض به پنل آنلاین رمزگذاری‌شده",
   "custom": "سفارشی",
   "customScriptOptions": "قوانین سفارشی",

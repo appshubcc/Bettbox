@@ -756,9 +756,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "dashboard": MessageLookupByLibrary.simpleMessage("داشبورد"),
     "dashboardAverage": m8,
     "dashboardPanel": MessageLookupByLibrary.simpleMessage("داشبورد"),
-    "dashboardPanelHttps": MessageLookupByLibrary.simpleMessage(
-      "دسترسی با HTTPS",
-    ),
     "dashboardPanelHttpsDesc": MessageLookupByLibrary.simpleMessage(
       "دسترسی پیش‌فرض به پنل آنلاین رمزگذاری‌شده",
     ),
@@ -3071,6 +3068,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "اسکریپت هر پروفایل",
     ),
     "useHosts": MessageLookupByLibrary.simpleMessage("استفاده از Hosts"),
+    "useHttpsLink": MessageLookupByLibrary.simpleMessage(
+      "استفاده از لینک HTTPS",
+    ),
     "useSystemHosts": MessageLookupByLibrary.simpleMessage(
       "استفاده از Hosts سیستم",
     ),

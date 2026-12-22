@@ -767,7 +767,7 @@
   "onlinePanel": "オンラインパネル",
   "openDashboard": "{name}を開く",
   "dashboardPanel": "ダッシュボード",
-  "dashboardPanelHttps": "HTTPS でアクセス",
+  "useHttpsLink": "HTTPS リンクを使用",
   "dashboardPanelHttpsDesc": "デフォルトで暗号化されたオンラインパネルにアクセス",
   "custom": "カスタム",
   "customScriptOptions": "カスタムルール",

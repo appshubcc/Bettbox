@@ -1,7 +1,16 @@
 part of '../controller.dart';
 
 extension AppControllerUpdate on AppController {
+  void _scheduleUpdateCheck() {
+    _updateCheckTimer?.cancel();
+    final delay = Duration(seconds: globalState.isStart ? 10 : 30);
+    _updateCheckTimer = Zone.root.run(
+      () => Timer(delay, () => unawaited(autoCheckUpdate())),
+    );
+  }
+
   Future<void> autoCheckUpdate() async {
+    if (_isUpdateChecked) return;
     final prefs = await preferences.sharedPreferencesCompleter.future;
     final lastCheckTime = prefs?.getInt('last_check_update_time') ?? 0;
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -16,7 +25,13 @@ extension AppControllerUpdate on AppController {
 
     if (!isAutoCheck && !forceCheck) return;
 
-    final res = await request.checkForUpdate();
+    final Map<String, dynamic>? res;
+    try {
+      res = await request.checkForUpdate();
+    } catch (_) {
+      return;
+    }
+    _isUpdateChecked = true;
     if (res != null && !kDebugMode) {
       unawaited(_handleNewVersion(res));
     }
@@ -75,9 +90,14 @@ extension AppControllerUpdate on AppController {
   bool _isUpdateTag(String tagName) =>
       _ref.read(appUpdateStateProvider)?.tagName == tagName;
 
-  void _notifyDownloading() {
+  Future<void> _showUpdateDialog() async {
     _downloadWatched = true;
-    globalState.showNotifier(appLocalizations.updateDownloading);
+    _isUpdateDialogOpen = true;
+    final res = await globalState.showCommonDialog<bool>(
+      child: const AppUpdateDialog(),
+    );
+    _isUpdateDialogOpen = false;
+    if (res == true) await installAppUpdate();
   }
 
   Future<void> downloadAppUpdate({bool silent = false}) async {
@@ -86,9 +106,7 @@ extension AppControllerUpdate on AppController {
     final tagName = update.tagName;
     _downloadWatched = !silent;
     _setAppUpdate(update.copyWith(status: AppUpdateStatus.downloading));
-    if (!silent) {
-      globalState.showNotifier(appLocalizations.updateDownloadStarted);
-    }
+    if (!silent && !_isUpdateDialogOpen) unawaited(_showUpdateDialog());
     try {
       var percent = 0;
       final file = await appUpdater.download(tagName, (progress) {
@@ -111,7 +129,7 @@ extension AppControllerUpdate on AppController {
           filePath: file.path,
         ),
       );
-      if (_downloadWatched) {
+      if (_downloadWatched && !_isUpdateDialogOpen) {
         globalState.showNotifier(
           appLocalizations.updateDownloaded,
           onAction: () => unawaited(installAppUpdate()),
@@ -126,7 +144,7 @@ extension AppControllerUpdate on AppController {
         module: 'Update',
       );
       _setAppUpdate(AppUpdate(tagName: tagName));
-      if (_downloadWatched) {
+      if (_downloadWatched && !_isUpdateDialogOpen) {
         globalState.showNotifier(appLocalizations.updateDownloadFailed);
       }
     }
@@ -183,7 +201,7 @@ extension AppControllerUpdate on AppController {
       case AppUpdateStatus.available:
         return checkUpdateResultHandle(data: data);
       case AppUpdateStatus.downloading:
-        _notifyDownloading();
+        return _showUpdateDialog();
       case AppUpdateStatus.ready:
         return installAppUpdate();
     }
@@ -211,7 +229,7 @@ extension AppControllerUpdate on AppController {
     final status = _ref.read(appUpdateStateProvider)?.status;
     final supported = appUpdater.isSupported;
     if (supported && status == AppUpdateStatus.downloading) {
-      return _notifyDownloading();
+      return _showUpdateDialog();
     }
     final res = await globalState.showMessage(
       title: appLocalizations.discoverNewVersion,

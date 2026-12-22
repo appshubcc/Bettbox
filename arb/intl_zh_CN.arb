@@ -119,7 +119,7 @@
   "updateDownloadFailed": "更新下载失败",
   "updateInstallFailed": "更新安装失败",
   "install": "安装",
-  "updateDownloadStarted": "开始下载新版本",
+  "backgroundDownload": "后台下载",
   "updateDownloading": "新版本正在下载中",
   "updateDownloaded": "新版本已下载完成",
   "updateTip": "升级提示",

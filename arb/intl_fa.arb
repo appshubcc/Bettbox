@@ -119,7 +119,7 @@
   "updateDownloadFailed": "دانلود به‌روزرسانی ناموفق بود",
   "updateInstallFailed": "نصب به‌روزرسانی ناموفق بود",
   "install": "نصب",
-  "updateDownloadStarted": "دانلود نسخه جدید آغاز شد",
+  "backgroundDownload": "دانلود در پس‌زمینه",
   "updateDownloading": "نسخه جدید در حال دانلود است",
   "updateDownloaded": "نسخه جدید دانلود شد",
   "updateTip": "اعلان ارتقا",

@@ -489,6 +489,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "availability": MessageLookupByLibrary.simpleMessage("دسترسی"),
     "back": MessageLookupByLibrary.simpleMessage("بازگشت"),
+    "backgroundDownload": MessageLookupByLibrary.simpleMessage(
+      "دانلود در پس‌زمینه",
+    ),
     "backgroundWatermark": MessageLookupByLibrary.simpleMessage("نشان کارت"),
     "backup": MessageLookupByLibrary.simpleMessage("پشتیبان‌گیری"),
     "backupAll": MessageLookupByLibrary.simpleMessage(
@@ -3032,9 +3035,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "update": MessageLookupByLibrary.simpleMessage("بروزرسانی"),
     "updateDownloadFailed": MessageLookupByLibrary.simpleMessage(
       "دانلود به‌روزرسانی ناموفق بود",
-    ),
-    "updateDownloadStarted": MessageLookupByLibrary.simpleMessage(
-      "دانلود نسخه جدید آغاز شد",
     ),
     "updateDownloaded": MessageLookupByLibrary.simpleMessage(
       "نسخه جدید دانلود شد",

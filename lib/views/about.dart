@@ -24,14 +24,16 @@ class AboutView extends StatelessWidget {
   Future<void> _checkUpdate(BuildContext context) async {
     final commonScaffoldState = context.commonScaffoldState;
     if (commonScaffoldState?.mounted != true) return;
-    final data = await globalState.appController.safeRun<Map<String, dynamic>?>(
-      request.checkForUpdate,
+    final res = await globalState.appController.safeRun(
+      () async => (await request.checkForUpdate(),),
       title: appLocalizations.checkUpdate,
       needLoading: true,
+      silence: false,
     );
+    if (res == null) return;
     unawaited(
       globalState.appController.checkUpdateResultHandle(
-        data: data,
+        data: res.$1,
         handleError: true,
       ),
     );

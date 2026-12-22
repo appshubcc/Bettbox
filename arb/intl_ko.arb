@@ -119,7 +119,7 @@
   "updateDownloadFailed": "업데이트 다운로드 실패",
   "updateInstallFailed": "업데이트 설치 실패",
   "install": "설치",
-  "updateDownloadStarted": "새 버전 다운로드를 시작했습니다",
+  "backgroundDownload": "백그라운드 다운로드",
   "updateDownloading": "새 버전을 다운로드하는 중입니다",
   "updateDownloaded": "새 버전 다운로드가 완료되었습니다",
   "updateTip": "업그레이드 안내",

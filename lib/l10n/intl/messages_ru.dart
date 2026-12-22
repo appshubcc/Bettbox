@@ -506,6 +506,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "availability": MessageLookupByLibrary.simpleMessage("Доступно"),
     "back": MessageLookupByLibrary.simpleMessage("Назад"),
+    "backgroundDownload": MessageLookupByLibrary.simpleMessage(
+      "Загрузить в фоне",
+    ),
     "backgroundWatermark": MessageLookupByLibrary.simpleMessage(
       "Значки на карточках",
     ),
@@ -3125,9 +3128,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "update": MessageLookupByLibrary.simpleMessage("Обновить"),
     "updateDownloadFailed": MessageLookupByLibrary.simpleMessage(
       "Не удалось загрузить обновление",
-    ),
-    "updateDownloadStarted": MessageLookupByLibrary.simpleMessage(
-      "Загрузка обновления началась",
     ),
     "updateDownloaded": MessageLookupByLibrary.simpleMessage(
       "Обновление загружено",

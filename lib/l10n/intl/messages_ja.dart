@@ -430,6 +430,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "autoUpdateInterval": MessageLookupByLibrary.simpleMessage("自動更新間隔（分）"),
     "availability": MessageLookupByLibrary.simpleMessage("可用率"),
     "back": MessageLookupByLibrary.simpleMessage("戻る"),
+    "backgroundDownload": MessageLookupByLibrary.simpleMessage(
+      "バックグラウンドでダウンロード",
+    ),
     "backgroundWatermark": MessageLookupByLibrary.simpleMessage("カードウォーターマーク"),
     "backup": MessageLookupByLibrary.simpleMessage("バックアップ"),
     "backupAll": MessageLookupByLibrary.simpleMessage("すべてのデータをバックアップ"),
@@ -2529,9 +2532,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "update": MessageLookupByLibrary.simpleMessage("更新"),
     "updateDownloadFailed": MessageLookupByLibrary.simpleMessage(
       "アップデートのダウンロードに失敗しました",
-    ),
-    "updateDownloadStarted": MessageLookupByLibrary.simpleMessage(
-      "新バージョンのダウンロードを開始しました",
     ),
     "updateDownloaded": MessageLookupByLibrary.simpleMessage(
       "新バージョンのダウンロードが完了しました",

@@ -119,7 +119,7 @@
   "updateDownloadFailed": "Не удалось загрузить обновление",
   "updateInstallFailed": "Не удалось установить обновление",
   "install": "Установить",
-  "updateDownloadStarted": "Загрузка обновления началась",
+  "backgroundDownload": "Загрузить в фоне",
   "updateDownloading": "Обновление загружается",
   "updateDownloaded": "Обновление загружено",
   "updateTip": "Обновление",

@@ -492,6 +492,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "availability": MessageLookupByLibrary.simpleMessage("Availability"),
     "back": MessageLookupByLibrary.simpleMessage("Back"),
+    "backgroundDownload": MessageLookupByLibrary.simpleMessage(
+      "Download in Background",
+    ),
     "backgroundWatermark": MessageLookupByLibrary.simpleMessage(
       "Card Watermark",
     ),
@@ -2997,9 +3000,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "update": MessageLookupByLibrary.simpleMessage("Update"),
     "updateDownloadFailed": MessageLookupByLibrary.simpleMessage(
       "Update download failed",
-    ),
-    "updateDownloadStarted": MessageLookupByLibrary.simpleMessage(
-      "Update download started",
     ),
     "updateDownloaded": MessageLookupByLibrary.simpleMessage(
       "Update downloaded",

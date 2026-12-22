@@ -430,6 +430,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "availability": MessageLookupByLibrary.simpleMessage("가용률"),
     "back": MessageLookupByLibrary.simpleMessage("뒤로"),
+    "backgroundDownload": MessageLookupByLibrary.simpleMessage("백그라운드 다운로드"),
     "backgroundWatermark": MessageLookupByLibrary.simpleMessage("카드 워터마크"),
     "backup": MessageLookupByLibrary.simpleMessage("백업"),
     "backupAll": MessageLookupByLibrary.simpleMessage("모든 데이터 백업"),
@@ -2515,9 +2516,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "update": MessageLookupByLibrary.simpleMessage("업데이트"),
     "updateDownloadFailed": MessageLookupByLibrary.simpleMessage(
       "업데이트 다운로드 실패",
-    ),
-    "updateDownloadStarted": MessageLookupByLibrary.simpleMessage(
-      "새 버전 다운로드를 시작했습니다",
     ),
     "updateDownloaded": MessageLookupByLibrary.simpleMessage(
       "새 버전 다운로드가 완료되었습니다",

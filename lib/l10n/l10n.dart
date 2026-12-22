@@ -1075,11 +1075,11 @@ class AppLocalizations {
     return Intl.message('Install', name: 'install', desc: '', args: []);
   }
 
-  /// `Update download started`
-  String get updateDownloadStarted {
+  /// `Download in Background`
+  String get backgroundDownload {
     return Intl.message(
-      'Update download started',
-      name: 'updateDownloadStarted',
+      'Download in Background',
+      name: 'backgroundDownload',
       desc: '',
       args: [],
     );

@@ -119,7 +119,7 @@
   "updateDownloadFailed": "Update download failed",
   "updateInstallFailed": "Update install failed",
   "install": "Install",
-  "updateDownloadStarted": "Update download started",
+  "backgroundDownload": "Download in Background",
   "updateDownloading": "Update is downloading",
   "updateDownloaded": "Update downloaded",
   "updateTip": "Upgrade Notice",

@@ -119,7 +119,7 @@
   "updateDownloadFailed": "アップデートのダウンロードに失敗しました",
   "updateInstallFailed": "アップデートのインストールに失敗しました",
   "install": "インストール",
-  "updateDownloadStarted": "新バージョンのダウンロードを開始しました",
+  "backgroundDownload": "バックグラウンドでダウンロード",
   "updateDownloading": "新バージョンをダウンロード中です",
   "updateDownloaded": "新バージョンのダウンロードが完了しました",
   "updateTip": "アップグレードのお知らせ",

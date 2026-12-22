@@ -380,14 +380,16 @@ class Request {
   Future<Map<String, dynamic>?> checkForUpdate() async {
     try {
       final t = DateTime.now().millisecondsSinceEpoch;
-      final response = await _dio.get(
-        'https://github.com/$repository/releases/latest?t=$t',
-        options: Options(
-          followRedirects: false,
-          validateStatus: (status) =>
-              status != null && status >= 300 && status < 400,
-        ),
-      );
+      final response = await _dio
+          .get(
+            'https://github.com/$repository/releases/latest?t=$t',
+            options: Options(
+              followRedirects: false,
+              validateStatus: (status) =>
+                  status != null && status >= 300 && status < 400,
+            ),
+          )
+          .timeout(const Duration(seconds: 15));
       final location = response.headers['location']?.firstOrNull;
       if (location != null && location.contains('/releases/tag/')) {
         final remoteVersion = location.split('/').last.trim();
@@ -408,6 +410,7 @@ class Request {
       }
     } catch (e) {
       commonPrint.warn('Check failed: ${e.formatErrorLog}', module: 'Update');
+      throw appLocalizations.networkErrorRetryLater;
     }
     return null;
   }

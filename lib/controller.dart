@@ -13,6 +13,7 @@ import 'package:bett_box/plugins/app.dart';
 import 'package:bett_box/plugins/service.dart' as vpn_service;
 import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/state.dart';
+import 'package:bett_box/widgets/app_update_dialog.dart';
 import 'package:bett_box/widgets/dialog.dart';
 import 'package:bett_box/widgets/input.dart';
 import 'package:collection/collection.dart';
@@ -112,6 +113,9 @@ class AppController {
   DateTime _lastModeChangeTime = DateTime.fromMillisecondsSinceEpoch(0);
   Mode? _appliedMode;
   bool _downloadWatched = false;
+  bool _isUpdateDialogOpen = false;
+  bool _isUpdateChecked = false;
+  Timer? _updateCheckTimer;
   bool _resumeAfterInstall = false;
   Future<void>? _initCoreFuture;
 
@@ -276,6 +280,7 @@ class AppController {
       if (globalState.isStart && !_ref.read(runTimeProvider.notifier).isStart) {
         _ref.read(runTimeProvider.notifier).value = 0;
       }
+      if (globalState.isStart) _scheduleUpdateCheck();
       unawaited(_autoDownloadAppUpdate());
     } else {
       await globalState.handleStop();

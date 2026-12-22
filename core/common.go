@@ -613,7 +613,7 @@ func setupConfig(params *profile.SetupParams) (global string, err error) {
 		selectedMap["GLOBAL"] = prepared.global
 	}
 	patchSelectGroup(selectedMap)
-	scheduleSmartPick()
+	go rebuildSmartPick()
 	updateListeners()
 	var autoOverlays []string
 	if params.Patch != nil {

@@ -52,6 +52,9 @@ func (m smartMember) alive(proxy constant.Proxy) bool {
 	if m.node != nil {
 		proxy = m.node
 	}
+	if !math.IsInf(m.cost, 1) {
+		return proxy.AliveForTestUrl(m.url)
+	}
 	return proxy.LastDelayForTestUrl(m.url) != math.MaxUint16
 }
 
@@ -435,7 +438,7 @@ func pickSmartNode(group, url string, proxies []constant.Proxy, current constant
 		if best == nil || item.member.rank < best.member.rank {
 			best = item
 		}
-		if isKept {
+		if isKept && item.proxy.LastDelayForTestUrl(url) != math.MaxUint16 {
 			kept = item
 		}
 	}

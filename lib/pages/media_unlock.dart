@@ -116,6 +116,7 @@ class _MediaUnlockPageState extends ConsumerState<MediaUnlockPage>
       child: GroupTabBar(
         controller: _tabController,
         labels: [for (final c in _categories) _getCategoryLabel(c)],
+        expandable: true,
       ),
     );
   }

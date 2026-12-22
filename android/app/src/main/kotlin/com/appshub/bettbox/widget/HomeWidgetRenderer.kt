@@ -14,6 +14,7 @@ import android.os.Build
 import android.os.Bundle
 import android.text.StaticLayout
 import android.text.TextPaint
+import android.util.SizeF
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
@@ -37,6 +38,7 @@ class HomeWidgetRenderer(
             Configuration.UI_MODE_NIGHT_YES
     private val light = data?.optJSONObject("light")
     private val dark = data?.optJSONObject("dark")
+    private val hasProfile = data?.optBoolean("hasProfile") == true
 
     private fun color(set: JSONObject?, key: String, fallback: Long): Int =
         (set?.optLong(key, fallback) ?: fallback).toInt()
@@ -85,6 +87,19 @@ class HomeWidgetRenderer(
         context.getActionIntent(action).addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
 
     fun build(style: HomeWidgetStyle, options: Bundle): RemoteViews {
+        val heights = detailHeights(style)
+        if (heights.isNotEmpty() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            return RemoteViews(
+                (listOf(1f) + heights).withIndex().associate { (detail, height) ->
+                    SizeF(1f, height) to build(style, options, detail)
+                },
+            )
+        }
+        val height = heightDp(options, if (style == HomeWidgetStyle.SQUARE) 170f else 180f)
+        return build(style, options, heights.count { height >= it })
+    }
+
+    private fun build(style: HomeWidgetStyle, options: Bundle, detail: Int): RemoteViews {
         val layout = when (style) {
             HomeWidgetStyle.LARGE -> R.layout.home_widget_large
             HomeWidgetStyle.WIDE -> R.layout.home_widget_wide
@@ -95,7 +110,7 @@ class HomeWidgetRenderer(
         activity(10, HomeWidgets.launchIntent(context, null))?.let {
             views.setOnClickPendingIntent(R.id.hw_root, it)
         }
-        if (data == null || !data.optBoolean("hasProfile")) {
+        if (!hasProfile) {
             show(views, R.id.hw_content, false)
             show(views, R.id.hw_empty, true)
             val empty = string("emptyText")
@@ -113,9 +128,9 @@ class HomeWidgetRenderer(
         bindRefresh(views, style)
         bindNode(views, style)
         when (style) {
-            HomeWidgetStyle.LARGE -> bindLarge(views, options)
+            HomeWidgetStyle.LARGE -> bindLarge(views, options, detail)
             HomeWidgetStyle.WIDE -> bindWide(views, options)
-            HomeWidgetStyle.SQUARE -> bindSquare(views, options)
+            HomeWidgetStyle.SQUARE -> bindSquare(views, detail)
         }
         return views
     }
@@ -193,7 +208,7 @@ class HomeWidgetRenderer(
         }
     }
 
-    private fun bindLarge(views: RemoteViews, options: Bundle) {
+    private fun bindLarge(views: RemoteViews, options: Bundle, detail: Int) {
         views.setTextViewText(R.id.hw_used, string("used"))
         text(views, R.id.hw_used, "onSurface")
         views.setTextViewText(R.id.hw_total, string("total"))
@@ -203,29 +218,60 @@ class HomeWidgetRenderer(
         val width = widthDp(options, 250f) - 26f
         views.setImageViewBitmap(R.id.hw_bar, bar(segments(), width, 5f))
         tint(views, R.id.hw_bar, "primary")
-        val showStats = largeFits(heightDp(options, 180f))
-        show(views, R.id.hw_stats, showStats)
-        if (showStats) {
-            views.setTextViewText(R.id.hw_first_label, string("firstLabel"))
-            views.setTextViewText(R.id.hw_first_value, string("firstValue"))
-            views.setTextViewText(R.id.hw_second_label, string("secondLabel"))
-            views.setTextViewText(R.id.hw_second_value, string("secondValue"))
-            listOf(R.id.hw_first_label, R.id.hw_second_label).forEach {
-                text(views, it, "onSurfaceVariant")
-            }
-            text(views, R.id.hw_first_value, "onSurface")
-            if (data?.optBoolean("expired") == true) {
-                views.setTextColor(R.id.hw_second_value, EXPIRED_COLOR)
-            } else {
-                text(views, R.id.hw_second_value, "onSurface")
-            }
-            tint(views, R.id.hw_first_bg, "tonal")
-            tint(views, R.id.hw_second_bg, "tonal")
+        show(views, R.id.hw_inline_stats, detail == 1)
+        show(views, R.id.hw_stats, detail == 2)
+        val expired = data?.optBoolean("expired") == true
+        if (detail == 1) {
+            bindStat(
+                views,
+                R.id.hw_inline_first_bg,
+                R.id.hw_inline_first_label to string("firstLabel"),
+                R.id.hw_inline_first_value to string("firstValue"),
+            )
+            bindStat(
+                views,
+                R.id.hw_inline_second_bg,
+                R.id.hw_inline_second_label to string("secondLabel"),
+                R.id.hw_inline_second_value to string("expireShort").ifEmpty { string("secondValue") },
+                expired,
+            )
+        } else if (detail == 2) {
+            bindStat(
+                views,
+                R.id.hw_first_bg,
+                R.id.hw_first_label to string("firstLabel"),
+                R.id.hw_first_value to string("firstValue"),
+            )
+            bindStat(
+                views,
+                R.id.hw_second_bg,
+                R.id.hw_second_label to string("secondLabel"),
+                R.id.hw_second_value to string("secondValue"),
+                expired,
+            )
         }
         views.setTextViewText(R.id.hw_node_label, string("nodeLabel"))
         text(views, R.id.hw_node_label, "onSurfaceVariant")
         tint(views, R.id.hw_node_chevron, "onSurfaceVariant")
         tint(views, R.id.hw_node_bg, "tonal")
+    }
+
+    private fun bindStat(
+        views: RemoteViews,
+        background: Int,
+        label: Pair<Int, String>,
+        value: Pair<Int, String>,
+        expired: Boolean = false,
+    ) {
+        tint(views, background, "tonal")
+        views.setTextViewText(label.first, label.second)
+        text(views, label.first, "onSurfaceVariant")
+        views.setTextViewText(value.first, value.second)
+        if (expired) {
+            views.setTextColor(value.first, EXPIRED_COLOR)
+        } else {
+            text(views, value.first, "onSurface")
+        }
     }
 
     private fun bindWide(views: RemoteViews, options: Bundle) {
@@ -236,7 +282,7 @@ class HomeWidgetRenderer(
         tint(views, R.id.hw_bar, "primary")
     }
 
-    private fun bindSquare(views: RemoteViews, options: Bundle) {
+    private fun bindSquare(views: RemoteViews, detail: Int) {
         views.setTextViewText(R.id.hw_percent, string("percent").ifEmpty { "—" })
         text(views, R.id.hw_percent, "onSurface")
         views.setTextViewText(R.id.hw_used, string("used"))
@@ -245,18 +291,16 @@ class HomeWidgetRenderer(
         text(views, R.id.hw_total, "onSurfaceVariant")
         views.setImageViewBitmap(R.id.hw_ring, ring(segments(), RING_SIZE))
         tint(views, R.id.hw_ring, "primary")
-        val expire = string("expireShort")
-        val (showExpire, showInfo) = squareFits(heightDp(options, 170f), expire.isNotEmpty())
-        show(views, R.id.hw_info, showInfo)
-        show(views, R.id.hw_expire_row, showExpire)
-        if (!showInfo) return
+        show(views, R.id.hw_info, detail > 0)
+        show(views, R.id.hw_expire_row, detail == 2)
+        if (detail == 0) return
         tint(views, R.id.hw_info_bg, "tonal")
         views.setTextViewText(R.id.hw_node_label, string("nodeLabel"))
         text(views, R.id.hw_node_label, "onSurfaceVariant")
-        if (!showExpire) return
+        if (detail == 1) return
         views.setTextViewText(R.id.hw_expire_label, string("secondLabel"))
         text(views, R.id.hw_expire_label, "onSurfaceVariant")
-        views.setTextViewText(R.id.hw_expire, expire)
+        views.setTextViewText(R.id.hw_expire, string("expireShort"))
         if (data?.optBoolean("expired") == true) {
             views.setTextColor(R.id.hw_expire, EXPIRED_COLOR)
         } else {
@@ -266,7 +310,7 @@ class HomeWidgetRenderer(
 
     private fun lineDp(key: String, sp: Float, bold: Boolean = false): Float {
         val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, metrics)
+            textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, metrics).roundToInt().toFloat()
             if (bold) typeface = Typeface.DEFAULT_BOLD
         }
         val value = string(key).ifEmpty { " " }
@@ -279,26 +323,35 @@ class HomeWidgetRenderer(
         return builder.build().height / density
     }
 
-    private fun largeFits(height: Float): Boolean {
-        val header = max(36f, lineDp("name", 15f, true) + lineDp("updated", 11f))
-        val usage = max(lineDp("used", 22f, true), lineDp("percent", 12f, true))
-        val stats = 14f + max(
-            lineDp("firstLabel", 11f) + lineDp("firstValue", 13f, true),
-            lineDp("secondLabel", 11f) + lineDp("secondValue", 13f, true),
-        )
-        val node = 16f + maxOf(14f, lineDp("nodeLabel", 11f), lineDp("node", 12f, true), lineDp("delay", 11f))
-        return height >= 20f + header + usage + 10f + stats + node + FIT_MARGIN
+    private fun detailHeights(style: HomeWidgetStyle): List<Float> = when {
+        !hasProfile -> emptyList()
+        style == HomeWidgetStyle.LARGE -> largeHeights()
+        style == HomeWidgetStyle.SQUARE -> squareHeights()
+        else -> emptyList()
     }
 
-    private fun squareFits(height: Float, hasExpire: Boolean): Pair<Boolean, Boolean> {
+    private fun largeHeights(): List<Float> {
+        val header = max(36f, lineDp("name", 15f, true) + lineDp("updated", 11f))
+        val usage = max(lineDp("used", 22f, true), lineDp("percent", 12f, true))
+        val node = 16f + maxOf(14f, lineDp("nodeLabel", 11f), lineDp("node", 12f, true), lineDp("delay", 11f))
+        val base = 20f + header + usage + 10f + node + FIT_MARGIN
+        val label = max(lineDp("firstLabel", 11f), lineDp("secondLabel", 11f))
+        val inline = 16f + maxOf(
+            label,
+            lineDp("firstValue", 12f, true),
+            lineDp("secondValue", 12f, true),
+        )
+        val stats = 14f + label + max(lineDp("firstValue", 13f, true), lineDp("secondValue", 13f, true))
+        return listOf(base + inline, base + stats)
+    }
+
+    private fun squareHeights(): List<Float> {
         val base = 20f + max(36f, lineDp("name", 13f, true) + lineDp("subtitle", 11f)) + RING_SIZE
         val info = 16f + maxOf(lineDp("nodeLabel", 11f), lineDp("node", 11f, true), lineDp("delay", 11f))
+        val height = base + info + FIT_MARGIN
+        if (string("expireShort").isEmpty()) return listOf(height)
         val expire = 2f + max(lineDp("secondLabel", 11f), lineDp("expireShort", 11f, true))
-        return when {
-            hasExpire && height >= base + info + expire + FIT_MARGIN -> true to true
-            height >= base + info + FIT_MARGIN -> false to true
-            else -> false to false
-        }
+        return listOf(height, height + expire)
     }
 
     private fun segments(): List<Float> {
@@ -374,7 +427,7 @@ class HomeWidgetRenderer(
         private const val MAX_BITMAP_WIDTH = 1600
         private const val MEASURE_WIDTH = 4096
         private const val RING_SIZE = 58f
-        private const val FIT_MARGIN = 2f
+        private const val FIT_MARGIN = 4f
         private const val EXPIRED_COLOR = 0xFFE5484D.toInt()
     }
 }

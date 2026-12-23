@@ -169,7 +169,6 @@ extension GlobalStateParams on GlobalState {
 
     final scriptActive = _groupSwitchesIgnored(profile);
     final overrideData = profile.overrideData;
-    final listenPorts = patchConfig.listenPorts;
     final dns = patchConfig.dns.copyWith(
       fakeIpRangeV6: patchConfig.dns.effectiveFakeIpRangeV6(
         ipv6Enabled: patchConfig.ipv6,
@@ -233,16 +232,6 @@ extension GlobalStateParams on GlobalState {
               'fallback': managedDefaultGroup,
             }
           : null,
-      'prepend-rules': [
-        if (config.vpnProps.loopbackProtection) ...[
-          if (listenPorts.isNotEmpty) ...[
-            'AND,((DST-PORT,$listenPorts),(IP-CIDR,127.0.0.0/8,no-resolve)),REJECT',
-            'AND,((DST-PORT,$listenPorts),(IP-CIDR6,::1/128,no-resolve)),REJECT',
-          ],
-          if (system.isAndroid)
-            'AND,((DST-PORT,853),(IP-CIDR,198.51.100.0/30,no-resolve)),REJECT',
-        ],
-      ],
       'disabled-groups': scriptActive
           ? const []
           : [

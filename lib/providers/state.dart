@@ -1164,13 +1164,12 @@ bool currentProfileScriptActive(Ref ref) {
 ({
   String? a,
   String? b,
-  String? c,
-  bool d,
+  bool c,
+  String d,
   String e,
   String f,
   String g,
-  String h,
-  bool i,
+  bool h,
 })
 needSetup(Ref ref) {
   final profileId = ref.watch(currentProfileIdProvider);
@@ -1201,10 +1200,6 @@ needSetup(Ref ref) {
   final sharedRules = managed
       ? ref.watch(managedSettingProvider.select((state) => state.rules))
       : const <Rule>[];
-  final loopbackPorts =
-      ref.watch(vpnSettingProvider.select((state) => state.loopbackProtection))
-      ? ref.watch(patchClashConfigProvider.select((state) => state.listenPorts))
-      : null;
   final ipv6 = ref.watch(
     patchClashConfigProvider.select((state) => state.ipv6),
   );
@@ -1247,13 +1242,12 @@ needSetup(Ref ref) {
     b: sharedRules.isEmpty
         ? scriptDigest
         : '$scriptDigest:${[for (final rule in sharedRules) rule.value]}',
-    c: loopbackPorts,
-    d: ipv6,
-    e: interfaceName,
-    f: nodes,
-    g: hosts,
-    h: dns,
-    i: allowLan,
+    c: ipv6,
+    d: interfaceName,
+    e: nodes,
+    f: hosts,
+    g: dns,
+    h: allowLan,
   );
 }
 

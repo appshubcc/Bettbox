@@ -54,8 +54,6 @@
   "dozeSuspendDesc": "Sync with system Doze mode",
   "storeFix": "Store Fix",
   "storeFixDesc": "Fix Play Store download issues",
-  "loopbackProtection": "Loopback Protection",
-  "loopbackProtectionDesc": "Block loopback traffic from errors",
   "disableQuic": "Disable QUIC",
   "disableQuicDesc": "Disable QUIC to mitigate specific network issues",
   "disableQuicBypassDirect": "Bypass Direct",

@@ -2564,35 +2564,32 @@ final class NeedSetupProvider
           ({
             String? a,
             String? b,
-            String? c,
-            bool d,
+            bool c,
+            String d,
             String e,
             String f,
             String g,
-            String h,
-            bool i,
+            bool h,
           }),
           ({
             String? a,
             String? b,
-            String? c,
-            bool d,
+            bool c,
+            String d,
             String e,
             String f,
             String g,
-            String h,
-            bool i,
+            bool h,
           }),
           ({
             String? a,
             String? b,
-            String? c,
-            bool d,
+            bool c,
+            String d,
             String e,
             String f,
             String g,
-            String h,
-            bool i,
+            bool h,
           })
         >
     with
@@ -2600,13 +2597,12 @@ final class NeedSetupProvider
           ({
             String? a,
             String? b,
-            String? c,
-            bool d,
+            bool c,
+            String d,
             String e,
             String f,
             String g,
-            String h,
-            bool i,
+            bool h,
           })
         > {
   NeedSetupProvider._()
@@ -2629,13 +2625,12 @@ final class NeedSetupProvider
     ({
       String? a,
       String? b,
-      String? c,
-      bool d,
+      bool c,
+      String d,
       String e,
       String f,
       String g,
-      String h,
-      bool i,
+      bool h,
     })
   >
   $createElement($ProviderPointer pointer) => $ProviderElement(pointer);
@@ -2644,13 +2639,12 @@ final class NeedSetupProvider
   ({
     String? a,
     String? b,
-    String? c,
-    bool d,
+    bool c,
+    String d,
     String e,
     String f,
     String g,
-    String h,
-    bool i,
+    bool h,
   })
   create(Ref ref) {
     return needSetup(ref);
@@ -2661,13 +2655,12 @@ final class NeedSetupProvider
     ({
       String? a,
       String? b,
-      String? c,
-      bool d,
+      bool c,
+      String d,
       String e,
       String f,
       String g,
-      String h,
-      bool i,
+      bool h,
     })
     value,
   ) {
@@ -2678,20 +2671,19 @@ final class NeedSetupProvider
             ({
               String? a,
               String? b,
-              String? c,
-              bool d,
+              bool c,
+              String d,
               String e,
               String f,
               String g,
-              String h,
-              bool i,
+              bool h,
             })
           >(value),
     );
   }
 }
 
-String _$needSetupHash() => r'3d7306c6535ee6c844a14810271ddb39e87d4031';
+String _$needSetupHash() => r'86ce08ad0af7d26fd6d24659c14fbcf3cd82e1b7';
 
 @ProviderFor(currentBrightness)
 final currentBrightnessProvider = CurrentBrightnessProvider._();

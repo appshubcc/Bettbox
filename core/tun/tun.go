@@ -6,6 +6,7 @@ import "C"
 import (
 	"core/state"
 	"github.com/metacubex/mihomo/constant"
+	"github.com/metacubex/mihomo/constant/provider"
 	LC "github.com/metacubex/mihomo/listener/config"
 	"github.com/metacubex/mihomo/listener/sing_tun"
 	"github.com/metacubex/mihomo/log"
@@ -22,6 +23,24 @@ type Props struct {
 	Portal6  string `json:"portal6"`
 	Dns      string `json:"dns"`
 	Dns6     string `json:"dns6"`
+}
+
+type coreTunnel interface {
+	constant.Tunnel
+	provider.Tunnel
+}
+
+type privateDnsTunnel struct {
+	coreTunnel
+	dnsAddress netip.Addr
+}
+
+func (t privateDnsTunnel) HandleTCPConn(conn net.Conn, metadata *constant.Metadata) {
+	if metadata.DstPort == 853 && metadata.DstIP == t.dnsAddress {
+		_ = conn.Close()
+		return
+	}
+	t.coreTunnel.HandleTCPConn(conn, metadata)
 }
 
 func Start(fd int, device string, stack constant.TUNStack, disableIcmpForwarding bool, mtu uint32, ipv6Enabled bool, congestionController string) (*sing_tun.Listener, error) {
@@ -65,7 +84,10 @@ func Start(fd int, device string, stack constant.TUNStack, disableIcmpForwarding
 		CongestionController:  congestionController,
 	}
 
-	listener, err := sing_tun.New(options, tunnel.Tunnel)
+	listener, err := sing_tun.New(options, privateDnsTunnel{
+		coreTunnel: tunnel.Tunnel,
+		dnsAddress: netip.MustParseAddr(state.GetDnsServerAddress()),
+	})
 
 	if err != nil {
 		log.Errorln("startTUN error: %v", err)

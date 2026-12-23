@@ -54,8 +54,6 @@
   "dozeSuspendDesc": "همگام‌سازی با حالت خواب سیستم (Doze)",
   "storeFix": "ترمیم استور",
   "storeFixDesc": "رفع مشکلات دانلود Google Play Store",
-  "loopbackProtection": "محافظت در برابر لوپ‌بک",
-  "loopbackProtectionDesc": "مسدودسازی لوپ‌بک ناشی از خطای شبکه",
   "disableQuic": "غیرفعال‌سازی QUIC",
   "disableQuicDesc": "غیرفعال‌سازی QUIC برای کاهش مشکلات شبکه",
   "disableQuicBypassDirect": "عبور ترافیک مستقیم",

@@ -54,8 +54,6 @@
   "dozeSuspendDesc": "OSのDozeスリープモードに同期",
   "storeFix": "ストア修復",
   "storeFixDesc": "Google Playストアのダウンロード問題を修復",
-  "loopbackProtection": "ループバック保護",
-  "loopbackProtectionDesc": "エラーによるループバックを遮断",
   "disableQuic": "QUIC無効化",
   "disableQuicDesc": "特定の通信問題を緩和するためQUICを無効化",
   "disableQuicBypassDirect": "直通をバイパス",

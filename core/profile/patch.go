@@ -54,7 +54,6 @@ type PatchParams struct {
 	TestTolerance      *int              `json:"test-tolerance"`
 	OverrideRules      *PatchRules       `json:"override-rules"`
 	SharedRules        *PatchSharedRules `json:"shared-rules"`
-	PrependRules       []string          `json:"prepend-rules"`
 	DisabledGroups     []string          `json:"disabled-groups"`
 	SelectGlobal       bool              `json:"select-global"`
 	Nodes              []PatchNode       `json:"nodes"`
@@ -167,9 +166,8 @@ func ApplyPatch(raw *config.RawConfig, params *PatchParams) (string, error) {
 	rules := raw.Rule
 	overrideSlice := resolveOverrideRules(raw, params.OverrideRules)
 	sharedSlice := resolveSharedRules(raw, params.SharedRules)
-	if len(params.PrependRules) > 0 || len(overrideSlice) > 0 || len(sharedSlice) > 0 {
-		merged := make([]string, 0, len(params.PrependRules)+len(overrideSlice)+len(sharedSlice)+len(rules))
-		merged = append(merged, params.PrependRules...)
+	if len(overrideSlice) > 0 || len(sharedSlice) > 0 {
+		merged := make([]string, 0, len(overrideSlice)+len(sharedSlice)+len(rules))
 		merged = append(merged, overrideSlice...)
 		merged = append(merged, sharedSlice...)
 		merged = append(merged, rules...)
@@ -596,7 +594,6 @@ func referencedGroups(raw *config.RawConfig, params *PatchParams) map[string]boo
 	for _, sub := range raw.SubRules {
 		addRules(sub)
 	}
-	addRules(params.PrependRules)
 	if params.OverrideRules != nil {
 		addRules(params.OverrideRules.Rules)
 	}

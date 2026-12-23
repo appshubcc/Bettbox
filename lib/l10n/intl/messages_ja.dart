@@ -1361,10 +1361,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "logsTest": MessageLookupByLibrary.simpleMessage("ログテスト"),
     "loopback": MessageLookupByLibrary.simpleMessage("ループバック解除ツール"),
     "loopbackDesc": MessageLookupByLibrary.simpleMessage("UWPアプリのループバック制限を解除"),
-    "loopbackProtection": MessageLookupByLibrary.simpleMessage("ループバック保護"),
-    "loopbackProtectionDesc": MessageLookupByLibrary.simpleMessage(
-      "エラーによるループバックを遮断",
-    ),
     "loose": MessageLookupByLibrary.simpleMessage("ルーズ"),
     "managedMode": MessageLookupByLibrary.simpleMessage("マネージドモード"),
     "managedModeDesc": MessageLookupByLibrary.simpleMessage(

@@ -54,8 +54,6 @@
   "dozeSuspendDesc": "开启后同步系统 Doze 休眠模式",
   "storeFix": "商店修复",
   "storeFixDesc": "修复 Google Play 商店下载异常",
-  "loopbackProtection": "回环保护",
-  "loopbackProtectionDesc": "阻断网络错误引起的回环流量",
   "disableQuic": "禁用 QUIC",
   "disableQuicDesc": "禁用 QUIC 以缓解特定网络问题",
   "disableQuicBypassDirect": "绕过直连",

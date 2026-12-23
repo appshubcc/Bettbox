@@ -1624,12 +1624,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "loopbackDesc": MessageLookupByLibrary.simpleMessage(
       "رفع محدودیت Loopback برای برنامه‌های UWP",
     ),
-    "loopbackProtection": MessageLookupByLibrary.simpleMessage(
-      "محافظت در برابر لوپ‌بک",
-    ),
-    "loopbackProtectionDesc": MessageLookupByLibrary.simpleMessage(
-      "مسدودسازی لوپ‌بک ناشی از خطای شبکه",
-    ),
     "loose": MessageLookupByLibrary.simpleMessage("باز"),
     "managedMode": MessageLookupByLibrary.simpleMessage("حالت مدیریت‌شده"),
     "managedModeDesc": MessageLookupByLibrary.simpleMessage(

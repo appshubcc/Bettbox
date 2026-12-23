@@ -1235,10 +1235,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "logsTest": MessageLookupByLibrary.simpleMessage("日誌測試"),
     "loopback": MessageLookupByLibrary.simpleMessage("迴環解鎖工具"),
     "loopbackDesc": MessageLookupByLibrary.simpleMessage("用於 UWP 迴環解鎖"),
-    "loopbackProtection": MessageLookupByLibrary.simpleMessage("迴環保護"),
-    "loopbackProtectionDesc": MessageLookupByLibrary.simpleMessage(
-      "阻斷網路錯誤引起的迴環流量",
-    ),
     "loose": MessageLookupByLibrary.simpleMessage("寬鬆"),
     "managedMode": MessageLookupByLibrary.simpleMessage("託管模式"),
     "managedModeDesc": MessageLookupByLibrary.simpleMessage("使用內建腳本產生代理組與規則"),

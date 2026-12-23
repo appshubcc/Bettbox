@@ -54,8 +54,6 @@
   "dozeSuspendDesc": "Синхронизация с режимом сна Android",
   "storeFix": "Исправление Google Play",
   "storeFixDesc": "Исправляет проблемы загрузки Google Play",
-  "loopbackProtection": "Loopback защита",
-  "loopbackProtectionDesc": "Блокировать loopback-трафик при ошибках сети",
   "disableQuic": "Отключить QUIC",
   "disableQuicDesc": "Отключить QUIC для устранения сетевых проблем",
   "disableQuicBypassDirect": "Обходить напрямую",

@@ -1613,12 +1613,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "loopbackDesc": MessageLookupByLibrary.simpleMessage(
       "UWP loopback unlocking tool",
     ),
-    "loopbackProtection": MessageLookupByLibrary.simpleMessage(
-      "Loopback Protection",
-    ),
-    "loopbackProtectionDesc": MessageLookupByLibrary.simpleMessage(
-      "Block loopback traffic from errors",
-    ),
     "loose": MessageLookupByLibrary.simpleMessage("Loose"),
     "managedMode": MessageLookupByLibrary.simpleMessage("Managed mode"),
     "managedModeDesc": MessageLookupByLibrary.simpleMessage(

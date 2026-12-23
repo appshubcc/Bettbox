@@ -485,26 +485,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Loopback Protection`
-  String get loopbackProtection {
-    return Intl.message(
-      'Loopback Protection',
-      name: 'loopbackProtection',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Block loopback traffic from errors`
-  String get loopbackProtectionDesc {
-    return Intl.message(
-      'Block loopback traffic from errors',
-      name: 'loopbackProtectionDesc',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Disable QUIC`
   String get disableQuic {
     return Intl.message(

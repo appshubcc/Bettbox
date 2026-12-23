@@ -154,7 +154,7 @@ rules:
   - MATCH,Main
 `)
 	base := filepath.Join("data", "providers", "p1")
-	params := patchParams(t, `{"node-exclude-filter":"^A$","disabled-groups":["Off"],"select-global":true,"prepend-rules":["DOMAIN,q.com,REJECT"]}`)
+	params := patchParams(t, `{"node-exclude-filter":"^A$","disabled-groups":["Off"],"select-global":true,"override-rules":{"rules":["DOMAIN,q.com,REJECT"]}}`)
 	params.ProvidersPath = base
 	global, err := ApplyPatch(rawCfg, params)
 	if err != nil {
@@ -609,7 +609,6 @@ rules:
 `)
 	params := patchParams(t, `{
 		"general": {"mode": "rule"},
-		"prepend-rules": ["DOMAIN,first.com,DIRECT"],
 		"override-rules": {"rules": [
 			"DOMAIN,own.com,香港",
 			"IP-CIDR,10.0.0.0/24,EasyTier,no-resolve",
@@ -631,7 +630,6 @@ rules:
 		t.Fatal(err)
 	}
 	want := []string{
-		"DOMAIN,first.com,DIRECT",
 		"DOMAIN,own.com,香港",
 		"DOMAIN,g.com,GLOBAL",
 		"DOMAIN,p.com,PASS-RULE",
@@ -656,7 +654,6 @@ rules:
 		t.Fatal(err)
 	}
 	want = []string{
-		"DOMAIN,first.com,DIRECT",
 		"DOMAIN,g.com,GLOBAL",
 		"DOMAIN,p.com,PASS-RULE",
 		"DOMAIN,direct.com,DIRECT",

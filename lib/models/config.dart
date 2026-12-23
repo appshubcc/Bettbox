@@ -339,7 +339,6 @@ abstract class VpnProps with _$VpnProps {
     @Default('') String smartAutoStopNetworks,
     @Default(false) bool storeFix,
     @Default(false) bool networkFix,
-    @Default(false) bool loopbackProtection,
     @Default(true) bool disableQuic,
     @Default(false) bool disableQuicBypassDirect,
     @Default(false) bool highPriorityNotification,

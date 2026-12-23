@@ -734,14 +734,6 @@ abstract class ClashConfigSnippet with _$ClashConfigSnippet {
 }
 
 extension ClashConfigExt on ClashConfig {
-  String get listenPorts => {
-    mixedPort,
-    port,
-    socksPort,
-    redirPort,
-    tproxyPort,
-  }.where((port) => port > 0).join('/');
-
   String get externalControllerAddress =>
       externalController == ExternalControllerStatus.open
       ? '127.0.0.1:$externalControllerPort'

@@ -78,7 +78,7 @@ rules:
 	patch := &PatchParams{
 		General:            []byte(`{"mode":"rule","mixed-port":7891,"log-level":"info"}`),
 		HealthCheckTimeout: defaultHealthCheckTimeout,
-		PrependRules:       []string{"DOMAIN,a.com,DIRECT"},
+		OverrideRules:      &PatchRules{Rules: []string{"DOMAIN,a.com,DIRECT"}},
 	}
 	out := runtimeConfigFor(t, "p.yaml", profile, patch)
 	if !strings.HasPrefix(out, "proxies:\n  - name: A\n    type: ss\n") {

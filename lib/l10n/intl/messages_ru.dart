@@ -1669,12 +1669,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "loopbackDesc": MessageLookupByLibrary.simpleMessage(
       "Инструмент для разблокировки UWP loopback",
     ),
-    "loopbackProtection": MessageLookupByLibrary.simpleMessage(
-      "Loopback защита",
-    ),
-    "loopbackProtectionDesc": MessageLookupByLibrary.simpleMessage(
-      "Блокировать loopback-трафик при ошибках сети",
-    ),
     "loose": MessageLookupByLibrary.simpleMessage("Максимальная"),
     "managedMode": MessageLookupByLibrary.simpleMessage("Управляемый режим"),
     "managedModeDesc": MessageLookupByLibrary.simpleMessage(

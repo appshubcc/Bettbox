@@ -41,6 +41,8 @@ func TestParseRule(t *testing.T) {
 		{"DOMAIN-SUFFIX,netflix.com,Streaming", "Streaming", "DOMAIN-SUFFIX,netflix.com,PASS"},
 		{" IP-CIDR, 10.0.0.0/8 , Streaming ,no-resolve", "Streaming", "IP-CIDR,10.0.0.0/8,PASS,no-resolve"},
 		{"RULE-SET,inline,Streaming,src,no-resolve", "Streaming", "RULE-SET,inline,PASS,src,no-resolve"},
+		{"IP-CIDR,10.0.0.0/8,Streaming, no-resolve", "Streaming", "IP-CIDR,10.0.0.0/8,PASS,no-resolve"},
+		{"RULE-SET,inline,Streaming , src , no-resolve", "Streaming", "RULE-SET,inline,PASS,src,no-resolve"},
 		{"DOMAIN,a.com,Streaming,no-resolve", "Streaming", "DOMAIN,a.com,PASS"},
 		{"AND,((NETWORK,UDP),(DST-PORT,443)),Streaming", "Streaming", "AND,((NETWORK,UDP),(DST-PORT,443)),PASS"},
 		{"MATCH,Streaming", "Streaming", "MATCH,PASS"},
@@ -493,15 +495,30 @@ func TestDecodeScriptedConfig(t *testing.T) {
 func TestDisabledGroupsCascade(t *testing.T) {
 	rawCfg, err := config.UnmarshalRawConfig([]byte(`proxies:
   - {name: A, type: ss, server: a.com, port: 1, cipher: aes-128-gcm, password: x}
+  - {name: B, type: ss, server: b.com, port: 1, cipher: aes-128-gcm, password: x, dialer-proxy: Media}
+  - {name: C, type: ss, server: c.com, port: 1, cipher: aes-128-gcm, password: x, dialer-proxy: A}
 proxy-providers:
-  p1: {type: http, url: "https://example.com/p1", path: ./p1.yaml}
+  p1: {type: http, url: "https://example.com/p1", path: ./p1.yaml, dialer-proxy: HK, override: {dialer-proxy: HK, udp: true}}
 proxy-groups:
   - {name: Main, type: select, proxies: [HK, Media, A, DIRECT]}
   - {name: Media, type: select, proxies: [HK]}
   - {name: Stream, type: select, proxies: [Media], use: [p1]}
   - {name: Auto, type: url-test, proxies: [HK], include-all: true}
   - {name: HK, type: select, proxies: [A]}
+tunnels:
+  - tcp,127.0.0.1:6553,a.com:80,HK
+  - tcp,127.0.0.1:6554,a.com:80,Main
+sub-rules:
+  sub:
+    - DOMAIN,hk.com,HK
+    - IP-CIDR,10.0.0.0/8,Media, no-resolve
+    - DOMAIN,main.com,Main
+  empty:
+    - DOMAIN,hk.com,HK
 rules:
+  - SUB-RULE,(NETWORK,tcp),sub
+  - SUB-RULE,(NETWORK,udp),empty
+  - IP-CIDR,10.0.0.0/8,HK, no-resolve
   - DOMAIN,hk.com,HK
   - DOMAIN,media.com,Media
   - DOMAIN,stream.com,Stream
@@ -532,9 +549,24 @@ rules:
 	if _, ok := groups["Stream"]; !ok || len(groups["Auto"]) != 0 {
 		t.Fatalf("source groups should stay: %v", groups)
 	}
-	want := []string{"DOMAIN,hk.com,PASS", "DOMAIN,media.com,PASS", "DOMAIN,stream.com,Stream", "MATCH,Main"}
+	want := []string{"SUB-RULE,(NETWORK,tcp),sub", "SUB-RULE,(NETWORK,udp),empty", "IP-CIDR,10.0.0.0/8,PASS,no-resolve", "DOMAIN,hk.com,PASS", "DOMAIN,media.com,PASS", "DOMAIN,stream.com,Stream", "MATCH,Main"}
 	if !reflect.DeepEqual(rawCfg.Rule, want) {
 		t.Fatalf("rules: %v", rawCfg.Rule)
+	}
+	if !reflect.DeepEqual(rawCfg.SubRules, map[string][]string{"sub": {"DOMAIN,main.com,Main"}, "empty": {}}) {
+		t.Fatalf("sub-rules: %v", rawCfg.SubRules)
+	}
+	if rawCfg.Tunnels[0].Proxy != "" || rawCfg.Tunnels[1].Proxy != "Main" {
+		t.Fatalf("tunnels: %v", rawCfg.Tunnels)
+	}
+	if _, exist := rawCfg.Proxy[1]["dialer-proxy"]; exist || rawCfg.Proxy[2]["dialer-proxy"] != "A" {
+		t.Fatalf("dialer-proxy: %v", rawCfg.Proxy)
+	}
+	if _, exist := rawCfg.ProxyProvider["p1"]["dialer-proxy"]; exist {
+		t.Fatalf("provider dialer-proxy: %v", rawCfg.ProxyProvider)
+	}
+	if got := rawCfg.ProxyProvider["p1"]["override"]; !reflect.DeepEqual(got, map[string]any{"udp": true}) {
+		t.Fatalf("provider override: %v", got)
 	}
 	if _, err := config.ParseRawConfig(rawCfg); err != nil {
 		t.Fatal(err)

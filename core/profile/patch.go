@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -72,17 +73,12 @@ var patchForAndroid = runtime.GOOS == "android"
 
 var protectedProxyNames = []string{"DIRECT", "REJECT", "REJECT-DROP", "COMPATIBLE", "PASS", "PASS-RULE"}
 
-var ruleActionsWithParams = map[string]bool{
-	"GEOIP": true, "IP-ASN": true, "SRC-IP-ASN": true, "IP-CIDR": true,
-	"IP-CIDR6": true, "IP-SUFFIX": true, "RULE-SET": true,
-}
-
 func isRuleActionWithParams(action string) bool {
 	switch action {
 	case "GEOIP", "IP-ASN", "SRC-IP-ASN", "IP-CIDR", "IP-CIDR6", "IP-SUFFIX", "RULE-SET":
 		return true
 	default:
-		return ruleActionsWithParams[action]
+		return false
 	}
 }
 
@@ -94,29 +90,12 @@ const defaultGlobalUA = "ClashMetaForAndroid/2.12.33 Bettbox"
 
 func ApplyPatch(raw *config.RawConfig, params *PatchParams) (string, error) {
 	defaults := config.DefaultRawConfig()
-	if raw.GlobalUA == defaults.GlobalUA {
-		raw.GlobalUA = defaultGlobalUA
-	}
-	if hasPatchValue(params.General) {
-		if err := yaml.Unmarshal(params.General, raw); err != nil {
-			return "", fmt.Errorf("patch general: %w", err)
-		}
-		var nullable struct {
-			GlobalUA *string `json:"global-ua"`
-		}
-		if err := json.Unmarshal(params.General, &nullable); err == nil && nullable.GlobalUA == nil {
-			raw.GlobalUA = defaultGlobalUA
-		}
-	}
-	if strings.TrimSpace(raw.Tun.CongestionController) == "" {
-		raw.Tun.CongestionController = "bbr3"
+	if err := patchGeneral(raw, params.General, defaults); err != nil {
+		return "", err
 	}
 	restrictProfileServices(raw, defaults)
-	if hasPatchValue(params.GeoXUrl) {
-		raw.GeoXUrl = defaults.GeoXUrl
-		if err := yaml.Unmarshal(params.GeoXUrl, &raw.GeoXUrl); err != nil {
-			return "", fmt.Errorf("patch geox-url: %w", err)
-		}
+	if err := patchSection(&raw.GeoXUrl, defaults.GeoXUrl, params.GeoXUrl, "geox-url"); err != nil {
+		return "", err
 	}
 	patchProviderPaths(raw.ProxyProvider, params.ProvidersPath, "proxies")
 	patchProviderPaths(raw.RuleProvider, params.ProvidersPath, "rules")
@@ -127,78 +106,82 @@ func ApplyPatch(raw *config.RawConfig, params *PatchParams) (string, error) {
 	if !raw.AllowLan {
 		raw.DNS.Listen = loopbackAddress(raw.DNS.Listen)
 	}
-	if hasPatchValue(params.Ntp) {
-		raw.NTP = defaults.NTP
-		if err := yaml.Unmarshal(params.Ntp, &raw.NTP); err != nil {
-			return "", fmt.Errorf("patch ntp: %w", err)
-		}
+	if err := patchSection(&raw.NTP, defaults.NTP, params.Ntp, "ntp"); err != nil {
+		return "", err
 	}
 	if patchForAndroid {
 		raw.NTP.WriteToSystem = false
 	}
-	if hasPatchValue(params.Sniffer) {
-		raw.Sniffer = defaults.Sniffer
-		if err := yaml.Unmarshal(params.Sniffer, &raw.Sniffer); err != nil {
-			return "", fmt.Errorf("patch sniffer: %w", err)
-		}
+	if err := patchSection(&raw.Sniffer, defaults.Sniffer, params.Sniffer, "sniffer"); err != nil {
+		return "", err
 	}
-	if hasPatchValue(params.Tunnels) {
-		var tunnels []LC.Tunnel
-		if err := yaml.Unmarshal(params.Tunnels, &tunnels); err != nil {
-			return "", fmt.Errorf("patch tunnels: %w", err)
-		}
-		raw.Tunnels = append(raw.Tunnels, tunnels...)
+	if err := patchTunnels(raw, params.Tunnels); err != nil {
+		return "", err
 	}
-	if hasPatchValue(params.Experimental) {
-		raw.Experimental = defaults.Experimental
-		if err := yaml.Unmarshal(params.Experimental, &raw.Experimental); err != nil {
-			return "", fmt.Errorf("patch experimental: %w", err)
-		}
+	if err := patchSection(&raw.Experimental, defaults.Experimental, params.Experimental, "experimental"); err != nil {
+		return "", err
 	}
 	hasFilteredEmpty := patchProxyGroups(raw, params)
 	patchNodes(raw, params.Nodes)
 	if hasFilteredEmpty {
 		pruneFilteredEmptyGroups(raw, params)
 	}
-
 	patchProxies(raw)
-
-	rules := raw.Rule
-	overrideSlice := resolveOverrideRules(raw, params.OverrideRules)
-	sharedSlice := resolveSharedRules(raw, params.SharedRules)
-	if len(overrideSlice) > 0 || len(sharedSlice) > 0 {
-		merged := make([]string, 0, len(overrideSlice)+len(sharedSlice)+len(rules))
-		merged = append(merged, overrideSlice...)
-		merged = append(merged, sharedSlice...)
-		merged = append(merged, rules...)
-		rules = merged
-	}
-
-	if len(params.DisabledGroups) > 0 {
-		disabled := make(map[string]bool, len(params.DisabledGroups)*2)
-		for _, name := range params.DisabledGroups {
-			disabled[name] = true
-		}
-		raw.ProxyGroup = disableGroups(raw.ProxyGroup, disabled)
-		for i, rule := range rules {
-			parsed := parseRule(rule)
-			if parsed.hasTarget && disabled[parsed.target] {
-				parsed.target = "PASS"
-				rules[i] = parsed.String()
-			}
-		}
-	}
-
+	patchRules(raw, params)
+	patchDisabledGroups(raw, params.DisabledGroups)
 	global := ""
 	if params.SelectGlobal {
-		global = selectGlobalTarget(raw.ProxyGroup, rules)
+		global = selectGlobalTarget(raw.ProxyGroup)
 	}
 	raw.ProxyGroup = filterGroups(raw.ProxyGroup, func(name string) bool {
 		return name != "GLOBAL"
 	})
-	raw.Rule = rules
 	patchBettboxRuleSets(raw, params.ProvidersPath)
 	return global, nil
+}
+
+func patchSection[T any](dst *T, fallback T, data json.RawMessage, name string) error {
+	if !hasPatchValue(data) {
+		return nil
+	}
+	*dst = fallback
+	if err := yaml.Unmarshal(data, dst); err != nil {
+		return fmt.Errorf("patch %s: %w", name, err)
+	}
+	return nil
+}
+
+func patchGeneral(raw *config.RawConfig, data json.RawMessage, defaults *config.RawConfig) error {
+	if raw.GlobalUA == defaults.GlobalUA {
+		raw.GlobalUA = defaultGlobalUA
+	}
+	if hasPatchValue(data) {
+		if err := yaml.Unmarshal(data, raw); err != nil {
+			return fmt.Errorf("patch general: %w", err)
+		}
+		var nullable struct {
+			GlobalUA *string `json:"global-ua"`
+		}
+		if err := json.Unmarshal(data, &nullable); err == nil && nullable.GlobalUA == nil {
+			raw.GlobalUA = defaultGlobalUA
+		}
+	}
+	if strings.TrimSpace(raw.Tun.CongestionController) == "" {
+		raw.Tun.CongestionController = "bbr3"
+	}
+	return nil
+}
+
+func patchTunnels(raw *config.RawConfig, data json.RawMessage) error {
+	if !hasPatchValue(data) {
+		return nil
+	}
+	var tunnels []LC.Tunnel
+	if err := yaml.Unmarshal(data, &tunnels); err != nil {
+		return fmt.Errorf("patch tunnels: %w", err)
+	}
+	raw.Tunnels = append(raw.Tunnels, tunnels...)
+	return nil
 }
 
 func patchBettboxRuleSets(raw *config.RawConfig, providersPath string) {
@@ -274,9 +257,6 @@ func patchBettboxRuleSets(raw *config.RawConfig, providersPath string) {
 }
 
 func patchProviderPaths(providers map[string]map[string]any, base string, kind string) {
-	if len(providers) == 0 {
-		return
-	}
 	for _, provider := range providers {
 		if provider["type"] != "http" {
 			continue
@@ -369,13 +349,9 @@ func patchDns(raw *config.RawConfig, params *PatchParams, defaults *config.RawCo
 		raw.DNS.Listen = strings.ReplaceAll(listen, ":53", ":10053")
 	}
 	noProviders := raw.ProxyProvider == nil && raw.RuleProvider == nil
-	hasLocalNameserver := false
-	for _, nameserver := range raw.DNS.ProxyServerNameserver {
-		if strings.HasPrefix(nameserver, "127.0.0.1") {
-			hasLocalNameserver = true
-			break
-		}
-	}
+	hasLocalNameserver := slices.ContainsFunc(raw.DNS.ProxyServerNameserver, func(nameserver string) bool {
+		return strings.HasPrefix(nameserver, "127.0.0.1")
+	})
 	if noProviders && hasLocalNameserver && strings.HasPrefix(listen, "0.0.0.0") {
 		raw.DNS.Listen = "127.0.0.1" + strings.TrimPrefix(listen, "0.0.0.0")
 	}
@@ -388,80 +364,121 @@ func groupName(group map[string]any) (string, bool) {
 }
 
 func filterGroups(groups []map[string]any, keep func(name string) bool) []map[string]any {
-	filtered := groups[:0]
-	for _, group := range groups {
-		if name, ok := groupName(group); ok && !keep(name) {
-			continue
-		}
-		filtered = append(filtered, group)
-	}
-	return filtered
+	return slices.DeleteFunc(groups, func(group map[string]any) bool {
+		name, ok := groupName(group)
+		return ok && !keep(name)
+	})
 }
 
-func disableGroups(groups []map[string]any, disabled map[string]bool) []map[string]any {
+func excludeProxyNames(proxies []any, exclude func(string) bool) ([]any, bool) {
+	first := -1
+	for i, item := range proxies {
+		if name, ok := item.(string); ok && exclude(name) {
+			first = i
+			break
+		}
+	}
+	if first == -1 {
+		return proxies, false
+	}
+	kept := make([]any, first, len(proxies)-1)
+	copy(kept, proxies[:first])
+	for _, item := range proxies[first+1:] {
+		if name, ok := item.(string); ok && exclude(name) {
+			continue
+		}
+		kept = append(kept, item)
+	}
+	return kept, true
+}
+
+func removeGroups(groups []map[string]any, removed map[string]bool, protected map[string]bool) []map[string]any {
+	isRemoved := func(name string) bool {
+		return removed[name]
+	}
 	for changed := true; changed; {
 		changed = false
 		for _, group := range groups {
 			name, ok := groupName(group)
-			if !ok || disabled[name] {
+			if !ok || removed[name] {
 				continue
 			}
 			proxies, ok := group["proxies"].([]any)
 			if !ok || len(proxies) == 0 {
 				continue
 			}
-			firstDisabled := -1
-			for i, proxy := range proxies {
-				if value, ok := proxy.(string); ok && disabled[value] {
-					firstDisabled = i
-					break
-				}
-			}
-			if firstDisabled == -1 {
+			kept, pruned := excludeProxyNames(proxies, isRemoved)
+			if !pruned {
 				continue
 			}
-			kept := make([]any, firstDisabled, len(proxies)-1)
-			copy(kept, proxies[:firstDisabled])
-			for _, proxy := range proxies[firstDisabled+1:] {
-				if value, ok := proxy.(string); ok && disabled[value] {
-					continue
-				}
-				kept = append(kept, proxy)
-			}
 			group["proxies"] = kept
-			if len(kept) == 0 && !hasGroupSource(group) {
-				disabled[name] = true
+			if len(kept) == 0 && !protected[name] && !hasGroupSource(group) {
+				removed[name] = true
 				changed = true
 			}
 		}
 	}
 	return filterGroups(groups, func(name string) bool {
-		return !disabled[name]
+		return !removed[name]
 	})
+}
+
+func disableGroups(groups []map[string]any, disabled map[string]bool) []map[string]any {
+	return removeGroups(groups, disabled, nil)
+}
+
+func patchDisabledGroups(raw *config.RawConfig, names []string) {
+	if len(names) == 0 {
+		return
+	}
+	disabled := make(map[string]bool, len(names)*2)
+	for _, name := range names {
+		disabled[name] = true
+	}
+	raw.ProxyGroup = disableGroups(raw.ProxyGroup, disabled)
+	for i, rule := range raw.Rule {
+		parsed := parseRule(rule)
+		if parsed.hasTarget && disabled[parsed.target] {
+			parsed.target = "PASS"
+			raw.Rule[i] = parsed.String()
+		}
+	}
+	for name, rules := range raw.SubRules {
+		raw.SubRules[name] = slices.DeleteFunc(rules, func(rule string) bool {
+			parsed := parseRule(rule)
+			return parsed.hasTarget && disabled[parsed.target]
+		})
+	}
+	for i := range raw.Tunnels {
+		if disabled[raw.Tunnels[i].Proxy] {
+			raw.Tunnels[i].Proxy = ""
+		}
+	}
+	dropDialer := func(target map[string]any) {
+		if dialer, ok := target["dialer-proxy"].(string); ok && disabled[dialer] {
+			delete(target, "dialer-proxy")
+		}
+	}
+	for _, proxy := range raw.Proxy {
+		dropDialer(proxy)
+	}
+	for _, provider := range raw.ProxyProvider {
+		dropDialer(provider)
+		if override, ok := provider["override"].(map[string]any); ok {
+			dropDialer(override)
+		}
+	}
 }
 
 func hasGroupSource(group map[string]any) bool {
 	if use, ok := group["use"].([]any); ok && len(use) > 0 {
 		return true
 	}
-	if value, ok := group["include-all"].(bool); ok && value {
-		return true
-	}
-	if value, ok := group["include-all-proxies"].(bool); ok && value {
-		return true
-	}
-	if value, ok := group["include-all-providers"].(bool); ok && value {
-		return true
-	}
-	return false
+	return includesAllProxies(group) || group["include-all-providers"] == true
 }
 
 func includesAllProxies(group map[string]any) bool {
-	if value, ok := group["include-all"].(bool); ok && value {
-		return true
-	}
-	value, ok := group["include-all-proxies"].(bool)
-	return ok && value
+	return group["include-all"] == true || group["include-all-proxies"] == true
 }
 
 func combineExcludeFilter(target map[string]any, filter string) {
@@ -473,28 +490,29 @@ func combineExcludeFilter(target map[string]any, filter string) {
 }
 
 func patchProxyGroups(raw *config.RawConfig, params *PatchParams) bool {
-	hasFilteredEmpty := false
-	filter := params.NodeExcludeFilter
-	if raw.ProxyGroup != nil && (filter != "" || params.HealthCheckTimeout != defaultHealthCheckTimeout) {
-		var filterRegex *regexp2.Regexp
-		if filter != "" {
-			filterRegex, _ = utils.CompileRegexp(filter, regexp2.ECMAScript)
+	if raw.ProxyGroup == nil {
+		return false
+	}
+	var filterRegex *regexp2.Regexp
+	var shouldExclude func(string) bool
+	if filter := params.NodeExcludeFilter; filter != "" {
+		filterRegex, _ = utils.CompileRegexp(filter, regexp2.ECMAScript)
+	}
+	if filterRegex != nil {
+		protected := make(map[string]bool, len(protectedProxyNames)+len(raw.ProxyGroup))
+		for _, name := range protectedProxyNames {
+			protected[name] = true
 		}
-		var protected map[string]bool
-		var excluded map[string]bool
-		if filterRegex != nil {
-			protected = make(map[string]bool, len(protectedProxyNames)+len(raw.ProxyGroup))
-			for _, name := range protectedProxyNames {
+		for _, group := range raw.ProxyGroup {
+			if name, ok := groupName(group); ok {
 				protected[name] = true
 			}
-			for _, group := range raw.ProxyGroup {
-				if name, ok := groupName(group); ok {
-					protected[name] = true
-				}
-			}
-			excluded = make(map[string]bool, len(raw.Proxy))
 		}
-		isExcluded := func(name string) bool {
+		excluded := make(map[string]bool, len(raw.Proxy))
+		shouldExclude = func(name string) bool {
+			if protected[name] {
+				return false
+			}
 			if result, exist := excluded[name]; exist {
 				return result
 			}
@@ -502,60 +520,35 @@ func patchProxyGroups(raw *config.RawConfig, params *PatchParams) bool {
 			excluded[name] = matched
 			return matched
 		}
-		for _, group := range raw.ProxyGroup {
-			if group == nil {
+		for _, provider := range raw.ProxyProvider {
+			if provider == nil {
 				continue
 			}
-			use, hasUse := group["use"]
-			hasUse = hasUse && use != nil
-			if filterRegex != nil && (hasUse || includesAllProxies(group)) {
-				combineExcludeFilter(group, filter)
+			combineExcludeFilter(provider, params.NodeExcludeFilter)
+		}
+	}
+
+	hasFilteredEmpty := false
+	for _, group := range raw.ProxyGroup {
+		if group == nil {
+			continue
+		}
+		if filterRegex != nil {
+			if group["use"] != nil || includesAllProxies(group) {
+				combineExcludeFilter(group, params.NodeExcludeFilter)
 			}
-			if proxies, ok := group["proxies"].([]any); ok && filterRegex != nil {
-				firstExcluded := -1
-				for i, item := range proxies {
-					if name, isString := item.(string); isString && !protected[name] && isExcluded(name) {
-						firstExcluded = i
-						break
-					}
-				}
-				var filtered []any
-				if firstExcluded == -1 {
-					filtered = proxies
-				} else {
-					filtered = make([]any, firstExcluded, len(proxies))
-					copy(filtered, proxies[:firstExcluded])
-					for _, item := range proxies[firstExcluded+1:] {
-						if name, isString := item.(string); isString && !protected[name] && isExcluded(name) {
-							continue
-						}
-						filtered = append(filtered, item)
-					}
+			if proxies, ok := group["proxies"].([]any); ok {
+				filtered, removed := excludeProxyNames(proxies, shouldExclude)
+				if removed {
+					group["proxies"] = filtered
 				}
 				if len(filtered) == 0 && !hasGroupSource(group) {
 					hasFilteredEmpty = true
 				}
-				group["proxies"] = filtered
-			}
-			if params.HealthCheckTimeout != defaultHealthCheckTimeout {
-				if timeout, exist := group["timeout"]; !exist || timeout == nil {
-					group["timeout"] = params.HealthCheckTimeout
-				}
 			}
 		}
-		if filterRegex != nil {
-			for _, provider := range raw.ProxyProvider {
-				if provider == nil {
-					continue
-				}
-				combineExcludeFilter(provider, filter)
-			}
-		}
-	}
-
-	for _, group := range raw.ProxyGroup {
-		if group == nil {
-			continue
+		if params.HealthCheckTimeout != defaultHealthCheckTimeout && group["timeout"] == nil {
+			group["timeout"] = params.HealthCheckTimeout
 		}
 		switch tolerance := group["tolerance"].(type) {
 		case float64:
@@ -582,11 +575,16 @@ func patchProxyGroups(raw *config.RawConfig, params *PatchParams) bool {
 
 func referencedGroups(raw *config.RawConfig, params *PatchParams) map[string]bool {
 	referenced := map[string]bool{}
+	addName := func(value any) {
+		if name, ok := value.(string); ok && name != "" {
+			referenced[name] = true
+		}
+	}
 	addRules := func(rules []string) {
 		for _, rule := range rules {
 			parsed := parseRule(rule)
-			if parsed.hasTarget && parsed.target != "" {
-				referenced[parsed.target] = true
+			if parsed.hasTarget {
+				addName(parsed.target)
 			}
 		}
 	}
@@ -598,24 +596,13 @@ func referencedGroups(raw *config.RawConfig, params *PatchParams) map[string]boo
 		addRules(params.OverrideRules.Rules)
 	}
 	for _, proxy := range raw.Proxy {
-		if dialer, ok := proxy["dialer-proxy"].(string); ok && dialer != "" {
-			referenced[dialer] = true
-		}
+		addName(proxy["dialer-proxy"])
 	}
 	for _, tunnel := range raw.Tunnels {
-		if tunnel.Proxy != "" {
-			referenced[tunnel.Proxy] = true
-		}
+		addName(tunnel.Proxy)
 	}
 	for _, listener := range raw.Listeners {
-		if proxy, ok := listener["proxy"].(string); ok && proxy != "" {
-			referenced[proxy] = true
-		}
-	}
-	addName := func(value any) {
-		if name, ok := value.(string); ok && name != "" {
-			referenced[name] = true
-		}
+		addName(listener["proxy"])
 	}
 	for _, provider := range raw.ProxyProvider {
 		addName(provider["proxy"])
@@ -681,45 +668,7 @@ func pruneFilteredEmptyGroups(raw *config.RawConfig, params *PatchParams) {
 		}
 	}
 	if len(removed) > 0 {
-		for changed := true; changed; {
-			changed = false
-			for _, group := range raw.ProxyGroup {
-				name, ok := groupName(group)
-				if !ok || removed[name] {
-					continue
-				}
-				proxies, ok := group["proxies"].([]any)
-				if !ok || len(proxies) == 0 {
-					continue
-				}
-				firstRemoved := -1
-				for i, proxy := range proxies {
-					if value, ok := proxy.(string); ok && removed[value] {
-						firstRemoved = i
-						break
-					}
-				}
-				if firstRemoved == -1 {
-					continue
-				}
-				kept := make([]any, firstRemoved, len(proxies)-1)
-				copy(kept, proxies[:firstRemoved])
-				for _, proxy := range proxies[firstRemoved+1:] {
-					if value, ok := proxy.(string); ok && removed[value] {
-						continue
-					}
-					kept = append(kept, proxy)
-				}
-				group["proxies"] = kept
-				if len(kept) == 0 && !referenced[name] && !hasGroupSource(group) {
-					removed[name] = true
-					changed = true
-				}
-			}
-		}
-		raw.ProxyGroup = filterGroups(raw.ProxyGroup, func(name string) bool {
-			return !removed[name]
-		})
+		raw.ProxyGroup = removeGroups(raw.ProxyGroup, removed, referenced)
 	}
 	for _, group := range raw.ProxyGroup {
 		if group == nil || hasGroupSource(group) {
@@ -737,73 +686,30 @@ func patchProxies(raw *config.RawConfig) {
 		if proxy == nil {
 			continue
 		}
-		proxyType := ""
-		if value, exist := proxy["type"]; exist && value != nil {
-			if s, ok := value.(string); ok {
-				proxyType = s
-			} else {
-				proxyType = fmt.Sprint(value)
-			}
-		}
+		proxyType, _ := proxy["type"].(string)
 		isTls := proxy["tls"] == true
 		supportFingerprint := strings.EqualFold(proxyType, "trojan") ||
 			strings.EqualFold(proxyType, "anytls") ||
 			(isTls && (strings.EqualFold(proxyType, "vmess") || strings.EqualFold(proxyType, "vless")))
-		if supportFingerprint {
-			if value, exist := proxy["client-fingerprint"]; !exist || value == nil {
-				proxy["client-fingerprint"] = fingerprint
-			}
+		if supportFingerprint && proxy["client-fingerprint"] == nil {
+			proxy["client-fingerprint"] = fingerprint
 		}
 		realityOpts, ok := proxy["reality-opts"].(map[string]any)
 		if !ok {
 			continue
 		}
 		switch shortId := realityOpts["short-id"].(type) {
-		case int:
-			realityOpts["short-id"] = strconv.Itoa(shortId)
-		case int64:
-			realityOpts["short-id"] = strconv.FormatInt(shortId, 10)
-		case uint64:
-			realityOpts["short-id"] = strconv.FormatUint(shortId, 10)
+		case int, int64, uint64:
+			realityOpts["short-id"] = fmt.Sprint(shortId)
 		}
 	}
 }
 
-func selectGlobalTarget(groups []map[string]any, rules []string) string {
+func selectGlobalTarget(groups []map[string]any) string {
 	for _, group := range groups {
 		name, ok := groupName(group)
 		if ok && name != "GLOBAL" && name != "DIRECT" && name != "REJECT" {
 			return name
-		}
-	}
-	names := make(map[string]bool, len(groups))
-	for _, group := range groups {
-		value, exist := group["name"]
-		if !exist || value == nil {
-			continue
-		}
-		var name string
-		if s, ok := value.(string); ok {
-			name = s
-		} else {
-			name = fmt.Sprint(value)
-		}
-		if name != "GLOBAL" && name != "DIRECT" && name != "REJECT" {
-			names[name] = true
-		}
-	}
-	if len(names) == 0 {
-		return ""
-	}
-	for _, rule := range rules {
-		trimmed := strings.TrimSpace(rule)
-		if !strings.HasPrefix(trimmed, "MATCH") {
-			continue
-		}
-		parsed := parseRule(trimmed)
-		if parsed.action == "MATCH" && parsed.hasTarget && parsed.target != "" &&
-			parsed.target != "DIRECT" && parsed.target != "REJECT" && names[parsed.target] {
-			return parsed.target
 		}
 	}
 	return ""
@@ -820,7 +726,7 @@ func ruleTargets(raw *config.RawConfig) map[string]bool {
 		}
 	}
 	for _, group := range raw.ProxyGroup {
-		if name, ok := group["name"].(string); ok && name != "GLOBAL" {
+		if name, ok := groupName(group); ok && name != "GLOBAL" {
 			targets[name] = true
 		}
 	}
@@ -840,11 +746,32 @@ func hasRuleSource(raw *config.RawConfig, rule parsedRule) bool {
 	}
 }
 
-func resolveOverrideRules(raw *config.RawConfig, override *PatchRules) []string {
-	if override == nil || len(override.Rules) == 0 {
-		return nil
+func patchRules(raw *config.RawConfig, params *PatchParams) {
+	hasOverride := params.OverrideRules != nil && len(params.OverrideRules.Rules) > 0
+	hasShared := params.SharedRules != nil && len(params.SharedRules.Rules) > 0
+	if !hasOverride && !hasShared {
+		return
 	}
 	targets := ruleTargets(raw)
+	var overrideRules []string
+	if hasOverride {
+		overrideRules = resolveOverrideRules(raw, params.OverrideRules, targets)
+	}
+	var sharedRules []string
+	if hasShared {
+		sharedRules = resolveSharedRules(raw, params.SharedRules, targets)
+	}
+	if len(overrideRules) == 0 && len(sharedRules) == 0 {
+		return
+	}
+	merged := make([]string, 0, len(overrideRules)+len(sharedRules)+len(raw.Rule))
+	merged = append(merged, overrideRules...)
+	merged = append(merged, sharedRules...)
+	merged = append(merged, raw.Rule...)
+	raw.Rule = merged
+}
+
+func resolveOverrideRules(raw *config.RawConfig, override *PatchRules, targets map[string]bool) []string {
 	rules := make([]string, 0, len(override.Rules))
 	for _, value := range override.Rules {
 		rule := parseRule(value)
@@ -857,11 +784,7 @@ func resolveOverrideRules(raw *config.RawConfig, override *PatchRules) []string 
 	return rules
 }
 
-func resolveSharedRules(raw *config.RawConfig, shared *PatchSharedRules) []string {
-	if shared == nil || len(shared.Rules) == 0 {
-		return nil
-	}
-	targets := ruleTargets(raw)
+func resolveSharedRules(raw *config.RawConfig, shared *PatchSharedRules, targets map[string]bool) []string {
 	rules := make([]string, 0, len(shared.Rules))
 	for _, value := range shared.Rules {
 		rule := parseRule(value)
@@ -895,23 +818,22 @@ func parseRule(value string) parsedRule {
 	raw := strings.TrimSpace(value)
 	rule := parsedRule{}
 	for {
-		if strings.HasSuffix(raw, ",no-resolve") {
-			rule.noResolve = true
-			raw = strings.TrimSpace(raw[:len(raw)-len(",no-resolve")])
-		} else if strings.HasSuffix(raw, ",src") {
-			rule.src = true
-			raw = strings.TrimSpace(raw[:len(raw)-len(",src")])
-		} else {
+		comma := strings.LastIndexByte(raw, ',')
+		param := strings.TrimSpace(raw[comma+1:])
+		if comma == -1 || (param != "no-resolve" && param != "src") {
 			break
 		}
+		rule.noResolve = rule.noResolve || param == "no-resolve"
+		rule.src = rule.src || param == "src"
+		raw = strings.TrimSpace(raw[:comma])
 	}
-	firstComma := strings.IndexByte(raw, ',')
-	if firstComma == -1 {
+	action, rest, found := strings.Cut(raw, ",")
+	if !found {
 		rule.action = raw
 		return rule
 	}
-	rule.action = strings.TrimSpace(raw[:firstComma])
-	rest := strings.TrimSpace(raw[firstComma+1:])
+	rule.action = strings.TrimSpace(action)
+	rest = strings.TrimSpace(rest)
 	if rule.action == "MATCH" {
 		rule.target = rest
 		rule.hasTarget = true

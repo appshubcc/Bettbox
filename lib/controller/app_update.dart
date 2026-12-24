@@ -174,7 +174,7 @@ extension AppControllerUpdate on AppController {
     }
     var installed = false;
     try {
-      installed = await appUpdater.install(file);
+      installed = await appUpdater.install(update.tagName, file);
     } catch (e) {
       commonPrint.warn('Install failed: ${e.formatErrorLog}', module: 'Update');
     }

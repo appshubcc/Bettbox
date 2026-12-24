@@ -13,12 +13,17 @@ import 'package:path/path.dart' hide windows;
 class AppUpdater {
   static const _assetSuffix = String.fromEnvironment('APP_ASSET_SUFFIX');
   static const _checksumsName = 'sha256sums.txt';
+  static const _coreSignaturesName = 'macos-core-sigs.txt';
   static const _linuxInstallDir = '/usr/share/Bettbox';
   static const _macInstallScript = '''
 while kill -0 "\$1" 2>/dev/null; do sleep 0.2; done
 rm -rf "\$3.old"
 if mv "\$3" "\$3.old"; then
   if ditto "\$2" "\$3"; then
+    if [ -n "\$5" ]; then
+      core="Contents/MacOS/BettboxCore"
+      "\$3.old/\$core" authorize "\$3/\$core" "\$5"
+    fi
     rm -rf "\$3.old"
   else
     rm -rf "\$3"
@@ -79,7 +84,7 @@ open "\$3"
   Future<void> removeVersion(String version) async {
     final dir = await _dir;
     final path = join(dir.path, assetName(version));
-    for (final file in [File(path), File('$path.part')]) {
+    for (final file in [File(path), File('$path.part'), File('$path.sig')]) {
       if (file.existsSync()) await file.delete();
     }
   }
@@ -89,7 +94,10 @@ open "\$3"
     if (!dir.existsSync()) return;
     for (final entity in dir.listSync()) {
       final name = basename(entity.path);
-      if (keep != null && (name == keep || name == '$keep.part')) continue;
+      if (keep != null &&
+          (name == keep || name == '$keep.part' || name == '$keep.sig')) {
+        continue;
+      }
       try {
         entity.deleteSync(recursive: true);
       } catch (_) {}
@@ -153,15 +161,47 @@ open "\$3"
       await part.delete();
       throw 'Update checksum mismatch: $name';
     }
+    if (system.isMacOS) await _saveCoreSignature(tagName, target);
     return part.rename(target.path);
   }
 
-  Future<String> _fetchChecksum(String tagName, String name) async {
+  Future<void> _saveCoreSignature(String tagName, File target) async {
+    try {
+      final signature = parseChecksum(
+        await _fetchText(tagName, _coreSignaturesName),
+        basename(target.path),
+      );
+      if (signature == null) return;
+      await File('${target.path}.sig').writeAsString(signature);
+    } catch (e) {
+      commonPrint.warn('Fetch core signature failed: $e', module: 'Updater');
+    }
+  }
+
+  Future<String> loadCoreSignature(String tagName, File image) async {
+    final signature = File('${image.path}.sig');
+    if (!signature.existsSync()) {
+      await _saveCoreSignature(
+        tagName,
+        image,
+      ).timeout(const Duration(seconds: 5), onTimeout: () {});
+    }
+    return signature.existsSync() ? signature.readAsStringSync() : '';
+  }
+
+  Future<String> _fetchText(String tagName, String name) async {
     final response = await _dio.get<String>(
-      _url(tagName, _checksumsName),
+      _url(tagName, name),
       options: Options(responseType: ResponseType.plain),
     );
-    final checksum = parseChecksum(response.data ?? '', name);
+    return response.data ?? '';
+  }
+
+  Future<String> _fetchChecksum(String tagName, String name) async {
+    final checksum = parseChecksum(
+      await _fetchText(tagName, _checksumsName),
+      name,
+    );
     if (checksum == null) throw 'Update checksum not found: $name';
     return checksum;
   }
@@ -178,7 +218,7 @@ open "\$3"
     return null;
   }
 
-  Future<bool> install(File file) async {
+  Future<bool> install(String tagName, File file) async {
     if (system.isAndroid) return app.installApk(file.path);
     if (system.isWindows) {
       final started =
@@ -191,7 +231,7 @@ open "\$3"
       if (started) await globalState.appController.handleExit();
       return started;
     }
-    if (system.isMacOS) return _installMacOS(file);
+    if (system.isMacOS) return _installMacOS(tagName, file);
     if (system.isLinux) return _installLinux(file);
     return false;
   }
@@ -206,7 +246,7 @@ open "\$3"
     return result.exitCode == 0;
   }
 
-  Future<bool> _installMacOS(File file) async {
+  Future<bool> _installMacOS(String tagName, File file) async {
     final bundle = dirname(dirname(dirname(Platform.resolvedExecutable)));
     final replaceable =
         bundle.endsWith('.app') &&
@@ -214,6 +254,7 @@ open "\$3"
         await _isWritable(dirname(bundle));
     if (!replaceable) return _open('open', file.path);
 
+    final signature = await loadCoreSignature(tagName, file);
     final mount = await Directory.systemTemp.createTemp('bettbox_update');
     final attach = await Process.run('hdiutil', [
       'attach',
@@ -237,6 +278,7 @@ open "\$3"
       source,
       bundle,
       mount.path,
+      signature,
     ], mode: ProcessStartMode.detached);
     await globalState.appController.handleExit();
     return true;

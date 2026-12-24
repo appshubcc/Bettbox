@@ -37,7 +37,11 @@ func (c *PacketConn) ReadFrom(b []byte) (int, net.Addr, error) {
 	}
 	length := int(binary.BigEndian.Uint16(hdr[:]))
 	if len(b) < length {
-		return 0, nil, io.ErrShortBuffer
+		n, err := io.ReadFull(c.Conn, b)
+		if err == nil {
+			_, err = io.CopyN(io.Discard, c.Conn, int64(length-n))
+		}
+		return n, c.rAddr, err
 	}
 	n, err := io.ReadFull(c.Conn, b[:length])
 	return n, c.rAddr, err

@@ -12,7 +12,7 @@ require (
 	golang.org/x/sync v0.11.0
 )
 
-require github.com/metacubex/naiveproxy-go v0.0.0-20261220234805-e610e4928f72 // indirect
+require github.com/metacubex/naiveproxy-go v0.0.0-20261223031852-b6ff08cb6b1f // indirect
 
 require (
 	github.com/RyuaNerin/go-krypto v1.3.0 // indirect
@@ -85,8 +85,8 @@ require (
 	github.com/metacubex/randv2 v0.2.0 // indirect
 	github.com/metacubex/restls-client-go v0.1.9 // indirect
 	github.com/metacubex/sevenzip v1.6.6-alpha.1
-	github.com/metacubex/sing v0.5.10
-	github.com/metacubex/sing-mux v0.3.12 // indirect
+	github.com/metacubex/sing v0.5.11
+	github.com/metacubex/sing-mux v0.3.14 // indirect
 	github.com/metacubex/sing-quic v0.0.0-20260904234848-1c242664697a // indirect
 	github.com/metacubex/sing-shadowsocks v0.2.14 // indirect
 	github.com/metacubex/sing-shadowsocks2 v0.2.8 // indirect
@@ -97,7 +97,7 @@ require (
 	github.com/metacubex/ssh v0.1.0 // indirect
 	github.com/metacubex/tailscale v0.0.0-20260821153257-ff0ecd818181 // indirect
 	github.com/metacubex/tailscale-wireguard-go v0.0.0-20260725073821-e61ab99cede2 // indirect
-	github.com/metacubex/tfo-go v0.0.0-20261026151606-08d83ec08c84 // indirect
+	github.com/metacubex/tfo-go v0.0.0-20261223020103-e3b22b78be54 // indirect
 	github.com/metacubex/tls v0.1.9
 	github.com/metacubex/utls v1.9.0-alpha.1 // indirect
 	github.com/metacubex/wazero v0.0.0-20261217195645-b15c98c172b5 // indirect

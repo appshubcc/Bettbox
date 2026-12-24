@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/widgets/fade_box.dart';
@@ -107,6 +109,50 @@ const _darkSubtleShadows = [
   BoxShadow(color: Color(0x30000000), offset: Offset(0, 1.5), blurRadius: 3.5),
 ];
 
+class _LayeredShadowPainter extends CustomPainter {
+  const _LayeredShadowPainter({required this.shadows, required this.radius});
+
+  static const _steps = [
+    1.534,
+    0.887,
+    0.489,
+    0.157,
+    -0.157,
+    -0.489,
+    -0.887,
+    -1.534,
+  ];
+
+  final List<BoxShadow> shadows;
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (final shadow in shadows) {
+      final steps = shadow.blurRadius == 0 ? const [0.0] : _steps;
+      final paint = Paint()
+        ..color = shadow.color.withValues(alpha: shadow.color.a / steps.length);
+      final bounds = (Offset.zero & size).shift(shadow.offset);
+      for (final step in steps) {
+        final spread = shadow.spreadRadius + step * shadow.blurSigma;
+        final rect = bounds.inflate(spread);
+        if (rect.isEmpty) continue;
+        canvas.drawRSuperellipse(
+          RSuperellipse.fromRectAndRadius(
+            rect,
+            Radius.circular(math.max(0, radius + spread)),
+          ),
+          paint,
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LayeredShadowPainter oldDelegate) =>
+      shadows != oldDelegate.shadows || radius != oldDelegate.radius;
+}
+
 class CommonCard extends StatelessWidget {
   const CommonCard({
     super.key,
@@ -162,8 +208,10 @@ class CommonCard extends StatelessWidget {
     if (!isSelected && WallpaperScope.translucencyOf(context) != null) {
       return WallpaperScope.borderSideOf(colorScheme);
     }
-    if (elevated && !isSelected && !subtle) return BorderSide.none;
     final isLight = colorScheme.brightness == Brightness.light;
+    if (elevated && !isSelected && !subtle && _allowsShadows(isLight)) {
+      return BorderSide.none;
+    }
     final alpha = isSelected
         ? 1.0
         : (subtle
@@ -177,6 +225,8 @@ class CommonCard extends StatelessWidget {
       strokeAlign: BorderSide.strokeAlignInside,
     );
   }
+
+  bool _allowsShadows(bool isLight) => isLight || !system.isDesktop;
 
   Color getBackgroundColor(BuildContext context, Set<WidgetState> states) {
     final colorScheme = context.colorScheme;
@@ -230,7 +280,9 @@ class CommonCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(actualRadius),
     );
     final hasShadows =
-        (elevated || subtle) && WallpaperScope.translucencyOf(context) == null;
+        (elevated || subtle) &&
+        _allowsShadows(isLight) &&
+        WallpaperScope.translucencyOf(context) == null;
     Widget buildCard(BuildContext context, Set<WidgetState> states) {
       final colorScheme = context.colorScheme;
       final cardShape = shape.copyWith(side: getBorderSide(context, states));
@@ -268,10 +320,18 @@ class CommonCard extends StatelessWidget {
         final shadows = subtle
             ? (isLight ? _lightSubtleShadows : _darkSubtleShadows)
             : (isLight ? _lightShadows : _darkShadows);
-        card = DecoratedBox(
-          decoration: ShapeDecoration(shape: shape, shadows: shadows),
-          child: card,
-        );
+        card = system.isDesktop
+            ? CustomPaint(
+                painter: _LayeredShadowPainter(
+                  shadows: shadows,
+                  radius: actualRadius,
+                ),
+                child: card,
+              )
+            : DecoratedBox(
+                decoration: ShapeDecoration(shape: shape, shadows: shadows),
+                child: card,
+              );
       }
       return card;
     }

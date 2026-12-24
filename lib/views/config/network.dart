@@ -68,11 +68,7 @@ class TUNItem extends ConsumerWidget {
       subtitle: Text(appLocalizations.tunDesc),
       delegate: SwitchDelegate(
         value: enable,
-        onChanged: (value) async {
-          ref
-              .read(patchClashConfigProvider.notifier)
-              .updateState((state) => state.copyWith.tun(enable: value));
-        },
+        onChanged: (_) => globalState.appController.updateTun(),
       ),
     );
   }

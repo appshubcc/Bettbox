@@ -733,6 +733,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "coreMountNosuidAppImage": MessageLookupByLibrary.simpleMessage(
       "The core is on a filesystem mounted with nosuid, so the AppImage cannot enable TUN. Install the deb or rpm package instead",
     ),
+    "coreMountReadOnly": MessageLookupByLibrary.simpleMessage(
+      "The app is running from a read-only location, so TUN cannot be enabled. Move it to the Applications folder and reopen it",
+    ),
     "coreStatus": MessageLookupByLibrary.simpleMessage("Core Status"),
     "coreSuspended": MessageLookupByLibrary.simpleMessage("Suspended"),
     "country": MessageLookupByLibrary.simpleMessage("Country"),

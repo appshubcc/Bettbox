@@ -110,6 +110,7 @@ class AppController {
   bool _isAutoBackupRunning = false;
   bool _isAutoBackupSuppressed = false;
   bool _autoStartPending = false;
+  bool? _canPromptAdmin;
   String? _rolledBackFrom;
   DateTime _lastModeChangeTime = DateTime.fromMillisecondsSinceEpoch(0);
   Mode? _appliedMode;
@@ -266,8 +267,9 @@ class AppController {
     }
   }
 
-  Future<void> updateStatus(bool isStart) {
+  Future<void> updateStatus(bool isStart, {bool manual = false}) {
     _autoStartPending = false;
+    if (isStart) _canPromptAdmin = manual || (_canPromptAdmin ?? true);
     return _coreLifecycleLock.synchronized(() => _updateStatus(isStart));
   }
 
@@ -582,6 +584,11 @@ class AppController {
     final realTunEnable = _ref.read(realTunEnableProvider);
     final hasAdmin = await system.checkIsAdmin();
     if (enableTun && (!realTunEnable || !hasAdmin)) {
+      if (system.isMacOS && !hasAdmin && _canPromptAdmin != true) {
+        commonPrint.log('TUN disabled, authorization prompt skipped');
+        _ref.read(realTunEnableProvider.notifier).value = false;
+        return Result.success(false);
+      }
       final code = await system.authorizeCore();
       switch (code) {
         case AuthorizeCode.success:
@@ -591,11 +598,14 @@ class AppController {
           break;
         case AuthorizeCode.error:
           commonPrint.warn('TUN disabled, authorization failed');
-          globalState.showNotifier(
-            appLocalizations.tunEnableRequireAdmin,
-            actionLabel: appPath.isPortable ? appLocalizations.restart : null,
-            onAction: appPath.isPortable ? system.restartAsAdmin : null,
-          );
+          _canPromptAdmin = false;
+          if (!system.isMacOS) {
+            globalState.showNotifier(
+              appLocalizations.tunEnableRequireAdmin,
+              actionLabel: appPath.isPortable ? appLocalizations.restart : null,
+              onAction: appPath.isPortable ? system.restartAsAdmin : null,
+            );
+          }
           enableTun = false;
           break;
       }

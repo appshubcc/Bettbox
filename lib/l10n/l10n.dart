@@ -7555,6 +7555,16 @@ class AppLocalizations {
     );
   }
 
+  /// `The app is running from a read-only location, so TUN cannot be enabled. Move it to the Applications folder and reopen it`
+  String get coreMountReadOnly {
+    return Intl.message(
+      'The app is running from a read-only location, so TUN cannot be enabled. Move it to the Applications folder and reopen it',
+      name: 'coreMountReadOnly',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Core authorization did not take effect: the running core lacks CAP_NET_ADMIN, TUN may fail`
   String get coreCapabilityNotEffective {
     return Intl.message(

@@ -903,6 +903,7 @@
   "setcapFailedFallback": "Could not grant file capabilities, falling back to setuid",
   "coreMountNosuid": "The core is on a filesystem mounted with nosuid, so file capabilities and setuid cannot take effect",
   "coreMountNosuidAppImage": "The core is on a filesystem mounted with nosuid, so the AppImage cannot enable TUN. Install the deb or rpm package instead",
+  "coreMountReadOnly": "The app is running from a read-only location, so TUN cannot be enabled. Move it to the Applications folder and reopen it",
   "coreCapabilityNotEffective": "Core authorization did not take effect: the running core lacks CAP_NET_ADMIN, TUN may fail",
   "tunForwardingConflict": "IPv4 forwarding is enabled on \"{name}\" (usually because Windows Mobile Hotspot is on), so IPv4 connections are expected to fail in TUN mode. Turn off Mobile Hotspot first; if that does not help, run this in an administrator PowerShell:",
   "speedTest": "Speed Test",

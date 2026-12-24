@@ -508,7 +508,7 @@ mixin StartToggleMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> {
       optimisticStart = newState;
     });
     await globalState.appController.safeRun(
-      () => globalState.appController.updateStatus(newState),
+      () => globalState.appController.updateStatus(newState, manual: true),
     );
     if (mounted) {
       setState(() {

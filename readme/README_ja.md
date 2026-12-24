@@ -48,15 +48,15 @@
     <td width="50%" valign="top">
       <p><strong>安定したパフォーマンス・すぐに使える</strong></p>
       <ul>
-        <li>充実した権限処理、TUN モード、マネージドルーティングを標準搭載し、インストール直後から利用可能</li>
-        <li>メモリと消費電力を徹底最適化：モバイルはネイティブ・コールドスタート、Doze、スマート自動起動/停止に対応；デスクトップは低負荷で常駐</li>
-        <li>設定の解析と検証をコア側で処理して UI をブロックせず、過酷なネットワーク環境への耐障害性と二重検証により長期安定稼働を実現</li>
+        <li>充実した独自のデスクトップ権限事前処理、TUN 安定性、マネージドルーティングモードを搭載し、インストール直後から利用可能</li>
+        <li>メモリと消費電力を徹底最適化：モバイルは高効率なシングルプロセス構成、Doze 休止、スマート自動起動/停止に対応し、デスクトップは低負荷で常駐</li>
+        <li>設定の解析と検証をコアへ直結して UI をブロックせず、過酷なネットワーク境界での耐障害性と二重検証により長期安定稼働を実現</li>
       </ul>
     </td>
     <td width="50%" valign="top">
       <p><strong>マルチデバイス同期＆高度なカスタマイズ</strong></p>
       <ul>
-        <li>WebDAV 暗号化バックアップ＆同期、複数プロファイルの統合、パラメータ・ノード・ルールのビジュアル編集に対応し即座に反映</li>
+        <li>WebDAV 暗号化バックアップ＆マルチデバイス同期、サブスクリプション統合、パラメータ・ルールのビジュアル編集に対応し即座に反映</li>
         <li>自由に組み替えられるモジュラー式ホームウィジェット、全プラットフォームのタスクトレイからのプロキシグループ操作、グローバルショートカット</li>
         <li>Material 3 ダイナミックカラー、ピュアブラック、カスタム壁紙/アイコン/タイトル、多彩な速度測定アニメーション</li>
       </ul>
@@ -66,9 +66,9 @@
     <td width="50%" valign="top">
       <p><strong>オールインワンツール＆スクリプト拡張</strong></p>
       <ul>
-        <li>初の独自ルール検索を内蔵、ストリーミング解除テスト、速度測定、DNS トレース、経路診断、STUN/NAT 判定、iPerf3 なども搭載</li>
+        <li>初の独自ルール検索を内蔵し、速度測定、DNS トレース、経路診断、STUN/NAT 判定、iPerf3 などを搭載</li>
         <li>Rust 製の高速 <code>Code_forge</code> エディタと高性能スクリプトエンジンを統合し、大規模な設定ファイルも軽快に処理</li>
-        <li>外部 JavaScript 上書きスクリプトを<a href="#script-ui">グラフィカル UI スイッチへ自動連携</a>でき、高度なカスタマイズと手軽さを両立</li>
+        <li>外部 JavaScript 上書きスクリプトの<a href="#script-ui">グラフィカル UI スイッチ自動連携</a>に初対応し、高度なカスタマイズと日常の使いやすさを両立</li>
       </ul>
     </td>
     <td width="50%" valign="top">
@@ -76,7 +76,7 @@
       <ul>
         <li>デスクトップ ARM64 ネイティブ対応、旧 CPU 向け <code>Compatible</code> 互換版を継続提供、Android TV 大画面＆QR インポート完全対応</li>
         <li>Mihomo 上流コアに追従し Age 暗号化プロファイルをサポート；全プラットフォームで最小権限、広告なし、バックグラウンドでのデータ収集ゼロ</li>
-        <li>公開監査可能な CI/CD 自動ビルド、<a href="https://signpath.org/projects/bettbox/">SignPath</a> セキュリティ審査通過、Windows 版はデジタル署名済み</li>
+        <li>公開監査可能な GitHub CI/CD 自動ビルド、現在 <a href="https://signpath.org/projects/bettbox/">SignPath</a> オープンソースセキュリティ審査通過済み、Windows 版はデジタル署名認証を提供</li>
       </ul>
     </td>
   </tr>
@@ -231,7 +231,7 @@ const Compatible_With_Bettbox = {
 
 | 回線タイプ | サービス | 特徴・特典 |
 | :--- | :--- | :--- |
-| **IEPL 専用線** | [BBXY](https://www.bbxy01.com/v2/register?code=c09R) | 32% オフ専用クーポン：`bettbox68`（[詳細](https://t.me/appshub_channel/381)） |
+| **IEPL 専用線** | [BBXY](https://www.bbxy01.net/v2/register?code=bettbox68) | 32% オフ専用クーポン：`bettbox68`（[詳細](https://t.me/appshub_channel/381)） |
 | **海外中継** | [Baoyun](https://xn--9kqw13a.com) | ¥4 / 200GB〜 · 四半期 ¥19 / 500GB · 買い切りプランあり |
 | **海外中継** | [Jiuyun](https://xn--sjque.com) | ¥6 / 150GB〜 · ¥9 / 300GB〜 · 四半期 ¥18 / 200GB |
 | **格安直結** | [Liangxinyun](https://xn--9kqz23b19z.com/#/register?code=VTnrQYAj) · [Chuixueyun](https://xn--9kqs1lo79d.com/#/register?code=skKMTab7) · [Yifen](https://xn--4gqx1hgtfdmt.com/#/register?code=AuCiXprV) | 最安 ¥2 / 100GB〜、予備回線に最適 |

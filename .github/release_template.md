@@ -52,7 +52,7 @@
 
 | 线路类型 | 推荐服务 | 亮点 / 专属福利 |
 | :--- | :--- | :--- |
-| **IEPL 专线** | [百变小樱](https://www.bbxy01.com/v2/register?code=c09R) | 专享 68 折优惠码：`bettbox68`（[相关介绍](https://t.me/appshub_channel/381)） |
+| **IEPL 专线** | [百变小樱](https://www.bbxy01.net/v2/register?code=bettbox68) | 专享 68 折优惠码：`bettbox68`（[相关介绍](https://t.me/appshub_channel/381)） |
 | **海外中转** | [宝云](https://xn--9kqw13a.com) | 4 元 200G 起 · 季付 19 元 500G · 多档一次性流量包 |
 | **海外中转** | [九云](https://xn--sjque.com) | 6 元 150G 起 · 9 元 300G 起 · 季付 18 元 200G |
 | **低价直连** | [良心云](https://xn--9kqz23b19z.com/#/register?code=VTnrQYAj) · [吹雪云](https://xn--9kqs1lo79d.com/#/register?code=skKMTab7) · [一分](https://xn--4gqx1hgtfdmt.com/#/register?code=AuCiXprV) | 起步价最低 2 元 100G，比较适合备用 |

@@ -48,15 +48,15 @@
     <td width="50%" valign="top">
       <p><strong>Stable Performance &amp; Out of the Box</strong></p>
       <ul>
-        <li>Well-rounded preconfigured permission handling, TUN mode, and managed routing — ready right after installation</li>
-        <li>Deeply optimized memory and power usage: native cold start, Doze optimization, and smart auto-start/stop on mobile; low resident footprint on desktop</li>
-        <li>Core-side config parsing and validation keep the UI non-blocking, paired with edge-case network resilience and dual validation for long-term stability</li>
+        <li>Exclusive preconfigured desktop permission handling, rock-solid TUN stability, and managed routing mode — ready right after installation</li>
+        <li>Deeply optimized memory and power usage: efficient single-process architecture, Doze optimization, and smart auto-start/stop on mobile, with low resident footprint on desktop</li>
+        <li>Config parsing and validation go straight to the core without blocking the UI, paired with edge-case network resilience and dual validation for long-term stability</li>
       </ul>
     </td>
     <td width="50%" valign="top">
       <p><strong>Multi-Device Sync &amp; Deep Customization</strong></p>
       <ul>
-        <li>Encrypted WebDAV backup &amp; multi-device sync, profile merging, and visual editing of parameters, nodes, and rules with instant effect</li>
+        <li>Encrypted WebDAV backup &amp; multi-device sync, subscription merging, and visual parameter &amp; rule editing with instant effect</li>
         <li>Dynamically composable modular dashboard widgets, with cross-platform tray proxy-group controls and global hotkeys</li>
         <li>Material 3 dynamic color, pure-black mode, custom wallpapers, custom app icons/titles, and a variety of speed-test animations</li>
       </ul>
@@ -66,9 +66,9 @@
     <td width="50%" valign="top">
       <p><strong>All-in-One Tools &amp; Script Extensions</strong></p>
       <ul>
-        <li>First to build in exclusive rule lookup, plus streaming unlock tester, speedtest, DNS trace, route diagnostics, STUN/NAT check, iPerf3, and more</li>
+        <li>First to build in exclusive rule lookup, speedtest, DNS trace, route diagnostics, STUN/NAT check, iPerf3, and more</li>
         <li>Rust-powered high-performance <code>Code_forge</code> editor and high-performance script engine for handling large configuration files smoothly</li>
-        <li>External JavaScript override scripts can automatically <a href="#script-ui">bind to visual UI toggles</a>, balancing advanced customization with convenience</li>
+        <li>First to support external JavaScript override scripts automatically <a href="#script-ui">binding to visual UI toggles</a>, balancing advanced customization with everyday use</li>
       </ul>
     </td>
     <td width="50%" valign="top">
@@ -76,7 +76,7 @@
       <ul>
         <li>Native desktop ARM64 support, dedicated <code>Compatible</code> builds for legacy CPUs, and full Android TV adaptation with QR code import</li>
         <li>Tracks upstream Mihomo core with Age-encrypted profile support; minimal permissions on every platform, zero ads, and zero background data collection</li>
-        <li>Publicly auditable CI/CD builds reviewed by <a href="https://signpath.org/projects/bettbox/">SignPath</a>, with digitally signed Windows builds</li>
+        <li>Publicly auditable GitHub CI/CD automated builds reviewed by <a href="https://signpath.org/projects/bettbox/">SignPath</a>, with digitally signed Windows builds</li>
       </ul>
     </td>
   </tr>
@@ -231,7 +231,7 @@ const Compatible_With_Bettbox = {
 
 | Category | Provider | Highlights / Perks |
 | :--- | :--- | :--- |
-| **IEPL** | [BBXY](https://www.bbxy01.com/v2/register?code=c09R) | 32% off promo code: `bettbox68` ([Details](https://t.me/appshub_channel/381)) |
+| **IEPL** | [BBXY](https://www.bbxy01.net/v2/register?code=bettbox68) | 32% off promo code: `bettbox68` ([Details](https://t.me/appshub_channel/381)) |
 | **Overseas Relay** | [Baoyun](https://xn--9kqw13a.com) | From ¥4 / 200GB · Quarterly ¥19 / 500GB · One-time data packs |
 | **Overseas Relay** | [Jiuyun](https://xn--sjque.com) | From ¥6 / 150GB · ¥9 / 300GB · Quarterly ¥18 / 200GB |
 | **Budget Direct** | [Liangxinyun](https://xn--9kqz23b19z.com/#/register?code=VTnrQYAj) · [Chuixueyun](https://xn--9kqs1lo79d.com/#/register?code=skKMTab7) · [Yifen](https://xn--4gqx1hgtfdmt.com/#/register?code=AuCiXprV) | Starts from ¥2 / 100GB, great as a backup |

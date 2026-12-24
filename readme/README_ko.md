@@ -48,15 +48,15 @@
     <td width="50%" valign="top">
       <p><strong>안정적인 성능과 즉시 사용 경험</strong></p>
       <ul>
-        <li>완성도 높은 권한 처리, TUN 모드, 관리형 라우팅이 사전 구성되어 설치 즉시 사용 가능</li>
-        <li>메모리와 전력 소비를 깊이 최적화: 모바일은 네이티브 콜드 스타트, Doze 절전 및 스마트 자동 시작/중지 지원; 데스크톱은 낮은 상주 점유율 유지</li>
-        <li>설정 파싱과 검증을 코어 측에서 직접 처리해 UI 지연을 방지하며, 극한 네트워크 내결함성과 이중 검증으로 장기 안정 실행 보장</li>
+        <li>완성도 높은 독자 데스크톱 사전 권한 처리, TUN 안정성 및 관리형 라우팅 모드로 설치 직후 바로 사용 가능</li>
+        <li>메모리와 전력 소비를 깊이 최적화: 모바일은 고효율 단일 프로세스 아키텍처, Doze 절전 및 스마트 자동 시작/중지 지원, 데스크톱은 낮은 상주 점유율 유지</li>
+        <li>설정 파싱과 검증을 코어에 직접 연동해 UI를 차단하지 않으며, 극한 네트워크 경계 내결함성과 이중 검증으로 장기 안정 실행 보장</li>
       </ul>
     </td>
     <td width="50%" valign="top">
       <p><strong>다중 기기 동기화 및 폭넓은 커스터마이징</strong></p>
       <ul>
-        <li>WebDAV 암호화 백업 및 다중 기기 동기화, 프로필 병합, 파라미터/노드/규칙 시각적 편집 및 즉시 적용 지원</li>
+        <li>WebDAV 다중 기기 암호화 백업 동기화, 구독 병합 및 시각적 파라미터·규칙 편집을 지원하며 변경 사항 즉시 반영</li>
         <li>자유롭게 조합되는 모듈형 홈 위젯, 전 플랫폼 데스크톱 트레이 프록시 그룹 제어 및 전역 단축키</li>
         <li>Material 3 다이나믹 컬러, 퓨어 블랙 모드, 커스텀 배경화면/아이콘/제목, 다양한 속도 테스트 애니메이션 지원</li>
       </ul>
@@ -66,9 +66,9 @@
     <td width="50%" valign="top">
       <p><strong>올인원 도구 및 스크립트 확장</strong></p>
       <ul>
-        <li>최초의 독자 규칙 조회 내장, 스트리밍 잠금 해제 테스트, 속도 측정, DNS 추적, 경로 진단, STUN/NAT 확인, iPerf3 등 제공</li>
+        <li>최초의 독자 규칙 조회를 내장하고 속도 측정, DNS 추적, 경로 진단, STUN/NAT 확인, iPerf3 등을 제공</li>
         <li>Rust 기반 고성능 <code>Code_forge</code> 편집기와 고성능 스크립트 엔진 통합으로 대용량 설정 파일도 매끄럽게 처리</li>
-        <li>외부 JavaScript 오버라이드 스크립트를 <a href="#script-ui">그래픽 UI 스위치와 자동 연동</a>해 고급 커스터마이징과 편의성을 모두 확보</li>
+        <li>최초로 외부 JavaScript 오버라이드 스크립트의 <a href="#script-ui">그래픽 UI 스위치 자동 연동</a>을 지원해 고급 커스터마이징과 일상 사용을 모두 충족</li>
       </ul>
     </td>
     <td width="50%" valign="top">
@@ -76,7 +76,7 @@
       <ul>
         <li>데스크톱 네이티브 ARM64 지원, 구형 CPU용 <code>Compatible</code> 호환 빌드 유지, Android TV 대화면 및 QR 코드 가져오기 완벽 지원</li>
         <li>Mihomo 업스트림 코어 추적 및 Age 암호화 설정 보호 지원; 모든 플랫폼에서 최소 권한 요청, 광고 없음, 백그라운드 데이터 수집 없음</li>
-        <li>공개 감사 가능한 CI/CD 자동 빌드, <a href="https://signpath.org/projects/bettbox/">SignPath</a> 오픈소스 보안 심사 통과, Windows 디지털 서명 인증 제공</li>
+        <li>공개 감사 가능한 GitHub CI/CD 자동 빌드, <a href="https://signpath.org/projects/bettbox/">SignPath</a> 오픈소스 보안 심사 통과, Windows 디지털 서명 인증 제공</li>
       </ul>
     </td>
   </tr>
@@ -231,7 +231,7 @@ const Compatible_With_Bettbox = {
 
 | 회선 유형 | 추천 서비스 | 특징 / 혜택 |
 | :--- | :--- | :--- |
-| **IEPL 전용선** | [BBXY](https://www.bbxy01.com/v2/register?code=c09R) | 전용 32% 할인 코드: `bettbox68` ([상세 안내](https://t.me/appshub_channel/381)) |
+| **IEPL 전용선** | [BBXY](https://www.bbxy01.net/v2/register?code=bettbox68) | 전용 32% 할인 코드: `bettbox68` ([상세 안내](https://t.me/appshub_channel/381)) |
 | **해외 중계** | [Baoyun](https://xn--9kqw13a.com) | ¥4 / 200GB부터 · 분기 ¥19 / 500GB · 일회성 트래픽 팩 지원 |
 | **해외 중계** | [Jiuyun](https://xn--sjque.com) | ¥6 / 150GB부터 · ¥9 / 300GB부터 · 분기 ¥18 / 200GB |
 | **저가 직결** | [Liangxinyun](https://xn--9kqz23b19z.com/#/register?code=VTnrQYAj) · [Chuixueyun](https://xn--9kqs1lo79d.com/#/register?code=skKMTab7) · [Yifen](https://xn--4gqx1hgtfdmt.com/#/register?code=AuCiXprV) | 최저 ¥2 / 100GB부터, 예비용으로 적합 |

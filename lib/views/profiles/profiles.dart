@@ -242,11 +242,19 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
           ),
         ),
       );
-      final members = [
+    
+      final allMembers = [
         for (final member in bundle.members)
-          if (profiles.getProfile(member.id) case final target?
-              when expanded || target.id == currentProfileId)
-            target,
+          if (profiles.getProfile(member.id) case final target?) target,
+      ];
+      final selectedRow = allMembers.indexWhere(
+        (member) => member.id == currentProfileId,
+      );
+      final members = [
+        for (final (index, member) in allMembers.indexed)
+          if (expanded ||
+              (selectedRow >= 0 && index ~/ columns == selectedRow ~/ columns))
+            member,
       ];
       if (members.isEmpty) continue;
       final revealing = expanded && _expandingId == profile.id;
@@ -615,11 +623,32 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
         final roomyColumns = ref.watch(
           viewWidthProvider.select(utils.getProfilesRoomyColumns),
         );
+        final mergedMemberCount = matches == null
+            ? profiles.fold<int>(0, (maxCount, profile) {
+                if (folded.contains(profile.id)) return maxCount;
+                final bundle = profile.bundle;
+                if (bundle == null ||
+                    !bundle.collapsed ||
+                    bundle.members.isEmpty) {
+                  return maxCount;
+                }
+                final count = bundle.members
+                    .where((member) => profiles.getProfile(member.id) != null)
+                    .length;
+                return math.max(maxCount, count).toInt();
+              })
+            : 0;
+        final columnLimit = (mergedMemberCount > 0
+                ? mergedMemberCount
+                : topLevel)
+            .clamp(1, 3)
+            .toInt();
+        final widthColumns = system.isAndroid
+            ? roomyColumns
+            : profilesSelectorState.columns;
         final columns = isMobileView
             ? 1
-            : system.isAndroid
-            ? roomyColumns
-            : topLevel.clamp(roomyColumns, profilesSelectorState.columns);
+            : math.min(widthColumns, columnLimit).toInt();
         final currentProfileId = profilesSelectorState.currentProfileId;
         final items = matches == null
             ? _buildGridItems(profiles, currentProfileId, columns, folded)

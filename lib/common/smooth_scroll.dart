@@ -26,9 +26,9 @@ class BettboxWidgetsFlutterBinding extends WidgetsFlutterBinding {
   void dispatchEvent(PointerEvent event, HitTestResult? hitTestResult) {
     if (event is PointerScrollEvent &&
         DesktopSmoothScroll.shouldIntercept(event)) {
-      DesktopSmoothScroll.beginDispatch(hitTestResult);
+      final routed = DesktopSmoothScroll.beginDispatch(hitTestResult);
       try {
-        super.dispatchEvent(event, hitTestResult);
+        super.dispatchEvent(event, routed);
       } finally {
         DesktopSmoothScroll.endDispatch();
       }
@@ -55,8 +55,6 @@ class DesktopSmoothScroll {
 
   static final Expando<SmoothWheelScrollActivity> _activeActivities =
       Expando<SmoothWheelScrollActivity>('smoothWheelScrollActivity');
-
-  static final Set<ScrollPosition> _targets = {};
 
   static bool? debugForceDesktop;
   static bool? _nativePreciseScroll;
@@ -126,22 +124,26 @@ class DesktopSmoothScroll {
     return true;
   }
 
-  static void beginDispatch(HitTestResult? result) {
+  static HitTestResult? beginDispatch(HitTestResult? result) {
     _intercepting = true;
-    if (result == null) return;
+    if (result == null) return null;
+    final replaced = <HitTestEntry>{};
+    HitTestEntry? nativeListener;
     for (final entry in result.path) {
-      if (entry.target case RenderMetaData(
-        metaData: final DesktopSmoothScrollWrapper wrapper,
-      )) {
-        final position = wrapper._resolvePosition();
-        if (position != null) _targets.add(position);
+      switch (entry.target) {
+        case RenderPointerListener(onPointerSignal: _?):
+          nativeListener = entry;
+        case RenderMetaData(metaData: final DesktopSmoothScrollWrapper wrapper):
+          if (nativeListener != null && wrapper._resolvePosition() != null) {
+            replaced.add(nativeListener);
+          }
       }
     }
+    return _RoutedHitTestResult(result, replaced);
   }
 
   static void endDispatch() {
     _intercepting = false;
-    _targets.clear();
   }
 
   static SmoothWheelScrollActivity? activeActivityOf(ScrollPosition position) {
@@ -390,21 +392,14 @@ class SmoothWheelScrollActivity extends ScrollActivity {
   }
 }
 
-class DesktopSmoothScrollPhysics extends ScrollPhysics {
-  const DesktopSmoothScrollPhysics({super.parent});
+class _RoutedHitTestResult extends HitTestResult {
+  _RoutedHitTestResult(super.result, this._replaced) : super.wrap();
+
+  final Set<HitTestEntry> _replaced;
 
   @override
-  DesktopSmoothScrollPhysics applyTo(ScrollPhysics? ancestor) {
-    return DesktopSmoothScrollPhysics(parent: buildParent(ancestor));
-  }
-
-  @override
-  bool shouldAcceptUserOffset(ScrollMetrics position) {
-    if (DesktopSmoothScroll._targets.contains(position)) {
-      return false;
-    }
-    return super.shouldAcceptUserOffset(position);
-  }
+  Iterable<HitTestEntry> get path =>
+      super.path.where((entry) => !_replaced.contains(entry));
 }
 
 class DesktopSmoothScrollWrapper extends StatelessWidget {

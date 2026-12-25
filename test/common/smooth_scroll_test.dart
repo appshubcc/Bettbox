@@ -19,9 +19,11 @@ void _dispatchWheel(
     kind: kind,
   );
   if (DesktopSmoothScroll.shouldIntercept(event)) {
-    DesktopSmoothScroll.beginDispatch(tester.hitTestOnBinding(position));
+    final routed = DesktopSmoothScroll.beginDispatch(
+      tester.hitTestOnBinding(position),
+    );
     try {
-      tester.binding.handlePointerEvent(event);
+      tester.binding.dispatchEvent(event, routed);
     } finally {
       DesktopSmoothScroll.endDispatch();
     }

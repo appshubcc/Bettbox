@@ -13813,6 +13813,531 @@ class AppLocalizations {
   String get infoRules {
     return Intl.message('Rules', name: 'infoRules', desc: '', args: []);
   }
+
+  /// `Device sync`
+  String get deviceSync {
+    return Intl.message('Device sync', name: 'deviceSync', desc: '', args: []);
+  }
+
+  /// `Review and sync Bettbox settings across your devices`
+  String get deviceSyncDesc {
+    return Intl.message(
+      'Review and sync Bettbox settings across your devices',
+      name: 'deviceSyncDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Configure WebDAV and a non-empty local backup password to use device sync.`
+  String get syncNotConfigured {
+    return Intl.message(
+      'Configure WebDAV and a non-empty local backup password to use device sync.',
+      name: 'syncNotConfigured',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Device sync is off`
+  String get syncDisabled {
+    return Intl.message(
+      'Device sync is off',
+      name: 'syncDisabled',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Review required before automatic sync can continue`
+  String get syncNeedsAttention {
+    return Intl.message(
+      'Review required before automatic sync can continue',
+      name: 'syncNeedsAttention',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Ready to sync`
+  String get syncReady {
+    return Intl.message('Ready to sync', name: 'syncReady', desc: '', args: []);
+  }
+
+  /// `Last synced: {time}`
+  String syncLastSuccess(Object time) {
+    return Intl.message(
+      'Last synced: $time',
+      name: 'syncLastSuccess',
+      desc: '',
+      args: [time],
+    );
+  }
+
+  /// `Enable automatic sync`
+  String get syncEnable {
+    return Intl.message(
+      'Enable automatic sync',
+      name: 'syncEnable',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Preview changes`
+  String get syncPreview {
+    return Intl.message(
+      'Preview changes',
+      name: 'syncPreview',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Apply sync`
+  String get syncApply {
+    return Intl.message('Apply sync', name: 'syncApply', desc: '', args: []);
+  }
+
+  /// `Merge changes`
+  String get syncMerge {
+    return Intl.message('Merge changes', name: 'syncMerge', desc: '', args: []);
+  }
+
+  /// `Use cloud copy`
+  String get syncUseCloud {
+    return Intl.message(
+      'Use cloud copy',
+      name: 'syncUseCloud',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `First sync will create the shared copy from this device. This cannot be undone to an empty cloud state.`
+  String get syncBootstrapWarning {
+    return Intl.message(
+      'First sync will create the shared copy from this device. This cannot be undone to an empty cloud state.',
+      name: 'syncBootstrapWarning',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This replaces local settings with the cloud copy.`
+  String get syncUseCloudWarning {
+    return Intl.message(
+      'This replaces local settings with the cloud copy.',
+      name: 'syncUseCloudWarning',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This change includes scripts or other sensitive configuration. Review carefully before applying.`
+  String get syncReviewWarning {
+    return Intl.message(
+      'This change includes scripts or other sensitive configuration. Review carefully before applying.',
+      name: 'syncReviewWarning',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Keep this device`
+  String get syncLocal {
+    return Intl.message(
+      'Keep this device',
+      name: 'syncLocal',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Use other device`
+  String get syncRemote {
+    return Intl.message(
+      'Use other device',
+      name: 'syncRemote',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Resolve conflict`
+  String get syncConflict {
+    return Intl.message(
+      'Resolve conflict',
+      name: 'syncConflict',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Conflicts`
+  String get syncConflicts {
+    return Intl.message('Conflicts', name: 'syncConflicts', desc: '', args: []);
+  }
+
+  /// `Sync history`
+  String get syncHistory {
+    return Intl.message(
+      'Sync history',
+      name: 'syncHistory',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Preview rollback`
+  String get syncRollback {
+    return Intl.message(
+      'Preview rollback',
+      name: 'syncRollback',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Apply rollback`
+  String get syncRollbackConfirm {
+    return Intl.message(
+      'Apply rollback',
+      name: 'syncRollbackConfirm',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This rolls back the selected change and every later change. It creates a new sync record; history is preserved.`
+  String get syncRollbackWarning {
+    return Intl.message(
+      'This rolls back the selected change and every later change. It creates a new sync record; history is preserved.',
+      name: 'syncRollbackWarning',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No changes to sync`
+  String get syncNoChanges {
+    return Intl.message(
+      'No changes to sync',
+      name: 'syncNoChanges',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No sync history`
+  String get syncNoHistory {
+    return Intl.message(
+      'No sync history',
+      name: 'syncNoHistory',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Added`
+  String get syncAdded {
+    return Intl.message('Added', name: 'syncAdded', desc: '', args: []);
+  }
+
+  /// `Changed`
+  String get syncChanged {
+    return Intl.message('Changed', name: 'syncChanged', desc: '', args: []);
+  }
+
+  /// `Removed`
+  String get syncRemoved {
+    return Intl.message('Removed', name: 'syncRemoved', desc: '', args: []);
+  }
+
+  /// `Order changed`
+  String get syncOrderChanged {
+    return Intl.message(
+      'Order changed',
+      name: 'syncOrderChanged',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Setting changed`
+  String get syncFieldChanged {
+    return Intl.message(
+      'Setting changed',
+      name: 'syncFieldChanged',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Profiles`
+  String get syncProfiles {
+    return Intl.message('Profiles', name: 'syncProfiles', desc: '', args: []);
+  }
+
+  /// `Scripts`
+  String get syncScripts {
+    return Intl.message('Scripts', name: 'syncScripts', desc: '', args: []);
+  }
+
+  /// `Sensitive configuration`
+  String get syncSensitive {
+    return Intl.message(
+      'Sensitive configuration',
+      name: 'syncSensitive',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Other settings`
+  String get syncOther {
+    return Intl.message(
+      'Other settings',
+      name: 'syncOther',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Change details`
+  String get syncHistoryDetail {
+    return Intl.message(
+      'Change details',
+      name: 'syncHistoryDetail',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Device`
+  String get syncDevice {
+    return Intl.message('Device', name: 'syncDevice', desc: '', args: []);
+  }
+
+  /// `Time`
+  String get syncTime {
+    return Intl.message('Time', name: 'syncTime', desc: '', args: []);
+  }
+
+  /// `Result`
+  String get syncOutcome {
+    return Intl.message('Result', name: 'syncOutcome', desc: '', args: []);
+  }
+
+  /// `Sync could not be completed. Check the WebDAV connection and try again.`
+  String get syncError {
+    return Intl.message(
+      'Sync could not be completed. Check the WebDAV connection and try again.',
+      name: 'syncError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This sync data was written by an unsupported version.`
+  String get syncVersionError {
+    return Intl.message(
+      'This sync data was written by an unsupported version.',
+      name: 'syncVersionError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The WebDAV server cannot safely store sync data.`
+  String get syncServerError {
+    return Intl.message(
+      'The WebDAV server cannot safely store sync data.',
+      name: 'syncServerError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The local backup password does not match the sync data.`
+  String get syncPasswordError {
+    return Intl.message(
+      'The local backup password does not match the sync data.',
+      name: 'syncPasswordError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Sync data is damaged or invalid.`
+  String get syncDataError {
+    return Intl.message(
+      'Sync data is damaged or invalid.',
+      name: 'syncDataError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Sync is already running.`
+  String get syncBusy {
+    return Intl.message(
+      'Sync is already running.',
+      name: 'syncBusy',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Review every conflict before applying changes.`
+  String get syncConflictError {
+    return Intl.message(
+      'Review every conflict before applying changes.',
+      name: 'syncConflictError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `First sync`
+  String get syncFirstSync {
+    return Intl.message(
+      'First sync',
+      name: 'syncFirstSync',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Cloud changes`
+  String get syncCloudUpdated {
+    return Intl.message(
+      'Cloud changes',
+      name: 'syncCloudUpdated',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No shared data exists yet.`
+  String get syncNoRemote {
+    return Intl.message(
+      'No shared data exists yet.',
+      name: 'syncNoRemote',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Return to backup settings`
+  String get syncReturn {
+    return Intl.message(
+      'Return to backup settings',
+      name: 'syncReturn',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Download to this device`
+  String get syncDownloadChanges {
+    return Intl.message(
+      'Download to this device',
+      name: 'syncDownloadChanges',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Upload to the cloud`
+  String get syncUploadChanges {
+    return Intl.message(
+      'Upload to the cloud',
+      name: 'syncUploadChanges',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `First sync enables automatic sync. Use the same WebDAV file name and backup password on all devices.`
+  String get syncJoinHint {
+    return Intl.message(
+      'First sync enables automatic sync. Use the same WebDAV file name and backup password on all devices.',
+      name: 'syncJoinHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This sync includes deletions. Check both lists before continuing.`
+  String get syncDeleteWarning {
+    return Intl.message(
+      'This sync includes deletions. Check both lists before continuing.',
+      name: 'syncDeleteWarning',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Other version`
+  String get syncAlternative {
+    return Intl.message(
+      'Other version',
+      name: 'syncAlternative',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Changes arrived during preview. Refresh the preview and try again.`
+  String get syncStaleError {
+    return Intl.message(
+      'Changes arrived during preview. Refresh the preview and try again.',
+      name: 'syncStaleError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Sync pending changes and resolve conflicts first.`
+  String get syncPendingError {
+    return Intl.message(
+      'Sync pending changes and resolve conflicts first.',
+      name: 'syncPendingError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Shared data is missing. Check the WebDAV location.`
+  String get syncMissingRemote {
+    return Intl.message(
+      'Shared data is missing. Check the WebDAV location.',
+      name: 'syncMissingRemote',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Sync data exceeds the size limit.`
+  String get syncSizeError {
+    return Intl.message(
+      'Sync data exceeds the size limit.',
+      name: 'syncSizeError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Check your WebDAV sign-in and permissions.`
+  String get syncAuthError {
+    return Intl.message(
+      'Check your WebDAV sign-in and permissions.',
+      name: 'syncAuthError',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

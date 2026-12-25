@@ -248,19 +248,21 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m104(kind) =>
       "${Intl.select(kind, {'steady': '안정', 'jittery': '변동 큼', 'other': '고지연 잦음'})}";
 
-  static String m105(hops) => "${hops}홉 만에 도달";
+  static String m105(time) => "Last synced: ${time}";
 
-  static String m106(round, count) => "${round} / ${count} 라운드";
+  static String m106(hops) => "${hops}홉 만에 도달";
 
-  static String m107(name) =>
+  static String m107(round, count) => "${round} / ${count} 라운드";
+
+  static String m108(name) =>
       "네트워크 어댑터 \"${name}\"에 IPv4 포워딩이 켜져 있어(보통 Windows 모바일 핫스팟을 켠 경우) TUN 모드에서 IPv4 연결이 실패할 것으로 예상됩니다. 먼저 모바일 핫스팟을 끄고, 그래도 안 되면 관리자 권한 PowerShell에서 다음을 실행하세요:";
 
-  static String m108(appName) =>
+  static String m109(appName) =>
       "새 버전 설치 패키지가 준비되었습니다. 서비스 보호를 위해 업그레이드 전에 실행 중인 ${appName}을(를) 종료합니다. 확인을 누르면 설치를 시작합니다.";
 
-  static String m109(label) => "${label} 항목은 올바른 URL이어야 합니다";
+  static String m110(label) => "${label} 항목은 올바른 URL이어야 합니다";
 
-  static String m110(count) => "${Intl.plural(count, other: '년')}";
+  static String m111(count) => "${Intl.plural(count, other: '년')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -698,6 +700,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "developerMode": MessageLookupByLibrary.simpleMessage("개발자 모드"),
     "developerModeEnableTip": MessageLookupByLibrary.simpleMessage(
       "개발자 모드가 활성화되었습니다.",
+    ),
+    "deviceSync": MessageLookupByLibrary.simpleMessage("Device sync"),
+    "deviceSyncDesc": MessageLookupByLibrary.simpleMessage(
+      "Review and sync Bettbox settings across your devices",
     ),
     "dialerIp4pConvert": MessageLookupByLibrary.simpleMessage("IP4P 변환 활성화"),
     "dialerIp4pConvertDesc": MessageLookupByLibrary.simpleMessage(
@@ -2319,11 +2325,116 @@ class MessageLookup extends MessageLookupByLibrary {
     "success": MessageLookupByLibrary.simpleMessage("성공"),
     "switchLabel": MessageLookupByLibrary.simpleMessage("스위치"),
     "sync": MessageLookupByLibrary.simpleMessage("동기화"),
+    "syncAdded": MessageLookupByLibrary.simpleMessage("Added"),
     "syncAll": MessageLookupByLibrary.simpleMessage("모두 동기화"),
+    "syncAlternative": MessageLookupByLibrary.simpleMessage("다른 버전"),
+    "syncApply": MessageLookupByLibrary.simpleMessage("Apply sync"),
+    "syncAuthError": MessageLookupByLibrary.simpleMessage(
+      "WebDAV 로그인 정보와 권한을 확인하세요.",
+    ),
+    "syncBootstrapWarning": MessageLookupByLibrary.simpleMessage(
+      "First sync will create the shared copy from this device. This cannot be undone to an empty cloud state.",
+    ),
+    "syncBusy": MessageLookupByLibrary.simpleMessage(
+      "Sync is already running.",
+    ),
+    "syncChanged": MessageLookupByLibrary.simpleMessage("Changed"),
+    "syncCloudUpdated": MessageLookupByLibrary.simpleMessage("Cloud changes"),
+    "syncConflict": MessageLookupByLibrary.simpleMessage("Resolve conflict"),
+    "syncConflictError": MessageLookupByLibrary.simpleMessage(
+      "Review every conflict before applying changes.",
+    ),
+    "syncConflicts": MessageLookupByLibrary.simpleMessage("Conflicts"),
+    "syncDataError": MessageLookupByLibrary.simpleMessage(
+      "Sync data is damaged or invalid.",
+    ),
     "syncDelayAnimation": MessageLookupByLibrary.simpleMessage(
       "다른 페이지에 애니메이션 동기화",
     ),
+    "syncDeleteWarning": MessageLookupByLibrary.simpleMessage(
+      "삭제 항목이 있습니다. 업로드와 다운로드 목록을 모두 확인하세요.",
+    ),
+    "syncDevice": MessageLookupByLibrary.simpleMessage("Device"),
+    "syncDisabled": MessageLookupByLibrary.simpleMessage("Device sync is off"),
+    "syncDownloadChanges": MessageLookupByLibrary.simpleMessage("이 기기로 다운로드"),
+    "syncEnable": MessageLookupByLibrary.simpleMessage("Enable automatic sync"),
+    "syncError": MessageLookupByLibrary.simpleMessage(
+      "Sync could not be completed. Check the WebDAV connection and try again.",
+    ),
     "syncFailed": MessageLookupByLibrary.simpleMessage("동기화 실패"),
+    "syncFieldChanged": MessageLookupByLibrary.simpleMessage("Setting changed"),
+    "syncFirstSync": MessageLookupByLibrary.simpleMessage("First sync"),
+    "syncHistory": MessageLookupByLibrary.simpleMessage("Sync history"),
+    "syncHistoryDetail": MessageLookupByLibrary.simpleMessage("Change details"),
+    "syncJoinHint": MessageLookupByLibrary.simpleMessage(
+      "첫 동기화 후 자동 동기화가 켜집니다. 모든 기기에서 같은 WebDAV 파일 이름과 백업 비밀번호를 사용하세요.",
+    ),
+    "syncLastSuccess": m105,
+    "syncLocal": MessageLookupByLibrary.simpleMessage("Keep this device"),
+    "syncMerge": MessageLookupByLibrary.simpleMessage("Merge changes"),
+    "syncMissingRemote": MessageLookupByLibrary.simpleMessage(
+      "공유 데이터가 없습니다. WebDAV 위치를 확인하세요.",
+    ),
+    "syncNeedsAttention": MessageLookupByLibrary.simpleMessage(
+      "Review required before automatic sync can continue",
+    ),
+    "syncNoChanges": MessageLookupByLibrary.simpleMessage("No changes to sync"),
+    "syncNoHistory": MessageLookupByLibrary.simpleMessage("No sync history"),
+    "syncNoRemote": MessageLookupByLibrary.simpleMessage(
+      "No shared data exists yet.",
+    ),
+    "syncNotConfigured": MessageLookupByLibrary.simpleMessage(
+      "Configure WebDAV and a non-empty local backup password to use device sync.",
+    ),
+    "syncOrderChanged": MessageLookupByLibrary.simpleMessage("Order changed"),
+    "syncOther": MessageLookupByLibrary.simpleMessage("Other settings"),
+    "syncOutcome": MessageLookupByLibrary.simpleMessage("Result"),
+    "syncPasswordError": MessageLookupByLibrary.simpleMessage(
+      "The local backup password does not match the sync data.",
+    ),
+    "syncPendingError": MessageLookupByLibrary.simpleMessage(
+      "먼저 변경 사항을 동기화하고 충돌을 해결하세요.",
+    ),
+    "syncPreview": MessageLookupByLibrary.simpleMessage("Preview changes"),
+    "syncProfiles": MessageLookupByLibrary.simpleMessage("Profiles"),
+    "syncReady": MessageLookupByLibrary.simpleMessage("Ready to sync"),
+    "syncRemote": MessageLookupByLibrary.simpleMessage("Use other device"),
+    "syncRemoved": MessageLookupByLibrary.simpleMessage("Removed"),
+    "syncReturn": MessageLookupByLibrary.simpleMessage(
+      "Return to backup settings",
+    ),
+    "syncReviewWarning": MessageLookupByLibrary.simpleMessage(
+      "This change includes scripts or other sensitive configuration. Review carefully before applying.",
+    ),
+    "syncRollback": MessageLookupByLibrary.simpleMessage("Preview rollback"),
+    "syncRollbackConfirm": MessageLookupByLibrary.simpleMessage(
+      "Apply rollback",
+    ),
+    "syncRollbackWarning": MessageLookupByLibrary.simpleMessage(
+      "Rollback creates a new sync change. It does not erase history or rewind the shared version.",
+    ),
+    "syncScripts": MessageLookupByLibrary.simpleMessage("Scripts"),
+    "syncSensitive": MessageLookupByLibrary.simpleMessage(
+      "Sensitive configuration",
+    ),
+    "syncServerError": MessageLookupByLibrary.simpleMessage(
+      "The WebDAV server cannot safely store sync data.",
+    ),
+    "syncSizeError": MessageLookupByLibrary.simpleMessage(
+      "동기화 데이터가 크기 제한을 초과했습니다.",
+    ),
+    "syncStaleError": MessageLookupByLibrary.simpleMessage(
+      "데이터가 변경되었습니다. 미리보기를 새로 고치세요.",
+    ),
+    "syncTime": MessageLookupByLibrary.simpleMessage("Time"),
+    "syncUploadChanges": MessageLookupByLibrary.simpleMessage("클라우드에 업로드"),
+    "syncUseCloud": MessageLookupByLibrary.simpleMessage("Use cloud copy"),
+    "syncUseCloudWarning": MessageLookupByLibrary.simpleMessage(
+      "This replaces local settings with the cloud copy.",
+    ),
+    "syncVersionError": MessageLookupByLibrary.simpleMessage(
+      "This sync data was written by an unsupported version.",
+    ),
     "system": MessageLookupByLibrary.simpleMessage("시스템"),
     "systemApp": MessageLookupByLibrary.simpleMessage("시스템 앱"),
     "systemDns": MessageLookupByLibrary.simpleMessage("DNS"),
@@ -2400,10 +2511,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "tracerouteNotReached": MessageLookupByLibrary.simpleMessage("대상에 도달하지 못함"),
     "traceroutePrivate": MessageLookupByLibrary.simpleMessage("사설 주소"),
     "tracerouteQuick": MessageLookupByLibrary.simpleMessage("빠르게"),
-    "tracerouteReached": m105,
+    "tracerouteReached": m106,
     "tracerouteReady": MessageLookupByLibrary.simpleMessage("대상을 입력해 추적 시작"),
     "tracerouteResult": MessageLookupByLibrary.simpleMessage("추적 결과"),
-    "tracerouteRound": m106,
+    "tracerouteRound": m107,
     "tracerouteRounds": MessageLookupByLibrary.simpleMessage("라운드 수"),
     "tracerouteRunning": MessageLookupByLibrary.simpleMessage("추적 중"),
     "tracerouteStandard": MessageLookupByLibrary.simpleMessage("표준"),
@@ -2452,7 +2563,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tunEnableRequireAdmin": MessageLookupByLibrary.simpleMessage(
       "TUN 가상 어댑터 기능을 사용하려면 관리자(ROOT) 권한이 필요합니다",
     ),
-    "tunForwardingConflict": m107,
+    "tunForwardingConflict": m108,
     "tunVirtualAddress": MessageLookupByLibrary.simpleMessage(
       "TUN 가상 네트워크 어댑터",
     ),
@@ -2522,7 +2633,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "새 버전을 다운로드하는 중입니다",
     ),
     "updateInstallFailed": MessageLookupByLibrary.simpleMessage("업데이트 설치 실패"),
-    "updateReadyAppTip": m108,
+    "updateReadyAppTip": m109,
     "updateTime": MessageLookupByLibrary.simpleMessage("업데이트 시간"),
     "updateTip": MessageLookupByLibrary.simpleMessage("업그레이드 안내"),
     "upload": MessageLookupByLibrary.simpleMessage("업로드"),
@@ -2531,7 +2642,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlDesc": MessageLookupByLibrary.simpleMessage("URL 주소로 프로필 가져오기"),
-    "urlTip": m109,
+    "urlTip": m110,
     "usageStyle": MessageLookupByLibrary.simpleMessage("사용량 스타일"),
     "usageStyleBar": MessageLookupByLibrary.simpleMessage("막대"),
     "usageStyleConcentric": MessageLookupByLibrary.simpleMessage("동심원"),
@@ -2642,7 +2753,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "xattrUnsupportedFallback": MessageLookupByLibrary.simpleMessage(
       "파일 시스템이 파일 capability(xattr)를 지원하지 않아 setuid로 대체했습니다",
     ),
-    "years": m110,
+    "years": m111,
     "zerotierDesc": MessageLookupByLibrary.simpleMessage(
       "네트워크 ID로 ZeroTier 네트워크에 참여",
     ),

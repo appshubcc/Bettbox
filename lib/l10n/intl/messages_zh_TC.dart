@@ -244,19 +244,21 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m104(kind) =>
       "${Intl.select(kind, {'steady': '波動小', 'jittery': '波動偏大', 'other': '高延遲偏多'})}";
 
-  static String m105(hops) => "${hops} 跳到達目標";
+  static String m105(time) => "上次同步：${time}";
 
-  static String m106(round, count) => "第 ${round} / ${count} 輪";
+  static String m106(hops) => "${hops} 跳到達目標";
 
-  static String m107(name) =>
+  static String m107(round, count) => "第 ${round} / ${count} 輪";
+
+  static String m108(name) =>
       "網卡「${name}」已開啟 IPv4 轉發（通常為開啟 Windows 行動熱點），TUN 模式下 IPv4 連線預期失敗。請先關閉行動熱點，如無法生效，請在管理員 PowerShell 中執行：";
 
-  static String m108(appName) =>
+  static String m109(appName) =>
       "新版本安裝包已下載就緒，為保障服務正常，升級前將會主動關閉正在執行中的 ${appName}，點擊確認後開始安裝";
 
-  static String m109(label) => "${label}必須為 URL";
+  static String m110(label) => "${label}必須為 URL";
 
-  static String m110(count) => "${Intl.plural(count, other: '年')}";
+  static String m111(count) => "${Intl.plural(count, other: '年')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -645,6 +647,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "detectionTip": MessageLookupByLibrary.simpleMessage("依賴第三方 API，僅供參考"),
     "developerMode": MessageLookupByLibrary.simpleMessage("開發者模式"),
     "developerModeEnableTip": MessageLookupByLibrary.simpleMessage("開發者模式已啟用。"),
+    "deviceSync": MessageLookupByLibrary.simpleMessage("多设备同步"),
+    "deviceSyncDesc": MessageLookupByLibrary.simpleMessage(
+      "预览并同步 Bettbox 设置到其他设备",
+    ),
     "dialerIp4pConvert": MessageLookupByLibrary.simpleMessage("啟用撥號 IP4P 位址轉換"),
     "dialerIp4pConvertDesc": MessageLookupByLibrary.simpleMessage(
       "啟用撥號器的 IP4P 地址轉換功能",
@@ -2107,9 +2113,96 @@ class MessageLookup extends MessageLookupByLibrary {
     "success": MessageLookupByLibrary.simpleMessage("Success"),
     "switchLabel": MessageLookupByLibrary.simpleMessage("開關"),
     "sync": MessageLookupByLibrary.simpleMessage("同步"),
+    "syncAdded": MessageLookupByLibrary.simpleMessage("新增"),
     "syncAll": MessageLookupByLibrary.simpleMessage("全部同步"),
+    "syncAlternative": MessageLookupByLibrary.simpleMessage("另一版本"),
+    "syncApply": MessageLookupByLibrary.simpleMessage("套用同步"),
+    "syncAuthError": MessageLookupByLibrary.simpleMessage(
+      "請檢查 WebDAV 登入資訊和存取權限。",
+    ),
+    "syncBootstrapWarning": MessageLookupByLibrary.simpleMessage(
+      "首次同步會以本機設定建立共享副本；無法恢復為空的雲端狀態。",
+    ),
+    "syncBusy": MessageLookupByLibrary.simpleMessage("同步正在進行。"),
+    "syncChanged": MessageLookupByLibrary.simpleMessage("已修改"),
+    "syncCloudUpdated": MessageLookupByLibrary.simpleMessage("雲端變更"),
+    "syncConflict": MessageLookupByLibrary.simpleMessage("解決衝突"),
+    "syncConflictError": MessageLookupByLibrary.simpleMessage("請先為每個衝突選擇處理方式。"),
+    "syncConflicts": MessageLookupByLibrary.simpleMessage("衝突項目"),
+    "syncDataError": MessageLookupByLibrary.simpleMessage("同步資料已損壞或無效。"),
     "syncDelayAnimation": MessageLookupByLibrary.simpleMessage("同步動畫到其他頁面"),
+    "syncDeleteWarning": MessageLookupByLibrary.simpleMessage(
+      "本次同步包含刪除操作，請核對上傳和下載清單後再繼續。",
+    ),
+    "syncDevice": MessageLookupByLibrary.simpleMessage("裝置"),
+    "syncDisabled": MessageLookupByLibrary.simpleMessage("多裝置同步已關閉"),
+    "syncDownloadChanges": MessageLookupByLibrary.simpleMessage("下載至此裝置"),
+    "syncEnable": MessageLookupByLibrary.simpleMessage("開啟自動同步"),
+    "syncError": MessageLookupByLibrary.simpleMessage(
+      "同步未完成。請檢查 WebDAV 連線後重試。",
+    ),
     "syncFailed": MessageLookupByLibrary.simpleMessage("同步失敗"),
+    "syncFieldChanged": MessageLookupByLibrary.simpleMessage("設定項目已變更"),
+    "syncFirstSync": MessageLookupByLibrary.simpleMessage("首次同步"),
+    "syncHistory": MessageLookupByLibrary.simpleMessage("同步歷史"),
+    "syncHistoryDetail": MessageLookupByLibrary.simpleMessage("變更詳情"),
+    "syncJoinHint": MessageLookupByLibrary.simpleMessage(
+      "首次同步後會開啟自動同步。請在各裝置使用相同的 WebDAV 檔名和備份密碼。",
+    ),
+    "syncLastSuccess": m105,
+    "syncLocal": MessageLookupByLibrary.simpleMessage("保留本機"),
+    "syncMerge": MessageLookupByLibrary.simpleMessage("合併差異"),
+    "syncMissingRemote": MessageLookupByLibrary.simpleMessage(
+      "找不到原有的共享資料，請檢查 WebDAV 位置。",
+    ),
+    "syncNeedsAttention": MessageLookupByLibrary.simpleMessage(
+      "請先檢查同步差異，再繼續自動同步",
+    ),
+    "syncNoChanges": MessageLookupByLibrary.simpleMessage("沒有需要同步的變更"),
+    "syncNoHistory": MessageLookupByLibrary.simpleMessage("暫無同步歷史"),
+    "syncNoRemote": MessageLookupByLibrary.simpleMessage("尚無共享資料。"),
+    "syncNotConfigured": MessageLookupByLibrary.simpleMessage(
+      "請先設定 WebDAV 和非空的本機備份密碼。",
+    ),
+    "syncOrderChanged": MessageLookupByLibrary.simpleMessage("順序已變更"),
+    "syncOther": MessageLookupByLibrary.simpleMessage("其他設定"),
+    "syncOutcome": MessageLookupByLibrary.simpleMessage("結果"),
+    "syncPasswordError": MessageLookupByLibrary.simpleMessage(
+      "本機備份密碼與同步資料不相符。",
+    ),
+    "syncPendingError": MessageLookupByLibrary.simpleMessage(
+      "請先完成待同步的變更並解決衝突。",
+    ),
+    "syncPreview": MessageLookupByLibrary.simpleMessage("預覽同步差異"),
+    "syncProfiles": MessageLookupByLibrary.simpleMessage("設定檔"),
+    "syncReady": MessageLookupByLibrary.simpleMessage("已準備好同步"),
+    "syncRemote": MessageLookupByLibrary.simpleMessage("採用其他裝置"),
+    "syncRemoved": MessageLookupByLibrary.simpleMessage("已刪除"),
+    "syncReturn": MessageLookupByLibrary.simpleMessage("返回備份設定"),
+    "syncReviewWarning": MessageLookupByLibrary.simpleMessage(
+      "本次變更包含指令碼或敏感設定，請仔細檢查後再套用。",
+    ),
+    "syncRollback": MessageLookupByLibrary.simpleMessage("預覽回復"),
+    "syncRollbackConfirm": MessageLookupByLibrary.simpleMessage("套用回復"),
+    "syncRollbackWarning": MessageLookupByLibrary.simpleMessage(
+      "將撤銷所選記錄及其後的所有記錄，並建立新的同步記錄；原有歷史會保留。",
+    ),
+    "syncScripts": MessageLookupByLibrary.simpleMessage("指令碼"),
+    "syncSensitive": MessageLookupByLibrary.simpleMessage("敏感設定"),
+    "syncServerError": MessageLookupByLibrary.simpleMessage(
+      "WebDAV 伺服器無法安全儲存同步資料。",
+    ),
+    "syncSizeError": MessageLookupByLibrary.simpleMessage("同步資料超過大小限制。"),
+    "syncStaleError": MessageLookupByLibrary.simpleMessage(
+      "預覽期間資料有變動，請重新預覽後再試。",
+    ),
+    "syncTime": MessageLookupByLibrary.simpleMessage("時間"),
+    "syncUploadChanges": MessageLookupByLibrary.simpleMessage("上傳至雲端"),
+    "syncUseCloud": MessageLookupByLibrary.simpleMessage("採用雲端資料"),
+    "syncUseCloudWarning": MessageLookupByLibrary.simpleMessage(
+      "將以雲端設定取代本機設定。",
+    ),
+    "syncVersionError": MessageLookupByLibrary.simpleMessage("此同步資料由不支援的版本寫入。"),
     "system": MessageLookupByLibrary.simpleMessage("系統"),
     "systemApp": MessageLookupByLibrary.simpleMessage("系統應用程式"),
     "systemDns": MessageLookupByLibrary.simpleMessage("DNS"),
@@ -2176,10 +2269,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "tracerouteNotReached": MessageLookupByLibrary.simpleMessage("未到達目標"),
     "traceroutePrivate": MessageLookupByLibrary.simpleMessage("私有位址"),
     "tracerouteQuick": MessageLookupByLibrary.simpleMessage("快速"),
-    "tracerouteReached": m105,
+    "tracerouteReached": m106,
     "tracerouteReady": MessageLookupByLibrary.simpleMessage("輸入目標後開始追蹤"),
     "tracerouteResult": MessageLookupByLibrary.simpleMessage("追蹤結果"),
-    "tracerouteRound": m106,
+    "tracerouteRound": m107,
     "tracerouteRounds": MessageLookupByLibrary.simpleMessage("輪數"),
     "tracerouteRunning": MessageLookupByLibrary.simpleMessage("正在追蹤"),
     "tracerouteStandard": MessageLookupByLibrary.simpleMessage("標準"),
@@ -2224,7 +2317,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tunEnableRequireAdmin": MessageLookupByLibrary.simpleMessage(
       "啟用 TUN 虛擬網卡功能需要管理員或 Root 權限",
     ),
-    "tunForwardingConflict": m107,
+    "tunForwardingConflict": m108,
     "tunVirtualAddress": MessageLookupByLibrary.simpleMessage("TUN 虛擬網卡位址"),
     "tunnel": MessageLookupByLibrary.simpleMessage("Tunnel"),
     "tunnelAddress": MessageLookupByLibrary.simpleMessage("監聽地址"),
@@ -2274,7 +2367,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "updateDownloaded": MessageLookupByLibrary.simpleMessage("新版本已下載完成"),
     "updateDownloading": MessageLookupByLibrary.simpleMessage("新版本正在下載中"),
     "updateInstallFailed": MessageLookupByLibrary.simpleMessage("更新安裝失敗"),
-    "updateReadyAppTip": m108,
+    "updateReadyAppTip": m109,
     "updateTime": MessageLookupByLibrary.simpleMessage("更新時間"),
     "updateTip": MessageLookupByLibrary.simpleMessage("升級提示"),
     "upload": MessageLookupByLibrary.simpleMessage("上傳"),
@@ -2283,7 +2376,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlDesc": MessageLookupByLibrary.simpleMessage("透過 URL 獲取設定檔"),
-    "urlTip": m109,
+    "urlTip": m110,
     "usageStyle": MessageLookupByLibrary.simpleMessage("用量樣式"),
     "usageStyleBar": MessageLookupByLibrary.simpleMessage("條形"),
     "usageStyleConcentric": MessageLookupByLibrary.simpleMessage("同心環"),
@@ -2378,7 +2471,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "xattrUnsupportedFallback": MessageLookupByLibrary.simpleMessage(
       "檔案系統不支援檔案能力（xattr），已回退到 setuid",
     ),
-    "years": m110,
+    "years": m111,
     "zerotierDesc": MessageLookupByLibrary.simpleMessage(
       "填寫網路 ID 加入 ZeroTier 網路",
     ),

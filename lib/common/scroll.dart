@@ -15,6 +15,28 @@ class BaseScrollBehavior extends MaterialScrollBehavior {
     if (system.isDesktop) PointerDeviceKind.mouse,
     PointerDeviceKind.unknown,
   };
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) {
+    final base = super.getScrollPhysics(context);
+    if (!DesktopSmoothScroll.isEnabled) {
+      return base;
+    }
+    return DesktopSmoothScrollPhysics(parent: base);
+  }
+
+  @override
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) {
+    final indicator = super.buildOverscrollIndicator(context, child, details);
+    if (!DesktopSmoothScroll.isEnabled) {
+      return indicator;
+    }
+    return DesktopSmoothScrollWrapper(details: details, child: indicator);
+  }
 }
 
 class HiddenBarScrollBehavior extends BaseScrollBehavior {
@@ -142,5 +164,69 @@ class ReverseScrollPosition extends ScrollPositionWithSingleContext {
       });
     }
     return super.applyContentDimensions(minScrollExtent, maxScrollExtent);
+  }
+}
+
+class ShiftableScrollPosition extends ScrollPositionWithSingleContext {
+  ShiftableScrollPosition({
+    required super.physics,
+    required super.context,
+    super.initialPixels,
+    super.keepScrollOffset,
+    super.oldPosition,
+    super.debugLabel,
+  });
+
+  void shiftBy(double delta) {
+    if (DesktopSmoothScroll.shiftIfActive(this, delta)) {
+      return;
+    }
+    final current = activity;
+    if (current is DragScrollActivity) {
+      correctBy(delta);
+      return;
+    }
+    if (current is BallisticScrollActivity &&
+        pixels + delta <= maxScrollExtent) {
+      final velocity = current.velocity;
+      correctBy(delta);
+      goBallistic(velocity);
+      return;
+    }
+    jumpTo(pixels + delta);
+  }
+}
+
+class ShiftableScrollController extends ScrollController {
+  ShiftableScrollController({
+    super.initialScrollOffset,
+    super.keepScrollOffset,
+    super.debugLabel,
+  });
+
+  @override
+  ScrollPosition createScrollPosition(
+    ScrollPhysics physics,
+    ScrollContext context,
+    ScrollPosition? oldPosition,
+  ) {
+    return ShiftableScrollPosition(
+      physics: physics,
+      context: context,
+      initialPixels: initialScrollOffset,
+      keepScrollOffset: keepScrollOffset,
+      oldPosition: oldPosition,
+      debugLabel: debugLabel,
+    );
+  }
+
+  void shiftBy(double delta) {
+    if (!hasClients) return;
+    final current = position;
+    if (current is ShiftableScrollPosition) {
+      current.shiftBy(delta);
+      return;
+    }
+    jumpTo(offset + delta);
   }
 }

@@ -24,6 +24,9 @@ class WindowExtManager {
         case "shouldTerminate":
           listener.onShouldTerminate();
           break;
+        case "preciseScrollChanged":
+          listener.onPreciseScrollChanged(call.arguments == true);
+          break;
       }
     }
   }

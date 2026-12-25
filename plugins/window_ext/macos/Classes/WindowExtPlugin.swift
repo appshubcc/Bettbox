@@ -12,11 +12,28 @@ public class WindowExtPlugin: NSObject, FlutterPlugin {
     
     private var registrar: FlutterPluginRegistrar!
     private var channel: FlutterMethodChannel!
-    
+    private var scrollMonitor: Any?
+    private var lastPreciseScroll: Bool?
+
     public init(_ registrar: FlutterPluginRegistrar, _ channel: FlutterMethodChannel) {
         super.init()
         self.registrar = registrar
         self.channel = channel
+        self.scrollMonitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [weak self] event in
+            guard let self = self else { return event }
+            let isPrecise = event.hasPreciseScrollingDeltas || !event.momentumPhase.isEmpty
+            if self.lastPreciseScroll != isPrecise {
+                self.lastPreciseScroll = isPrecise
+                self.channel.invokeMethod("preciseScrollChanged", arguments: isPrecise)
+            }
+            return event
+        }
+    }
+
+    deinit {
+        if let monitor = scrollMonitor {
+            NSEvent.removeMonitor(monitor)
+        }
     }
     
     public func handleShouldTerminate(){

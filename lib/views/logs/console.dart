@@ -17,7 +17,7 @@ class LogsConsole extends ConsumerStatefulWidget {
 }
 
 class _LogsConsoleState extends ConsumerState<LogsConsole> {
-  late final _LogScrollController _scrollController;
+  late final ShiftableScrollController _scrollController;
   final _newCount = ValueNotifier<int>(0);
   var _heights = Expando<double>();
   var _rows = Expando<Widget>();
@@ -31,7 +31,7 @@ class _LogsConsoleState extends ConsumerState<LogsConsole> {
   @override
   void initState() {
     super.initState();
-    _scrollController = _LogScrollController()..addListener(_handleScroll);
+    _scrollController = ShiftableScrollController()..addListener(_handleScroll);
   }
 
   @override

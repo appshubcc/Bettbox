@@ -16,7 +16,7 @@ import 'models/models.dart';
 
 Future<void> main(List<String> args) async {
   globalState.isService = false;
-  WidgetsFlutterBinding.ensureInitialized();
+  BettboxWidgetsFlutterBinding.ensureInitialized();
 
   if (system.isDesktop &&
       (args.contains('--exit') || args.contains('--restart'))) {

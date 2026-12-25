@@ -119,6 +119,11 @@ class _WindowContainerState extends ConsumerState<WindowManager>
   }
 
   @override
+  void onPreciseScrollChanged(bool isPrecise) {
+    DesktopSmoothScroll.setNativePreciseScroll(isPrecise);
+  }
+
+  @override
   Future<void> onShouldTerminate() async {
     await globalState.appController.handleExit();
     super.onShouldTerminate();

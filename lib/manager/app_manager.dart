@@ -63,6 +63,7 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
     ref.listenManual(initProvider, (prev, next) {
       if (next) {
         detectionState.flushPendingCheck();
+        _startDeviceSync();
       }
     });
     ref.listenManual(checkMediaUnlockProvider, (prev, next) {
@@ -73,6 +74,9 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
     ref.listenManual(configStateProvider, (prev, next) {
       if (prev != next) {
         globalState.appController.savePreferencesDebounce();
+        final sync = globalState.appController.deviceSync;
+        sync.configure(next.dav, next.appSetting.backupPassword);
+        sync.changed();
       }
     });
     ref.listenManual(profilesProvider, (prev, next) {
@@ -98,6 +102,8 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
       (_, _) => globalState.appController.autoBackupDebounce(),
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (ref.read(initProvider)) _startDeviceSync();
       _updateDashboardRefreshState();
       detectionState.tryStartCheck();
       mediaUnlockState.tryStartCheck();
@@ -120,8 +126,20 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
     }, fireImmediately: true);
   }
 
+  void _startDeviceSync() {
+    final config = ref.read(configStateProvider);
+    globalState.appController.deviceSync.start(
+      config.dav,
+      config.appSetting.backupPassword,
+      foreground:
+          _lifecycleState == null ||
+          _lifecycleState == AppLifecycleState.resumed,
+    );
+  }
+
   @override
   void dispose() {
+    globalState.appController.deviceSync.stop();
     _dashboardRefreshDebounceTimer?.cancel();
     _missedUpdateCheckTimer?.cancel();
     dashboardRefreshManager.tick1s.removeListener(_dashboardTickListener);
@@ -208,6 +226,7 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
 
     final onProfiles = ref.read(currentPageLabelProvider) == PageLabel.profiles;
     if (isBackgroundState) {
+      globalState.appController.deviceSync.foreground(false);
       if (onProfiles) ref.read(profilesSlideProvider.notifier).leave();
       _missedUpdateCheckTimer?.cancel();
       unawaited(globalState.appController.savePreferences());
@@ -220,6 +239,7 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
       await globalState.resumeForegroundUpdates();
       await globalState.appController.syncWakelockIfNeeded();
       _scheduleMissedUpdateCheck();
+      globalState.appController.deviceSync.foreground(true);
       unawaited(globalState.appController.flushAutoBackup());
       try {
         final isInit = await clashCore.isInit;

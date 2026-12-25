@@ -248,19 +248,21 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m104(kind) =>
       "${Intl.select(kind, {'steady': '安定', 'jittery': '変動大', 'other': '高遅延多'})}";
 
-  static String m105(hops) => "${hops} ホップで到達";
+  static String m105(time) => "Last synced: ${time}";
 
-  static String m106(round, count) => "ラウンド ${round} / ${count}";
+  static String m106(hops) => "${hops} ホップで到達";
 
-  static String m107(name) =>
+  static String m107(round, count) => "ラウンド ${round} / ${count}";
+
+  static String m108(name) =>
       "ネットワークアダプター「${name}」で IPv4 転送が有効になっています（通常は Windows のモバイル ホットスポットをオンにしたことが原因です）。TUN モードでは IPv4 接続が失敗する見込みです。まずモバイル ホットスポットをオフにしてください。改善しない場合は、管理者として PowerShell で次を実行してください：";
 
-  static String m108(appName) =>
+  static String m109(appName) =>
       "新しいバージョンのパッケージの準備ができました。サービスを保護するため、アップグレード前に実行中の ${appName} を終了します。確認するとインストールを開始します。";
 
-  static String m109(label) => "${label} は有効なURLである必要があります";
+  static String m110(label) => "${label} は有効なURLである必要があります";
 
-  static String m110(count) => "${Intl.plural(count, other: '年')}";
+  static String m111(count) => "${Intl.plural(count, other: '年')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -702,6 +704,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "developerMode": MessageLookupByLibrary.simpleMessage("開発者モード"),
     "developerModeEnableTip": MessageLookupByLibrary.simpleMessage(
       "開発者モードが有効になりました。",
+    ),
+    "deviceSync": MessageLookupByLibrary.simpleMessage("Device sync"),
+    "deviceSyncDesc": MessageLookupByLibrary.simpleMessage(
+      "Review and sync Bettbox settings across your devices",
     ),
     "dialerIp4pConvert": MessageLookupByLibrary.simpleMessage("IP4P変換有効化"),
     "dialerIp4pConvertDesc": MessageLookupByLibrary.simpleMessage(
@@ -2335,11 +2341,114 @@ class MessageLookup extends MessageLookupByLibrary {
     "success": MessageLookupByLibrary.simpleMessage("成功"),
     "switchLabel": MessageLookupByLibrary.simpleMessage("スイッチ"),
     "sync": MessageLookupByLibrary.simpleMessage("同期"),
+    "syncAdded": MessageLookupByLibrary.simpleMessage("Added"),
     "syncAll": MessageLookupByLibrary.simpleMessage("すべて同期"),
+    "syncAlternative": MessageLookupByLibrary.simpleMessage("別のバージョン"),
+    "syncApply": MessageLookupByLibrary.simpleMessage("Apply sync"),
+    "syncAuthError": MessageLookupByLibrary.simpleMessage(
+      "WebDAV の認証情報と権限を確認してください。",
+    ),
+    "syncBootstrapWarning": MessageLookupByLibrary.simpleMessage(
+      "First sync will create the shared copy from this device. This cannot be undone to an empty cloud state.",
+    ),
+    "syncBusy": MessageLookupByLibrary.simpleMessage(
+      "Sync is already running.",
+    ),
+    "syncChanged": MessageLookupByLibrary.simpleMessage("Changed"),
+    "syncCloudUpdated": MessageLookupByLibrary.simpleMessage("Cloud changes"),
+    "syncConflict": MessageLookupByLibrary.simpleMessage("Resolve conflict"),
+    "syncConflictError": MessageLookupByLibrary.simpleMessage(
+      "Review every conflict before applying changes.",
+    ),
+    "syncConflicts": MessageLookupByLibrary.simpleMessage("Conflicts"),
+    "syncDataError": MessageLookupByLibrary.simpleMessage(
+      "Sync data is damaged or invalid.",
+    ),
     "syncDelayAnimation": MessageLookupByLibrary.simpleMessage(
       "アニメーションを他のページに同期",
     ),
+    "syncDeleteWarning": MessageLookupByLibrary.simpleMessage(
+      "削除が含まれます。アップロードとダウンロードの両方を確認してください。",
+    ),
+    "syncDevice": MessageLookupByLibrary.simpleMessage("Device"),
+    "syncDisabled": MessageLookupByLibrary.simpleMessage("Device sync is off"),
+    "syncDownloadChanges": MessageLookupByLibrary.simpleMessage("この端末にダウンロード"),
+    "syncEnable": MessageLookupByLibrary.simpleMessage("Enable automatic sync"),
+    "syncError": MessageLookupByLibrary.simpleMessage(
+      "Sync could not be completed. Check the WebDAV connection and try again.",
+    ),
     "syncFailed": MessageLookupByLibrary.simpleMessage("同期失敗"),
+    "syncFieldChanged": MessageLookupByLibrary.simpleMessage("Setting changed"),
+    "syncFirstSync": MessageLookupByLibrary.simpleMessage("First sync"),
+    "syncHistory": MessageLookupByLibrary.simpleMessage("Sync history"),
+    "syncHistoryDetail": MessageLookupByLibrary.simpleMessage("Change details"),
+    "syncJoinHint": MessageLookupByLibrary.simpleMessage(
+      "初回同期後に自動同期が有効になります。各端末で同じ WebDAV ファイル名とバックアップパスワードを使用してください。",
+    ),
+    "syncLastSuccess": m105,
+    "syncLocal": MessageLookupByLibrary.simpleMessage("Keep this device"),
+    "syncMerge": MessageLookupByLibrary.simpleMessage("Merge changes"),
+    "syncMissingRemote": MessageLookupByLibrary.simpleMessage(
+      "共有データが見つかりません。WebDAV の場所を確認してください。",
+    ),
+    "syncNeedsAttention": MessageLookupByLibrary.simpleMessage(
+      "Review required before automatic sync can continue",
+    ),
+    "syncNoChanges": MessageLookupByLibrary.simpleMessage("No changes to sync"),
+    "syncNoHistory": MessageLookupByLibrary.simpleMessage("No sync history"),
+    "syncNoRemote": MessageLookupByLibrary.simpleMessage(
+      "No shared data exists yet.",
+    ),
+    "syncNotConfigured": MessageLookupByLibrary.simpleMessage(
+      "Configure WebDAV and a non-empty local backup password to use device sync.",
+    ),
+    "syncOrderChanged": MessageLookupByLibrary.simpleMessage("Order changed"),
+    "syncOther": MessageLookupByLibrary.simpleMessage("Other settings"),
+    "syncOutcome": MessageLookupByLibrary.simpleMessage("Result"),
+    "syncPasswordError": MessageLookupByLibrary.simpleMessage(
+      "The local backup password does not match the sync data.",
+    ),
+    "syncPendingError": MessageLookupByLibrary.simpleMessage(
+      "先に保留中の変更を同期し、競合を解決してください。",
+    ),
+    "syncPreview": MessageLookupByLibrary.simpleMessage("Preview changes"),
+    "syncProfiles": MessageLookupByLibrary.simpleMessage("Profiles"),
+    "syncReady": MessageLookupByLibrary.simpleMessage("Ready to sync"),
+    "syncRemote": MessageLookupByLibrary.simpleMessage("Use other device"),
+    "syncRemoved": MessageLookupByLibrary.simpleMessage("Removed"),
+    "syncReturn": MessageLookupByLibrary.simpleMessage(
+      "Return to backup settings",
+    ),
+    "syncReviewWarning": MessageLookupByLibrary.simpleMessage(
+      "This change includes scripts or other sensitive configuration. Review carefully before applying.",
+    ),
+    "syncRollback": MessageLookupByLibrary.simpleMessage("Preview rollback"),
+    "syncRollbackConfirm": MessageLookupByLibrary.simpleMessage(
+      "Apply rollback",
+    ),
+    "syncRollbackWarning": MessageLookupByLibrary.simpleMessage(
+      "Rollback creates a new sync change. It does not erase history or rewind the shared version.",
+    ),
+    "syncScripts": MessageLookupByLibrary.simpleMessage("Scripts"),
+    "syncSensitive": MessageLookupByLibrary.simpleMessage(
+      "Sensitive configuration",
+    ),
+    "syncServerError": MessageLookupByLibrary.simpleMessage(
+      "The WebDAV server cannot safely store sync data.",
+    ),
+    "syncSizeError": MessageLookupByLibrary.simpleMessage("同期データが上限を超えています。"),
+    "syncStaleError": MessageLookupByLibrary.simpleMessage(
+      "データが変更されました。プレビューを更新してください。",
+    ),
+    "syncTime": MessageLookupByLibrary.simpleMessage("Time"),
+    "syncUploadChanges": MessageLookupByLibrary.simpleMessage("クラウドにアップロード"),
+    "syncUseCloud": MessageLookupByLibrary.simpleMessage("Use cloud copy"),
+    "syncUseCloudWarning": MessageLookupByLibrary.simpleMessage(
+      "This replaces local settings with the cloud copy.",
+    ),
+    "syncVersionError": MessageLookupByLibrary.simpleMessage(
+      "This sync data was written by an unsupported version.",
+    ),
     "system": MessageLookupByLibrary.simpleMessage("システム"),
     "systemApp": MessageLookupByLibrary.simpleMessage("システムアプリ"),
     "systemDns": MessageLookupByLibrary.simpleMessage("DNS"),
@@ -2418,10 +2527,10 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "traceroutePrivate": MessageLookupByLibrary.simpleMessage("プライベートアドレス"),
     "tracerouteQuick": MessageLookupByLibrary.simpleMessage("クイック"),
-    "tracerouteReached": m105,
+    "tracerouteReached": m106,
     "tracerouteReady": MessageLookupByLibrary.simpleMessage("対象を入力してトレースを開始"),
     "tracerouteResult": MessageLookupByLibrary.simpleMessage("トレース結果"),
-    "tracerouteRound": m106,
+    "tracerouteRound": m107,
     "tracerouteRounds": MessageLookupByLibrary.simpleMessage("ラウンド数"),
     "tracerouteRunning": MessageLookupByLibrary.simpleMessage("トレース中"),
     "tracerouteStandard": MessageLookupByLibrary.simpleMessage("標準"),
@@ -2470,7 +2579,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tunEnableRequireAdmin": MessageLookupByLibrary.simpleMessage(
       "TUN仮想NIC機能の有効化には管理者（ROOT）権限が必要です",
     ),
-    "tunForwardingConflict": m107,
+    "tunForwardingConflict": m108,
     "tunVirtualAddress": MessageLookupByLibrary.simpleMessage(
       "TUN 仮想ネットワークアダプター",
     ),
@@ -2540,7 +2649,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "updateInstallFailed": MessageLookupByLibrary.simpleMessage(
       "アップデートのインストールに失敗しました",
     ),
-    "updateReadyAppTip": m108,
+    "updateReadyAppTip": m109,
     "updateTime": MessageLookupByLibrary.simpleMessage("更新日時"),
     "updateTip": MessageLookupByLibrary.simpleMessage("アップグレードのお知らせ"),
     "upload": MessageLookupByLibrary.simpleMessage("送信"),
@@ -2549,7 +2658,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlDesc": MessageLookupByLibrary.simpleMessage("URLから設定を取得"),
-    "urlTip": m109,
+    "urlTip": m110,
     "usageStyle": MessageLookupByLibrary.simpleMessage("使用量の表示"),
     "usageStyleBar": MessageLookupByLibrary.simpleMessage("バー"),
     "usageStyleConcentric": MessageLookupByLibrary.simpleMessage("同心リング"),
@@ -2656,7 +2765,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "xattrUnsupportedFallback": MessageLookupByLibrary.simpleMessage(
       "ファイルシステムがファイルケーパビリティ（xattr）に対応していないため、setuid にフォールバックしました",
     ),
-    "years": m110,
+    "years": m111,
     "zerotierDesc": MessageLookupByLibrary.simpleMessage(
       "ネットワーク ID で ZeroTier ネットワークに参加",
     ),

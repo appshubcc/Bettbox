@@ -19,7 +19,7 @@ void _dispatchWheel(
     kind: kind,
   );
   if (DesktopSmoothScroll.shouldIntercept(event)) {
-    DesktopSmoothScroll.beginDispatch();
+    DesktopSmoothScroll.beginDispatch(tester.hitTestOnBinding(position));
     try {
       tester.binding.handlePointerEvent(event);
     } finally {
@@ -41,74 +41,77 @@ void main() {
     DesktopSmoothScroll.debugForceDesktop = null;
   });
 
-  test('shouldIntercept filters non-mouse, native precise, and high-freq streams', () {
-    expect(
-      DesktopSmoothScroll.shouldIntercept(
-        const PointerScrollEvent(
-          scrollDelta: Offset(0, 100),
-          timeStamp: Duration(milliseconds: 200),
-          kind: PointerDeviceKind.mouse,
+  test(
+    'shouldIntercept filters non-mouse, native precise, and high-freq streams',
+    () {
+      expect(
+        DesktopSmoothScroll.shouldIntercept(
+          const PointerScrollEvent(
+            scrollDelta: Offset(0, 100),
+            timeStamp: Duration(milliseconds: 200),
+            kind: PointerDeviceKind.mouse,
+          ),
         ),
-      ),
-      isTrue,
-    );
+        isTrue,
+      );
 
-    expect(
-      DesktopSmoothScroll.shouldIntercept(
-        const PointerScrollEvent(
-          scrollDelta: Offset(0, 100),
-          timeStamp: Duration(milliseconds: 400),
-          kind: PointerDeviceKind.trackpad,
+      expect(
+        DesktopSmoothScroll.shouldIntercept(
+          const PointerScrollEvent(
+            scrollDelta: Offset(0, 100),
+            timeStamp: Duration(milliseconds: 400),
+            kind: PointerDeviceKind.trackpad,
+          ),
         ),
-      ),
-      isFalse,
-    );
+        isFalse,
+      );
 
-    DesktopSmoothScroll.setNativePreciseScroll(true);
-    expect(
-      DesktopSmoothScroll.shouldIntercept(
-        const PointerScrollEvent(
-          scrollDelta: Offset(0, 100),
-          timeStamp: Duration(milliseconds: 600),
-          kind: PointerDeviceKind.mouse,
+      DesktopSmoothScroll.setNativePreciseScroll(true);
+      expect(
+        DesktopSmoothScroll.shouldIntercept(
+          const PointerScrollEvent(
+            scrollDelta: Offset(0, 100),
+            timeStamp: Duration(milliseconds: 600),
+            kind: PointerDeviceKind.mouse,
+          ),
         ),
-      ),
-      isFalse,
-    );
-    DesktopSmoothScroll.setNativePreciseScroll(false);
+        isFalse,
+      );
+      DesktopSmoothScroll.setNativePreciseScroll(false);
 
-    DesktopSmoothScroll.resetState();
-    expect(
-      DesktopSmoothScroll.shouldIntercept(
-        const PointerScrollEvent(
-          scrollDelta: Offset(0, 4),
-          timeStamp: Duration(milliseconds: 100),
-          kind: PointerDeviceKind.mouse,
+      DesktopSmoothScroll.resetState();
+      expect(
+        DesktopSmoothScroll.shouldIntercept(
+          const PointerScrollEvent(
+            scrollDelta: Offset(0, 4),
+            timeStamp: Duration(milliseconds: 100),
+            kind: PointerDeviceKind.mouse,
+          ),
         ),
-      ),
-      isTrue,
-    );
-    expect(
-      DesktopSmoothScroll.shouldIntercept(
-        const PointerScrollEvent(
-          scrollDelta: Offset(0, 4),
-          timeStamp: Duration(milliseconds: 112),
-          kind: PointerDeviceKind.mouse,
+        isTrue,
+      );
+      expect(
+        DesktopSmoothScroll.shouldIntercept(
+          const PointerScrollEvent(
+            scrollDelta: Offset(0, 4),
+            timeStamp: Duration(milliseconds: 112),
+            kind: PointerDeviceKind.mouse,
+          ),
         ),
-      ),
-      isFalse,
-    );
-    expect(
-      DesktopSmoothScroll.shouldIntercept(
-        const PointerScrollEvent(
-          scrollDelta: Offset(0, 100),
-          timeStamp: Duration(milliseconds: 300),
-          kind: PointerDeviceKind.mouse,
+        isFalse,
+      );
+      expect(
+        DesktopSmoothScroll.shouldIntercept(
+          const PointerScrollEvent(
+            scrollDelta: Offset(0, 100),
+            timeStamp: Duration(milliseconds: 300),
+            kind: PointerDeviceKind.mouse,
+          ),
         ),
-      ),
-      isTrue,
-    );
-  });
+        isTrue,
+      );
+    },
+  );
 
   testWidgets('Ctrl/Meta held bypasses interception for shortcuts like zoom', (
     tester,
@@ -158,10 +161,8 @@ void main() {
                 physics: const NextClampingScrollPhysics(),
                 itemCount: 80,
                 itemExtent: 50,
-                itemBuilder: (_, index) => SizedBox(
-                  height: 50,
-                  child: Text('Row $index'),
-                ),
+                itemBuilder: (_, index) =>
+                    SizedBox(height: 50, child: Text('Row $index')),
               ),
             ),
           ),
@@ -244,102 +245,114 @@ void main() {
     },
   );
 
-  testWidgets('continuous scroll accumulates and reverse wheel turns immediately without lag', (
-    tester,
-  ) async {
-    final controller = ShiftableScrollController();
-    addTearDown(controller.dispose);
+  testWidgets(
+    'continuous scroll accumulates and reverse wheel turns immediately without lag',
+    (tester) async {
+      final controller = ShiftableScrollController();
+      addTearDown(controller.dispose);
 
-    await tester.pumpWidget(
-      MaterialApp(
-        scrollBehavior: BaseScrollBehavior(),
-        home: Scaffold(
-          body: ListView.builder(
-            controller: controller,
-            physics: const NextClampingScrollPhysics(),
-            itemCount: 100,
-            itemExtent: 50,
-            itemBuilder: (_, index) => SizedBox(height: 50, child: Text('$index')),
+      await tester.pumpWidget(
+        MaterialApp(
+          scrollBehavior: BaseScrollBehavior(),
+          home: Scaffold(
+            body: ListView.builder(
+              controller: controller,
+              physics: const NextClampingScrollPhysics(),
+              itemCount: 100,
+              itemExtent: 50,
+              itemBuilder: (_, index) =>
+                  SizedBox(height: 50, child: Text('$index')),
+            ),
           ),
         ),
-      ),
-    );
+      );
 
-    final center = tester.getCenter(find.byType(ListView));
-    _dispatchWheel(
-      tester,
-      position: center,
-      scrollDelta: const Offset(0, 100),
-      timeStamp: const Duration(milliseconds: 200),
-    );
-    await tester.pump(const Duration(milliseconds: 32));
-    _dispatchWheel(
-      tester,
-      position: center,
-      scrollDelta: const Offset(0, 100),
-      timeStamp: const Duration(milliseconds: 280),
-    );
-    await tester.pumpAndSettle();
-    expect(controller.offset, closeTo(200.0, 0.001));
+      final center = tester.getCenter(find.byType(ListView));
+      _dispatchWheel(
+        tester,
+        position: center,
+        scrollDelta: const Offset(0, 100),
+        timeStamp: const Duration(milliseconds: 200),
+      );
+      await tester.pump(const Duration(milliseconds: 32));
+      _dispatchWheel(
+        tester,
+        position: center,
+        scrollDelta: const Offset(0, 100),
+        timeStamp: const Duration(milliseconds: 280),
+      );
+      await tester.pumpAndSettle();
+      expect(controller.offset, closeTo(200.0, 0.001));
 
-    _dispatchWheel(
-      tester,
-      position: center,
-      scrollDelta: const Offset(0, 120),
-      timeStamp: const Duration(milliseconds: 600),
-    );
-    await tester.pump(const Duration(milliseconds: 16));
-    final offsetAtReverse = controller.offset;
+      _dispatchWheel(
+        tester,
+        position: center,
+        scrollDelta: const Offset(0, 120),
+        timeStamp: const Duration(milliseconds: 600),
+      );
+      await tester.pump(const Duration(milliseconds: 16));
+      final offsetAtReverse = controller.offset;
 
-    _dispatchWheel(
-      tester,
-      position: center,
-      scrollDelta: const Offset(0, -80),
-      timeStamp: const Duration(milliseconds: 660),
-    );
-    await tester.pumpAndSettle();
-    expect(controller.offset, closeTo(offsetAtReverse - 80.0, 0.5));
-  });
+      _dispatchWheel(
+        tester,
+        position: center,
+        scrollDelta: const Offset(0, -80),
+        timeStamp: const Duration(milliseconds: 660),
+      );
+      await tester.pumpAndSettle();
+      expect(controller.offset, closeTo(offsetAtReverse - 80.0, 0.5));
+    },
+  );
 
-  testWidgets('ShiftableScrollController.shiftBy shifts active smooth animation without cancelling it', (
-    tester,
-  ) async {
-    final controller = ShiftableScrollController();
-    addTearDown(controller.dispose);
+  testWidgets(
+    'ShiftableScrollController.shiftBy shifts active smooth animation without cancelling it',
+    (tester) async {
+      final controller = ShiftableScrollController();
+      addTearDown(controller.dispose);
 
-    await tester.pumpWidget(
-      MaterialApp(
-        scrollBehavior: BaseScrollBehavior(),
-        home: Scaffold(
-          body: ListView.builder(
-            controller: controller,
-            physics: const NextClampingScrollPhysics(),
-            itemCount: 100,
-            itemExtent: 50,
-            itemBuilder: (_, index) => SizedBox(height: 50, child: Text('$index')),
+      await tester.pumpWidget(
+        MaterialApp(
+          scrollBehavior: BaseScrollBehavior(),
+          home: Scaffold(
+            body: ListView.builder(
+              controller: controller,
+              physics: const NextClampingScrollPhysics(),
+              itemCount: 100,
+              itemExtent: 50,
+              itemBuilder: (_, index) =>
+                  SizedBox(height: 50, child: Text('$index')),
+            ),
           ),
         ),
-      ),
-    );
+      );
 
-    final center = tester.getCenter(find.byType(ListView));
-    _dispatchWheel(
-      tester,
-      position: center,
-      scrollDelta: const Offset(0, 120),
-      timeStamp: const Duration(milliseconds: 200),
-    );
-    await tester.pump(const Duration(milliseconds: 24));
-    expect(DesktopSmoothScroll.activeActivityOf(controller.position), isNotNull);
+      final center = tester.getCenter(find.byType(ListView));
+      _dispatchWheel(
+        tester,
+        position: center,
+        scrollDelta: const Offset(0, 120),
+        timeStamp: const Duration(milliseconds: 200),
+      );
+      await tester.pump(const Duration(milliseconds: 24));
+      expect(
+        DesktopSmoothScroll.activeActivityOf(controller.position),
+        isNotNull,
+      );
 
-    controller.shiftBy(60);
-    expect(DesktopSmoothScroll.activeActivityOf(controller.position), isNotNull);
+      controller.shiftBy(60);
+      expect(
+        DesktopSmoothScroll.activeActivityOf(controller.position),
+        isNotNull,
+      );
 
-    await tester.pumpAndSettle();
-    expect(controller.offset, closeTo(180.0, 0.001));
-  });
+      await tester.pumpAndSettle();
+      expect(controller.offset, closeTo(180.0, 0.001));
+    },
+  );
 
-  testWidgets('scrolling back to top snaps cleanly to exact 0.0', (tester) async {
+  testWidgets('scrolling back to top snaps cleanly to exact 0.0', (
+    tester,
+  ) async {
     final controller = ShiftableScrollController(initialScrollOffset: 120);
     addTearDown(controller.dispose);
 
@@ -352,7 +365,8 @@ void main() {
             physics: const NextClampingScrollPhysics(),
             itemCount: 80,
             itemExtent: 50,
-            itemBuilder: (_, index) => SizedBox(height: 50, child: Text('$index')),
+            itemBuilder: (_, index) =>
+                SizedBox(height: 50, child: Text('$index')),
           ),
         ),
       ),
@@ -369,48 +383,50 @@ void main() {
     expect(controller.offset, equals(0.0));
   });
 
-  testWidgets('nested scrollable bubbles wheel to parent when inner reaches bottom', (
-    tester,
-  ) async {
-    final outer = ScrollController();
-    final inner = ScrollController();
-    addTearDown(outer.dispose);
-    addTearDown(inner.dispose);
+  testWidgets(
+    'nested scrollable bubbles wheel to parent when inner reaches bottom',
+    (tester) async {
+      final outer = ScrollController();
+      final inner = ScrollController();
+      addTearDown(outer.dispose);
+      addTearDown(inner.dispose);
 
-    await tester.pumpWidget(
-      MaterialApp(
-        scrollBehavior: BaseScrollBehavior(),
-        home: Scaffold(
-          body: ListView(
-            controller: outer,
-            children: [
-              SizedBox(
-                height: 200,
-                child: ListView.builder(
-                  controller: inner,
-                  itemCount: 6,
-                  itemExtent: 50,
-                  itemBuilder: (_, i) => SizedBox(height: 50, child: Text('Inner $i')),
+      await tester.pumpWidget(
+        MaterialApp(
+          scrollBehavior: BaseScrollBehavior(),
+          home: Scaffold(
+            body: ListView(
+              controller: outer,
+              children: [
+                SizedBox(
+                  height: 200,
+                  child: ListView.builder(
+                    controller: inner,
+                    itemCount: 6,
+                    itemExtent: 50,
+                    itemBuilder: (_, i) =>
+                        SizedBox(height: 50, child: Text('Inner $i')),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 1200),
-            ],
+                const SizedBox(height: 1200),
+              ],
+            ),
           ),
         ),
-      ),
-    );
+      );
 
-    inner.jumpTo(inner.position.maxScrollExtent);
-    await tester.pump();
+      inner.jumpTo(inner.position.maxScrollExtent);
+      await tester.pump();
 
-    final innerCenter = tester.getCenter(find.text('Inner 4'));
-    _dispatchWheel(
-      tester,
-      position: innerCenter,
-      scrollDelta: const Offset(0, 100),
-      timeStamp: const Duration(milliseconds: 300),
-    );
-    await tester.pumpAndSettle();
-    expect(outer.offset, closeTo(100.0, 0.001));
-  });
+      final innerCenter = tester.getCenter(find.text('Inner 4'));
+      _dispatchWheel(
+        tester,
+        position: innerCenter,
+        scrollDelta: const Offset(0, 100),
+        timeStamp: const Duration(milliseconds: 300),
+      );
+      await tester.pumpAndSettle();
+      expect(outer.offset, closeTo(100.0, 0.001));
+    },
+  );
 }

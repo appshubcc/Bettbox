@@ -26,7 +26,7 @@ class BettboxWidgetsFlutterBinding extends WidgetsFlutterBinding {
   void dispatchEvent(PointerEvent event, HitTestResult? hitTestResult) {
     if (event is PointerScrollEvent &&
         DesktopSmoothScroll.shouldIntercept(event)) {
-      DesktopSmoothScroll.beginDispatch();
+      DesktopSmoothScroll.beginDispatch(hitTestResult);
       try {
         super.dispatchEvent(event, hitTestResult);
       } finally {
@@ -56,9 +56,12 @@ class DesktopSmoothScroll {
   static final Expando<SmoothWheelScrollActivity> _activeActivities =
       Expando<SmoothWheelScrollActivity>('smoothWheelScrollActivity');
 
+  static final Set<ScrollPosition> _targets = {};
+
   static bool? debugForceDesktop;
-  static bool _nativePreciseScroll = false;
+  static bool? _nativePreciseScroll;
   static bool _intercepting = false;
+  static bool _isWheelStream = false;
   static Duration _lastWheelTimestamp = Duration.zero;
   static int _preciseStreak = 0;
 
@@ -71,8 +74,9 @@ class DesktopSmoothScroll {
   }
 
   static void resetState() {
-    _nativePreciseScroll = false;
-    _intercepting = false;
+    _nativePreciseScroll = null;
+    endDispatch();
+    _isWheelStream = false;
     _lastWheelTimestamp = Duration.zero;
     _preciseStreak = 0;
   }
@@ -82,25 +86,29 @@ class DesktopSmoothScroll {
     if (event.kind != PointerDeviceKind.mouse) return false;
     final keyboard = HardwareKeyboard.instance;
     if (keyboard.isControlPressed || keyboard.isMetaPressed) return false;
-    if (_nativePreciseScroll) return false;
+    if (_nativePreciseScroll == true) return false;
 
     final absDelta = math.max(
       event.scrollDelta.dx.abs(),
       event.scrollDelta.dy.abs(),
     );
     if (absDelta == 0) return false;
+    if (_nativePreciseScroll == false) return true;
 
     final timestamp = event.timeStamp;
-    final gap = _lastWheelTimestamp > Duration.zero && timestamp >= _lastWheelTimestamp
+    final gap =
+        _lastWheelTimestamp > Duration.zero && timestamp >= _lastWheelTimestamp
         ? timestamp - _lastWheelTimestamp
         : _preciseResetGap;
     _lastWheelTimestamp = timestamp;
 
     if (gap >= _preciseResetGap) {
       _preciseStreak = 0;
+      _isWheelStream = false;
     }
 
-    if (absDelta < _preciseDeltaThreshold &&
+    if (!_isWheelStream &&
+        absDelta < _preciseDeltaThreshold &&
         gap > Duration.zero &&
         gap < _preciseGapThreshold) {
       _preciseStreak++;
@@ -114,15 +122,26 @@ class DesktopSmoothScroll {
     }
 
     _preciseStreak = 0;
+    if (absDelta >= _preciseDeltaThreshold) _isWheelStream = true;
     return true;
   }
 
-  static void beginDispatch() {
+  static void beginDispatch(HitTestResult? result) {
     _intercepting = true;
+    if (result == null) return;
+    for (final entry in result.path) {
+      if (entry.target case RenderMetaData(
+        metaData: final DesktopSmoothScrollWrapper wrapper,
+      )) {
+        final position = wrapper._resolvePosition();
+        if (position != null) _targets.add(position);
+      }
+    }
   }
 
   static void endDispatch() {
     _intercepting = false;
+    _targets.clear();
   }
 
   static SmoothWheelScrollActivity? activeActivityOf(ScrollPosition position) {
@@ -177,8 +196,8 @@ class DesktopSmoothScroll {
       initialTarget: target,
       initialDelta: delta,
       onDispose: (disposed) {
-        if (identical(_activeActivities[position], disposed)) {
-          _activeActivities[position] = null;
+        if (identical(_activeActivities[disposed.position], disposed)) {
+          _activeActivities[disposed.position] = null;
         }
       },
     );
@@ -190,7 +209,7 @@ class DesktopSmoothScroll {
 
 class SmoothWheelScrollActivity extends ScrollActivity {
   SmoothWheelScrollActivity({
-    required this.position,
+    required ScrollPositionWithSingleContext position,
     required double initialTarget,
     required double initialDelta,
     required this.onDispose,
@@ -201,7 +220,6 @@ class SmoothWheelScrollActivity extends ScrollActivity {
     _ticker.start();
   }
 
-  final ScrollPositionWithSingleContext position;
   final void Function(SmoothWheelScrollActivity) onDispose;
   late final Ticker _ticker;
   double _targetPixels;
@@ -209,6 +227,9 @@ class SmoothWheelScrollActivity extends ScrollActivity {
   Duration? _lastElapsed;
   double _velocity = 0;
   bool _disposed = false;
+
+  ScrollPositionWithSingleContext get position =>
+      delegate as ScrollPositionWithSingleContext;
 
   bool get isDisposed => _disposed;
 
@@ -263,6 +284,17 @@ class SmoothWheelScrollActivity extends ScrollActivity {
     return true;
   }
 
+  @override
+  void updateDelegate(ScrollActivityDelegate value) {
+    super.updateDelegate(value);
+    DesktopSmoothScroll._activeActivities[position] = this;
+  }
+
+  void finish() {
+    if (_disposed || !position.hasPixels) return;
+    _finishAt(_targetPixels);
+  }
+
   void _tick(Duration elapsed) {
     if (_disposed || !position.hasPixels || !position.hasContentDimensions) {
       return;
@@ -292,7 +324,8 @@ class SmoothWheelScrollActivity extends ScrollActivity {
     final factor = 1.0 - math.exp(-DesktopSmoothScroll._stiffness * dt);
     var step = remaining * factor;
     if (step.abs() < DesktopSmoothScroll._minStep) {
-      step = remaining.sign *
+      step =
+          remaining.sign *
           math.min(remaining.abs(), DesktopSmoothScroll._minStep);
     }
 
@@ -312,7 +345,7 @@ class SmoothWheelScrollActivity extends ScrollActivity {
       }
       if (!_disposed) {
         _velocity = 0;
-        delegate.goIdle();
+        delegate.goBallistic(0);
       }
     }
   }
@@ -323,7 +356,7 @@ class SmoothWheelScrollActivity extends ScrollActivity {
       delegate.setPixels(target);
     }
     if (!_disposed) {
-      delegate.goIdle();
+      delegate.goBallistic(0);
     }
   }
 
@@ -367,7 +400,7 @@ class DesktopSmoothScrollPhysics extends ScrollPhysics {
 
   @override
   bool shouldAcceptUserOffset(ScrollMetrics position) {
-    if (DesktopSmoothScroll.isIntercepting) {
+    if (DesktopSmoothScroll._targets.contains(position)) {
       return false;
     }
     return super.shouldAcceptUserOffset(position);
@@ -419,13 +452,15 @@ class DesktopSmoothScrollWrapper extends StatelessWidget {
   }
 
   void _onPointerSignal(BuildContext context, PointerSignalEvent event) {
-    if (!DesktopSmoothScroll.isIntercepting || event is! PointerScrollEvent) {
-      return;
-    }
+    if (event is! PointerScrollEvent) return;
     final position = _resolvePosition();
     if (position == null ||
         !position.hasPixels ||
         !position.hasContentDimensions) {
+      return;
+    }
+    if (!DesktopSmoothScroll.isIntercepting) {
+      DesktopSmoothScroll.activeActivityOf(position)?.finish();
       return;
     }
     if (!position.physics.allowUserScrolling) return;
@@ -460,7 +495,7 @@ class DesktopSmoothScrollWrapper extends StatelessWidget {
   Widget build(BuildContext context) {
     return Listener(
       onPointerSignal: (event) => _onPointerSignal(context, event),
-      child: child,
+      child: MetaData(metaData: this, child: child),
     );
   }
 }

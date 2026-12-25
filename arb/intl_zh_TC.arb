@@ -1598,5 +1598,7 @@
   "notification": "通知",
   "infoNodes": "節點",
   "infoGroups": "代理組",
-  "infoRules": "規則"
+  "infoRules": "規則",
+  "share": "分享",
+  "saveImage": "儲存圖片"
 }

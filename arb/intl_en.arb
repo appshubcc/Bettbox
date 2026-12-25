@@ -1597,5 +1597,7 @@
   "notification": "Notifications",
   "infoNodes": "Nodes",
   "infoGroups": "Groups",
-  "infoRules": "Rules"
+  "infoRules": "Rules",
+  "share": "Share",
+  "saveImage": "Save image"
 }

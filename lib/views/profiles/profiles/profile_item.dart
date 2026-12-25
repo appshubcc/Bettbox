@@ -771,6 +771,14 @@ class ProfileItem extends StatelessWidget {
           },
         ),
       ],
+      if (profile.url.isNotEmpty)
+        PopupMenuItemData(
+          icon: Icons.qr_code_2_rounded,
+          label: appLocalizations.share,
+          onPressed: () {
+            showProfileShareDialog(profile);
+          },
+        ),
       PopupMenuItemData(
         icon: Icons.extension_outlined,
         label: appLocalizations.override,

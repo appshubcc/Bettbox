@@ -12,6 +12,7 @@ import 'package:bett_box/views/profiles/edit_profile.dart';
 import 'package:bett_box/views/profiles/merge_profile.dart';
 import 'package:bett_box/views/profiles/override_profile.dart';
 import 'package:bett_box/views/profiles/scripts.dart';
+import 'package:bett_box/views/profiles/share_profile.dart';
 import 'package:bett_box/widgets/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';

@@ -518,6 +518,15 @@ class _GroupHeader extends ConsumerWidget {
 
     final textTheme = context.textTheme;
     final labelLightStyle = textTheme.labelMedium?.toLight;
+    final isSmartHealthMode = ref.watch(
+      proxiesStyleSettingProvider.select(
+        (state) => state.delayStability && state.smartTakeover,
+      ),
+    );
+    final groupTypeName =
+        isSmartHealthMode && group.type == GroupType.URLTest
+            ? 'Health'
+            : group.type.name;
 
     return CommonCard(
       radius: 20.0,
@@ -544,7 +553,7 @@ class _GroupHeader extends ConsumerWidget {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      Text(group.type.name, style: labelLightStyle),
+                      Text(groupTypeName, style: labelLightStyle),
                       if (selectedProxyName.isNotEmpty) ...[
                         Text('  •  ', style: labelLightStyle),
                         if (selectedProxyIcon.isNotEmpty) ...[

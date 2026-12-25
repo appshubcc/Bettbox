@@ -584,7 +584,7 @@ class AppController {
     final realTunEnable = _ref.read(realTunEnableProvider);
     final hasAdmin = await system.checkIsAdmin();
     if (enableTun && (!realTunEnable || !hasAdmin)) {
-      if (system.isMacOS && !hasAdmin && _canPromptAdmin != true) {
+      if (!hasAdmin && _canPromptAdmin != true) {
         commonPrint.log('TUN disabled, authorization prompt skipped');
         _ref.read(realTunEnableProvider.notifier).value = false;
         return Result.success(false);
@@ -599,7 +599,7 @@ class AppController {
         case AuthorizeCode.error:
           commonPrint.warn('TUN disabled, authorization failed');
           _canPromptAdmin = false;
-          if (!system.isMacOS) {
+          if (system.isWindows) {
             globalState.showNotifier(
               appLocalizations.tunEnableRequireAdmin,
               actionLabel: appPath.isPortable ? appLocalizations.restart : null,

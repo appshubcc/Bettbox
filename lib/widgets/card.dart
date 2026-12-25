@@ -1,4 +1,6 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui';
 
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/enum/enum.dart';
@@ -109,47 +111,90 @@ const _darkSubtleShadows = [
   BoxShadow(color: Color(0x30000000), offset: Offset(0, 1.5), blurRadius: 3.5),
 ];
 
-class _LayeredShadowPainter extends CustomPainter {
-  const _LayeredShadowPainter({required this.shadows, required this.radius});
+class _SoftShadowPainter extends CustomPainter {
+  const _SoftShadowPainter({required this.shadows, required this.radius});
 
-  static const _steps = [
-    1.534,
-    0.887,
-    0.489,
-    0.157,
-    -0.157,
-    -0.489,
-    -0.887,
-    -1.534,
+  static const _rings = 10;
+  static const _arcs = 7;
+  static const _ringLength = (_arcs + 1) * 4;
+
+  static final _directions = [
+    for (var i = 0; i < _ringLength; i++)
+      Offset.fromDirection((i - i ~/ (_arcs + 1)) * math.pi / 2 / _arcs),
   ];
+
+  static final _indices = Uint16List.fromList([
+    for (var ring = 0; ring < _rings; ring++)
+      for (var i = 0; i < _ringLength; i++)
+        for (final (step, side) in const [
+          (0, 0),
+          (1, 0),
+          (1, 1),
+          (0, 0),
+          (1, 1),
+          (0, 1),
+        ])
+          (ring + step) * _ringLength + (i + side) % _ringLength,
+  ]);
 
   final List<BoxShadow> shadows;
   final double radius;
 
+  Vertices _buildMesh(Rect bounds, BoxShadow shadow) {
+    final reach = shadow.blurSigma * 2;
+    final halfSide = bounds.shortestSide / 2;
+    final outermost = shadow.spreadRadius + reach;
+    final innermost = math.max(shadow.spreadRadius - reach, -halfSide);
+    final positions = Float32List((_rings + 1) * _ringLength * 2);
+    final colors = Int32List((_rings + 1) * _ringLength);
+    for (var ring = 0; ring <= _rings; ring++) {
+      final spread = innermost + (outermost - innermost) * ring / _rings;
+      final fade = (outermost - spread) / (reach * 2);
+      final color = shadow.color
+          .withValues(alpha: shadow.color.a * fade * fade * (3 - 2 * fade))
+          .toARGB32();
+      final corner = clampDouble(radius + spread, 0, halfSide + spread);
+      final centers = bounds.inflate(spread - corner);
+      for (var i = 0; i < _ringLength; i++) {
+        final quadrant = i ~/ (_arcs + 1);
+        final direction = _directions[i];
+        final index = ring * _ringLength + i;
+        positions[index * 2] =
+            (quadrant == 0 || quadrant == 3 ? centers.right : centers.left) +
+            direction.dx * corner;
+        positions[index * 2 + 1] =
+            (quadrant < 2 ? centers.bottom : centers.top) +
+            direction.dy * corner;
+        colors[index] = color;
+      }
+    }
+    return Vertices.raw(
+      VertexMode.triangles,
+      positions,
+      colors: colors,
+      indices: _indices,
+    );
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     for (final shadow in shadows) {
-      final steps = shadow.blurRadius == 0 ? const [0.0] : _steps;
-      final paint = Paint()
-        ..color = shadow.color.withValues(alpha: shadow.color.a / steps.length);
       final bounds = (Offset.zero & size).shift(shadow.offset);
-      for (final step in steps) {
-        final spread = shadow.spreadRadius + step * shadow.blurSigma;
-        final rect = bounds.inflate(spread);
-        if (rect.isEmpty) continue;
+      if (shadow.blurRadius == 0) {
         canvas.drawRSuperellipse(
-          RSuperellipse.fromRectAndRadius(
-            rect,
-            Radius.circular(math.max(0, radius + spread)),
-          ),
-          paint,
+          RSuperellipse.fromRectAndRadius(bounds, Radius.circular(radius)),
+          Paint()..color = shadow.color,
         );
+        continue;
       }
+      final mesh = _buildMesh(bounds, shadow);
+      canvas.drawVertices(mesh, BlendMode.dst, Paint());
+      mesh.dispose();
     }
   }
 
   @override
-  bool shouldRepaint(_LayeredShadowPainter oldDelegate) =>
+  bool shouldRepaint(_SoftShadowPainter oldDelegate) =>
       shadows != oldDelegate.shadows || radius != oldDelegate.radius;
 }
 
@@ -322,7 +367,7 @@ class CommonCard extends StatelessWidget {
             : (isLight ? _lightShadows : _darkShadows);
         card = system.isDesktop
             ? CustomPaint(
-                painter: _LayeredShadowPainter(
+                painter: _SoftShadowPainter(
                   shadows: shadows,
                   radius: actualRadius,
                 ),

@@ -59,6 +59,7 @@ begin
 
   if IsProcessRunning('{{HELPER_EXECUTABLE_NAME}}') then
   begin
+    Exec('sc', 'config {{HELPER_SERVICE_NAME}} start= disabled', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
     Exec('sc', 'stop {{HELPER_SERVICE_NAME}}', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 
     WaitCount := 0;

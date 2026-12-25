@@ -1598,5 +1598,7 @@
   "notification": "اعلان‌ها",
   "infoNodes": "گره‌ها",
   "infoGroups": "گروه‌ها",
-  "infoRules": "قوانین"
+  "infoRules": "قوانین",
+  "share": "اشتراک‌گذاری",
+  "saveImage": "ذخیره تصویر"
 }

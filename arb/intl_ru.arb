@@ -1602,5 +1602,7 @@
   "notification": "Уведомления",
   "infoNodes": "Узлы",
   "infoGroups": "Группы",
-  "infoRules": "Правила"
+  "infoRules": "Правила",
+  "share": "Поделиться",
+  "saveImage": "Сохранить изображение"
 }

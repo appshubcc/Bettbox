@@ -2521,6 +2521,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "saveChanges": MessageLookupByLibrary.simpleMessage(
       "آیا تغییرات ذخیره شوند؟",
     ),
+    "saveImage": MessageLookupByLibrary.simpleMessage("ذخیره تصویر"),
     "saveTip": MessageLookupByLibrary.simpleMessage(
       "آیا از ذخیره تغییرات اطمینان دارید؟",
     ),
@@ -2559,6 +2560,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "setcap نصب نیست؛ به setuid بازگشت داده شد",
     ),
     "settings": MessageLookupByLibrary.simpleMessage("تنظیمات"),
+    "share": MessageLookupByLibrary.simpleMessage("اشتراک‌گذاری"),
     "sharedAddress": MessageLookupByLibrary.simpleMessage("آدرس اشتراکی"),
     "show": MessageLookupByLibrary.simpleMessage("نمایش"),
     "showHiddenItems": MessageLookupByLibrary.simpleMessage(

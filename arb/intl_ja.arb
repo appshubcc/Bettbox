@@ -1598,5 +1598,7 @@
   "notification": "通知",
   "infoNodes": "ノード",
   "infoGroups": "グループ",
-  "infoRules": "ルール"
+  "infoRules": "ルール",
+  "share": "共有",
+  "saveImage": "画像を保存"
 }

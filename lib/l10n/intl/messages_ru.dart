@@ -2572,6 +2572,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "save": MessageLookupByLibrary.simpleMessage("Сохранить"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("Сохранить изменения?"),
+    "saveImage": MessageLookupByLibrary.simpleMessage("Сохранить изображение"),
     "saveTip": MessageLookupByLibrary.simpleMessage("Сохранить изменения?"),
     "scoredCount": m93,
     "script": MessageLookupByLibrary.simpleMessage("Скрипт переопределения"),
@@ -2610,6 +2611,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "setcap не установлен, выполнен откат на setuid",
     ),
     "settings": MessageLookupByLibrary.simpleMessage("Настройки"),
+    "share": MessageLookupByLibrary.simpleMessage("Поделиться"),
     "sharedAddress": MessageLookupByLibrary.simpleMessage("Общий адрес"),
     "show": MessageLookupByLibrary.simpleMessage("Показать"),
     "showHiddenItems": MessageLookupByLibrary.simpleMessage(

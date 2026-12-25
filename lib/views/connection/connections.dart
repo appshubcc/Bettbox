@@ -31,7 +31,7 @@ class ConnectionsView extends ConsumerStatefulWidget
 
 class _ConnectionsViewState extends ConsumerState<ConnectionsView>
     with WidgetsBindingObserver, WindowListener {
-  late final ScrollController _scrollController;
+  late final ShiftableScrollController _scrollController;
   Timer? _timer;
   ProviderSubscription? _pageLabelSubscription;
   var _isScrolling = false;
@@ -54,7 +54,7 @@ class _ConnectionsViewState extends ConsumerState<ConnectionsView>
   @override
   void initState() {
     super.initState();
-    _scrollController = ScrollController();
+    _scrollController = ShiftableScrollController();
     WidgetsBinding.instance.addObserver(this);
     globalState.backgroundMode.addListener(_handleBackgroundModeChanged);
     if (system.isDesktop) {
@@ -604,7 +604,7 @@ class _ConnectionsViewState extends ConsumerState<ConnectionsView>
               : next.length - 1 - index;
           if (addedCount > 0) {
             final delta = addedCount * (TrackerInfoItem.height + 1);
-            _scrollController.jumpTo(_scrollController.offset + delta);
+            _scrollController.shiftBy(delta);
           }
         });
         final count = requests.length;

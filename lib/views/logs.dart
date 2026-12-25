@@ -186,60 +186,6 @@ TextSpan _metaSpan(Log log, _LogMetrics metrics, _LogColors colors) {
   );
 }
 
-class _LogScrollPosition extends ScrollPositionWithSingleContext {
-  _LogScrollPosition({
-    required super.physics,
-    required super.context,
-    super.initialPixels,
-    super.keepScrollOffset,
-    super.oldPosition,
-    super.debugLabel,
-  });
-
-  void shiftBy(double delta) {
-    final current = activity;
-    if (current is DragScrollActivity) {
-      correctBy(delta);
-      return;
-    }
-    if (current is BallisticScrollActivity &&
-        pixels + delta <= maxScrollExtent) {
-      final velocity = current.velocity;
-      correctBy(delta);
-      goBallistic(velocity);
-      return;
-    }
-    jumpTo(pixels + delta);
-  }
-}
-
-class _LogScrollController extends ScrollController {
-  @override
-  ScrollPosition createScrollPosition(
-    ScrollPhysics physics,
-    ScrollContext context,
-    ScrollPosition? oldPosition,
-  ) {
-    return _LogScrollPosition(
-      physics: physics,
-      context: context,
-      initialPixels: initialScrollOffset,
-      keepScrollOffset: keepScrollOffset,
-      oldPosition: oldPosition,
-      debugLabel: debugLabel,
-    );
-  }
-
-  void shiftBy(double delta) {
-    final current = position;
-    if (current is _LogScrollPosition) {
-      current.shiftBy(delta);
-      return;
-    }
-    jumpTo(offset + delta);
-  }
-}
-
 class LogsView extends ConsumerStatefulWidget implements WallpaperTarget {
   final bool respectCurrentPage;
 

@@ -62,16 +62,18 @@ class IntranetIP extends StatelessWidget {
             label: appLocalizations.intranetIP,
             iconData: Icons.devices,
           ),
-          actions: [
-            if (isTall && type.isNotEmpty)
-              Text(
-                type,
-                maxLines: 1,
-                style: context.textTheme.labelSmall?.copyWith(
-                  color: context.colorScheme.onSurfaceVariant,
-                ),
-              ),
-          ],
+          corner: isTall && type.isNotEmpty
+              ? Padding(
+                  padding: EdgeInsets.fromLTRB(8, 16.ap, 16.ap, 0),
+                  child: Text(
+                    type,
+                    maxLines: 1,
+                    style: context.textTheme.labelSmall?.copyWith(
+                      color: context.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                )
+              : null,
           mark: DashboardDecor.icon(context, Icons.devices, 80),
           markBottom: isTall,
           markAngle: isTall ? 0.3 : -0.3,

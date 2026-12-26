@@ -486,7 +486,7 @@ class _ProxyGroupViewState extends ConsumerState<ProxyGroupView> {
         _controller.position.maxScrollExtent,
       ),
       duration: const Duration(milliseconds: 300),
-      curve: Curves.easeIn,
+      curve: Curves.easeOutCubic,
     );
   }
 

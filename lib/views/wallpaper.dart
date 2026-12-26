@@ -120,6 +120,7 @@ class _WallpaperViewState extends ConsumerState<WallpaperView> {
           appLocalizations.wallpaperImages,
         ),
       ),
+      confirmText: appLocalizations.delete,
     );
     if (isConfirmed != true || !mounted) return false;
     _updateProps(

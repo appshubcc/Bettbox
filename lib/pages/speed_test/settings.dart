@@ -48,7 +48,7 @@ class _SettingsDialogState extends State<_SettingsDialog> {
             Text(
               desc,
               style: context.textTheme.labelSmall?.copyWith(
-                color: context.colorScheme.outline,
+                color: context.colorScheme.onSurfaceVariant.opacity80,
               ),
             ),
           ],
@@ -171,7 +171,7 @@ class _SettingsDialogState extends State<_SettingsDialog> {
                       Text(
                         appLocalizations.speedTestUseSystemDnsDesc,
                         style: context.textTheme.labelSmall?.copyWith(
-                          color: context.colorScheme.outline,
+                          color: context.colorScheme.onSurfaceVariant.opacity80,
                         ),
                       ),
                     ],

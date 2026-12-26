@@ -170,6 +170,7 @@ class TUNButton extends StatelessWidget {
           iconData: Icons.stacked_line_chart,
         ),
         child: Container(
+          alignment: Alignment.bottomCenter,
           padding: baseInfoEdgeInsets.copyWith(top: 4, bottom: 8, right: 8),
           child: Row(
             mainAxisSize: MainAxisSize.max,
@@ -197,6 +198,7 @@ class TUNButton extends StatelessWidget {
                   );
 
                   return Switch(
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     value: enable,
                     onChanged: (_) => globalState.appController.updateTun(),
                   );
@@ -224,6 +226,7 @@ class SystemProxyButton extends StatelessWidget {
           iconData: Icons.shuffle,
         ),
         child: Container(
+          alignment: Alignment.bottomCenter,
           padding: baseInfoEdgeInsets.copyWith(top: 4, bottom: 8, right: 8),
           child: Row(
             mainAxisSize: MainAxisSize.max,
@@ -280,6 +283,7 @@ class VpnButton extends StatelessWidget {
         onPressed: () => showVpnSheet(context),
         info: Info(label: 'VPN', iconData: Icons.stacked_line_chart),
         child: Container(
+          alignment: Alignment.bottomCenter,
           padding: baseInfoEdgeInsets.copyWith(top: 4, bottom: 8, right: 8),
           child: Row(
             mainAxisSize: MainAxisSize.max,
@@ -304,6 +308,7 @@ class VpnButton extends StatelessWidget {
                     vpnSettingProvider.select((state) => state.enable),
                   );
                   return Switch(
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     value: enable,
                     onChanged: (value) {
                       ref

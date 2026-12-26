@@ -98,6 +98,7 @@ class _IconSetsSheetState extends ConsumerState<_IconSetsSheet> {
     final res = await globalState.showMessage(
       title: appLocalizations.delete,
       message: TextSpan(text: appLocalizations.deleteTip(iconSet.name)),
+      confirmText: appLocalizations.delete,
     );
     if (res != true || !mounted) return;
     await ref.read(iconSetsProvider.notifier).delete(iconSet.id);

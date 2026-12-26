@@ -29,6 +29,7 @@ class ProfileItem extends StatelessWidget {
             ? appLocalizations.deleteMemberTip(bundleLabel)
             : appLocalizations.deleteTip(appLocalizations.profile),
       ),
+      confirmText: appLocalizations.delete,
     );
     if (res != true) {
       return;
@@ -128,8 +129,10 @@ class ProfileItem extends StatelessWidget {
 
   Widget _buildTitleRow(BuildContext context) {
     final usages = profile.subscriptionUsages;
+    final usage = ProfileUsage.of(profile);
+    final subtitleStyle = context.textTheme.labelMedium;
     final subtitleText = usages.length > 1
-        ? profile.usageExpireText(ProfileUsage.of(profile))
+        ? profile.usageExpireText(usage)
         : profile.type == ProfileType.file
         ? appLocalizations.localFile
         : (usages.firstOrNull?.value ?? profile.subscriptionInfo)?.expireDesc;
@@ -150,7 +153,9 @@ class ProfileItem extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             subtitleText,
-            style: context.textTheme.labelMedium?.toLight,
+            style: usage?.isExpired == true
+                ? subtitleStyle?.copyWith(color: context.colorScheme.error)
+                : subtitleStyle?.toLight,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),

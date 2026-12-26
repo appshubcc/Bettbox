@@ -162,6 +162,7 @@ extension AppControllerRules on AppController {
             ? '$message\n${appLocalizations.deleteNodeRulesTip(total)}'
             : message,
       ),
+      confirmText: appLocalizations.delete,
     );
     if (confirmed != true) return false;
     final beforeSetup = _ref.read(needSetupProvider);

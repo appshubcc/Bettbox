@@ -70,6 +70,7 @@ class MessageManagerState extends State<MessageManager> {
     final commonMessage = CommonMessage(
       id: utils.uuidV4,
       text: text,
+      duration: Duration(seconds: onAction == null ? 3 : 5),
       onAction: onAction,
       actionLabel: actionLabel,
       showCountdown: showCountdown,

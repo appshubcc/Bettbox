@@ -669,24 +669,9 @@ class BypassPrivateRouteItem extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Flexible(child: Text(appLocalizations.bypassPrivateRoute)),
-          Tooltip(
-            message: appLocalizations.edit,
-            child: Material(
-              color: Colors.transparent,
-              child: InkResponse(
-                radius: 16,
-                highlightShape: BoxShape.circle,
-                onTap: () => _showEditPage(context, ref),
-                child: Padding(
-                  padding: const EdgeInsets.all(7),
-                  child: AppIcon(
-                    Icons.settings_outlined,
-                    size: 18,
-                    color: context.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ),
+          TitleSettingButton(
+            tooltip: appLocalizations.edit,
+            onTap: () => _showEditPage(context, ref),
           ),
         ],
       ),

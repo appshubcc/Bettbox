@@ -674,7 +674,10 @@ class ListHeader extends StatelessWidget {
                           subTitle!,
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(
-                                color: Theme.of(context).colorScheme.outline,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant
+                                    .opacity80,
                               ),
                         ),
                     ],

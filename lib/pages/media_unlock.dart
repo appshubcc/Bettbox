@@ -296,7 +296,7 @@ class _MediaUnlockPageState extends ConsumerState<MediaUnlockPage>
                 ? appLocalizations.mediaUnlocked
                 : appLocalizations.unlocked,
             '$unlocked',
-            mediaUnlockGreen,
+            mediaUnlockGreen(context.colorScheme),
           ),
           Container(
             height: 24,
@@ -320,7 +320,7 @@ class _MediaUnlockPageState extends ConsumerState<MediaUnlockPage>
           _buildSummaryItem(
             appLocalizations.other,
             '$other',
-            mediaUnlockOrange,
+            mediaUnlockOrange(context.colorScheme),
           ),
         ],
       ),
@@ -484,7 +484,8 @@ class _MediaUnlockPageState extends ConsumerState<MediaUnlockPage>
                               vertical: 1,
                             ),
                             decoration: BoxDecoration(
-                              color: mediaUnlockOrange.withValues(alpha: 0.15),
+                              color: mediaUnlockOrange(context.colorScheme)
+                                  .withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
@@ -492,7 +493,7 @@ class _MediaUnlockPageState extends ConsumerState<MediaUnlockPage>
                               style: context.textTheme.labelSmall?.copyWith(
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
-                                color: mediaUnlockOrange,
+                                color: mediaUnlockOrange(context.colorScheme),
                               ),
                             ),
                           ),
@@ -797,7 +798,7 @@ class _MediaUnlockPageState extends ConsumerState<MediaUnlockPage>
               ? appLocalizations.mediaUnlocked
               : appLocalizations.unlocked,
           icon: Icons.check_circle_outline_rounded,
-          color: mediaUnlockGreen,
+          color: mediaUnlockGreen(context.colorScheme),
           platforms: unlockedList,
           state: state,
           showExtraDetails: showExtraDetails,
@@ -813,7 +814,7 @@ class _MediaUnlockPageState extends ConsumerState<MediaUnlockPage>
         ..._buildStatusSectionSlivers(
           title: appLocalizations.other,
           icon: Icons.help_outline_rounded,
-          color: mediaUnlockOrange,
+          color: mediaUnlockOrange(context.colorScheme),
           platforms: otherList,
           state: state,
           showExtraDetails: showExtraDetails,

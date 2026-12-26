@@ -52,6 +52,7 @@ class WakelockSwitch extends StatelessWidget {
           );
         },
         child: Container(
+          alignment: Alignment.bottomCenter,
           padding: baseInfoEdgeInsets.copyWith(top: 4, bottom: 8, right: 8),
           child: Row(
             mainAxisSize: MainAxisSize.max,

@@ -37,6 +37,7 @@ class _ScriptsViewState extends ConsumerState<ScriptsView> {
       message: TextSpan(
         text: appLocalizations.deleteTip(appLocalizations.script),
       ),
+      confirmText: appLocalizations.delete,
     );
     if (res != true) {
       return;

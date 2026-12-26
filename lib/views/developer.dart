@@ -57,6 +57,7 @@ class DeveloperView extends ConsumerWidget {
               final res = await globalState.showMessage(
                 title: appLocalizations.clearDataTipTitle,
                 message: TextSpan(text: appLocalizations.clearDataTipDesc),
+                confirmText: appLocalizations.clearData,
               );
               if (res != true) return;
               await globalState.appController.handleClear();

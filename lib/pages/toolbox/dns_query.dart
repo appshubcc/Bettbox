@@ -338,7 +338,7 @@ class _DnsResultCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: textTheme.labelSmall?.copyWith(
-                          color: colorScheme.outline,
+                          color: colorScheme.onSurfaceVariant.opacity80,
                         ),
                       ),
                   ],
@@ -503,7 +503,9 @@ class _DnsRecordRow extends StatelessWidget {
             const SizedBox(width: 8),
             Text(
               'TTL ${record.ttl}',
-              style: textTheme.labelSmall?.copyWith(color: colorScheme.outline),
+              style: textTheme.labelSmall?.copyWith(
+                color: colorScheme.onSurfaceVariant.opacity80,
+              ),
             ),
           ],
         ),

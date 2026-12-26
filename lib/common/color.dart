@@ -137,14 +137,14 @@ extension ColorSchemeExtension on ColorScheme {
 
   Color get successColor => brightness == Brightness.dark
       ? const Color(0xFF81C784)
-      : const Color(0xFF2E7D32);
+      : const Color(0xFF1F6F2A);
 
   Color get warningColor => brightness == Brightness.dark
       ? const Color(0xFFE9B35E)
       : const Color(0xFF8F5A00);
 
   Color get dangerColor => brightness == Brightness.dark
-      ? const Color(0xFFF28B82)
+      ? const Color(0xFFF59A92)
       : const Color(0xFFC62828);
 
   ColorScheme toNeutralSurfaces() {

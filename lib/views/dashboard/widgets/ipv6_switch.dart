@@ -26,6 +26,7 @@ class Ipv6Switch extends ConsumerWidget {
         info: Info(label: 'IPv6', iconData: Icons.filter_6_rounded),
         onPressed: () => _update(ref, !ipv6),
         child: Container(
+          alignment: Alignment.bottomCenter,
           padding: baseInfoEdgeInsets.copyWith(top: 4, bottom: 8, right: 8),
           child: Row(
             mainAxisSize: MainAxisSize.max,

@@ -220,6 +220,7 @@ class _RouteSheetState extends State<_RouteSheet> {
       message: TextSpan(
         text: appLocalizations.deleteTip(widget.route?.name ?? ''),
       ),
+      confirmText: appLocalizations.delete,
     );
     if (res != true || !mounted) return;
     widget.onDelete?.call();

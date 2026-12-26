@@ -132,6 +132,7 @@ class _OverrideProfileViewState extends State<OverrideProfileView> {
       message: TextSpan(
         text: appLocalizations.deleteMultipTip(appLocalizations.rule),
       ),
+      confirmText: appLocalizations.delete,
     );
     if (res != true) {
       return;
@@ -675,7 +676,9 @@ class _RuleRowState extends State<RuleRow> {
                                     maxLines: 1,
                                     style: context.textTheme.labelSmall
                                         ?.copyWith(
-                                          color: context.colorScheme.outline,
+                                          color: context
+                                              .colorScheme
+                                              .onSurfaceVariant,
                                         ),
                                   ),
                               ],

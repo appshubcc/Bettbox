@@ -57,7 +57,7 @@ class _HistorySheetState extends State<_HistorySheet> {
                   Text(
                     appLocalizations.speedTestHistoryEmpty,
                     style: context.textTheme.bodySmall?.copyWith(
-                      color: context.colorScheme.outline,
+                      color: context.colorScheme.onSurfaceVariant.opacity80,
                     ),
                   ),
                 ],
@@ -79,7 +79,7 @@ class _HistorySheetState extends State<_HistorySheet> {
                     child: Text(
                       appLocalizations.speedTestHistoryRetention,
                       style: context.textTheme.labelSmall?.copyWith(
-                        color: context.colorScheme.outline,
+                        color: context.colorScheme.onSurfaceVariant.opacity80,
                       ),
                     ),
                   );
@@ -156,7 +156,7 @@ class _HistoryItem extends StatelessWidget {
                             Text(
                               '$time · ${_providerName(result.provider)} · ${result.protocolLabel}',
                               style: context.textTheme.labelSmall?.copyWith(
-                                color: colorScheme.outline,
+                                color: colorScheme.onSurfaceVariant.opacity80,
                               ),
                             ),
                             const SizedBox(height: 2),

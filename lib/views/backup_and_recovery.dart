@@ -327,8 +327,8 @@ class _BackupAndRecoveryState extends ConsumerState<BackupAndRecovery> {
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
                                       color: snapshot.data == true
-                                          ? Colors.green
-                                          : Colors.red,
+                                          ? context.colorScheme.successColor
+                                          : context.colorScheme.dangerColor,
                                     ),
                                     width: 12,
                                     height: 12,

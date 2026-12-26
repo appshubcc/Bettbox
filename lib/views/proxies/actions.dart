@@ -142,6 +142,7 @@ Future<List<PopupMenuItemData>> _groupProxyItems(
   String selectedName,
 ) async {
   final textTheme = context.textTheme;
+  final colorScheme = context.colorScheme;
   final appController = globalState.appController;
   final current = group.getCurrentSelectedName(selectedName);
   final selectable =
@@ -172,7 +173,9 @@ Future<List<PopupMenuItemData>> _groupProxyItems(
           0 => Text('...', style: delayStyle),
           final delay => Text(
             delay < 0 ? '×' : '${delay}ms',
-            style: delayStyle?.copyWith(color: utils.getDelayColor(delay)),
+            style: delayStyle?.copyWith(
+              color: utils.getDelayColor(delay, colorScheme),
+            ),
           ),
         },
         onPressed: () {

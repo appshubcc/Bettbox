@@ -2906,7 +2906,7 @@ final class HomeWidgetSnapshotProvider
 }
 
 String _$homeWidgetSnapshotHash() =>
-    r'd88d6f0a3f36366a4c63fd52acdb09331ccf1aa8';
+    r'3dc34c54a626461dc0cfb41ab59ad22fd2558129';
 
 @ProviderFor(profileProxyCount)
 final profileProxyCountProvider = ProfileProxyCountFamily._();

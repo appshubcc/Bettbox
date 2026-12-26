@@ -1161,16 +1161,7 @@ bool currentProfileScriptActive(Ref ref) {
 }
 
 @riverpod
-({
-  String? a,
-  String? b,
-  bool c,
-  String d,
-  String e,
-  String f,
-  String g,
-  bool h,
-})
+({String? a, String? b, bool c, String d, String e, String f, String g, bool h})
 needSetup(Ref ref) {
   final profileId = ref.watch(currentProfileIdProvider);
   final runsManagedScript = ref.watch(
@@ -1313,12 +1304,10 @@ String _homeWidgetTime(DateTime time) =>
 
 @riverpod
 HomeWidgetSnapshot homeWidgetSnapshot(Ref ref) {
-  final light = _homeWidgetColors(
-    ref.watch(genColorSchemeProvider(Brightness.light)),
-  );
-  final dark = _homeWidgetColors(
-    ref.watch(genColorSchemeProvider(Brightness.dark)),
-  );
+  final lightScheme = ref.watch(genColorSchemeProvider(Brightness.light));
+  final darkScheme = ref.watch(genColorSchemeProvider(Brightness.dark));
+  final light = _homeWidgetColors(lightScheme);
+  final dark = _homeWidgetColors(darkScheme);
   final (onLabel, offLabel) = ref.watch(
     appSettingProvider.select(
       (state) => (
@@ -1406,15 +1395,18 @@ HomeWidgetSnapshot homeWidgetSnapshot(Ref ref) {
     nodeLabel: appLocalizations.currentSelection,
     node: node,
     delay: delay == null ? '' : (delay > 0 ? '$delay ms' : 'Timeout'),
-    delayColor: utils.getDelayColor(delay)?.toARGB32() ?? 0,
     canRefresh:
         profile.type != ProfileType.file ||
         profile.providerSubscriptions.isNotEmpty,
     refreshing: profile.isUpdating || providerUpdating,
     onLabel: onLabel,
     offLabel: offLabel,
-    light: light,
-    dark: dark,
+    light: light.copyWith(
+      delay: utils.getDelayColor(delay, lightScheme)?.toARGB32() ?? 0,
+    ),
+    dark: dark.copyWith(
+      delay: utils.getDelayColor(delay, darkScheme)?.toARGB32() ?? 0,
+    ),
   );
 }
 

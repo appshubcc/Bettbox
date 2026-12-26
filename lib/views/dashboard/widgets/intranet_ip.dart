@@ -317,6 +317,10 @@ class _IntranetIpInfoDialogState extends ConsumerState<_IntranetIpInfoDialog> {
   }
 
   Widget _buildLanSharingTile(bool allowLan) {
+    final colorScheme = context.colorScheme;
+    final statusColor = allowLan
+        ? colorScheme.successColor
+        : colorScheme.outline;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: panelTileDecoration(context),
@@ -325,14 +329,13 @@ class _IntranetIpInfoDialogState extends ConsumerState<_IntranetIpInfoDialog> {
           Container(
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
-              color: (allowLan ? Colors.green : context.colorScheme.outline)
-                  .withValues(alpha: 0.12),
+              color: statusColor.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
             child: Icon(
               context.resolveIcon(Icons.share_rounded),
               size: 14,
-              color: allowLan ? Colors.green : context.colorScheme.outline,
+              color: statusColor,
             ),
           ),
           const SizedBox(width: 8),

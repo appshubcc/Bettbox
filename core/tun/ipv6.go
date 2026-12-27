@@ -143,7 +143,7 @@ func scheduleIPv6FallbackCheck() {
 	ipv6FallbackTimer.Reset(ipv6FallbackDelay)
 }
 
-func StartIPv6Monitor(onChange func()) {
+func StartNetworkMonitor(onInterfaceChange func(), onChange func()) {
 	if isAndroid {
 		return
 	}
@@ -170,8 +170,17 @@ func StartIPv6Monitor(onChange func()) {
 			return
 		}
 		ipv6IfaceMonitor.Store(&ifMonitor)
-		ifMonitor.RegisterCallback(func(_ *control.Interface, _ int) {
+		lastIndex := 0
+		if current := ifMonitor.DefaultInterface(); current != nil {
+			lastIndex = current.Index
+		}
+		ifMonitor.RegisterCallback(func(current *control.Interface, _ int) {
 			notifyIPv6Check()
+			if current == nil || current.Index == lastIndex {
+				return
+			}
+			lastIndex = current.Index
+			go onInterfaceChange()
 		})
 		monitor.RegisterCallback(scheduleIPv6FallbackCheck)
 		go func() {

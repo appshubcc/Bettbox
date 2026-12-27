@@ -95,7 +95,10 @@ func handleInitClash(paramsString string) bool {
 		isInit = true
 		ensureLogSubscriber()
 		platform.InitPermissionGuard(params.HomeDir)
-		t.StartIPv6Monitor(func() {
+		t.StartNetworkMonitor(func() {
+			log.Infoln("[APP] Default interface changed, resetting connections")
+			handleResetConnections()
+		}, func() {
 			syncRunningTunInet6()
 			checkTunForwarding()
 		})
@@ -526,6 +529,12 @@ func closeConnections() {
 	})
 }
 
+func resetConnections() {
+	closeConnections()
+	closeIdleOutbounds(tunnel.Proxies(), tunnel.Providers())
+	resolver.ResetConnection()
+}
+
 func resolvesThrough(name, target string) bool {
 	seen := map[string]bool{}
 	for name != "" && !seen[name] {
@@ -616,7 +625,7 @@ func handleCloseGroupConnections(groupName string) bool {
 func handleResetConnections() bool {
 	runLock.Lock()
 	defer runLock.Unlock()
-	resolver.ResetConnection()
+	resetConnections()
 	return true
 }
 

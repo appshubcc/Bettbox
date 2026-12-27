@@ -383,7 +383,5 @@ func handleNetworkChanged() {
 		return
 	}
 	log.Infoln("[APP] Network changed, resetting connections")
-	closeConnections()
-	closeIdleOutbounds(tunnel.Proxies(), tunnel.Providers())
-	resolver.ResetConnection()
+	resetConnections()
 }

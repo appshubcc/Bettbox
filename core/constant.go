@@ -98,7 +98,7 @@ const (
 	getConnectionsMethod                 Method = "getConnections"
 	getConnectionsSummaryMethod          Method = "getConnectionsSummary"
 	closeConnectionsMethod               Method = "closeConnections"
-	resetConnectionsMethod               Method = "resetConnectionsMethod"
+	resetConnectionsMethod               Method = "resetConnections"
 	closeConnectionMethod                Method = "closeConnection"
 	closeGroupConnectionsMethod          Method = "closeGroupConnections"
 	checkDialerUDPMethod                 Method = "checkDialerUdp"

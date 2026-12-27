@@ -145,7 +145,7 @@ func (s *Session) OpenStream() (*Stream, error) {
 		if s.synDone != nil {
 			s.synDone()
 		}
-		s.synDone = util.NewDeadlineWatcher(time.Second*3, func() {
+		s.synDone = util.NewDeadlineWatcher(s.synAckTimeout(), func() {
 			s.Close()
 		})
 		s.synDoneLock.Unlock()

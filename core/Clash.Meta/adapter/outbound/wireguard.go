@@ -306,7 +306,7 @@ func (w wgSingErrorHandler) NewError(ctx context.Context, err error) {
 		log.SingLogger.Debug(fmt.Sprintf("[WG](%s) connection closed: %s", w.name, err))
 		return
 	}
-	log.SingLogger.Error(fmt.Sprintf("[WG](%s) %s", w.name, err))
+	log.SingLogger.Warn(fmt.Sprintf("[WG](%s) %s", w.name, err))
 }
 
 type wgNetDialer struct {
@@ -560,7 +560,7 @@ func (w *WireGuard) init0(ctx context.Context) (err error) {
 			log.SingLogger.Debug(fmt.Sprintf("[WG](%s) %s", w.option.Name, fmt.Sprintf(format, args...)))
 		},
 		Errorf: func(format string, args ...interface{}) {
-			log.SingLogger.Error(fmt.Sprintf("[WG](%s) %s", w.option.Name, fmt.Sprintf(format, args...)))
+			log.SingLogger.Warn(fmt.Sprintf("[WG](%s) %s", w.option.Name, fmt.Sprintf(format, args...)))
 		},
 	}
 	var wgDevice wireguardGoDevice

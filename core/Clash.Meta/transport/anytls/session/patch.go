@@ -1,9 +1,24 @@
 package session
 
 import (
+	"time"
+
 	"github.com/metacubex/mihomo/transport/anytls/skiplist"
 	"github.com/metacubex/mihomo/transport/anytls/util"
 )
+
+const (
+	synAckTimeout       = 3 * time.Second
+	synAckBusyTimeout   = 10 * time.Second
+	synAckBusyIdleLimit = 5 * time.Second
+)
+
+func (s *Session) synAckTimeout() time.Duration {
+	if time.Since(s.idleSince) < synAckBusyIdleLimit {
+		return synAckBusyTimeout
+	}
+	return synAckTimeout
+}
 
 func (c *Client) startIdleCleanup() {
 	c.idleCleanupOnce.Do(func() {

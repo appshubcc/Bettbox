@@ -11,8 +11,12 @@ essential: false
 icon: ./assets/images/icon.png
 
 dependencies:
-  - libayatana-appindicator3-dev
-  - libkeybinder-3.0-dev
+  - libgtk-3-0
+  - libegl1
+  - libgl1
+  - libgles2
+  - libayatana-appindicator3-1
+  - libkeybinder-3.0-0
   - libcap2-bin
 
 keywords:

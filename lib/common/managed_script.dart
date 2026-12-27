@@ -225,7 +225,8 @@ List<String> orderManagedGroups({
 class CustomRuleSet {
   static const domain = 'domain';
   static const ipcidr = 'ipcidr';
-  static const behaviors = [domain, ipcidr];
+  static const classical = 'classical';
+  static const behaviors = [domain, ipcidr, classical];
   static final _ipPattern = RegExp(
     r'geoip|ipcidr|(^|[/_.-])ip([/_.-]|$)',
     caseSensitive: false,
@@ -253,6 +254,13 @@ class CustomRuleSet {
     return null;
   }
 
+  static List<String> extensionsOf(String behavior) => [
+    if (behavior != classical) '.mrs',
+    '.yaml',
+    '.list',
+    '.txt',
+  ];
+
   static bool isValidUrl(String value) {
     if (value.trim().isFileUrl) return true;
     final uri = Uri.tryParse(value.trim());
@@ -267,6 +275,8 @@ class CustomRuleSet {
       : domain;
 
   bool get ip => behavior == ipcidr;
+
+  bool get supported => behavior != classical || format != 'mrs';
 
   String get key => '$behavior:$url';
 
@@ -570,7 +580,11 @@ class ManagedScript {
                 }
               else if (CustomRuleSet.parse(key) case final custom?)
                 {
-                  'type': custom.ip ? 'geoip' : 'geosite',
+                  'type': switch (custom.behavior) {
+                    CustomRuleSet.ipcidr => 'geoip',
+                    CustomRuleSet.classical => CustomRuleSet.classical,
+                    _ => 'geosite',
+                  },
                   'tag': custom.tag,
                   if (custom.url.isFileUrl)
                     'path': await _localRuleSetPath(custom)

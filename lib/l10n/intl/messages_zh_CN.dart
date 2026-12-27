@@ -767,6 +767,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "dnsUnused": MessageLookupByLibrary.simpleMessage("未使用"),
     "doYouWantToPass": MessageLookupByLibrary.simpleMessage("是否要通过"),
     "domain": MessageLookupByLibrary.simpleMessage("域名"),
+    "domainRuleSetTip": MessageLookupByLibrary.simpleMessage(
+      "每行一个域名，+. 含所有子域名，* 只含一级",
+    ),
     "doubleBounce": MessageLookupByLibrary.simpleMessage("双重弹奏"),
     "download": MessageLookupByLibrary.simpleMessage("下载"),
     "dozeSuspend": MessageLookupByLibrary.simpleMessage("休眠支持"),
@@ -1062,6 +1065,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "ipRiskTorExit": MessageLookupByLibrary.simpleMessage("Tor 出口节点"),
     "ipRiskVeryHigh": MessageLookupByLibrary.simpleMessage("极高风险"),
     "ipRiskWebProxy": MessageLookupByLibrary.simpleMessage("Web 代理"),
+    "ipRuleSetTip": MessageLookupByLibrary.simpleMessage(
+      "每行一个网段，必须带掩码，IPv4 和 IPv6 均可",
+    ),
     "ipcidr": MessageLookupByLibrary.simpleMessage("IP / 掩码"),
     "iperfAddressHint": MessageLookupByLibrary.simpleMessage(
       "服务器地址，例如 192.168.1.5",
@@ -1310,6 +1316,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "minimizeOnExitDesc": MessageLookupByLibrary.simpleMessage("修改系统默认退出事件"),
     "minutes": m63,
     "mixedPort": MessageLookupByLibrary.simpleMessage("混合端口"),
+    "mixedRuleSetTip": MessageLookupByLibrary.simpleMessage(
+      "每行一条规则，应用、域名、IP、端口等可混用",
+    ),
+    "mixedRuleSetWarning": MessageLookupByLibrary.simpleMessage(
+      "混入 IP 会打乱先域名后 IP 的分流设计，不推荐",
+    ),
+    "mixedRules": MessageLookupByLibrary.simpleMessage("混合规则"),
     "mode": MessageLookupByLibrary.simpleMessage("模式"),
     "monochromeScheme": MessageLookupByLibrary.simpleMessage("单色"),
     "months": m64,
@@ -2105,6 +2118,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "subdomains": MessageLookupByLibrary.simpleMessage("子域名"),
     "submit": MessageLookupByLibrary.simpleMessage("提交"),
     "success": MessageLookupByLibrary.simpleMessage("Success"),
+    "supportedFormats": MessageLookupByLibrary.simpleMessage("支持格式"),
     "switchLabel": MessageLookupByLibrary.simpleMessage("开关"),
     "sync": MessageLookupByLibrary.simpleMessage("同步"),
     "syncAll": MessageLookupByLibrary.simpleMessage("全部同步"),

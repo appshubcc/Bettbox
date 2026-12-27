@@ -1024,6 +1024,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "dnsUnused": MessageLookupByLibrary.simpleMessage("Не используется"),
     "doYouWantToPass": MessageLookupByLibrary.simpleMessage("Разрешить"),
     "domain": MessageLookupByLibrary.simpleMessage("Домен"),
+    "domainRuleSetTip": MessageLookupByLibrary.simpleMessage(
+      "Один домен в строке: +. включает все поддомены, * только один уровень",
+    ),
     "doubleBounce": MessageLookupByLibrary.simpleMessage("Двойной отскок"),
     "download": MessageLookupByLibrary.simpleMessage("Загрузка"),
     "dozeSuspend": MessageLookupByLibrary.simpleMessage("Поддержка Doze"),
@@ -1453,6 +1456,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Очень высокий риск",
     ),
     "ipRiskWebProxy": MessageLookupByLibrary.simpleMessage("Веб-прокси"),
+    "ipRuleSetTip": MessageLookupByLibrary.simpleMessage(
+      "Одна подсеть с маской в строке, IPv4 или IPv6",
+    ),
     "ipcidr": MessageLookupByLibrary.simpleMessage("IP/CIDR"),
     "iperfAddressHint": MessageLookupByLibrary.simpleMessage(
       "Адрес сервера, например 192.168.1.5",
@@ -1779,6 +1785,13 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "minutes": m63,
     "mixedPort": MessageLookupByLibrary.simpleMessage("Смешанный порт"),
+    "mixedRuleSetTip": MessageLookupByLibrary.simpleMessage(
+      "Одно правило в строке: приложения, домены, IP, порты и другое",
+    ),
+    "mixedRuleSetWarning": MessageLookupByLibrary.simpleMessage(
+      "IP-правила нарушают порядок «сначала домены, затем IP», не рекомендуется",
+    ),
+    "mixedRules": MessageLookupByLibrary.simpleMessage("Смешанные правила"),
     "mode": MessageLookupByLibrary.simpleMessage("Режим"),
     "monochromeScheme": MessageLookupByLibrary.simpleMessage("Монохром"),
     "months": m64,
@@ -2884,6 +2897,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "subdomains": MessageLookupByLibrary.simpleMessage("Поддомены"),
     "submit": MessageLookupByLibrary.simpleMessage("Отправить"),
     "success": MessageLookupByLibrary.simpleMessage("Успех"),
+    "supportedFormats": MessageLookupByLibrary.simpleMessage("Форматы"),
     "switchLabel": MessageLookupByLibrary.simpleMessage("Переключатель"),
     "sync": MessageLookupByLibrary.simpleMessage("Синхронизировать"),
     "syncAll": MessageLookupByLibrary.simpleMessage("Синхронизировать всё"),

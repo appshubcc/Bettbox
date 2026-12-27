@@ -995,6 +995,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "آیا می‌خواهید مجوز دهید برای:",
     ),
     "domain": MessageLookupByLibrary.simpleMessage("دامنه"),
+    "domainRuleSetTip": MessageLookupByLibrary.simpleMessage(
+      "هر خط یک دامنه؛ ⁦+.⁩ همه زیردامنه‌ها و * فقط یک سطح را شامل می‌شود",
+    ),
     "doubleBounce": MessageLookupByLibrary.simpleMessage("جهش دوگانه"),
     "download": MessageLookupByLibrary.simpleMessage("دانلود"),
     "dozeSuspend": MessageLookupByLibrary.simpleMessage("پشتیبانی از Doze"),
@@ -1402,6 +1405,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "ipRiskTorExit": MessageLookupByLibrary.simpleMessage("گره خروجی Tor"),
     "ipRiskVeryHigh": MessageLookupByLibrary.simpleMessage("ریسک بسیار بالا"),
     "ipRiskWebProxy": MessageLookupByLibrary.simpleMessage("پروکسی وب"),
+    "ipRuleSetTip": MessageLookupByLibrary.simpleMessage(
+      "هر خط یک محدوده همراه با طول پیشوند، IPv4 یا IPv6",
+    ),
     "ipcidr": MessageLookupByLibrary.simpleMessage("IP / ماسک"),
     "iperfAddressHint": MessageLookupByLibrary.simpleMessage(
       "نشانی سرور، مثلاً 192.168.1.5",
@@ -1730,6 +1736,13 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "minutes": m63,
     "mixedPort": MessageLookupByLibrary.simpleMessage("پورت ترکیبی (Mixed)"),
+    "mixedRuleSetTip": MessageLookupByLibrary.simpleMessage(
+      "هر خط یک قانون؛ برنامه، دامنه، IP، پورت و غیره قابل ترکیب هستند",
+    ),
+    "mixedRuleSetWarning": MessageLookupByLibrary.simpleMessage(
+      "افزودن قوانین IP ترتیب «اول دامنه، سپس IP» را به هم می‌زند و توصیه نمی‌شود",
+    ),
+    "mixedRules": MessageLookupByLibrary.simpleMessage("قوانین ترکیبی"),
     "mode": MessageLookupByLibrary.simpleMessage("حالت"),
     "monochromeScheme": MessageLookupByLibrary.simpleMessage("تک‌رنگ"),
     "months": m64,
@@ -2811,6 +2824,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "subdomains": MessageLookupByLibrary.simpleMessage("زیردامنه‌ها"),
     "submit": MessageLookupByLibrary.simpleMessage("ارسال"),
     "success": MessageLookupByLibrary.simpleMessage("موفقیت‌آمیز"),
+    "supportedFormats": MessageLookupByLibrary.simpleMessage(
+      "قالب‌های پشتیبانی‌شده",
+    ),
     "switchLabel": MessageLookupByLibrary.simpleMessage("کلید"),
     "sync": MessageLookupByLibrary.simpleMessage("همگام‌سازی"),
     "syncAll": MessageLookupByLibrary.simpleMessage("همگام‌سازی همه"),

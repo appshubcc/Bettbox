@@ -1000,6 +1000,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Do you want to pass",
     ),
     "domain": MessageLookupByLibrary.simpleMessage("Domain"),
+    "domainRuleSetTip": MessageLookupByLibrary.simpleMessage(
+      "One domain per line, +. covers all subdomains, * covers one level",
+    ),
     "doubleBounce": MessageLookupByLibrary.simpleMessage("Double Bounce"),
     "download": MessageLookupByLibrary.simpleMessage("Download"),
     "dozeSuspend": MessageLookupByLibrary.simpleMessage("Doze Support"),
@@ -1401,6 +1404,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "ipRiskTorExit": MessageLookupByLibrary.simpleMessage("Tor exit node"),
     "ipRiskVeryHigh": MessageLookupByLibrary.simpleMessage("Very high risk"),
     "ipRiskWebProxy": MessageLookupByLibrary.simpleMessage("Web proxy"),
+    "ipRuleSetTip": MessageLookupByLibrary.simpleMessage(
+      "One range per line with its prefix length, IPv4 or IPv6",
+    ),
     "ipcidr": MessageLookupByLibrary.simpleMessage("IP/CIDR"),
     "iperfAddressHint": MessageLookupByLibrary.simpleMessage(
       "Server address, e.g. 192.168.1.5",
@@ -1717,6 +1723,13 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "minutes": m63,
     "mixedPort": MessageLookupByLibrary.simpleMessage("Mixed Port"),
+    "mixedRuleSetTip": MessageLookupByLibrary.simpleMessage(
+      "One rule per line, apps, domains, IPs, ports and more can be mixed",
+    ),
+    "mixedRuleSetWarning": MessageLookupByLibrary.simpleMessage(
+      "Mixing in IP rules breaks the domain-first routing order, not recommended",
+    ),
+    "mixedRules": MessageLookupByLibrary.simpleMessage("Mixed rules"),
     "mode": MessageLookupByLibrary.simpleMessage("Mode"),
     "monochromeScheme": MessageLookupByLibrary.simpleMessage("Monochrome"),
     "months": m64,
@@ -2784,6 +2797,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "subdomains": MessageLookupByLibrary.simpleMessage("Subdomains"),
     "submit": MessageLookupByLibrary.simpleMessage("Submit"),
     "success": MessageLookupByLibrary.simpleMessage("Success"),
+    "supportedFormats": MessageLookupByLibrary.simpleMessage("Formats"),
     "switchLabel": MessageLookupByLibrary.simpleMessage("Switch"),
     "sync": MessageLookupByLibrary.simpleMessage("Sync"),
     "syncAll": MessageLookupByLibrary.simpleMessage("Sync All"),

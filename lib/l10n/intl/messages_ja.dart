@@ -843,6 +843,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "dnsUnused": MessageLookupByLibrary.simpleMessage("未使用"),
     "doYouWantToPass": MessageLookupByLibrary.simpleMessage("許可しますか："),
     "domain": MessageLookupByLibrary.simpleMessage("ドメイン"),
+    "domainRuleSetTip": MessageLookupByLibrary.simpleMessage(
+      "1行に1ドメイン。+. は全サブドメイン、* は1階層のみ",
+    ),
     "doubleBounce": MessageLookupByLibrary.simpleMessage("ダブルバウンス"),
     "download": MessageLookupByLibrary.simpleMessage("受信"),
     "dozeSuspend": MessageLookupByLibrary.simpleMessage("スリープ連携"),
@@ -1172,6 +1175,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "ipRiskTorExit": MessageLookupByLibrary.simpleMessage("Tor 出口ノード"),
     "ipRiskVeryHigh": MessageLookupByLibrary.simpleMessage("非常に高いリスク"),
     "ipRiskWebProxy": MessageLookupByLibrary.simpleMessage("Web プロキシ"),
+    "ipRuleSetTip": MessageLookupByLibrary.simpleMessage(
+      "1行に1範囲、プレフィックス長が必須。IPv4 / IPv6 対応",
+    ),
     "ipcidr": MessageLookupByLibrary.simpleMessage("IP / サブネットマスク"),
     "iperfAddressHint": MessageLookupByLibrary.simpleMessage(
       "サーバーアドレス（例：192.168.1.5）",
@@ -1448,6 +1454,13 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "minutes": m63,
     "mixedPort": MessageLookupByLibrary.simpleMessage("混合ポート (Mixed)"),
+    "mixedRuleSetTip": MessageLookupByLibrary.simpleMessage(
+      "1行に1ルール。アプリ、ドメイン、IP、ポートなどを混在可能",
+    ),
+    "mixedRuleSetWarning": MessageLookupByLibrary.simpleMessage(
+      "IP を混ぜるとドメイン優先の振り分け順が崩れるため非推奨",
+    ),
+    "mixedRules": MessageLookupByLibrary.simpleMessage("混合ルール"),
     "mode": MessageLookupByLibrary.simpleMessage("モード"),
     "monochromeScheme": MessageLookupByLibrary.simpleMessage("モノクローム"),
     "months": m64,
@@ -2345,6 +2358,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "subdomains": MessageLookupByLibrary.simpleMessage("サブドメイン"),
     "submit": MessageLookupByLibrary.simpleMessage("送信"),
     "success": MessageLookupByLibrary.simpleMessage("成功"),
+    "supportedFormats": MessageLookupByLibrary.simpleMessage("対応形式"),
     "switchLabel": MessageLookupByLibrary.simpleMessage("スイッチ"),
     "sync": MessageLookupByLibrary.simpleMessage("同期"),
     "syncAll": MessageLookupByLibrary.simpleMessage("すべて同期"),

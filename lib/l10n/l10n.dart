@@ -11619,6 +11619,61 @@ class AppLocalizations {
     );
   }
 
+  /// `Mixed rules`
+  String get mixedRules {
+    return Intl.message('Mixed rules', name: 'mixedRules', desc: '', args: []);
+  }
+
+  /// `One domain per line, +. covers all subdomains, * covers one level`
+  String get domainRuleSetTip {
+    return Intl.message(
+      'One domain per line, +. covers all subdomains, * covers one level',
+      name: 'domainRuleSetTip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `One range per line with its prefix length, IPv4 or IPv6`
+  String get ipRuleSetTip {
+    return Intl.message(
+      'One range per line with its prefix length, IPv4 or IPv6',
+      name: 'ipRuleSetTip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `One rule per line, apps, domains, IPs, ports and more can be mixed`
+  String get mixedRuleSetTip {
+    return Intl.message(
+      'One rule per line, apps, domains, IPs, ports and more can be mixed',
+      name: 'mixedRuleSetTip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Mixing in IP rules breaks the domain-first routing order, not recommended`
+  String get mixedRuleSetWarning {
+    return Intl.message(
+      'Mixing in IP rules breaks the domain-first routing order, not recommended',
+      name: 'mixedRuleSetWarning',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Formats`
+  String get supportedFormats {
+    return Intl.message(
+      'Formats',
+      name: 'supportedFormats',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Built-in`
   String get builtIn {
     return Intl.message('Built-in', name: 'builtIn', desc: '', args: []);

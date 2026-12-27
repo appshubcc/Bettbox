@@ -845,6 +845,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "dnsUnused": MessageLookupByLibrary.simpleMessage("사용 안 함"),
     "doYouWantToPass": MessageLookupByLibrary.simpleMessage("다음 요청을 허용하시겠습니까:"),
     "domain": MessageLookupByLibrary.simpleMessage("도메인"),
+    "domainRuleSetTip": MessageLookupByLibrary.simpleMessage(
+      "한 줄에 도메인 하나, +. 는 모든 하위 도메인, * 는 한 단계만",
+    ),
     "doubleBounce": MessageLookupByLibrary.simpleMessage("더블 바운스"),
     "download": MessageLookupByLibrary.simpleMessage("다운로드"),
     "dozeSuspend": MessageLookupByLibrary.simpleMessage("절전 모드 연동"),
@@ -1172,6 +1175,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "ipRiskTorExit": MessageLookupByLibrary.simpleMessage("Tor 출구 노드"),
     "ipRiskVeryHigh": MessageLookupByLibrary.simpleMessage("매우 높은 위험"),
     "ipRiskWebProxy": MessageLookupByLibrary.simpleMessage("웹 프록시"),
+    "ipRuleSetTip": MessageLookupByLibrary.simpleMessage(
+      "한 줄에 대역 하나, 프리픽스 길이 필수, IPv4 및 IPv6 지원",
+    ),
     "ipcidr": MessageLookupByLibrary.simpleMessage("IP / 서브넷 마스크"),
     "iperfAddressHint": MessageLookupByLibrary.simpleMessage(
       "서버 주소 (예: 192.168.1.5)",
@@ -1446,6 +1452,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "minimizeOnExitDesc": MessageLookupByLibrary.simpleMessage("기본 창 닫기 동작 변경"),
     "minutes": m63,
     "mixedPort": MessageLookupByLibrary.simpleMessage("혼합 포트 (Mixed)"),
+    "mixedRuleSetTip": MessageLookupByLibrary.simpleMessage(
+      "한 줄에 규칙 하나, 앱, 도메인, IP, 포트 등을 섞을 수 있음",
+    ),
+    "mixedRuleSetWarning": MessageLookupByLibrary.simpleMessage(
+      "IP를 섞으면 도메인 우선 분기 순서가 깨지므로 권장하지 않음",
+    ),
+    "mixedRules": MessageLookupByLibrary.simpleMessage("혼합 규칙"),
     "mode": MessageLookupByLibrary.simpleMessage("모드"),
     "monochromeScheme": MessageLookupByLibrary.simpleMessage("모노크롬"),
     "months": m64,
@@ -2329,6 +2342,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "subdomains": MessageLookupByLibrary.simpleMessage("하위 도메인"),
     "submit": MessageLookupByLibrary.simpleMessage("제출"),
     "success": MessageLookupByLibrary.simpleMessage("성공"),
+    "supportedFormats": MessageLookupByLibrary.simpleMessage("지원 형식"),
     "switchLabel": MessageLookupByLibrary.simpleMessage("스위치"),
     "sync": MessageLookupByLibrary.simpleMessage("동기화"),
     "syncAll": MessageLookupByLibrary.simpleMessage("모두 동기화"),

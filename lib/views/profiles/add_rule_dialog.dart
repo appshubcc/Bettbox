@@ -10,10 +10,16 @@ import 'package:bett_box/views/access.dart';
 import 'package:bett_box/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
+final _globalTargets = [
+  for (final target in RuleTarget.values) target.name,
+  RuleAction.MATCH.value,
+];
+
 class AddRuleDialog extends StatefulWidget {
   final ClashConfigSnippet snippet;
   final List<Rule> rules;
-  final bool? shared;
+  final bool managed;
+  final RuleScope scope;
   final Metadata? metadata;
   final List<String> nodes;
 
@@ -21,7 +27,8 @@ class AddRuleDialog extends StatefulWidget {
     super.key,
     required this.snippet,
     this.rules = const [],
-    this.shared,
+    required this.managed,
+    this.scope = RuleScope.profile,
     this.metadata,
     this.nodes = const [],
   });
@@ -45,7 +52,8 @@ class _AddRuleDialogState extends State<AddRuleDialog>
   bool _noResolve = false;
   bool _src = false;
   List<String> _packages = [];
-  late bool _shared = widget.shared ?? false;
+  late RuleScope _scope = widget.scope;
+  String _globalTarget = _globalTargets.first;
   List<String> _targetItems = [];
   List<String> _ruleProviderItems = [];
   List<String> _subRuleItems = [];
@@ -82,7 +90,13 @@ class _AddRuleDialogState extends State<AddRuleDialog>
         for (final rule in widget.rules)
           ?ParsedRule.parseString(rule.value).content,
       ].join('\n');
-      _ruleTargetController.text = parsedRule.ruleTarget ?? '';
+      final target = parsedRule.ruleTarget ?? '';
+      if (_global) {
+        _globalTarget = target;
+        _ruleTargetController.text = _targetItems.first;
+      } else {
+        _ruleTargetController.text = target;
+      }
       _ruleProviderController.text = parsedRule.ruleProvider ?? '';
       _subRuleController.text = parsedRule.subRule ?? '';
       _noResolve = parsedRule.noResolve;
@@ -136,11 +150,33 @@ class _AddRuleDialogState extends State<AddRuleDialog>
     });
   }
 
-  bool _isAvailable(ParsedRule rule) =>
-      rule.ruleSets.every(_ruleProviderItems.contains) &&
-      (rule.ruleAction == RuleAction.SUB_RULE
-          ? _subRuleItems.contains(rule.subRule)
-          : rule.ruleAction.isSupported);
+  bool get _global => _scope == RuleScope.global;
+
+  String get _target => _global ? _globalTarget : _ruleTargetController.text;
+
+  void _onScopeChanged(RuleScope scope) {
+    final target = _target;
+    setState(() {
+      _scope = scope;
+      if (!_global) {
+        if (target != RuleAction.MATCH.value) {
+          _ruleTargetController.text = target;
+        }
+      } else if (_globalTargets.contains(target)) {
+        _globalTarget = target;
+      }
+      _syncTabs();
+    });
+  }
+
+  bool _isAvailable(ParsedRule rule) => _global
+      ? rule.ruleAction.isPortable &&
+            rule.ruleAction.isSupported &&
+            rule.ruleSets.isEmpty
+      : rule.ruleSets.every(_ruleProviderItems.contains) &&
+            (rule.ruleAction == RuleAction.SUB_RULE
+                ? _subRuleItems.contains(rule.subRule)
+                : rule.ruleAction.isSupported);
 
   String _findMatchTarget() {
     for (final rule in widget.snippet.rule.reversed) {
@@ -159,7 +195,10 @@ class _AddRuleDialogState extends State<AddRuleDialog>
   ({Set<String> values, int ignored, bool needTarget, bool hasMatch}) _resolve(
     RuleText ruleText,
   ) {
-    final targets = {...usedRuleTargets(widget.snippet), ..._targetItems};
+    final targets = _global
+        ? {...usedRuleTargets(const ClashConfigSnippet()), ..._globalTargets}
+        : {...usedRuleTargets(widget.snippet), ..._targetItems};
+    final fallback = _global ? RuleAction.MATCH.value : _matchTarget;
     final rules = ruleText.rules.where(_isAvailable).toList();
     return (
       values: {
@@ -171,8 +210,8 @@ class _AddRuleDialogState extends State<AddRuleDialog>
                   null => null,
                 },
                 ruleTarget: switch (rule.ruleTarget) {
-                  '' => _ruleTargetController.text,
-                  final target? when !targets.contains(target) => _matchTarget,
+                  '' => _target,
+                  final target? when !targets.contains(target) => fallback,
                   final target => target,
                 },
               )
@@ -187,7 +226,9 @@ class _AddRuleDialogState extends State<AddRuleDialog>
   void _syncTabs() {
     _actions = [
       for (final action in _ruleAction.category.actions)
-        if (action.isSupported || action == _ruleAction) action,
+        if ((action.isSupported && (action.isPortable || !_global)) ||
+            action == _ruleAction)
+          action,
     ];
     _tabController?.dispose();
     _tabController = TabController(
@@ -278,7 +319,7 @@ class _AddRuleDialogState extends State<AddRuleDialog>
       ruleAction: _ruleAction,
       content: content,
       ruleProvider: _ruleProviderController.text,
-      ruleTarget: _ruleTargetController.text,
+      ruleTarget: _target,
       subRule: _subRuleController.text,
       noResolve: _noResolve,
       src: _src,
@@ -295,7 +336,7 @@ class _AddRuleDialogState extends State<AddRuleDialog>
     ];
     await context.dismissKeyboard();
     if (!mounted) return;
-    Navigator.of(context).pop((rules: rules, shared: _shared));
+    Navigator.of(context).pop((rules: rules, scope: _scope));
   }
 
   bool get _multiPackage =>
@@ -402,6 +443,77 @@ class _AddRuleDialogState extends State<AddRuleDialog>
         onTap: () =>
             _pick(title: label, options: options, controller: controller),
       ),
+    );
+  }
+
+  Widget _buildSegments<T>({
+    required String label,
+    required List<SegmentOption<T>> options,
+    required T selected,
+    required ValueChanged<T> onSelected,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        Text(
+          label,
+          style: context.textTheme.labelMedium?.copyWith(
+            color: context.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        SegmentButtonGroup<T>(
+          options: options,
+          selected: selected,
+          onSelected: onSelected,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildScope() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        _buildSegments(
+          label: appLocalizations.ruleScope,
+          options: [
+            for (final scope in RuleScope.values)
+              if (scope != RuleScope.managed || widget.managed)
+                SegmentOption(
+                  value: scope,
+                  label: scope.label,
+                  enabled:
+                      scope != RuleScope.global ||
+                      _ruleText != null ||
+                      _ruleAction.isPortable,
+                ),
+          ],
+          selected: _scope,
+          onSelected: _onScopeChanged,
+        ),
+        ToolNote(icon: Icons.info_outline_rounded, text: _scope.desc),
+      ],
+    );
+  }
+
+  Widget _buildTarget() {
+    if (!_global) {
+      return _buildPicker(
+        label: appLocalizations.ruleTarget,
+        options: _targetItems,
+        controller: _ruleTargetController,
+      );
+    }
+    return _buildSegments(
+      label: appLocalizations.ruleTarget,
+      options: [
+        for (final target in {..._globalTargets, _globalTarget})
+          SegmentOption(value: target, label: target),
+      ],
+      selected: _globalTarget,
+      onSelected: (target) => setState(() => _globalTarget = target),
     );
   }
 
@@ -549,18 +661,24 @@ class _AddRuleDialogState extends State<AddRuleDialog>
                               appLocalizations.content,
                             );
                           }
-                          return null;
+                          final unsupported = _contents.where(
+                            (content) => ParsedRule(
+                              ruleAction: _ruleAction,
+                              content: content,
+                            ).ruleSets.isNotEmpty,
+                          );
+                          return _global && unsupported.isNotEmpty
+                              ? appLocalizations.ruleLinesIgnored(
+                                  unsupported.length,
+                                )
+                              : null;
                         },
                       ),
                     ),
                   ),
+                _buildScope(),
                 if (resolved != null) ...[
-                  if (resolved.needTarget)
-                    _buildPicker(
-                      label: appLocalizations.ruleTarget,
-                      options: _targetItems,
-                      controller: _ruleTargetController,
-                    ),
+                  if (resolved.needTarget) _buildTarget(),
                 ] else if (_ruleAction == RuleAction.SUB_RULE)
                   _buildPicker(
                     label: appLocalizations.subRule,
@@ -568,11 +686,7 @@ class _AddRuleDialogState extends State<AddRuleDialog>
                     controller: _subRuleController,
                   )
                 else
-                  _buildPicker(
-                    label: appLocalizations.ruleTarget,
-                    options: _targetItems,
-                    controller: _ruleTargetController,
-                  ),
+                  _buildTarget(),
                 if (_ruleAction.hasParams && resolved == null)
                   Wrap(
                     spacing: 8,
@@ -589,37 +703,6 @@ class _AddRuleDialogState extends State<AddRuleDialog>
                         (value) => setState(() => _noResolve = value),
                       ),
                     ],
-                  ),
-                if (widget.shared != null)
-                  Material(
-                    type: MaterialType.transparency,
-                    child: ListItem.switchItem(
-                      padding: EdgeInsets.zero,
-                      title: Row(
-                        children: [
-                          Flexible(
-                            child: Text(appLocalizations.applyToAllManaged),
-                          ),
-                          Tooltip(
-                            message: appLocalizations.applyToAllManagedDesc,
-                            triggerMode: TooltipTriggerMode.tap,
-                            showDuration: const Duration(seconds: 5),
-                            child: Padding(
-                              padding: const EdgeInsets.all(4),
-                              child: AppIcon(
-                                Icons.info_outline_rounded,
-                                size: 15,
-                                color: context.colorScheme.outline,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      delegate: SwitchDelegate(
-                        value: _shared,
-                        onChanged: (value) => setState(() => _shared = value),
-                      ),
-                    ),
                   ),
               ],
             ),

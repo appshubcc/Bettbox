@@ -376,10 +376,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "applyManagedDesc": MessageLookupByLibrary.simpleMessage(
       "所有託管模式下的設定將會同時生效",
     ),
-    "applyToAllManaged": MessageLookupByLibrary.simpleMessage("套用到全域託管模式"),
-    "applyToAllManagedDesc": MessageLookupByLibrary.simpleMessage(
-      "開啟後，目前規則將可以針對所有託管配置生效，關閉或非託管模式下，則僅對目前配置生效",
-    ),
     "authorized": MessageLookupByLibrary.simpleMessage("已授權"),
     "auto": MessageLookupByLibrary.simpleMessage("自動"),
     "autoBackup": MessageLookupByLibrary.simpleMessage("自動備份"),
@@ -1905,6 +1901,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "ruleLinesIgnored": m91,
     "ruleProviders": MessageLookupByLibrary.simpleMessage("規則提供者"),
     "ruleProvidersCount": MessageLookupByLibrary.simpleMessage("規則集"),
+    "ruleScope": MessageLookupByLibrary.simpleMessage("生效範圍"),
     "ruleSets": MessageLookupByLibrary.simpleMessage("規則集"),
     "ruleSort": MessageLookupByLibrary.simpleMessage("分組排序"),
     "ruleTarget": MessageLookupByLibrary.simpleMessage("規則目標"),
@@ -1917,6 +1914,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "save": MessageLookupByLibrary.simpleMessage("儲存"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("是否儲存更改？"),
     "saveTip": MessageLookupByLibrary.simpleMessage("確定要儲存嗎？"),
+    "scopeGlobal": MessageLookupByLibrary.simpleMessage("所有配置"),
+    "scopeGlobalDesc": MessageLookupByLibrary.simpleMessage(
+      "在所有配置中生效，不受「啟用覆寫」影響。MATCH 表示跟隨目前訂閱的預設出口",
+    ),
+    "scopeManaged": MessageLookupByLibrary.simpleMessage("託管配置"),
+    "scopeManagedDesc": MessageLookupByLibrary.simpleMessage("在所有託管模式的配置中生效"),
+    "scopeProfile": MessageLookupByLibrary.simpleMessage("目前配置"),
+    "scopeProfileDesc": MessageLookupByLibrary.simpleMessage(
+      "只在目前配置生效，需要開啟「啟用覆寫」",
+    ),
     "scoredCount": m94,
     "script": MessageLookupByLibrary.simpleMessage("覆寫腳本"),
     "scriptDesc": MessageLookupByLibrary.simpleMessage("配置 JavaScript 覆寫腳本"),

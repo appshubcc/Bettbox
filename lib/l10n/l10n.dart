@@ -11919,11 +11919,61 @@ class AppLocalizations {
     );
   }
 
-  /// `Apply to all managed profiles`
-  String get applyToAllManaged {
+  /// `Scope`
+  String get ruleScope {
+    return Intl.message('Scope', name: 'ruleScope', desc: '', args: []);
+  }
+
+  /// `This profile`
+  String get scopeProfile {
     return Intl.message(
-      'Apply to all managed profiles',
-      name: 'applyToAllManaged',
+      'This profile',
+      name: 'scopeProfile',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Managed`
+  String get scopeManaged {
+    return Intl.message('Managed', name: 'scopeManaged', desc: '', args: []);
+  }
+
+  /// `All profiles`
+  String get scopeGlobal {
+    return Intl.message(
+      'All profiles',
+      name: 'scopeGlobal',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Applies to this profile only and needs Enable Override`
+  String get scopeProfileDesc {
+    return Intl.message(
+      'Applies to this profile only and needs Enable Override',
+      name: 'scopeProfileDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Applies to every profile in managed mode`
+  String get scopeManagedDesc {
+    return Intl.message(
+      'Applies to every profile in managed mode',
+      name: 'scopeManagedDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Applies to every profile regardless of Enable Override. MATCH follows the default outbound of the current subscription`
+  String get scopeGlobalDesc {
+    return Intl.message(
+      'Applies to every profile regardless of Enable Override. MATCH follows the default outbound of the current subscription',
+      name: 'scopeGlobalDesc',
       desc: '',
       args: [],
     );
@@ -12523,16 +12573,6 @@ class AppLocalizations {
   /// `Rule added`
   String get ruleAdded {
     return Intl.message('Rule added', name: 'ruleAdded', desc: '', args: []);
-  }
-
-  /// `When on, the rule applies to all managed profiles. When off, or in non-managed mode, it only applies to the current profile`
-  String get applyToAllManagedDesc {
-    return Intl.message(
-      'When on, the rule applies to all managed profiles. When off, or in non-managed mode, it only applies to the current profile',
-      name: 'applyToAllManagedDesc',
-      desc: '',
-      args: [],
-    );
   }
 
   /// `LAN devices can't reach the Bettbox core until the system firewall allows it. Add a firewall rule that only allows devices on the local subnet? Administrator approval is required.`

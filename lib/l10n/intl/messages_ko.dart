@@ -396,10 +396,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "applyManagedDesc": MessageLookupByLibrary.simpleMessage(
       "관리 모드의 모든 구성에 동시에 적용됩니다",
     ),
-    "applyToAllManaged": MessageLookupByLibrary.simpleMessage("모든 관리 모드에 적용"),
-    "applyToAllManagedDesc": MessageLookupByLibrary.simpleMessage(
-      "켜면 모든 관리 프로필에 적용됩니다. 끄거나 관리 모드가 아니면 현재 프로필에만 적용됩니다",
-    ),
     "authorized": MessageLookupByLibrary.simpleMessage("인증됨"),
     "auto": MessageLookupByLibrary.simpleMessage("자동"),
     "autoBackup": MessageLookupByLibrary.simpleMessage("자동 백업"),
@@ -2099,6 +2095,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "ruleLinesIgnored": m91,
     "ruleProviders": MessageLookupByLibrary.simpleMessage("규칙 프로바이더"),
     "ruleProvidersCount": MessageLookupByLibrary.simpleMessage("규칙 세트"),
+    "ruleScope": MessageLookupByLibrary.simpleMessage("적용 범위"),
     "ruleSets": MessageLookupByLibrary.simpleMessage("규칙 세트"),
     "ruleSort": MessageLookupByLibrary.simpleMessage("그룹 순서"),
     "ruleTarget": MessageLookupByLibrary.simpleMessage("규칙 목적지"),
@@ -2111,6 +2108,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "save": MessageLookupByLibrary.simpleMessage("저장"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("변경사항을 저장하시겠습니까?"),
     "saveTip": MessageLookupByLibrary.simpleMessage("저장하시겠습니까?"),
+    "scopeGlobal": MessageLookupByLibrary.simpleMessage("모든 프로필"),
+    "scopeGlobalDesc": MessageLookupByLibrary.simpleMessage(
+      "\'오버라이드 활성화\'와 관계없이 모든 프로필에 적용됩니다. MATCH는 현재 구독의 기본 출구를 따릅니다",
+    ),
+    "scopeManaged": MessageLookupByLibrary.simpleMessage("관리 프로필"),
+    "scopeManagedDesc": MessageLookupByLibrary.simpleMessage(
+      "관리 모드의 모든 프로필에 적용됩니다",
+    ),
+    "scopeProfile": MessageLookupByLibrary.simpleMessage("현재 프로필"),
+    "scopeProfileDesc": MessageLookupByLibrary.simpleMessage(
+      "현재 프로필에만 적용되며 \'오버라이드 활성화\'를 켜야 합니다",
+    ),
     "scoredCount": m94,
     "script": MessageLookupByLibrary.simpleMessage("오버라이드 스크립트"),
     "scriptDesc": MessageLookupByLibrary.simpleMessage(

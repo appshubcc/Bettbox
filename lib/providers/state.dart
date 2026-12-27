@@ -1191,6 +1191,9 @@ needSetup(Ref ref) {
   final sharedRules = managed
       ? ref.watch(managedSettingProvider.select((state) => state.rules))
       : const <Rule>[];
+  final globalRules = ref.watch(
+    managedSettingProvider.select((state) => state.globalRules),
+  );
   final ipv6 = ref.watch(
     patchClashConfigProvider.select((state) => state.ipv6),
   );
@@ -1230,9 +1233,9 @@ needSetup(Ref ref) {
         ]);
   return (
     a: profileId,
-    b: sharedRules.isEmpty
+    b: sharedRules.isEmpty && globalRules.isEmpty
         ? scriptDigest
-        : '$scriptDigest:${[for (final rule in sharedRules) rule.value]}',
+        : '$scriptDigest:${[for (final rule in sharedRules) rule.value]}:${[for (final rule in globalRules) rule.value]}',
     c: ipv6,
     d: interfaceName,
     e: nodes,

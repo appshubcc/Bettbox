@@ -55,6 +55,7 @@ type PatchParams struct {
 	TestTolerance      *int              `json:"test-tolerance"`
 	OverrideRules      *PatchRules       `json:"override-rules"`
 	SharedRules        *PatchSharedRules `json:"shared-rules"`
+	GlobalRules        *PatchRules       `json:"global-rules"`
 	DisabledGroups     []string          `json:"disabled-groups"`
 	SelectGlobal       bool              `json:"select-global"`
 	Nodes              []PatchNode       `json:"nodes"`
@@ -794,7 +795,8 @@ func hasRuleSource(raw *config.RawConfig, rule parsedRule) bool {
 func patchRules(raw *config.RawConfig, params *PatchParams) {
 	hasOverride := params.OverrideRules != nil && len(params.OverrideRules.Rules) > 0
 	hasShared := params.SharedRules != nil && len(params.SharedRules.Rules) > 0
-	if !hasOverride && !hasShared {
+	hasGlobal := params.GlobalRules != nil && len(params.GlobalRules.Rules) > 0
+	if !hasOverride && !hasShared && !hasGlobal {
 		return
 	}
 	targets := ruleTargets(raw)
@@ -806,14 +808,30 @@ func patchRules(raw *config.RawConfig, params *PatchParams) {
 	if hasShared {
 		sharedRules = resolveSharedRules(raw, params.SharedRules, targets)
 	}
-	if len(overrideRules) == 0 && len(sharedRules) == 0 {
-		return
+	var globalRules []string
+	if hasGlobal {
+		globalRules = resolveGlobalRules(raw, params.GlobalRules, targets)
 	}
-	merged := make([]string, 0, len(overrideRules)+len(sharedRules)+len(raw.Rule))
-	merged = append(merged, overrideRules...)
-	merged = append(merged, sharedRules...)
-	merged = append(merged, raw.Rule...)
-	raw.Rule = merged
+	raw.Rule = slices.Concat(overrideRules, sharedRules, globalRules, raw.Rule)
+}
+
+func resolveGlobalRules(raw *config.RawConfig, global *PatchRules, targets map[string]bool) []string {
+	match := "DIRECT"
+	for _, value := range slices.Backward(raw.Rule) {
+		if rule := parseRule(value); rule.action == "MATCH" && (rule.target == "GLOBAL" || targets[rule.target]) {
+			match = rule.target
+			break
+		}
+	}
+	rules := make([]string, 0, len(global.Rules))
+	for _, value := range global.Rules {
+		if rule := parseRule(value); rule.hasTarget && rule.target == "MATCH" {
+			rule.target = match
+			value = rule.String()
+		}
+		rules = append(rules, value)
+	}
+	return resolveOverrideRules(raw, &PatchRules{Rules: rules}, targets)
 }
 
 func resolveOverrideRules(raw *config.RawConfig, override *PatchRules, targets map[string]bool) []string {

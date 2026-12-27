@@ -41,10 +41,10 @@ class _OverrideProfileViewState extends State<OverrideProfileView> {
         );
         if (!mounted) return;
         final snippet = ClashConfigSnippet.fromJson(rawConfig);
-        final (managed, sharedRules) = _readShared(ref);
+        final (managed, shared, global) = _readShared(ref);
         final overrideData = _withShared(
           ref.read(getProfileOverrideDataProvider(widget.profileId)),
-          sharedRules,
+          [...shared, ...global],
         );
         ref
             .read(profileOverrideStateProvider.notifier)
@@ -53,7 +53,7 @@ class _OverrideProfileViewState extends State<OverrideProfileView> {
                 snippet: snippet,
                 overrideData: overrideData,
                 managed: managed,
-                sharedRules: {for (final rule in sharedRules) rule.id},
+                ruleScopes: _scopesOf(shared, global),
                 nodes: globalState.appController.ruleNodeTargets(
                   widget.profileId,
                   snippet,
@@ -71,15 +71,18 @@ class _OverrideProfileViewState extends State<OverrideProfileView> {
     super.dispose();
   }
 
-  (bool, List<Rule>) _readShared(WidgetRef ref) {
+  (bool, List<Rule>, List<Rule>) _readShared(WidgetRef ref) {
     final managed =
         ref.read(profilesProvider).getProfile(widget.profileId)?.isManaged ??
         false;
-    return (
-      managed,
-      managed ? ref.read(managedSettingProvider).rules : const <Rule>[],
-    );
+    final props = ref.read(managedSettingProvider);
+    return (managed, managed ? props.rules : const [], props.globalRules);
   }
+
+  Map<String, RuleScope> _scopesOf(List<Rule> shared, List<Rule> global) => {
+    for (final rule in shared) rule.id: RuleScope.managed,
+    for (final rule in global) rule.id: RuleScope.global,
+  };
 
   OverrideData? _withShared(OverrideData? overrideData, List<Rule> shared) {
     if (overrideData == null || shared.isEmpty) return overrideData;
@@ -89,15 +92,23 @@ class _OverrideProfileViewState extends State<OverrideProfileView> {
   }
 
   void _handleSave(WidgetRef ref, OverrideData overrideData) {
-    final (managed, sharedIds) = ref.read(
+    final (managed, scopes) = ref.read(
       profileOverrideStateProvider.select(
-        (state) => (state.managed, state.sharedRules),
+        (state) => (state.managed, state.ruleScopes),
       ),
     );
     final own = <Rule>[];
     final shared = <Rule>[];
+    final global = <Rule>[];
     for (final rule in overrideData.rule.rules) {
-      (managed && sharedIds.contains(rule.id) ? shared : own).add(rule);
+      switch (scopes[rule.id]) {
+        case RuleScope.global:
+          global.add(rule);
+        case RuleScope.managed:
+          shared.add(rule);
+        case _:
+          own.add(rule);
+      }
     }
     ref
         .read(profilesProvider.notifier)
@@ -109,19 +120,24 @@ class _OverrideProfileViewState extends State<OverrideProfileView> {
             ),
           ),
         );
-    if (managed) {
-      ref
-          .read(managedSettingProvider.notifier)
-          .updateState((state) => state.copyWith(rules: shared));
-    }
+    ref
+        .read(managedSettingProvider.notifier)
+        .updateState(
+          (state) => state.copyWith(
+            rules: managed ? shared : state.rules,
+            globalRules: global,
+          ),
+        );
     ref
         .read(profileOverrideStateProvider.notifier)
         .updateState(
           (state) => state.copyWith(
             overrideData: overrideData.copyWith(
-              rule: overrideData.rule.updateRules((_) => [...own, ...shared]),
+              rule: overrideData.rule.updateRules(
+                (_) => [...own, ...shared, ...global],
+              ),
             ),
-            sharedRules: {for (final rule in shared) rule.id},
+            ruleScopes: _scopesOf(shared, global),
           ),
         );
     globalState.appController.setupClashConfigDebounce();
@@ -157,7 +173,10 @@ class _OverrideProfileViewState extends State<OverrideProfileView> {
         .updateState(
           (state) => state.copyWith(
             selectedRules: {},
-            sharedRules: state.sharedRules.difference(selectedRules),
+            ruleScopes: {
+              for (final MapEntry(:key, :value) in state.ruleScopes.entries)
+                if (!selectedRules.contains(key)) key: value,
+            },
           ),
         );
   }
@@ -246,23 +265,24 @@ class _OverrideProfileViewState extends State<OverrideProfileView> {
                     managedSettingProvider.select((state) => state.rules),
                   )
                 : const <Rule>[];
+            final globalRules = ref.watch(
+              managedSettingProvider.select((state) => state.globalRules),
+            );
             final overrideData = _withShared(
               ref.watch(getProfileOverrideDataProvider(widget.profileId)),
-              sharedRules,
+              [...sharedRules, ...globalRules],
             );
             final newOverrideData = ref.watch(
               profileOverrideStateProvider.select(
                 (state) => state.overrideData,
               ),
             );
-            final newSharedRules = ref.watch(
-              profileOverrideStateProvider.select((state) => state.sharedRules),
+            final ruleScopes = ref.watch(
+              profileOverrideStateProvider.select((state) => state.ruleScopes),
             );
             final equals =
                 overrideData == newOverrideData &&
-                setEquals({
-                  for (final rule in sharedRules) rule.id,
-                }, newSharedRules);
+                mapEquals(_scopesOf(sharedRules, globalRules), ruleScopes);
             final hasUnsavedChanges =
                 !isSelectMode && !equals && newOverrideData != null;
 
@@ -488,12 +508,12 @@ class _RuleParts {
 
 const _maxPreviewCount = 3;
 
-List<List<Rule>> _mergeRules(List<Rule> rules, Set<String> sharedRules) {
+List<List<Rule>> _mergeRules(List<Rule> rules, Map<String, RuleScope> scopes) {
   final groups = <List<Rule>>[];
   for (final rule in rules) {
     final previous = groups.lastOrNull?.last;
     if (previous != null &&
-        sharedRules.contains(previous.id) == sharedRules.contains(rule.id) &&
+        scopes[previous.id] == scopes[rule.id] &&
         _RuleParts.of(previous).canMerge(_RuleParts.of(rule))) {
       groups.last.add(rule);
     } else {
@@ -509,7 +529,7 @@ class RuleRow extends StatefulWidget {
     required this.rules,
     required this.index,
     required this.isSelected,
-    required this.isShared,
+    required this.scope,
     required this.isSelectMode,
     required this.onEdit,
     required this.onTab,
@@ -518,7 +538,7 @@ class RuleRow extends StatefulWidget {
   final List<Rule> rules;
   final int index;
   final bool isSelected;
-  final bool isShared;
+  final RuleScope scope;
   final bool isSelectMode;
   final VoidCallback onEdit;
   final VoidCallback onTab;
@@ -605,6 +625,28 @@ class _RuleRowState extends State<RuleRow> {
     final parts = _RuleParts.of(widget.rules.first);
     final count = widget.rules.length;
     final contentStyle = context.textTheme.bodyMedium?.toJetBrainsMono;
+    final showScope = widget.scope != RuleScope.profile && !widget.isSelectMode;
+    final target = Flexible(
+      child: EmojiText(
+        parts.target,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: context.textTheme.labelLarge?.copyWith(
+          color: context.colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
+    final flags = [
+      for (final flag in parts.flags)
+        Text(
+          flag,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: context.textTheme.labelSmall?.copyWith(
+            color: context.colorScheme.onSurfaceVariant,
+          ),
+        ),
+    ];
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -670,46 +712,55 @@ class _RuleRowState extends State<RuleRow> {
                                         ),
                                   ),
                                 ),
-                                if (parts.target.isNotEmpty) ...[
+                                if (parts.target.isNotEmpty)
                                   AppIcon(
                                     Icons.arrow_right_alt,
                                     size: 16,
                                     color: context.colorScheme.outline,
                                   ),
-                                  Flexible(
-                                    child: EmojiText(
-                                      parts.target,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: context.textTheme.labelLarge
-                                          ?.copyWith(
-                                            color: context
-                                                .colorScheme
-                                                .onSurfaceVariant,
+                                if (showScope)
+                                  Expanded(
+                                    child: LayoutBuilder(
+                                      builder: (_, constraints) => Row(
+                                        spacing: 6,
+                                        children: [
+                                          Expanded(
+                                            child: Row(
+                                              spacing: 6,
+                                              children: [
+                                                target,
+                                                for (final flag in flags)
+                                                  Flexible(child: flag),
+                                              ],
+                                            ),
                                           ),
+                                          ConstrainedBox(
+                                            constraints: BoxConstraints(
+                                              maxWidth:
+                                                  constraints.maxWidth / 2,
+                                            ),
+                                            child: Text(
+                                              widget.scope.label,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: context
+                                                  .textTheme
+                                                  .labelSmall
+                                                  ?.copyWith(
+                                                    color: context
+                                                        .colorScheme
+                                                        .primary,
+                                                  ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                  ),
+                                  )
+                                else ...[
+                                  target,
+                                  ...flags,
                                 ],
-                                if (widget.isShared)
-                                  Tooltip(
-                                    message: appLocalizations.applyToAllManaged,
-                                    child: AppIcon(
-                                      Icons.public,
-                                      size: 16,
-                                      color: context.colorScheme.primary,
-                                    ),
-                                  ),
-                                for (final flag in parts.flags)
-                                  Text(
-                                    flag,
-                                    maxLines: 1,
-                                    style: context.textTheme.labelSmall
-                                        ?.copyWith(
-                                          color: context
-                                              .colorScheme
-                                              .onSurfaceVariant,
-                                        ),
-                                  ),
                               ],
                             ),
                           ),
@@ -823,13 +874,13 @@ class RuleContent extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final (rules, selectedRules, sharedRules) = ref.watch(
+    final (rules, selectedRules, scopes) = ref.watch(
       profileOverrideStateProvider.select((state) {
         final overrideRule = state.overrideData?.rule;
         return (
           overrideRule?.rules ?? [],
           state.selectedRules,
-          state.sharedRules,
+          state.ruleScopes,
         );
       }),
     );
@@ -842,7 +893,7 @@ class RuleContent extends ConsumerWidget {
         ),
       );
     }
-    final groups = _mergeRules(rules, sharedRules);
+    final groups = _mergeRules(rules, scopes);
     return CacheItemExtentSliverReorderableList(
       tag: CacheTag.rules,
       itemBuilder: (context, index) {
@@ -853,7 +904,7 @@ class RuleContent extends ConsumerWidget {
           rules: group,
           index: index,
           isSelected: group.every((item) => selectedRules.contains(item.id)),
-          isShared: sharedRules.contains(rule.id),
+          scope: scopes[rule.id] ?? RuleScope.profile,
           isSelectMode: isSelectMode,
           onEdit: () {
             _handleAddOrUpdate(ref, group);
@@ -915,20 +966,21 @@ Future<void> _handleAddOrUpdate(
   WidgetRef ref, [
   List<Rule> rules = const [],
 ]) async {
-  final (managed, shared, nodes) = ref.read(
+  final (managed, scope, nodes) = ref.read(
     profileOverrideStateProvider.select(
       (state) => (
         state.managed,
-        rules.isNotEmpty && state.sharedRules.contains(rules.first.id),
+        state.ruleScopes[rules.firstOrNull?.id] ?? RuleScope.profile,
         state.nodes,
       ),
     ),
   );
   final result = await globalState
-      .showAdaptiveSheet<({List<Rule> rules, bool shared})>(
+      .showAdaptiveSheet<({List<Rule> rules, RuleScope scope})>(
         child: AddRuleDialog(
           rules: rules,
-          shared: managed ? shared : null,
+          managed: managed,
+          scope: scope,
           nodes: nodes,
           snippet: ref.read(
             profileOverrideStateProvider.select((state) => state.snippet!),
@@ -955,10 +1007,11 @@ Future<void> _handleAddOrUpdate(
       }),
     );
     return model.copyWith(
-      sharedRules: {
-        ...state.sharedRules.difference(previousIds),
-        if (result.shared)
-          for (final item in result.rules) item.id,
+      ruleScopes: {
+        for (final MapEntry(:key, :value) in state.ruleScopes.entries)
+          if (!previousIds.contains(key)) key: value,
+        if (result.scope != RuleScope.profile)
+          for (final item in result.rules) item.id: result.scope,
       },
     );
   });

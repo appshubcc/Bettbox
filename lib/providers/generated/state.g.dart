@@ -2683,7 +2683,7 @@ final class NeedSetupProvider
   }
 }
 
-String _$needSetupHash() => r'86ce08ad0af7d26fd6d24659c14fbcf3cd82e1b7';
+String _$needSetupHash() => r'79a061d35241c7fa7ce7f5e7ce6eeec2e8f3057b';
 
 @ProviderFor(currentBrightness)
 final currentBrightnessProvider = CurrentBrightnessProvider._();

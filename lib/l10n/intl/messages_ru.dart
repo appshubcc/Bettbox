@@ -461,12 +461,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "applyManagedDesc": MessageLookupByLibrary.simpleMessage(
       "Одновременно действует для всех профилей в управляемом режиме",
     ),
-    "applyToAllManaged": MessageLookupByLibrary.simpleMessage(
-      "Применять ко всем управляемым профилям",
-    ),
-    "applyToAllManagedDesc": MessageLookupByLibrary.simpleMessage(
-      "Если включено, правило действует для всех управляемых профилей. Если выключено или профиль не в управляемом режиме, правило действует только для текущего профиля",
-    ),
     "authorized": MessageLookupByLibrary.simpleMessage("Авторизован"),
     "auto": MessageLookupByLibrary.simpleMessage("Авто"),
     "autoBackup": MessageLookupByLibrary.simpleMessage("Автоматический бэкап"),
@@ -2588,6 +2582,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "ruleLinesIgnored": m91,
     "ruleProviders": MessageLookupByLibrary.simpleMessage("Провайдеры правил"),
     "ruleProvidersCount": MessageLookupByLibrary.simpleMessage("Наборы правил"),
+    "ruleScope": MessageLookupByLibrary.simpleMessage("Область"),
     "ruleSets": MessageLookupByLibrary.simpleMessage("Наборы правил"),
     "ruleSort": MessageLookupByLibrary.simpleMessage("Порядок групп"),
     "ruleTarget": MessageLookupByLibrary.simpleMessage("Цель правила"),
@@ -2602,6 +2597,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "save": MessageLookupByLibrary.simpleMessage("Сохранить"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("Сохранить изменения?"),
     "saveTip": MessageLookupByLibrary.simpleMessage("Сохранить изменения?"),
+    "scopeGlobal": MessageLookupByLibrary.simpleMessage("Все"),
+    "scopeGlobalDesc": MessageLookupByLibrary.simpleMessage(
+      "Для всех профилей независимо от «Включить переопределение». MATCH следует выходу по умолчанию текущей подписки",
+    ),
+    "scopeManaged": MessageLookupByLibrary.simpleMessage("Управл."),
+    "scopeManagedDesc": MessageLookupByLibrary.simpleMessage(
+      "Для всех профилей в управляемом режиме",
+    ),
+    "scopeProfile": MessageLookupByLibrary.simpleMessage("Этот"),
+    "scopeProfileDesc": MessageLookupByLibrary.simpleMessage(
+      "Только для этого профиля, нужно «Включить переопределение»",
+    ),
     "scoredCount": m94,
     "script": MessageLookupByLibrary.simpleMessage("Скрипт переопределения"),
     "scriptDesc": MessageLookupByLibrary.simpleMessage(

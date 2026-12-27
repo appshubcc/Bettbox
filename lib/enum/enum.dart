@@ -640,6 +640,11 @@ extension RuleActionExt on RuleAction {
     _ => true,
   };
 
+  bool get isPortable => switch (this) {
+    RuleAction.RULE_SET || RuleAction.SUB_RULE || RuleAction.MATCH => false,
+    _ => true,
+  };
+
   RuleCategory get category => RuleCategory.values.firstWhere(
     (item) => item.actions.contains(this),
     orElse: () => RuleCategory.other,
@@ -708,6 +713,24 @@ enum RuleCategory {
 }
 
 enum RuleTarget { DIRECT, REJECT }
+
+enum RuleScope {
+  profile,
+  managed,
+  global;
+
+  String get label => switch (this) {
+    RuleScope.profile => appLocalizations.scopeProfile,
+    RuleScope.managed => appLocalizations.scopeManaged,
+    RuleScope.global => appLocalizations.scopeGlobal,
+  };
+
+  String get desc => switch (this) {
+    RuleScope.profile => appLocalizations.scopeProfileDesc,
+    RuleScope.managed => appLocalizations.scopeManagedDesc,
+    RuleScope.global => appLocalizations.scopeGlobalDesc,
+  };
+}
 
 enum RecoveryStrategy { compatible, override }
 

@@ -392,12 +392,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "applyManagedDesc": MessageLookupByLibrary.simpleMessage(
       "マネージドモードのすべての設定に同時に適用されます",
     ),
-    "applyToAllManaged": MessageLookupByLibrary.simpleMessage(
-      "すべてのマネージドモードに適用",
-    ),
-    "applyToAllManagedDesc": MessageLookupByLibrary.simpleMessage(
-      "オンにすると、すべてのマネージドプロファイルに適用されます。オフ、またはマネージドモード以外では、現在のプロファイルにのみ適用されます",
-    ),
     "authorized": MessageLookupByLibrary.simpleMessage("認証済み"),
     "auto": MessageLookupByLibrary.simpleMessage("自動"),
     "autoBackup": MessageLookupByLibrary.simpleMessage("自動バックアップ"),
@@ -2109,6 +2103,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "ruleLinesIgnored": m91,
     "ruleProviders": MessageLookupByLibrary.simpleMessage("ルールプロバイダー"),
     "ruleProvidersCount": MessageLookupByLibrary.simpleMessage("ルールセット"),
+    "ruleScope": MessageLookupByLibrary.simpleMessage("適用範囲"),
     "ruleSets": MessageLookupByLibrary.simpleMessage("ルールセット"),
     "ruleSort": MessageLookupByLibrary.simpleMessage("グループの順序"),
     "ruleTarget": MessageLookupByLibrary.simpleMessage("ルールターゲット"),
@@ -2121,6 +2116,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "save": MessageLookupByLibrary.simpleMessage("保存"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("変更を保存しますか？"),
     "saveTip": MessageLookupByLibrary.simpleMessage("保存してもよろしいですか？"),
+    "scopeGlobal": MessageLookupByLibrary.simpleMessage("すべて"),
+    "scopeGlobalDesc": MessageLookupByLibrary.simpleMessage(
+      "「オーバーライド有効化」に関係なく、すべてのプロファイルに適用されます。MATCH は現在のサブスクの既定の出口に従います",
+    ),
+    "scopeManaged": MessageLookupByLibrary.simpleMessage("マネージド"),
+    "scopeManagedDesc": MessageLookupByLibrary.simpleMessage(
+      "マネージドモードのすべてのプロファイルに適用されます",
+    ),
+    "scopeProfile": MessageLookupByLibrary.simpleMessage("現在のみ"),
+    "scopeProfileDesc": MessageLookupByLibrary.simpleMessage(
+      "このプロファイルにのみ適用されます。「オーバーライド有効化」が必要です",
+    ),
     "scoredCount": m94,
     "script": MessageLookupByLibrary.simpleMessage("オーバーライドスクリプト"),
     "scriptDesc": MessageLookupByLibrary.simpleMessage(

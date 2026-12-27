@@ -904,6 +904,11 @@ _ManagedProps _$ManagedPropsFromJson(Map<String, dynamic> json) =>
               ?.map((e) => Rule.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
+      globalRules:
+          (json['globalRules'] as List<dynamic>?)
+              ?.map((e) => Rule.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
     );
 
 Map<String, dynamic> _$ManagedPropsToJson(_ManagedProps instance) =>
@@ -916,6 +921,7 @@ Map<String, dynamic> _$ManagedPropsToJson(_ManagedProps instance) =>
       'regions': instance.regions,
       'customRegions': instance.customRegions,
       'rules': instance.rules,
+      'globalRules': instance.globalRules,
     };
 
 _Config _$ConfigFromJson(Map<String, dynamic> json) => _Config(

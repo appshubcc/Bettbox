@@ -591,6 +591,7 @@ abstract class ManagedProps with _$ManagedProps {
     List<String>? regions,
     @Default([]) List<CustomRegion> customRegions,
     @Default([]) List<Rule> rules,
+    @Default([]) List<Rule> globalRules,
   }) = _ManagedProps;
 
   factory ManagedProps.fromJson(Map<String, Object?> json) =>

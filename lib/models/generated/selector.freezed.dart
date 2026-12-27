@@ -4206,7 +4206,7 @@ $VpnPropsCopyWith<$Res> get vpnProps {
 /// @nodoc
 mixin _$ProfileOverrideStateModel {
 
- ClashConfigSnippet? get snippet; Set<String> get selectedRules; OverrideData? get overrideData; bool get managed; Set<String> get sharedRules; List<String> get nodes;
+ ClashConfigSnippet? get snippet; Set<String> get selectedRules; OverrideData? get overrideData; bool get managed; Map<String, RuleScope> get ruleScopes; List<String> get nodes;
 /// Create a copy of ProfileOverrideStateModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -4218,20 +4218,20 @@ $ProfileOverrideStateModelCopyWith<ProfileOverrideStateModel> get copyWith => _$
 @override
 bool operator ==(Object other) {
   final _this = this as ProfileOverrideStateModel;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProfileOverrideStateModel&&(identical(other.snippet, _this.snippet) || other.snippet == _this.snippet)&&const DeepCollectionEquality().equals(other.selectedRules, _this.selectedRules)&&(identical(other.overrideData, _this.overrideData) || other.overrideData == _this.overrideData)&&(identical(other.managed, _this.managed) || other.managed == _this.managed)&&const DeepCollectionEquality().equals(other.sharedRules, _this.sharedRules)&&const DeepCollectionEquality().equals(other.nodes, _this.nodes));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProfileOverrideStateModel&&(identical(other.snippet, _this.snippet) || other.snippet == _this.snippet)&&const DeepCollectionEquality().equals(other.selectedRules, _this.selectedRules)&&(identical(other.overrideData, _this.overrideData) || other.overrideData == _this.overrideData)&&(identical(other.managed, _this.managed) || other.managed == _this.managed)&&const DeepCollectionEquality().equals(other.ruleScopes, _this.ruleScopes)&&const DeepCollectionEquality().equals(other.nodes, _this.nodes));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ProfileOverrideStateModel;
-  return Object.hash(runtimeType,_this.snippet,const DeepCollectionEquality().hash(_this.selectedRules),_this.overrideData,_this.managed,const DeepCollectionEquality().hash(_this.sharedRules),const DeepCollectionEquality().hash(_this.nodes));
+  return Object.hash(runtimeType,_this.snippet,const DeepCollectionEquality().hash(_this.selectedRules),_this.overrideData,_this.managed,const DeepCollectionEquality().hash(_this.ruleScopes),const DeepCollectionEquality().hash(_this.nodes));
 }
 
 @override
 String toString() {
   final _this = this as ProfileOverrideStateModel;
-  return 'ProfileOverrideStateModel(snippet: ${_this.snippet}, selectedRules: ${_this.selectedRules}, overrideData: ${_this.overrideData}, managed: ${_this.managed}, sharedRules: ${_this.sharedRules}, nodes: ${_this.nodes})';
+  return 'ProfileOverrideStateModel(snippet: ${_this.snippet}, selectedRules: ${_this.selectedRules}, overrideData: ${_this.overrideData}, managed: ${_this.managed}, ruleScopes: ${_this.ruleScopes}, nodes: ${_this.nodes})';
 }
 
 
@@ -4242,7 +4242,7 @@ abstract mixin class $ProfileOverrideStateModelCopyWith<$Res>  {
   factory $ProfileOverrideStateModelCopyWith(ProfileOverrideStateModel value, $Res Function(ProfileOverrideStateModel) _then) = _$ProfileOverrideStateModelCopyWithImpl;
 @useResult
 $Res call({
- ClashConfigSnippet? snippet, Set<String> selectedRules, OverrideData? overrideData, bool managed, Set<String> sharedRules, List<String> nodes
+ ClashConfigSnippet? snippet, Set<String> selectedRules, OverrideData? overrideData, bool managed, Map<String, RuleScope> ruleScopes, List<String> nodes
 });
 
 
@@ -4259,14 +4259,14 @@ class _$ProfileOverrideStateModelCopyWithImpl<$Res>
 
 /// Create a copy of ProfileOverrideStateModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? snippet = freezed,Object? selectedRules = null,Object? overrideData = freezed,Object? managed = null,Object? sharedRules = null,Object? nodes = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? snippet = freezed,Object? selectedRules = null,Object? overrideData = freezed,Object? managed = null,Object? ruleScopes = null,Object? nodes = null,}) {
   return _then(ProfileOverrideStateModel(
 snippet: freezed == snippet ? _self.snippet : snippet // ignore: cast_nullable_to_non_nullable
 as ClashConfigSnippet?,selectedRules: null == selectedRules ? _self.selectedRules : selectedRules // ignore: cast_nullable_to_non_nullable
 as Set<String>,overrideData: freezed == overrideData ? _self.overrideData : overrideData // ignore: cast_nullable_to_non_nullable
 as OverrideData?,managed: null == managed ? _self.managed : managed // ignore: cast_nullable_to_non_nullable
-as bool,sharedRules: null == sharedRules ? _self.sharedRules : sharedRules // ignore: cast_nullable_to_non_nullable
-as Set<String>,nodes: null == nodes ? _self.nodes : nodes // ignore: cast_nullable_to_non_nullable
+as bool,ruleScopes: null == ruleScopes ? _self.ruleScopes : ruleScopes // ignore: cast_nullable_to_non_nullable
+as Map<String, RuleScope>,nodes: null == nodes ? _self.nodes : nodes // ignore: cast_nullable_to_non_nullable
 as List<String>,
   ));
 }
@@ -4376,10 +4376,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ClashConfigSnippet? snippet,  Set<String> selectedRules,  OverrideData? overrideData,  bool managed,  Set<String> sharedRules,  List<String> nodes)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ClashConfigSnippet? snippet,  Set<String> selectedRules,  OverrideData? overrideData,  bool managed,  Map<String, RuleScope> ruleScopes,  List<String> nodes)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ProfileOverrideStateModel() when $default != null:
-return $default(_that.snippet,_that.selectedRules,_that.overrideData,_that.managed,_that.sharedRules,_that.nodes);case _:
+return $default(_that.snippet,_that.selectedRules,_that.overrideData,_that.managed,_that.ruleScopes,_that.nodes);case _:
   return orElse();
 
 }
@@ -4397,10 +4397,10 @@ return $default(_that.snippet,_that.selectedRules,_that.overrideData,_that.manag
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ClashConfigSnippet? snippet,  Set<String> selectedRules,  OverrideData? overrideData,  bool managed,  Set<String> sharedRules,  List<String> nodes)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ClashConfigSnippet? snippet,  Set<String> selectedRules,  OverrideData? overrideData,  bool managed,  Map<String, RuleScope> ruleScopes,  List<String> nodes)  $default,) {final _that = this;
 switch (_that) {
 case _ProfileOverrideStateModel():
-return $default(_that.snippet,_that.selectedRules,_that.overrideData,_that.managed,_that.sharedRules,_that.nodes);case _:
+return $default(_that.snippet,_that.selectedRules,_that.overrideData,_that.managed,_that.ruleScopes,_that.nodes);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -4417,10 +4417,10 @@ return $default(_that.snippet,_that.selectedRules,_that.overrideData,_that.manag
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ClashConfigSnippet? snippet,  Set<String> selectedRules,  OverrideData? overrideData,  bool managed,  Set<String> sharedRules,  List<String> nodes)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ClashConfigSnippet? snippet,  Set<String> selectedRules,  OverrideData? overrideData,  bool managed,  Map<String, RuleScope> ruleScopes,  List<String> nodes)?  $default,) {final _that = this;
 switch (_that) {
 case _ProfileOverrideStateModel() when $default != null:
-return $default(_that.snippet,_that.selectedRules,_that.overrideData,_that.managed,_that.sharedRules,_that.nodes);case _:
+return $default(_that.snippet,_that.selectedRules,_that.overrideData,_that.managed,_that.ruleScopes,_that.nodes);case _:
   return null;
 
 }
@@ -4432,7 +4432,7 @@ return $default(_that.snippet,_that.selectedRules,_that.overrideData,_that.manag
 
 
 class _ProfileOverrideStateModel implements ProfileOverrideStateModel {
-  const _ProfileOverrideStateModel({this.snippet, required  Set<String> selectedRules, this.overrideData, this.managed = false,  Set<String> sharedRules = const {},  List<String> nodes = const []}): _selectedRules = selectedRules,_sharedRules = sharedRules,_nodes = nodes;
+  const _ProfileOverrideStateModel({this.snippet, required  Set<String> selectedRules, this.overrideData, this.managed = false,  Map<String, RuleScope> ruleScopes = const {},  List<String> nodes = const []}): _selectedRules = selectedRules,_ruleScopes = ruleScopes,_nodes = nodes;
   
 
 @override final  ClashConfigSnippet? snippet;
@@ -4445,11 +4445,11 @@ class _ProfileOverrideStateModel implements ProfileOverrideStateModel {
 
 @override final  OverrideData? overrideData;
 @override@JsonKey() final  bool managed;
- final  Set<String> _sharedRules;
-@override@JsonKey() Set<String> get sharedRules {
-  if (_sharedRules is EqualUnmodifiableSetView) return _sharedRules;
+ final  Map<String, RuleScope> _ruleScopes;
+@override@JsonKey() Map<String, RuleScope> get ruleScopes {
+  if (_ruleScopes is EqualUnmodifiableMapView) return _ruleScopes;
   // ignore: implicit_dynamic_type
-  return EqualUnmodifiableSetView(_sharedRules);
+  return EqualUnmodifiableMapView(_ruleScopes);
 }
 
  final  List<String> _nodes;
@@ -4470,18 +4470,18 @@ _$ProfileOverrideStateModelCopyWith<_ProfileOverrideStateModel> get copyWith => 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProfileOverrideStateModel&&(identical(other.snippet, snippet) || other.snippet == snippet)&&const DeepCollectionEquality().equals(other.selectedRules, _selectedRules)&&(identical(other.overrideData, overrideData) || other.overrideData == overrideData)&&(identical(other.managed, managed) || other.managed == managed)&&const DeepCollectionEquality().equals(other.sharedRules, _sharedRules)&&const DeepCollectionEquality().equals(other.nodes, _nodes));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProfileOverrideStateModel&&(identical(other.snippet, snippet) || other.snippet == snippet)&&const DeepCollectionEquality().equals(other.selectedRules, _selectedRules)&&(identical(other.overrideData, overrideData) || other.overrideData == overrideData)&&(identical(other.managed, managed) || other.managed == managed)&&const DeepCollectionEquality().equals(other.ruleScopes, _ruleScopes)&&const DeepCollectionEquality().equals(other.nodes, _nodes));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,snippet,const DeepCollectionEquality().hash(_selectedRules),overrideData,managed,const DeepCollectionEquality().hash(_sharedRules),const DeepCollectionEquality().hash(_nodes));
+    return Object.hash(runtimeType,snippet,const DeepCollectionEquality().hash(_selectedRules),overrideData,managed,const DeepCollectionEquality().hash(_ruleScopes),const DeepCollectionEquality().hash(_nodes));
 }
 
 @override
 String toString() {
-    return 'ProfileOverrideStateModel(snippet: $snippet, selectedRules: $selectedRules, overrideData: $overrideData, managed: $managed, sharedRules: $sharedRules, nodes: $nodes)';
+    return 'ProfileOverrideStateModel(snippet: $snippet, selectedRules: $selectedRules, overrideData: $overrideData, managed: $managed, ruleScopes: $ruleScopes, nodes: $nodes)';
 }
 
 
@@ -4492,7 +4492,7 @@ abstract mixin class _$ProfileOverrideStateModelCopyWith<$Res> implements $Profi
   factory _$ProfileOverrideStateModelCopyWith(_ProfileOverrideStateModel value, $Res Function(_ProfileOverrideStateModel) _then) = __$ProfileOverrideStateModelCopyWithImpl;
 @override @useResult
 $Res call({
- ClashConfigSnippet? snippet, Set<String> selectedRules, OverrideData? overrideData, bool managed, Set<String> sharedRules, List<String> nodes
+ ClashConfigSnippet? snippet, Set<String> selectedRules, OverrideData? overrideData, bool managed, Map<String, RuleScope> ruleScopes, List<String> nodes
 });
 
 
@@ -4509,14 +4509,14 @@ class __$ProfileOverrideStateModelCopyWithImpl<$Res>
 
 /// Create a copy of ProfileOverrideStateModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? snippet = freezed,Object? selectedRules = null,Object? overrideData = freezed,Object? managed = null,Object? sharedRules = null,Object? nodes = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? snippet = freezed,Object? selectedRules = null,Object? overrideData = freezed,Object? managed = null,Object? ruleScopes = null,Object? nodes = null,}) {
   return _then(_ProfileOverrideStateModel(
 snippet: freezed == snippet ? _self.snippet : snippet // ignore: cast_nullable_to_non_nullable
 as ClashConfigSnippet?,selectedRules: null == selectedRules ? _self._selectedRules : selectedRules // ignore: cast_nullable_to_non_nullable
 as Set<String>,overrideData: freezed == overrideData ? _self.overrideData : overrideData // ignore: cast_nullable_to_non_nullable
 as OverrideData?,managed: null == managed ? _self.managed : managed // ignore: cast_nullable_to_non_nullable
-as bool,sharedRules: null == sharedRules ? _self._sharedRules : sharedRules // ignore: cast_nullable_to_non_nullable
-as Set<String>,nodes: null == nodes ? _self._nodes : nodes // ignore: cast_nullable_to_non_nullable
+as bool,ruleScopes: null == ruleScopes ? _self._ruleScopes : ruleScopes // ignore: cast_nullable_to_non_nullable
+as Map<String, RuleScope>,nodes: null == nodes ? _self._nodes : nodes // ignore: cast_nullable_to_non_nullable
 as List<String>,
   ));
 }

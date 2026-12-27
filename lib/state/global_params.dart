@@ -232,6 +232,13 @@ extension GlobalStateParams on GlobalState {
               'fallback': managedDefaultGroup,
             }
           : null,
+      'global-rules': config.managedProps.globalRules.isEmpty
+          ? null
+          : {
+              'rules': [
+                for (final rule in config.managedProps.globalRules) rule.value,
+              ],
+            },
       'disabled-groups': scriptActive
           ? const []
           : [

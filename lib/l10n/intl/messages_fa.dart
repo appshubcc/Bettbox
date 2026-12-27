@@ -442,12 +442,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "applyManagedDesc": MessageLookupByLibrary.simpleMessage(
       "به‌طور هم‌زمان برای همه پیکربندی‌های حالت مدیریت‌شده اعمال می‌شود",
     ),
-    "applyToAllManaged": MessageLookupByLibrary.simpleMessage(
-      "اعمال روی همه پروفایل‌های مدیریت‌شده",
-    ),
-    "applyToAllManagedDesc": MessageLookupByLibrary.simpleMessage(
-      "با روشن بودن، قانون روی همه پروفایل‌های مدیریت‌شده اعمال می‌شود. با خاموش بودن یا در حالت غیرمدیریت‌شده، فقط روی پروفایل فعلی اعمال می‌شود",
-    ),
     "authorized": MessageLookupByLibrary.simpleMessage("احراز هویت شده"),
     "auto": MessageLookupByLibrary.simpleMessage("خودکار"),
     "autoBackup": MessageLookupByLibrary.simpleMessage("پشتیبان‌گیری خودکار"),
@@ -2537,6 +2531,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "ارائه‌دهندگان قوانین",
     ),
     "ruleProvidersCount": MessageLookupByLibrary.simpleMessage("مجموعه قوانین"),
+    "ruleScope": MessageLookupByLibrary.simpleMessage("محدوده"),
     "ruleSets": MessageLookupByLibrary.simpleMessage("مجموعه‌های قوانین"),
     "ruleSort": MessageLookupByLibrary.simpleMessage("ترتیب گروه‌ها"),
     "ruleTarget": MessageLookupByLibrary.simpleMessage("مقصد قانون"),
@@ -2552,6 +2547,18 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "saveTip": MessageLookupByLibrary.simpleMessage(
       "آیا از ذخیره تغییرات اطمینان دارید؟",
+    ),
+    "scopeGlobal": MessageLookupByLibrary.simpleMessage("همه"),
+    "scopeGlobalDesc": MessageLookupByLibrary.simpleMessage(
+      "بدون توجه به «فعالسازی اورراید» روی همه پروفایل‌ها اعمال می‌شود. MATCH از خروجی پیش‌فرض اشتراک فعلی پیروی می‌کند",
+    ),
+    "scopeManaged": MessageLookupByLibrary.simpleMessage("مدیریت‌شده"),
+    "scopeManagedDesc": MessageLookupByLibrary.simpleMessage(
+      "روی همه پروفایل‌های حالت مدیریت‌شده اعمال می‌شود",
+    ),
+    "scopeProfile": MessageLookupByLibrary.simpleMessage("این پروفایل"),
+    "scopeProfileDesc": MessageLookupByLibrary.simpleMessage(
+      "فقط روی این پروفایل اعمال می‌شود و به «فعالسازی اورراید» نیاز دارد",
     ),
     "scoredCount": m94,
     "script": MessageLookupByLibrary.simpleMessage("اسکریپت اورراید"),

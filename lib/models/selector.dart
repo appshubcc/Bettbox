@@ -215,7 +215,7 @@ abstract class ProfileOverrideStateModel with _$ProfileOverrideStateModel {
     required Set<String> selectedRules,
     OverrideData? overrideData,
     @Default(false) bool managed,
-    @Default({}) Set<String> sharedRules,
+    @Default({}) Map<String, RuleScope> ruleScopes,
     @Default([]) List<String> nodes,
   }) = _ProfileOverrideStateModel;
 }

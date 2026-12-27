@@ -445,12 +445,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "applyManagedDesc": MessageLookupByLibrary.simpleMessage(
       "Applies to all profiles in managed mode at the same time",
     ),
-    "applyToAllManaged": MessageLookupByLibrary.simpleMessage(
-      "Apply to all managed profiles",
-    ),
-    "applyToAllManagedDesc": MessageLookupByLibrary.simpleMessage(
-      "When on, the rule applies to all managed profiles. When off, or in non-managed mode, it only applies to the current profile",
-    ),
     "authorized": MessageLookupByLibrary.simpleMessage("Authorized"),
     "auto": MessageLookupByLibrary.simpleMessage("Auto"),
     "autoBackup": MessageLookupByLibrary.simpleMessage("Auto Backup"),
@@ -2502,6 +2496,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "ruleProvidersCount": MessageLookupByLibrary.simpleMessage(
       "Rule Providers",
     ),
+    "ruleScope": MessageLookupByLibrary.simpleMessage("Scope"),
     "ruleSets": MessageLookupByLibrary.simpleMessage("Rule sets"),
     "ruleSort": MessageLookupByLibrary.simpleMessage("Group Order"),
     "ruleTarget": MessageLookupByLibrary.simpleMessage("Rule Target"),
@@ -2515,6 +2510,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "saveChanges": MessageLookupByLibrary.simpleMessage("Save changes?"),
     "saveTip": MessageLookupByLibrary.simpleMessage(
       "Are you sure you want to save?",
+    ),
+    "scopeGlobal": MessageLookupByLibrary.simpleMessage("All profiles"),
+    "scopeGlobalDesc": MessageLookupByLibrary.simpleMessage(
+      "Applies to every profile regardless of Enable Override. MATCH follows the default outbound of the current subscription",
+    ),
+    "scopeManaged": MessageLookupByLibrary.simpleMessage("Managed"),
+    "scopeManagedDesc": MessageLookupByLibrary.simpleMessage(
+      "Applies to every profile in managed mode",
+    ),
+    "scopeProfile": MessageLookupByLibrary.simpleMessage("This profile"),
+    "scopeProfileDesc": MessageLookupByLibrary.simpleMessage(
+      "Applies to this profile only and needs Enable Override",
     ),
     "scoredCount": m94,
     "script": MessageLookupByLibrary.simpleMessage("Override Script"),

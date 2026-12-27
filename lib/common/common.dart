@@ -43,6 +43,7 @@ export 'qr_reader.dart';
 export 'render.dart';
 export 'request.dart';
 export 'route_icon.dart';
+export 'rule_text.dart';
 export 'scroll.dart';
 export 'smooth_scroll.dart';
 export 'string.dart';

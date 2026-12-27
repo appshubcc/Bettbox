@@ -171,7 +171,7 @@ extension ProxyNodesExt on List<ProxyNode> {
     required bool managed,
     bool scripted = false,
   }) {
-    final used = _usedRuleTargets(snippet);
+    final used = usedRuleTargets(snippet);
     final targets = <String, String>{};
     for (final node in this) {
       if (!node.activeOf(profileId, managed: managed, scripted: scripted) ||
@@ -190,7 +190,7 @@ extension ProxyNodesExt on List<ProxyNode> {
     required bool managed,
     bool scripted = false,
   }) {
-    final used = _usedRuleTargets(snippet);
+    final used = usedRuleTargets(snippet);
     final kept = Set<String>.of(used);
     final removed = <String>{};
     final activeIds = <String>{};
@@ -229,7 +229,7 @@ const _reservedRuleTargets = {
   'GLOBAL',
 };
 
-Set<String> _usedRuleTargets(ClashConfigSnippet snippet) => {
+Set<String> usedRuleTargets(ClashConfigSnippet snippet) => {
   ...snippet.proxies,
   for (final group in snippet.proxyGroups) group.name,
   ..._reservedRuleTargets,

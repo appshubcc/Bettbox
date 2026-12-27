@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/enum/enum.dart';
@@ -441,12 +442,14 @@ class RuleTitle extends ConsumerWidget {
 }
 
 class _RuleParts {
+  final RuleCategory category;
   final String type;
   final String content;
   final String target;
   final List<String> flags;
 
   const _RuleParts({
+    required this.category,
     required this.type,
     required this.content,
     required this.target,
@@ -468,18 +471,42 @@ class _RuleParts {
     final index = raw.indexOf(',');
     final parsed = ParsedRule.parseString(raw);
     return _RuleParts(
+      category: parsed.ruleAction.category,
       type: index == -1 ? raw : raw.substring(0, index).trim(),
       content: parsed.content ?? parsed.ruleProvider ?? '',
       target: parsed.ruleTarget ?? parsed.subRule ?? '',
       flags: [if (parsed.src) 'src', if (parsed.noResolve) 'no-resolve'],
     );
   }
+
+  bool canMerge(_RuleParts other) =>
+      category != RuleCategory.other &&
+      type == other.type &&
+      target == other.target &&
+      listEquals(flags, other.flags);
+}
+
+const _maxPreviewCount = 3;
+
+List<List<Rule>> _mergeRules(List<Rule> rules, Set<String> sharedRules) {
+  final groups = <List<Rule>>[];
+  for (final rule in rules) {
+    final previous = groups.lastOrNull?.last;
+    if (previous != null &&
+        sharedRules.contains(previous.id) == sharedRules.contains(rule.id) &&
+        _RuleParts.of(previous).canMerge(_RuleParts.of(rule))) {
+      groups.last.add(rule);
+    } else {
+      groups.add([rule]);
+    }
+  }
+  return groups;
 }
 
 class RuleRow extends StatefulWidget {
   const RuleRow({
     super.key,
-    required this.rule,
+    required this.rules,
     required this.index,
     required this.isSelected,
     required this.isShared,
@@ -488,7 +515,7 @@ class RuleRow extends StatefulWidget {
     required this.onTab,
   });
 
-  final Rule rule;
+  final List<Rule> rules;
   final int index;
   final bool isSelected;
   final bool isShared;
@@ -575,7 +602,9 @@ class _RuleRowState extends State<RuleRow> {
   @override
   Widget build(BuildContext context) {
     final showControls = widget.isSelectMode || _hovered;
-    final parts = _RuleParts.of(widget.rule);
+    final parts = _RuleParts.of(widget.rules.first);
+    final count = widget.rules.length;
+    final contentStyle = context.textTheme.bodyMedium?.toJetBrainsMono;
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -728,10 +757,41 @@ class _RuleRowState extends State<RuleRow> {
                     if (parts.content.isNotEmpty)
                       Padding(
                         padding: const EdgeInsets.only(top: 6),
-                        child: EmojiText(
-                          parts.content,
-                          style: context.textTheme.bodyMedium?.toJetBrainsMono,
-                        ),
+                        child: count == 1
+                            ? EmojiText(parts.content, style: contentStyle)
+                            : Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  for (final (index, rule)
+                                      in widget.rules
+                                          .take(_maxPreviewCount)
+                                          .indexed)
+                                    Row(
+                                      spacing: 8,
+                                      children: [
+                                        Expanded(
+                                          child: EmojiText(
+                                            _RuleParts.of(rule).content,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: contentStyle,
+                                          ),
+                                        ),
+                                        if (count > _maxPreviewCount &&
+                                            index == _maxPreviewCount - 1)
+                                          Text(
+                                            appLocalizations.ruleCount(count),
+                                            style: context.textTheme.labelSmall
+                                                ?.copyWith(
+                                                  color: context
+                                                      .colorScheme
+                                                      .onSurfaceVariant,
+                                                ),
+                                          ),
+                                      ],
+                                    ),
+                                ],
+                              ),
                       ),
                   ],
                 ),
@@ -749,15 +809,15 @@ class RuleContent extends ConsumerWidget {
 
   const RuleContent({super.key, required this.maxWidth});
 
-  void _handleSelect(WidgetRef ref, String ruleId) {
+  void _handleSelect(WidgetRef ref, List<Rule> rules) {
+    final ids = {for (final rule in rules) rule.id};
     ref.read(profileOverrideStateProvider.notifier).updateState((state) {
-      final newSelectedRules = Set<String>.from(state.selectedRules);
-      if (newSelectedRules.contains(ruleId)) {
-        newSelectedRules.remove(ruleId);
-      } else {
-        newSelectedRules.add(ruleId);
-      }
-      return state.copyWith(selectedRules: newSelectedRules);
+      final selectedRules = state.selectedRules;
+      return state.copyWith(
+        selectedRules: selectedRules.containsAll(ids)
+            ? selectedRules.difference(ids)
+            : selectedRules.union(ids),
+      );
     });
   }
 
@@ -782,34 +842,36 @@ class RuleContent extends ConsumerWidget {
         ),
       );
     }
+    final groups = _mergeRules(rules, sharedRules);
     return CacheItemExtentSliverReorderableList(
       tag: CacheTag.rules,
       itemBuilder: (context, index) {
-        final rule = rules[index];
+        final group = groups[index];
+        final rule = group.first;
         return RuleRow(
           key: ObjectKey(rule),
-          rule: rule,
+          rules: group,
           index: index,
-          isSelected: selectedRules.contains(rule.id),
+          isSelected: group.every((item) => selectedRules.contains(item.id)),
           isShared: sharedRules.contains(rule.id),
           isSelectMode: isSelectMode,
           onEdit: () {
-            _handleAddOrUpdate(ref, rule);
+            _handleAddOrUpdate(ref, group);
           },
           onTab: () {
-            _handleSelect(ref, rule.id);
+            _handleSelect(ref, group);
           },
         );
       },
       proxyDecorator: proxyDecorator,
-      itemCount: rules.length,
+      itemCount: groups.length,
       onReorder: (oldIndex, newIndex) {
         if (oldIndex < newIndex) {
           newIndex -= 1;
         }
-        final newRules = List<Rule>.from(rules);
-        final item = newRules.removeAt(oldIndex);
-        newRules.insert(newIndex, item);
+        final newGroups = List.of(groups);
+        newGroups.insert(newIndex, newGroups.removeAt(oldIndex));
+        final newRules = [for (final group in newGroups) ...group];
         ref.read(profileOverrideStateProvider.notifier).updateState((state) {
           final data = state.overrideData;
           if (data == null) return state;
@@ -821,32 +883,43 @@ class RuleContent extends ConsumerWidget {
         });
       },
       keyBuilder: (int index) {
-        return rules[index].value;
+        return groups[index]
+            .take(_maxPreviewCount)
+            .map((rule) => rule.value)
+            .join('\n');
       },
       itemExtentBuilder: (index) {
-        final content = _RuleParts.of(rules[index]).content;
-        if (content.isEmpty) return 60;
-        return 66 +
-            globalState.measure
-                .computeTextSize(
-                  Text(
-                    content,
-                    style: context.textTheme.bodyMedium?.toJetBrainsMono,
-                  ),
-                  maxWidth: maxWidth,
-                )
-                .height;
+        final group = groups[index];
+        var extent = 66.0;
+        for (final rule in group.take(_maxPreviewCount)) {
+          final content = _RuleParts.of(rule).content;
+          if (content.isEmpty) return 60;
+          extent += globalState.measure
+              .computeTextSize(
+                Text(
+                  content,
+                  maxLines: group.length > 1 ? 1 : null,
+                  style: context.textTheme.bodyMedium?.toJetBrainsMono,
+                ),
+                maxWidth: maxWidth,
+              )
+              .height;
+        }
+        return extent;
       },
     );
   }
 }
 
-Future<void> _handleAddOrUpdate(WidgetRef ref, [Rule? rule]) async {
+Future<void> _handleAddOrUpdate(
+  WidgetRef ref, [
+  List<Rule> rules = const [],
+]) async {
   final (managed, shared, nodes) = ref.read(
     profileOverrideStateProvider.select(
       (state) => (
         state.managed,
-        rule != null && state.sharedRules.contains(rule.id),
+        rules.isNotEmpty && state.sharedRules.contains(rules.first.id),
         state.nodes,
       ),
     ),
@@ -854,7 +927,7 @@ Future<void> _handleAddOrUpdate(WidgetRef ref, [Rule? rule]) async {
   final result = await globalState
       .showAdaptiveSheet<({List<Rule> rules, bool shared})>(
         child: AddRuleDialog(
-          rule: rule,
+          rules: rules,
           shared: managed ? shared : null,
           nodes: nodes,
           snippet: ref.read(
@@ -865,28 +938,28 @@ Future<void> _handleAddOrUpdate(WidgetRef ref, [Rule? rule]) async {
   if (result == null) {
     return;
   }
-  final ids = {for (final item in result.rules) item.id};
+  final previousIds = {for (final item in rules) item.id};
   ref.read(profileOverrideStateProvider.notifier).updateState((state) {
     final model = state.copyWith.overrideData!(
-      rule: state.overrideData!.rule.updateRules((rules) {
-        final updated = {
-          for (final item in result.rules)
-            if (rules.any((rule) => rule.id == item.id)) item.id: item,
-        };
+      rule: state.overrideData!.rule.updateRules((current) {
+        final index = max(
+          0,
+          current.indexWhere((item) => previousIds.contains(item.id)),
+        );
         return [
-          for (final item in result.rules)
-            if (!updated.containsKey(item.id)) item,
-          for (final item in rules) updated[item.id] ?? item,
+          ...current.take(index),
+          ...result.rules,
+          for (final item in current.skip(index))
+            if (!previousIds.contains(item.id)) item,
         ];
       }),
     );
     return model.copyWith(
-      sharedRules: result.shared
-          ? {...state.sharedRules, ...ids}
-          : {
-              for (final id in state.sharedRules)
-                if (!ids.contains(id)) id,
-            },
+      sharedRules: {
+        ...state.sharedRules.difference(previousIds),
+        if (result.shared)
+          for (final item in result.rules) item.id,
+      },
     );
   });
 }

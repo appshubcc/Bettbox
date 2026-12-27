@@ -11479,6 +11479,46 @@ class AppLocalizations {
     );
   }
 
+  /// `One per line, full rules are also supported`
+  String get onePerLineTip {
+    return Intl.message(
+      'One per line, full rules are also supported',
+      name: 'onePerLineTip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Full rules detected, missing targets fall back to MATCH`
+  String get fullRulesTip {
+    return Intl.message(
+      'Full rules detected, missing targets fall back to MATCH',
+      name: 'fullRulesTip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{count} lines ignored: unsupported type or missing rule set`
+  String ruleLinesIgnored(Object count) {
+    return Intl.message(
+      '$count lines ignored: unsupported type or missing rule set',
+      name: 'ruleLinesIgnored',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `MATCH is included, rules after it will no longer apply`
+  String get matchRuleTip {
+    return Intl.message(
+      'MATCH is included, rules after it will no longer apply',
+      name: 'matchRuleTip',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Large rule sets use more memory`
   String get largeRuleSetTip {
     return Intl.message(

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/enum/enum.dart';
@@ -11,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 
 class AddRuleDialog extends StatefulWidget {
   final ClashConfigSnippet snippet;
-  final Rule? rule;
+  final List<Rule> rules;
   final bool? shared;
   final Metadata? metadata;
   final List<String> nodes;
@@ -19,7 +20,7 @@ class AddRuleDialog extends StatefulWidget {
   const AddRuleDialog({
     super.key,
     required this.snippet,
-    this.rule,
+    this.rules = const [],
     this.shared,
     this.metadata,
     this.nodes = const [],
@@ -48,12 +49,15 @@ class _AddRuleDialogState extends State<AddRuleDialog>
   List<String> _targetItems = [];
   List<String> _ruleProviderItems = [];
   List<String> _subRuleItems = [];
+  RuleText? _ruleText;
+  late final _matchTarget = _findMatchTarget();
   final _formKey = GlobalKey<FormState>();
 
   @override
   void initState() {
     super.initState();
     _initState();
+    _contentController.addListener(_onContentChanged);
   }
 
   void _initState() {
@@ -68,13 +72,16 @@ class _AddRuleDialogState extends State<AddRuleDialog>
       ...widget.snippet.ruleProvider.map((item) => item.name),
     ];
     _subRuleItems = [...widget.snippet.subRules.map((item) => item.name)];
-    final currentRule = widget.rule;
+    final currentRule = widget.rules.firstOrNull;
     if (currentRule != null) {
       final parsedRule = ParsedRule.parseString(currentRule.value);
       _ruleAction = parsedRule.ruleAction == RuleAction.IP_CIDR6
           ? RuleAction.IP_CIDR
           : parsedRule.ruleAction;
-      _contentController.text = parsedRule.content ?? '';
+      _contentController.text = [
+        for (final rule in widget.rules)
+          ?ParsedRule.parseString(rule.value).content,
+      ].join('\n');
       _ruleTargetController.text = parsedRule.ruleTarget ?? '';
       _ruleProviderController.text = parsedRule.ruleProvider ?? '';
       _subRuleController.text = parsedRule.subRule ?? '';
@@ -105,7 +112,7 @@ class _AddRuleDialogState extends State<AddRuleDialog>
   @override
   void didUpdateWidget(AddRuleDialog oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.rule != widget.rule) {
+    if (oldWidget.rules != widget.rules) {
       _initState();
     }
   }
@@ -118,6 +125,63 @@ class _AddRuleDialogState extends State<AddRuleDialog>
     _ruleProviderController.dispose();
     _subRuleController.dispose();
     super.dispose();
+  }
+
+  void _onContentChanged() {
+    final ruleText = parseRuleText(_contentController.text);
+    if (ruleText == null && _ruleText == null) return;
+    setState(() {
+      _ruleText = ruleText;
+      if (ruleText != null) _extraHeight = 0;
+    });
+  }
+
+  bool _isAvailable(ParsedRule rule) =>
+      rule.ruleSets.every(_ruleProviderItems.contains) &&
+      (rule.ruleAction == RuleAction.SUB_RULE
+          ? _subRuleItems.contains(rule.subRule)
+          : rule.ruleAction.isSupported);
+
+  String _findMatchTarget() {
+    for (final rule in widget.snippet.rule.reversed) {
+      if (ParsedRule.parseString(rule.value)
+          case ParsedRule(
+            ruleAction: RuleAction.MATCH,
+            ruleTarget: final target?,
+          )
+          when target.isNotEmpty) {
+        return target;
+      }
+    }
+    return RuleTarget.DIRECT.name;
+  }
+
+  ({Set<String> values, int ignored, bool needTarget, bool hasMatch}) _resolve(
+    RuleText ruleText,
+  ) {
+    final targets = {...usedRuleTargets(widget.snippet), ..._targetItems};
+    final rules = ruleText.rules.where(_isAvailable).toList();
+    return (
+      values: {
+        for (final rule in rules)
+          rule
+              .copyWith(
+                content: switch (rule.content) {
+                  final content? => _normalize(rule.ruleAction, content),
+                  null => null,
+                },
+                ruleTarget: switch (rule.ruleTarget) {
+                  '' => _ruleTargetController.text,
+                  final target? when !targets.contains(target) => _matchTarget,
+                  final target => target,
+                },
+              )
+              .value,
+      },
+      ignored: ruleText.ignored + ruleText.rules.length - rules.length,
+      needTarget: rules.any((rule) => rule.ruleTarget == ''),
+      hasMatch: rules.any((rule) => rule.ruleAction == RuleAction.MATCH),
+    );
   }
 
   void _syncTabs() {
@@ -163,11 +227,12 @@ class _AddRuleDialogState extends State<AddRuleDialog>
     _seed = seed;
   }
 
+  String _cidrOf(String ip) =>
+      ip.isEmpty ? '' : '$ip/${ip.contains(':') ? 128 : 32}';
+
   String _seedOf(RuleAction action) {
     final metadata = widget.metadata;
     if (metadata == null) return '';
-    String cidr(String ip) =>
-        ip.isEmpty ? '' : '$ip/${ip.contains(':') ? 128 : 32}';
     return switch (action) {
       RuleAction.DOMAIN ||
       RuleAction.DOMAIN_SUFFIX ||
@@ -176,9 +241,9 @@ class _AddRuleDialogState extends State<AddRuleDialog>
       RuleAction.DOMAIN_REGEX =>
         metadata.host.isNotEmpty ? metadata.host : metadata.sniffHost,
       RuleAction.IP_CIDR ||
-      RuleAction.IP_SUFFIX => cidr(metadata.destinationIP),
+      RuleAction.IP_SUFFIX => _cidrOf(metadata.destinationIP),
       RuleAction.SRC_IP_CIDR ||
-      RuleAction.SRC_IP_SUFFIX => cidr(metadata.sourceIP),
+      RuleAction.SRC_IP_SUFFIX => _cidrOf(metadata.sourceIP),
       RuleAction.IP_ASN => metadata.destinationIPASN.split(' ').first,
       RuleAction.SRC_IP_ASN => metadata.sourceIPASN.split(' ').first,
       RuleAction.GEOIP =>
@@ -208,10 +273,7 @@ class _AddRuleDialogState extends State<AddRuleDialog>
     if (res == false) {
       return;
     }
-    final text = _contentController.text;
-    final contents = _multiPackage
-        ? [..._packages, if (text.isNotEmpty) text]
-        : [text];
+    final ruleText = _ruleText;
     String valueOf(String content) => ParsedRule(
       ruleAction: _ruleAction,
       content: content,
@@ -221,12 +283,15 @@ class _AddRuleDialogState extends State<AddRuleDialog>
       noResolve: _noResolve,
       src: _src,
     ).value;
-    final targetRule = widget.rule;
+    final values = switch (_ruleAction) {
+      _ when ruleText != null => _resolve(ruleText).values,
+      RuleAction.RULE_SET || RuleAction.MATCH => {valueOf('')},
+      _ => _contents.map(valueOf),
+    };
     final rules = [
-      for (final (index, content) in contents.indexed)
-        index == 0 && targetRule != null
-            ? targetRule.copyWith(value: valueOf(content))
-            : Rule.value(valueOf(content)),
+      for (final (index, value) in values.indexed)
+        widget.rules.elementAtOrNull(index)?.copyWith(value: value) ??
+            Rule.value(value),
     ];
     await context.dismissKeyboard();
     if (!mounted) return;
@@ -234,7 +299,25 @@ class _AddRuleDialogState extends State<AddRuleDialog>
   }
 
   bool get _multiPackage =>
-      system.isAndroid && _ruleAction == RuleAction.PROCESS_NAME;
+      system.isAndroid &&
+      _ruleAction == RuleAction.PROCESS_NAME &&
+      _ruleText == null;
+
+  String _normalize(RuleAction action, String content) => switch (action) {
+    RuleAction.IP_CIDR ||
+    RuleAction.IP_SUFFIX ||
+    RuleAction.SRC_IP_CIDR ||
+    RuleAction.SRC_IP_SUFFIX when InternetAddress.tryParse(content) != null =>
+      _cidrOf(content),
+    _ => content,
+  };
+
+  Set<String> get _contents => {
+    if (_multiPackage) ..._packages,
+    for (final line in _contentController.text.split('\n'))
+      if (line.trim() case final content when content.isNotEmpty)
+        _normalize(_ruleAction, content),
+  };
 
   Future<void> _pick({
     required String title,
@@ -261,12 +344,12 @@ class _AddRuleDialogState extends State<AddRuleDialog>
     final selected = await showPackagePicker(context);
     if (selected == null || !mounted) return;
     setState(() {
-      final text = _contentController.text.trim();
-      if (text.isEmpty && _packages.isEmpty) {
+      final contents = _contents;
+      if (contents.isEmpty) {
         _contentController.text = selected;
         return;
       }
-      _packages = {..._packages, if (text.isNotEmpty) text, selected}.toList();
+      _packages = {...contents, selected}.toList();
       _contentController.clear();
     });
   }
@@ -338,6 +421,10 @@ class _AddRuleDialogState extends State<AddRuleDialog>
   @override
   Widget build(BuildContext context) {
     final tabController = _tabController;
+    final resolved = switch (_ruleText) {
+      final ruleText? => _resolve(ruleText),
+      null => null,
+    };
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
@@ -347,7 +434,7 @@ class _AddRuleDialogState extends State<AddRuleDialog>
         Navigator.of(context).pop();
       },
       child: CommonDialog(
-        title: widget.rule != null
+        title: widget.rules.isNotEmpty
             ? appLocalizations.edit
             : appLocalizations.addRule,
         actions: [
@@ -369,15 +456,16 @@ class _AddRuleDialogState extends State<AddRuleDialog>
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 16,
               children: [
-                SegmentButtonGroup<RuleCategory>(
-                  options: [
-                    for (final category in RuleCategory.values)
-                      SegmentOption(value: category, label: category.label),
-                  ],
-                  selected: _ruleAction.category,
-                  onSelected: _onCategoryChanged,
-                ),
-                if (tabController != null)
+                if (resolved == null)
+                  SegmentButtonGroup<RuleCategory>(
+                    options: [
+                      for (final category in RuleCategory.values)
+                        SegmentOption(value: category, label: category.label),
+                    ],
+                    selected: _ruleAction.category,
+                    onSelected: _onCategoryChanged,
+                  ),
+                if (resolved == null && tabController != null)
                   GroupTabBar(
                     controller: tabController,
                     labels: [for (final action in _actions) action.label],
@@ -387,26 +475,53 @@ class _AddRuleDialogState extends State<AddRuleDialog>
                   ),
                 ToolNote(
                   icon: Icons.info_outline_rounded,
-                  text: '${_ruleAction.value} · ${_ruleAction.desc}',
+                  text: resolved == null
+                      ? '${_ruleAction.value} · ${_ruleAction.desc}'
+                      : appLocalizations.fullRulesTip,
                 ),
-                if (_ruleAction == RuleAction.RULE_SET)
+                if (resolved != null && resolved.hasMatch)
+                  ToolNote(
+                    icon: Icons.warning_amber_rounded,
+                    text: appLocalizations.matchRuleTip,
+                    color: context.colorScheme.error,
+                  ),
+                if (_ruleAction == RuleAction.RULE_SET && resolved == null)
                   _buildPicker(
                     label: appLocalizations.ruleProviders,
                     options: _ruleProviderItems,
                     controller: _ruleProviderController,
                   )
-                else if (_ruleAction != RuleAction.MATCH)
+                else if (_ruleAction != RuleAction.MATCH || resolved != null)
                   LayoutBuilder(
+                    key: const ValueKey('content'),
                     builder: (_, constraints) => TvTextField(
                       builder: (tv) => TextFormField(
                         focusNode: tv.focusNode,
                         readOnly: tv.readOnly,
                         showCursor: tv.showCursor,
                         controller: _contentController,
-                        maxLines: 1,
-                        textInputAction: TextInputAction.next,
+                        minLines: 1,
+                        maxLines: 5,
                         decoration: InputDecoration(
                           labelText: appLocalizations.content,
+                          helper: ValueListenableBuilder(
+                            valueListenable: _contentController,
+                            builder: (_, _, _) {
+                              final count =
+                                  resolved?.values.length ?? _contents.length;
+                              return Text(
+                                [
+                                  count > 1 || resolved != null
+                                      ? appLocalizations.ruleCount(count)
+                                      : appLocalizations.onePerLineTip,
+                                  if (resolved != null && resolved.ignored > 0)
+                                    appLocalizations.ruleLinesIgnored(
+                                      resolved.ignored,
+                                    ),
+                                ].join('\n'),
+                              );
+                            },
+                          ),
                           floatingLabelBehavior:
                               _multiPackage && _packages.isNotEmpty
                               ? FloatingLabelBehavior.always
@@ -422,8 +537,14 @@ class _AddRuleDialogState extends State<AddRuleDialog>
                               : null,
                         ),
                         validator: (_) {
-                          if (_contentController.text.isEmpty &&
-                              !(_multiPackage && _packages.isNotEmpty)) {
+                          if (resolved != null) {
+                            return resolved.values.isEmpty
+                                ? appLocalizations.ruleLinesIgnored(
+                                    resolved.ignored,
+                                  )
+                                : null;
+                          }
+                          if (_contents.isEmpty) {
                             return appLocalizations.emptyTip(
                               appLocalizations.content,
                             );
@@ -433,7 +554,14 @@ class _AddRuleDialogState extends State<AddRuleDialog>
                       ),
                     ),
                   ),
-                if (_ruleAction == RuleAction.SUB_RULE)
+                if (resolved != null) ...[
+                  if (resolved.needTarget)
+                    _buildPicker(
+                      label: appLocalizations.ruleTarget,
+                      options: _targetItems,
+                      controller: _ruleTargetController,
+                    ),
+                ] else if (_ruleAction == RuleAction.SUB_RULE)
                   _buildPicker(
                     label: appLocalizations.subRule,
                     options: _subRuleItems,
@@ -445,7 +573,7 @@ class _AddRuleDialogState extends State<AddRuleDialog>
                     options: _targetItems,
                     controller: _ruleTargetController,
                   ),
-                if (_ruleAction.hasParams)
+                if (_ruleAction.hasParams && resolved == null)
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,

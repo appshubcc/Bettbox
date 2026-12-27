@@ -108,7 +108,12 @@ func handleStartListener() bool {
 	defer runLock.Unlock()
 	isRunning = true
 	adapterProvider.HoldHealthChecks(healthCheckStartHold)
-	updateListeners()
+	if err := updateListeners(runtime.GOOS != "android"); err != nil {
+		isRunning = false
+		stopListeners()
+		renewInboundListeners()
+		return false
+	}
 	resolver.ResetConnection()
 	overlay.ActivateAuto()
 	return true

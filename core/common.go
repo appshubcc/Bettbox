@@ -131,12 +131,9 @@ func renewInboundListeners() {
 	currentConfig.Listeners = listeners
 }
 
-func updateListeners() {
-	if !isRunning {
-		return
-	}
-	if currentConfig == nil {
-		return
+func updateListeners(requireMixed bool) error {
+	if !isRunning || currentConfig == nil {
+		return nil
 	}
 	listeners := currentConfig.Listeners
 	general := currentConfig.General
@@ -151,7 +148,10 @@ func updateListeners() {
 	listener.ReCreateSocks(general.SocksPort, tunnel.Tunnel)
 	listener.ReCreateRedir(general.RedirPort, tunnel.Tunnel)
 	listener.ReCreateTProxy(general.TProxyPort, tunnel.Tunnel)
-	listener.ReCreateMixed(general.MixedPort, tunnel.Tunnel)
+	if err := listener.ReCreateMixed(general.MixedPort, tunnel.Tunnel); err != nil && requireMixed {
+		// Do not bring up TUN for a desktop start that is about to roll back.
+		return err
+	}
 	listener.ReCreateShadowSocks(general.ShadowSocksConfig, tunnel.Tunnel)
 	listener.ReCreateVmess(general.VmessConfig, tunnel.Tunnel)
 	listener.ReCreateTuic(general.TuicServer, tunnel.Tunnel)
@@ -161,6 +161,7 @@ func updateListeners() {
 		}
 		listener.ReCreateTun(general.Tun, tunnel.Tunnel)
 	}
+	return nil
 }
 
 func syncRunningTunInet6() {
@@ -351,7 +352,7 @@ func updateConfig(params *UpdateParams) {
 		t.RouteFakeIP(currentConfig)
 	}
 
-	updateListeners()
+	updateListeners(false)
 }
 
 var geoDataLock sync.Mutex
@@ -614,7 +615,7 @@ func setupConfig(params *profile.SetupParams) (global string, err error) {
 	}
 	patchSelectGroup(selectedMap)
 	go rebuildSmartPick()
-	updateListeners()
+	updateListeners(false)
 	var autoOverlays []string
 	if params.Patch != nil {
 		for _, node := range params.Patch.Nodes {

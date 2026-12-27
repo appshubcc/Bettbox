@@ -54,15 +54,16 @@ List<Group> buildGroups(String proxiesRaw) {
 
 class ClashCore {
   static ClashCore? _instance;
-  late ClashHandlerInterface clashInterface;
+  ClashHandlerInterface? _handler;
 
-  ClashCore._internal() {
-    if (system.isAndroid) {
-      clashInterface = clashLib!;
-    } else {
-      clashInterface = clashService!;
-    }
-  }
+  ClashCore._internal();
+
+  // Creating the desktop service opens an IPC socket and starts a process.
+  ClashHandlerInterface get clashInterface =>
+      _handler ??= system.isAndroid ? clashLib! : clashService!;
+
+  @visibleForTesting
+  set clashInterface(ClashHandlerInterface? handler) => _handler = handler;
 
   factory ClashCore() {
     _instance ??= ClashCore._internal();
@@ -444,9 +445,7 @@ class ClashCore {
     return clashInterface.parseExternalProviderContent(providerName);
   }
 
-  Future<void> startListener() async {
-    await clashInterface.startListener();
-  }
+  Future<bool> startListener() => clashInterface.startListener();
 
   Future<void> stopListener() async {
     await clashInterface.stopListener();

@@ -206,8 +206,16 @@ extension GlobalStateTasks on GlobalState {
     UpdateTasks? tasks,
     bool includeVpnService = true,
   ]) async {
+    final started = await clashCore.startListener();
+    if (system.isDesktop && !started) {
+      commonPrint.warn('Core did not confirm listener startup');
+      appController.ref.read(runTimeProvider.notifier).value = null;
+      showNotifier(appLocalizations.vpnStartFailed);
+      // A lost reply can also return false, even if the core did start.
+      await handleStop(includeVpnService);
+      return;
+    }
     startTime ??= DateTime.now();
-    await clashCore.startListener();
     if (includeVpnService) {
       await service?.startVpn();
     }

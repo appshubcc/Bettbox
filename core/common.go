@@ -227,8 +227,8 @@ func clearRestoredURLTestPicks() {
 	}
 }
 
-func patchSelectGroup(mapping map[string]string) {
-	for name, proxy := range tunnel.Proxies() {
+func patchSelectGroup(proxies map[string]constant.Proxy, mapping map[string]string) {
+	for name, proxy := range proxies {
 		outbound, ok := proxy.(*adapter.Proxy)
 		if !ok {
 			continue
@@ -599,6 +599,13 @@ func setupConfig(params *profile.SetupParams) (global string, err error) {
 	if !isRunning {
 		provider.HoldHealthChecks(healthCheckStartHold)
 	}
+	selectedMap := params.SelectedMap
+	if prepared.global != "" {
+		selectedMap = make(map[string]string, len(params.SelectedMap)+1)
+		maps.Copy(selectedMap, params.SelectedMap)
+		selectedMap["GLOBAL"] = prepared.global
+	}
+	patchSelectGroup(currentConfig.Proxies, selectedMap)
 	hub.ApplyConfig(currentConfig)
 	clearRestoredURLTestPicks()
 	closeIdleOutbounds(oldProxies, oldProviders)
@@ -606,13 +613,7 @@ func setupConfig(params *profile.SetupParams) (global string, err error) {
 	resetGroupShapes()
 	resetDelayState()
 	setDelayScope(params.ProfilePath)
-	selectedMap := params.SelectedMap
-	if prepared.global != "" {
-		selectedMap = make(map[string]string, len(params.SelectedMap)+1)
-		maps.Copy(selectedMap, params.SelectedMap)
-		selectedMap["GLOBAL"] = prepared.global
-	}
-	patchSelectGroup(selectedMap)
+	patchSelectGroup(currentConfig.Proxies, selectedMap)
 	go rebuildSmartPick()
 	updateListeners()
 	var autoOverlays []string

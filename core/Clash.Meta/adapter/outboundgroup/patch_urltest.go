@@ -15,11 +15,11 @@ func (u *URLTest) forgetUnmeasuredPick() {
 	})
 }
 
-func (u *URLTest) keepDeadFastNode(proxies []C.Proxy, fast C.Proxy) C.Proxy {
-	if u.fastNode == nil || fast.AliveForTestUrl(u.testUrl) {
+func (u *URLTest) keepDeadFastNode(proxies []C.Proxy, fastNode C.Proxy, fast C.Proxy) C.Proxy {
+	if fastNode == nil || fast.AliveForTestUrl(u.testUrl) {
 		return nil
 	}
-	name := u.fastNode.Name()
+	name := fastNode.Name()
 	for _, proxy := range proxies {
 		if proxy.Name() == name {
 			return proxy
@@ -30,11 +30,11 @@ func (u *URLTest) keepDeadFastNode(proxies []C.Proxy, fast C.Proxy) C.Proxy {
 
 var SmartPick func(group, url string, proxies []C.Proxy, current C.Proxy) C.Proxy
 
-func (u *URLTest) smartPick(proxies []C.Proxy) C.Proxy {
+func (u *URLTest) smartPick(proxies []C.Proxy, fastNode C.Proxy) C.Proxy {
 	if SmartPick == nil {
 		return nil
 	}
-	return SmartPick(u.Name(), u.testUrl, proxies, u.fastNode)
+	return SmartPick(u.Name(), u.testUrl, proxies, fastNode)
 }
 
 func (u *URLTest) ResetPick() {

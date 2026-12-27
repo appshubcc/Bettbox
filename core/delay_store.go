@@ -18,6 +18,7 @@ import (
 
 	"github.com/metacubex/bbolt"
 	"github.com/metacubex/mihomo/adapter"
+	"github.com/metacubex/mihomo/component/profile/cachefile"
 	"github.com/metacubex/mihomo/constant"
 	"github.com/metacubex/mihomo/log"
 	"github.com/metacubex/mihomo/tunnel"
@@ -684,14 +685,14 @@ func openDelayDB(create bool) *bbolt.DB {
 		return nil
 	}
 	options := &bbolt.Options{Timeout: time.Second, NoStatistics: true, NoFreelistSync: true, FreelistType: bbolt.FreelistMapType}
-	db, err := bbolt.Open(path, 0o600, options)
+	db, err := cachefile.OpenDB(path, 0o600, options)
 	switch err {
 	case bbolt.ErrInvalid, bbolt.ErrChecksum, bbolt.ErrVersionMismatch:
 		if err = os.Remove(path); err == nil {
 			if !create {
 				return nil
 			}
-			db, err = bbolt.Open(path, 0o600, options)
+			db, err = cachefile.OpenDB(path, 0o600, options)
 		}
 	}
 	if err == nil {

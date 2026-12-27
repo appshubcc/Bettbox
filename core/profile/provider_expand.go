@@ -145,11 +145,18 @@ func expandProxyProviders(raw *config.RawConfig, options expandOptions) error {
 		writeExpandedManifest(options.ProvidersPath, nil)
 		return nil
 	}
+	patchProviderPaths(raw.ProxyProvider, options.ProvidersPath, "proxies")
 	names := make([]string, 0, len(raw.ProxyProvider))
 	for name := range raw.ProxyProvider {
 		names = append(names, name)
 	}
-	sort.Strings(names)
+	sort.Slice(names, func(i, j int) bool {
+		first, second := raw.ProxyProvider[names[i]]["type"] == "file", raw.ProxyProvider[names[j]]["type"] == "file"
+		if first != second {
+			return second
+		}
+		return names[i] < names[j]
+	})
 	used := make(map[string]bool, len(raw.Proxy)+len(raw.ProxyGroup))
 	for _, item := range raw.Proxy {
 		if name, ok := item["name"].(string); ok {

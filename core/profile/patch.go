@@ -122,6 +122,7 @@ func ApplyPatch(raw *config.RawConfig, params *PatchParams) (string, error) {
 		return "", err
 	}
 	hasFilteredEmpty := patchProxyGroups(raw, params)
+	patchIntervals(raw)
 	patchNodes(raw, params.Nodes)
 	if hasFilteredEmpty {
 		pruneFilteredEmptyGroups(raw, params)
@@ -257,6 +258,7 @@ func patchBettboxRuleSets(raw *config.RawConfig, providersPath string) {
 }
 
 func patchProviderPaths(providers map[string]map[string]any, base string, kind string) {
+	moved := map[string]string{}
 	for _, provider := range providers {
 		if provider["type"] != "http" {
 			continue
@@ -265,7 +267,21 @@ func patchProviderPaths(providers map[string]map[string]any, base string, kind s
 		if !ok {
 			continue
 		}
-		provider["path"] = providerFilePath(base, kind, url)
+		target := providerFilePath(base, kind, url)
+		if path, ok := provider["path"].(string); ok && path != "" {
+			moved[filepath.Clean(path)] = target
+		}
+		provider["path"] = target
+	}
+	for _, provider := range providers {
+		if provider["type"] != "file" {
+			continue
+		}
+		if path, ok := provider["path"].(string); ok {
+			if target, exist := moved[filepath.Clean(path)]; exist {
+				provider["path"] = target
+			}
+		}
 	}
 }
 
@@ -330,6 +346,9 @@ func patchDns(raw *config.RawConfig, params *PatchParams, defaults *config.RawCo
 		if !params.OverrideDns {
 			dns.Enable = true
 		}
+		if !original.Enable && len(dns.ProxyServerNameserver) > 0 {
+			dns.ProxyServerNameserverPolicy = systemNameserverPolicy(dns.NameServerPolicy)
+		}
 		raw.DNS = dns
 		if params.OverrideDns && params.NodeDns && original.Enable && dns.Enable {
 			applyNodeDns(raw, &original)
@@ -356,6 +375,16 @@ func patchDns(raw *config.RawConfig, params *PatchParams, defaults *config.RawCo
 		raw.DNS.Listen = "127.0.0.1" + strings.TrimPrefix(listen, "0.0.0.0")
 	}
 	return nil
+}
+
+func systemNameserverPolicy(policy *orderedmap.OrderedMap[string, any]) *orderedmap.OrderedMap[string, any] {
+	result := orderedmap.New[string, any]()
+	for pair := policy.Oldest(); pair != nil; pair = pair.Next() {
+		if servers, err := utils.ToStringSlice(pair.Value); err == nil && slices.Equal(servers, []string{"system"}) {
+			result.Set(pair.Key, pair.Value)
+		}
+	}
+	return result
 }
 
 func groupName(group map[string]any) (string, bool) {
@@ -571,6 +600,22 @@ func patchProxyGroups(raw *config.RawConfig, params *PatchParams) bool {
 		}
 	}
 	return hasFilteredEmpty
+}
+
+func patchIntervals(raw *config.RawConfig) {
+	dropNegative := func(target map[string]any) {
+		if strings.HasPrefix(fmt.Sprint(target["interval"]), "-") {
+			delete(target, "interval")
+		}
+	}
+	for _, group := range raw.ProxyGroup {
+		dropNegative(group)
+	}
+	for _, provider := range raw.ProxyProvider {
+		if healthCheck, ok := provider["health-check"].(map[string]any); ok {
+			dropNegative(healthCheck)
+		}
+	}
 }
 
 func referencedGroups(raw *config.RawConfig, params *PatchParams) map[string]bool {

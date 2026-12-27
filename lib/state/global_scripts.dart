@@ -194,6 +194,7 @@ extension GlobalStateScripts on GlobalState {
           scriptContent: await script.readContent(),
           inputPath: input.path,
           outputPath: output.path,
+          profileName: '',
           customOptions: script.customOptions,
         );
       } finally {
@@ -252,7 +253,11 @@ extension GlobalStateScripts on GlobalState {
     bool refresh = false,
     bool cache = true,
     List<Map<String, dynamic>> nodes = const [],
+    String? name,
   }) async {
+    final profileName = name != null && name.isNotEmpty
+        ? name
+        : profile.label ?? profile.id;
     final expand = managed || expandProviders;
     final stamp = _nextRelayStamp;
     final relayPath = await appPath.relayPath;
@@ -282,6 +287,7 @@ extension GlobalStateScripts on GlobalState {
               profile,
               script,
               digest,
+              name: profileName,
               managed: expand,
               nodes: nodes,
             );
@@ -307,6 +313,7 @@ extension GlobalStateScripts on GlobalState {
           scriptContent: content ?? await script.readContent(),
           inputPath: exported.path,
           outputPath: file.path,
+          profileName: profileName,
           customOptions: script.customOptions,
         );
         if (key != null || (managed && cache)) {
@@ -376,6 +383,7 @@ extension GlobalStateScripts on GlobalState {
     Profile profile,
     Script script,
     String digest, {
+    required String name,
     required bool managed,
     required List<Map<String, dynamic>> nodes,
   }) async {
@@ -398,6 +406,7 @@ extension GlobalStateScripts on GlobalState {
       stat.size,
       profile.ageSecretKey ?? '',
       digest,
+      name,
       json.encode(script.customOptions ?? const <String, bool>{}),
       json.encode(nodes),
     ].join('\n').toMd5();

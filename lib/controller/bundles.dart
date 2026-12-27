@@ -404,6 +404,7 @@ extension AppControllerBundles on AppController {
                   managed: profile.isManaged,
                   expandProviders: true,
                   refresh: refresh,
+                  name: member.prefix,
                 );
           files.add(File(path));
           inputs.add((

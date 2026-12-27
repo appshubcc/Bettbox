@@ -163,6 +163,7 @@ abstract class RustLibApi extends BaseApi {
     required String inputPath,
     required String outputPath,
     String? customOptions,
+    String? profileName,
     required int token,
   });
 
@@ -824,6 +825,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     required String inputPath,
     required String outputPath,
     String? customOptions,
+    String? profileName,
     required int token,
   }) {
     return handler.executeNormal(
@@ -834,6 +836,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_String(inputPath, serializer);
           sse_encode_String(outputPath, serializer);
           sse_encode_opt_String(customOptions, serializer);
+          sse_encode_opt_String(profileName, serializer);
           sse_encode_u_32(token, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
@@ -847,7 +850,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_script_error,
         ),
         constMeta: kCrateApiScriptEvaluateScriptFileConstMeta,
-        argValues: [script, inputPath, outputPath, customOptions, token],
+        argValues: [
+          script,
+          inputPath,
+          outputPath,
+          customOptions,
+          profileName,
+          token,
+        ],
         apiImpl: this,
       ),
     );
@@ -861,6 +871,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           "inputPath",
           "outputPath",
           "customOptions",
+          "profileName",
           "token",
         ],
       );

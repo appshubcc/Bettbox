@@ -72,6 +72,7 @@ pub fn evaluate_script_file(
     input_path: String,
     output_path: String,
     custom_options: Option<String>,
+    profile_name: Option<String>,
     token: u32,
 ) -> Result<ScriptOutput, ScriptError> {
     let started = std::time::Instant::now();
@@ -80,6 +81,7 @@ pub fn evaluate_script_file(
         &script,
         &config,
         custom_options.as_deref(),
+        profile_name.as_deref(),
         EVALUATE_LIMITS,
         token,
     )?;

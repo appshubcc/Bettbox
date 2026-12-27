@@ -115,6 +115,7 @@ class JavaScriptRuntimeManager {
     required String scriptContent,
     required String inputPath,
     required String outputPath,
+    required String profileName,
     Map<String, bool>? customOptions,
   }) async {
     if (!await ensureRustLib()) {
@@ -128,6 +129,7 @@ class JavaScriptRuntimeManager {
         customOptions: customOptions != null && customOptions.isNotEmpty
             ? json.encode(customOptions)
             : null,
+        profileName: profileName,
         token: _random.nextInt(1 << 31),
       );
       _printScriptLogs(output.logs);

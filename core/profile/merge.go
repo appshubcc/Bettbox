@@ -455,58 +455,32 @@ func addNodesGroup(merged map[string]any) {
 }
 
 func restoreGroupOrder(memberOrders [][]string) []string {
-	type indexed struct {
-		index int
-		order []string
-	}
-	var orders []indexed
-	for index, order := range memberOrders {
-		if len(order) > 0 {
-			orders = append(orders, indexed{index, order})
+	var names []string
+	positions := map[string]int{}
+	previous := map[string][]string{}
+	for _, order := range memberOrders {
+		for index, name := range order {
+			if _, exist := positions[name]; !exist {
+				positions[name] = index
+				names = append(names, name)
+			}
+			if index > 0 {
+				previous[name] = append(previous[name], order[index-1])
+			}
 		}
 	}
-	if len(orders) == 0 {
-		return nil
-	}
-	slices.SortStableFunc(orders, func(a, b indexed) int {
-		return cmp.Compare(len(b.order), len(a.order))
+	slices.SortStableFunc(names, func(a, b string) int {
+		return cmp.Compare(positions[a], positions[b])
 	})
-	result := append([]string(nil), orders[0].order...)
+	result := make([]string, 0, len(names))
 	placed := map[string]bool{}
-	for _, name := range result {
-		placed[name] = true
-	}
-	position := func(name string) int {
-		for index, item := range result {
-			if item == name {
-				return index
-			}
-		}
-		return -1
-	}
-	for _, entry := range orders[1:] {
-		order := entry.order
-		for i, name := range order {
-			if placed[name] {
-				continue
-			}
-			placed[name] = true
-			insertAt := -1
-			for j := i - 1; j >= 0 && insertAt == -1; j-- {
-				if index := position(order[j]); index != -1 {
-					insertAt = index + 1
-				}
-			}
-			for j := i + 1; j < len(order) && insertAt == -1; j++ {
-				if index := position(order[j]); index != -1 {
-					insertAt = index
-				}
-			}
-			if insertAt == -1 {
-				insertAt = len(result)
-			}
-			result = append(result[:insertAt], append([]string{name}, result[insertAt:]...)...)
-		}
+	for len(names) > 0 {
+		index := max(0, slices.IndexFunc(names, func(name string) bool {
+			return !slices.ContainsFunc(previous[name], func(item string) bool { return !placed[item] })
+		}))
+		placed[names[index]] = true
+		result = append(result, names[index])
+		names = slices.Delete(names, index, index+1)
 	}
 	return result
 }

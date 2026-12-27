@@ -15,12 +15,14 @@ Future<ScriptOutput> evaluateScriptFile({
   required String inputPath,
   required String outputPath,
   String? customOptions,
+  String? profileName,
   required int token,
 }) => RustLib.instance.api.crateApiScriptEvaluateScriptFile(
   script: script,
   inputPath: inputPath,
   outputPath: outputPath,
   customOptions: customOptions,
+  profileName: profileName,
   token: token,
 );
 

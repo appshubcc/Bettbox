@@ -878,6 +878,7 @@ fn wire__crate__api__script__evaluate_script_file_impl(
             let api_input_path = <String>::sse_decode(&mut deserializer);
             let api_output_path = <String>::sse_decode(&mut deserializer);
             let api_custom_options = <Option<String>>::sse_decode(&mut deserializer);
+            let api_profile_name = <Option<String>>::sse_decode(&mut deserializer);
             let api_token = <u32>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
@@ -887,6 +888,7 @@ fn wire__crate__api__script__evaluate_script_file_impl(
                         api_input_path,
                         api_output_path,
                         api_custom_options,
+                        api_profile_name,
                         api_token,
                     )?;
                     std::result::Result::Ok(output_ok)

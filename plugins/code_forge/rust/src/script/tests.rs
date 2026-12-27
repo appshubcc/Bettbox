@@ -12,6 +12,7 @@ fn run_with(script: &str, config: Json, custom: Option<&str>) -> Result<Json, Fa
         script,
         config.to_string().as_bytes(),
         custom,
+        None,
         EVALUATE_LIMITS,
         token(),
     )
@@ -23,7 +24,7 @@ fn run(script: &str, config: Json) -> Result<Json, Failure> {
 }
 
 fn limited(script: &str, limits: Limits) -> Failure {
-    evaluate(script, b"{}", None, limits, token())
+    evaluate(script, b"{}", None, None, limits, token())
         .err()
         .expect("script should fail")
 }
@@ -207,6 +208,7 @@ fn rejects_malformed_json_inputs() {
         "function main(config) { return config }",
         b"{invalid",
         None,
+        None,
         EVALUATE_LIMITS,
         token(),
     )
@@ -216,6 +218,7 @@ fn rejects_malformed_json_inputs() {
         "function main(config) { return config }",
         b"{}",
         Some("{invalid"),
+        None,
         EVALUATE_LIMITS,
         token(),
     )
@@ -294,6 +297,7 @@ fn cancels_a_running_script() {
         "function main() { while (true) {} }",
         b"{}",
         None,
+        None,
         EVALUATE_LIMITS,
         token,
     )
@@ -312,6 +316,7 @@ fn ignores_a_cancellation_for_a_finished_script() {
         "function main(config) { return config }",
         b"{}",
         None,
+        None,
         EVALUATE_LIMITS,
         token,
     )
@@ -322,6 +327,7 @@ fn ignores_a_cancellation_for_a_finished_script() {
     assert!(evaluate(
         "function main(config) { return config }",
         b"{}",
+        None,
         None,
         EVALUATE_LIMITS,
         token
@@ -334,6 +340,7 @@ fn captures_console_output() {
     let evaluation = evaluate(
         "function main(config) { console.log('a', 1, { b: 2 }); console.warn('careful'); return config }",
         b"{}",
+        None,
         None,
         EVALUATE_LIMITS,
         token(),
@@ -373,6 +380,7 @@ fn bounds_console_output() {
         "function main(config) { for (let i = 0; i < 5000; i++) console.log('line', i); return config }",
         b"{}",
         None,
+        None,
         EVALUATE_LIMITS,
         token(),
     )
@@ -389,6 +397,7 @@ fn preserves_key_order_numbers_and_text() {
     let evaluation = evaluate(
         "function main(config) { config.port = config.port + 1.0; config.big = 2 ** 40; return config }",
         config.as_bytes(),
+        None,
         None,
         EVALUATE_LIMITS,
         token(),
@@ -419,6 +428,7 @@ fn fixture() -> (Json, Vec<LogLine>) {
         script,
         config.as_bytes(),
         Some(r#"{"streaming":false}"#),
+        None,
         EVALUATE_LIMITS,
         token(),
     )
@@ -560,14 +570,14 @@ fn bench_managed_script() {
         }))
         .unwrap();
         for _ in 0..3 {
-            let _ = evaluate(script, &config, custom, EVALUATE_LIMITS, token()).unwrap();
+            let _ = evaluate(script, &config, custom, None, EVALUATE_LIMITS, token()).unwrap();
         }
         let rounds = 15;
         let mut samples = Vec::with_capacity(rounds);
         let mut out_len = 0;
         for _ in 0..rounds {
             let started = Instant::now();
-            let res = evaluate(script, &config, custom, EVALUATE_LIMITS, token()).unwrap();
+            let res = evaluate(script, &config, custom, None, EVALUATE_LIMITS, token()).unwrap();
             out_len = res.config.len();
             samples.push(started.elapsed());
         }

@@ -205,6 +205,7 @@ pub fn evaluate(
     script: &str,
     config: &[u8],
     custom_options: Option<&str>,
+    profile_name: Option<&str>,
     limits: Limits,
     token: u32,
 ) -> Result<Evaluation, Failure> {
@@ -227,14 +228,14 @@ pub fn evaluate(
             None => Value::new_null(ctx.clone()),
         };
         let source = format!(
-            "(function(__config, __custom) {{ {script}\n;if (__custom && typeof ruleOptionsEnable !== 'undefined') Object.assign(ruleOptionsEnable, __custom);\nreturn {ENTRY}(__config); }})"
+            "(function(__config, __custom, __profileName) {{ {script}\n;if (__custom && typeof ruleOptionsEnable !== 'undefined') Object.assign(ruleOptionsEnable, __custom);\nreturn {ENTRY}(__config, __profileName); }})"
         );
         let entry: Function = ctx
             .eval_with_options(source, sloppy())
             .catch(&ctx)
             .map_err(|error| sandbox.classify(error, ErrorKind::Syntax))?;
         let result: Value = entry
-            .call((config_value, custom_value))
+            .call((config_value, custom_value, profile_name))
             .catch(&ctx)
             .map_err(|error| sandbox.classify(error, ErrorKind::Runtime))?;
         let result = match result.as_promise() {

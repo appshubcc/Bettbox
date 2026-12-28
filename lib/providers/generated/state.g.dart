@@ -310,7 +310,7 @@ final class ProxyStateProvider
   }
 }
 
-String _$proxyStateHash() => r'b1ac8276521b9948d4374ed0ef06a1dac498cfed';
+String _$proxyStateHash() => r'0c4b03c35727a05e293539fb0d7216a8604dc830';
 
 @ProviderFor(WakelockState)
 final wakelockStateProvider = WakelockStateProvider._();

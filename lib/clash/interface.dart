@@ -709,7 +709,7 @@ abstract class ClashHandlerInterface with ClashInterface {
 
   @override
   Future<bool> startListener() {
-    return invoke<bool>(method: ActionMethod.startListener);
+    return invoke<bool>(method: ActionMethod.startListener, defaultValue: true);
   }
 
   @override

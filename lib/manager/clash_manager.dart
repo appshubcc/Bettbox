@@ -26,6 +26,7 @@ class _ClashContainerState extends ConsumerState<ClashManager>
   final List<TrackerInfo> _pendingRequests = [];
   static const _flushDuration = Duration(milliseconds: 300);
   static const _errorInterval = Duration(seconds: 10);
+  static const _mixedPortError = 'Start Mixed(http+socks) server error';
   final Map<String, DateTime> _errorNotified = {};
   bool _pendingDelaySort = false;
 
@@ -156,14 +157,14 @@ class _ClashContainerState extends ConsumerState<ClashManager>
     globalState.appController.updateGroupsDebounce();
   }
 
-  void _notifyError(String text) {
+  void _notifyError(String text, VoidCallback notify) {
     final now = DateTime.now();
     _errorNotified.removeWhere(
       (_, time) => now.difference(time) >= _errorInterval,
     );
     if (_errorNotified.containsKey(text)) return;
     _errorNotified[text] = now;
-    globalState.showNotifier(text);
+    notify();
   }
 
   @override
@@ -171,7 +172,15 @@ class _ClashContainerState extends ConsumerState<ClashManager>
     if (globalState.backgroundMode.value) return;
     globalState.appController.addLog(log);
     if (log.logLevel == LogLevel.error) {
-      _notifyError(log.payload);
+      if (log.payload.startsWith(_mixedPortError)) {
+        final port = ref.read(patchClashConfigProvider).mixedPort;
+        _notifyError(
+          '$_mixedPortError $port',
+          () => globalState.showPortInUse(port),
+        );
+      } else {
+        _notifyError(log.payload, () => globalState.showNotifier(log.payload));
+      }
     }
     super.onLog(log);
   }

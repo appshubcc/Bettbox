@@ -481,15 +481,19 @@ func ReCreateMixed(port int, tunnel C.Tunnel) {
 		return
 	}
 
-	mixedListener, err = mixed.New(addr, tunnel)
-	if err != nil {
-		return
+	if !shouldTCPIgnore {
+		mixedListener, err = mixed.New(addr, tunnel)
+		if err != nil {
+			return
+		}
 	}
 
-	mixedUDPLister, err = socks.NewUDP(addr, tunnel)
-	if err != nil {
-		mixedListener.Close()
-		return
+	if !shouldUDPIgnore {
+		var udpErr error
+		mixedUDPLister, udpErr = socks.NewUDP(addr, tunnel)
+		if udpErr != nil {
+			log.Warnln("Failed to start Mixed(http+socks) UDP Listener: %s", udpErr)
+		}
 	}
 
 	log.Infoln("Mixed(http+socks) proxy listening at: %s", mixedListener.Address())

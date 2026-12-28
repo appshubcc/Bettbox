@@ -290,6 +290,22 @@ class LocalNetwork extends _$LocalNetwork with AutoDisposeNotifierMixin {
 }
 
 @riverpod
+class BlockedMixedPort extends _$BlockedMixedPort
+    with AutoDisposeNotifierMixin {
+  @override
+  int? build() {
+    return globalState.appState.blockedMixedPort;
+  }
+
+  @override
+  onUpdate(value) {
+    globalState.appState = globalState.appState.copyWith(
+      blockedMixedPort: value,
+    );
+  }
+}
+
+@riverpod
 class RunTime extends _$RunTime with AutoDisposeNotifierMixin {
   @override
   int? build() {

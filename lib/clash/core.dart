@@ -444,9 +444,7 @@ class ClashCore {
     return clashInterface.parseExternalProviderContent(providerName);
   }
 
-  Future<void> startListener() async {
-    await clashInterface.startListener();
-  }
+  Future<bool> startListener() => clashInterface.startListener();
 
   Future<void> stopListener() async {
     await clashInterface.stopListener();

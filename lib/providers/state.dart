@@ -243,9 +243,10 @@ ProxyState proxyState(Ref ref) {
   final mixedPort = ref.watch(
     patchClashConfigProvider.select((state) => state.mixedPort),
   );
+  final blockedMixedPort = ref.watch(blockedMixedPortProvider);
   return ProxyState(
     isStart: isStart,
-    systemProxy: vm2.a,
+    systemProxy: vm2.a && mixedPort != blockedMixedPort,
     bypassDomain: vm2.b,
     port: mixedPort,
   );

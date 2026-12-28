@@ -14,7 +14,11 @@ class BettboxHttpOverrides extends HttpOverrides {
     }
     final port = globalState.config.patchClashConfig.mixedPort;
     final isStart = globalState.appState.runTime != null;
-    if (!isStart || port == 0) return 'DIRECT';
+    if (!isStart ||
+        port == 0 ||
+        port == globalState.appState.blockedMixedPort) {
+      return 'DIRECT';
+    }
     return 'PROXY localhost:$port';
   }
 

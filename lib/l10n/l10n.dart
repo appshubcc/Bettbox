@@ -10430,14 +10430,19 @@ class AppLocalizations {
     );
   }
 
-  /// `Port {port} is already in use. Try another port`
-  String iperfErrorPortInUse(Object port) {
+  /// `Port {port} is already in use. Change the port, or close the other app using it`
+  String portInUse(Object port) {
     return Intl.message(
-      'Port $port is already in use. Try another port',
-      name: 'iperfErrorPortInUse',
+      'Port $port is already in use. Change the port, or close the other app using it',
+      name: 'portInUse',
       desc: '',
       args: [port],
     );
+  }
+
+  /// `Change`
+  String get change {
+    return Intl.message('Change', name: 'change', desc: '', args: []);
   }
 
   /// `Couldn't start the server`

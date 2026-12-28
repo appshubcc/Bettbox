@@ -163,6 +163,10 @@ func updateListeners() {
 	}
 }
 
+func mixedPortReady() bool {
+	return currentConfig == nil || currentConfig.General.MixedPort == 0 || listener.GetPorts().MixedPort != 0
+}
+
 func syncRunningTunInet6() {
 	runLock.Lock()
 	defer runLock.Unlock()

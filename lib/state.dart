@@ -14,6 +14,7 @@ import 'package:bett_box/plugins/service.dart';
 import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/providers/state.dart' as providers_state;
 
+import 'package:bett_box/views/config/general.dart';
 import 'package:bett_box/widgets/dialog.dart';
 import 'package:bett_box/widgets/sheet.dart';
 import 'package:flutter/foundation.dart';
@@ -96,6 +97,7 @@ class GlobalState {
   int _relayStamp = 0;
   bool isInit = false;
   String? _coldStartData;
+  int? _pendingBlockedPort;
   String? providerRefreshProfileId;
 
   bool get hasMediaUnlockWidget {

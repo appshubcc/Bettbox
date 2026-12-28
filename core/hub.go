@@ -114,7 +114,7 @@ func handleStartListener() bool {
 	updateListeners()
 	resolver.ResetConnection()
 	overlay.ActivateAuto()
-	return true
+	return mixedPortReady()
 }
 
 func handleStopListener() bool {

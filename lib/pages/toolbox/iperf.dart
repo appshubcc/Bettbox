@@ -98,7 +98,7 @@ String iperfErrorText(String error, {int port = iperfDefaultPort}) {
     'udp' => appLocalizations.iperfErrorUdp,
     'protocol' => appLocalizations.iperfErrorProtocol,
     'interrupted' || 'cancelled' => appLocalizations.iperfErrorInterrupted,
-    'port-in-use' => appLocalizations.iperfErrorPortInUse(port),
+    'port-in-use' => appLocalizations.portInUse(port),
     'listen' => appLocalizations.iperfErrorListen,
     _ => appLocalizations.iperfErrorUnreachable,
   };

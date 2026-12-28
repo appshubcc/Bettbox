@@ -107,6 +107,9 @@ extension GlobalStateTasks on GlobalState {
       return;
     }
     backgroundMode.value = false;
+    final blockedPort = _pendingBlockedPort;
+    _pendingBlockedPort = null;
+    if (blockedPort != null) showPortInUse(blockedPort);
     windows?.setBackgroundMemoryPriority(false);
     _backgroundCoreGcTimer?.cancel();
     _backgroundCoreGcTimer = null;
@@ -202,12 +205,29 @@ extension GlobalStateTasks on GlobalState {
     await system.releaseCodePages();
   }
 
+  void _setBlockedMixedPort(int? port) {
+    appController.ref.read(blockedMixedPortProvider.notifier).value = port;
+    _pendingBlockedPort = null;
+    if (port == null) return;
+    if (backgroundMode.value) {
+      _pendingBlockedPort = port;
+    } else {
+      showPortInUse(port);
+    }
+  }
+
   Future<void> handleStart([
     UpdateTasks? tasks,
     bool includeVpnService = true,
   ]) async {
+    final started = await clashCore.startListener();
+    _setBlockedMixedPort(started ? null : config.patchClashConfig.mixedPort);
+    if (!started && system.isDesktop && !config.patchClashConfig.tun.enable) {
+      await handleStop(includeVpnService);
+      appController.ref.read(runTimeProvider.notifier).value = null;
+      return;
+    }
     startTime ??= DateTime.now();
-    await clashCore.startListener();
     if (includeVpnService) {
       await service?.startVpn();
     }

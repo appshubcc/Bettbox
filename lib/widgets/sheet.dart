@@ -186,6 +186,18 @@ class _SheetRoute<T> extends ModalBottomSheetRoute<T>
   Ticker? get arrivalTicker => _vsync.ticker;
 
   @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) {
+    return RouteEntranceScope(
+      animation: animation,
+      child: super.buildPage(context, animation, secondaryAnimation),
+    );
+  }
+
+  @override
   AnimationController createAnimationController() {
     final controller = super.createAnimationController();
     willDisposeAnimationController = true;

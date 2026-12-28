@@ -16,16 +16,16 @@ class SnifferOverride extends StatelessWidget {
         info: Info(label: 'Sniffer', iconData: Icons.radar),
         onPressed: () {
           // Open Sniffer settings
-          showExtend(
-            context,
+          showSheet(
+            context: context,
+            props: const SheetProps(expandable: false),
             builder: (_, type) {
               return AdaptiveSheetScaffold(
                 type: type,
                 title: appLocalizations.sniffer,
-                body: const SnifferListView(),
+                body: generateListView(shrinkWrap: true, snifferItems),
               );
             },
-            props: const ExtendProps(blur: false),
           );
         },
         child: Container(

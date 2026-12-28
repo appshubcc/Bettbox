@@ -278,8 +278,8 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
   }
 
   void _handleShowAddExtendPage() {
-    showExtend(
-      globalState.navigatorKey.currentState!.context,
+    showSheet(
+      context: globalState.navigatorKey.currentState!.context,
       builder: (_, type) {
         return AdaptiveSheetScaffold(
           type: type,

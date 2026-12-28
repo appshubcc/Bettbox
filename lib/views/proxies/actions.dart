@@ -71,16 +71,7 @@ Future<void> showProxyActions(
       label: appLocalizations.speedTest,
       onPressed: () {
         if (!context.mounted) return;
-        if (globalState.appState.viewMode != ViewMode.mobile) {
-          BaseNavigator.push(context, SpeedTestPage(initialProxy: proxy.name));
-          return;
-        }
-        showSheet<void>(
-          context: context,
-          props: const SheetProps(initialFraction: 0.86),
-          builder: (_, type) =>
-              SpeedTestPage(initialProxy: proxy.name, type: type),
-        );
+        showSpeedTest(context, initialProxy: proxy.name);
       },
     ),
     _buildConfigItem(context, proxy),

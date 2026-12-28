@@ -233,12 +233,7 @@ class _MediaUnlockSmallState extends ConsumerState<MediaUnlockSmall> {
                   force: true,
                 );
           final card = CommonCard(
-            onPressed: () {
-              showExtend(
-                context,
-                builder: (_, type) => MediaUnlockPage(type: type),
-              );
-            },
+            onPressed: () => showMediaUnlock(context),
             child: Column(
               children: [
                 InfoHeader(

@@ -88,7 +88,7 @@ class NetworkSpeed extends ConsumerWidget {
       ),
       mark: DashboardDecor.icon(context, Icons.speed_sharp, 80),
       markAngle: -0.2,
-      onPressed: () => BaseNavigator.push(context, const SpeedTestPage()),
+      onPressed: () => showSpeedTest(context),
       child: RepaintBoundary(
         child: ValueListenableBuilder<int>(
           valueListenable: dashboardRefreshManager.tick1s,
@@ -174,7 +174,7 @@ class NetworkSpeed extends ConsumerWidget {
     return SizedBox(
       height: getWidgetHeight(context, 2),
       child: CommonCard(
-        onPressed: () => BaseNavigator.push(context, const SpeedTestPage()),
+        onPressed: () => showSpeedTest(context),
         child: Column(
           children: [
             InfoHeader(

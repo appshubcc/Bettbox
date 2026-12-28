@@ -94,8 +94,9 @@ Future<void> showScriptCustomOptions(
   required Script script,
   Future<void> Function(Map<String, bool> options)? onSave,
 }) async {
-  await showExtend(
-    context,
+  await showSheet(
+    context: context,
+    props: const SheetProps(initialFraction: 0.86),
     builder: (_, type) {
       return _ScriptCustomOptionsSheet(
         type: type,
@@ -316,9 +317,11 @@ class __ScriptCustomOptionsSheetState
                       ? NullStatus(label: appLocalizations.noStatusAvailable)
                       : RepaintBoundary(
                           child: ListView.builder(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 16,
+                            padding: EdgeInsets.fromLTRB(
+                              12,
+                              16,
+                              12,
+                              16 + MediaQuery.paddingOf(context).bottom,
                             ),
                             itemCount: displayKeys.length + (split ? 1 : 0),
                             itemBuilder: (_, index) {
@@ -567,8 +570,9 @@ Future<void> showGroupSwitchOptions(
   BuildContext context, {
   required String profileId,
 }) async {
-  await showExtend(
-    context,
+  await showSheet(
+    context: context,
+    props: const SheetProps(initialFraction: 0.86),
     builder: (_, type) {
       return _GroupSwitchOptionsSheet(type: type, profileId: profileId);
     },
@@ -784,9 +788,11 @@ class _GroupSwitchOptionsSheetState
                       ? NullStatus(label: appLocalizations.noStatusAvailable)
                       : RepaintBoundary(
                           child: ListView.builder(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 16,
+                            padding: EdgeInsets.fromLTRB(
+                              12,
+                              16,
+                              12,
+                              16 + MediaQuery.paddingOf(context).bottom,
                             ),
                             itemCount: keys.length,
                             itemBuilder: (_, index) {

@@ -27,8 +27,8 @@ class StartButton extends ConsumerStatefulWidget {
 class _StartButtonState extends ConsumerState<StartButton>
     with StartToggleMixin {
   void _handleShowAddProfile() {
-    showExtend(
-      context,
+    showSheet(
+      context: context,
       builder: (_, type) {
         return AdaptiveSheetScaffold(
           type: type,

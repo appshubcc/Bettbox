@@ -115,8 +115,9 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
               icon: Icons.settings_suggest,
               label: appLocalizations.advancedSettings,
               onPressed: () {
-                showExtend(
-                  context,
+                showSheet(
+                  context: context,
+                  props: const SheetProps(expandable: false),
                   builder: (_, type) {
                     return AdaptiveSheetScaffold(
                       type: type,

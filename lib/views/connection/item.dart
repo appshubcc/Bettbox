@@ -212,8 +212,9 @@ class TrackerInfoItem extends ConsumerWidget {
     final listItem = InkWell(
       focusColor: context.colorScheme.primary.withValues(alpha: 0.18),
       onTap: () {
-        showExtend(
-          context,
+        showSheet(
+          context: context,
+          props: const SheetProps(initialFraction: 0.86),
           builder: (_, type) {
             return AdaptiveSheetScaffold(
               type: type,

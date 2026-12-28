@@ -184,6 +184,18 @@ List<(double, double)> smoothThroughputPoints(
   return smoothed;
 }
 
+void showSpeedTest(BuildContext context, {String initialProxy = ''}) {
+  if (globalState.appState.viewMode != ViewMode.mobile) {
+    BaseNavigator.push(context, SpeedTestPage(initialProxy: initialProxy));
+    return;
+  }
+  showSheet<void>(
+    context: context,
+    props: const SheetProps(initialFraction: 0.86),
+    builder: (_, type) => SpeedTestPage(initialProxy: initialProxy, type: type),
+  );
+}
+
 class SpeedTestPage extends ConsumerStatefulWidget with WallpaperToolsTarget {
   final String initialProxy;
   final SheetType type;

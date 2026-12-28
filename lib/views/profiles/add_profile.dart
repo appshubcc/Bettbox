@@ -151,7 +151,12 @@ class AddProfileView extends StatelessWidget with WallpaperProfilesTarget {
   Widget build(context) {
     return ScrollEdgeRise(
       builder: (_, rise) => ListView(
-        padding: EdgeInsets.fromLTRB(16, 12 + rise, 16, 12),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          12 + rise,
+          16,
+          12 + MediaQuery.paddingOf(context).bottom,
+        ),
         children: [
           CommonCard(
             type: CommonCardType.filled,

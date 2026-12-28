@@ -1343,15 +1343,17 @@ class _DelayHealthRow extends StatelessWidget {
           ? AppIcon(Icons.check_rounded, size: 18, color: colorScheme.primary)
           : rank == null
           ? null
-          : Text(
-              '$rank',
-              textAlign: TextAlign.center,
-              style: textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                fontFeatures: const [FontFeature.tabularFigures()],
-                color: rank <= 3
-                    ? colorScheme.primary
-                    : colorScheme.onSurfaceVariant,
+          : FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                '$rank',
+                style: textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                  color: rank <= 3
+                      ? colorScheme.primary
+                      : colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
     );

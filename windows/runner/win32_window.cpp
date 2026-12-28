@@ -311,11 +311,13 @@ Win32Window::MessageHandler(HWND hwnd,
     return 0;
 
   case WM_POWERBROADCAST:
-    if (wparam == PBT_APMRESUMESUSPEND ||
-        wparam == PBT_APMRESUMEAUTOMATIC ||
-        wparam == PBT_APMRESUMECRITICAL)
+    if ((wparam == PBT_APMRESUMESUSPEND ||
+         wparam == PBT_APMRESUMEAUTOMATIC ||
+         wparam == PBT_APMRESUMECRITICAL) &&
+        IsWindowVisible(hwnd) && !IsIconic(hwnd))
     {
-      PostMessage(hwnd, WM_SIZE, SIZE_RESTORED, 0);
+      PostMessage(hwnd, WM_SIZE,
+                  IsZoomed(hwnd) ? SIZE_MAXIMIZED : SIZE_RESTORED, 0);
     }
     return TRUE;
 

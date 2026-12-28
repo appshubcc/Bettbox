@@ -78,7 +78,9 @@ class GlobalState {
   VoidCallback? focusDashboardStartSwitch;
   late Measure measure;
   late CommonTheme theme;
-  Color accentColor = Color(defaultPrimaryColor);
+  Color accentColor = Color(
+    system.isDesktop ? desktopFallbackColor : defaultPrimaryColor,
+  );
   // ignore: deprecated_member_use
   CorePalette? corePalette;
   DateTime? startTime;
@@ -235,9 +237,7 @@ class GlobalState {
   Future<void> _initDynamicColor() async {
     try {
       corePalette = await DynamicColorPlugin.getCorePalette();
-      accentColor =
-          await DynamicColorPlugin.getAccentColor() ??
-          Color(defaultPrimaryColor);
+      accentColor = await DynamicColorPlugin.getAccentColor() ?? accentColor;
     } catch (_) {}
   }
 

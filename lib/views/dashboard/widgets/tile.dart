@@ -215,6 +215,31 @@ class DashboardTileCard extends StatelessWidget {
   }
 }
 
+TextStyle? dashboardFigureStyle(BuildContext context, TextStyle? mobile) =>
+    system.isDesktop
+    ? context.textTheme.titleLarge?.copyWith(
+        fontWeight: FontWeight.w600,
+        height: 1,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      )
+    : mobile;
+
+TextStyle? dashboardUnitStyle(BuildContext context, TextStyle? mobile) =>
+    system.isDesktop
+    ? context.textTheme.bodySmall?.copyWith(
+        color: context.colorScheme.onSurfaceVariant,
+      )
+    : mobile;
+
+TextStyle? dashboardAddressStyle(BuildContext context, TextStyle? mobile) =>
+    system.isDesktop
+    ? context.textTheme.titleMedium?.copyWith(
+        fontWeight: FontWeight.w600,
+        height: 1.2,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      )
+    : mobile;
+
 Color dashboardBlockColor(ColorScheme colorScheme) =>
     colorScheme.onSurface.withValues(
       alpha: colorScheme.brightness == Brightness.light ? 0.04 : 0.06,

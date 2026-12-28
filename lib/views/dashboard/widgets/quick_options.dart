@@ -172,39 +172,38 @@ class TUNButton extends StatelessWidget {
         child: Container(
           alignment: Alignment.bottomCenter,
           padding: baseInfoEdgeInsets.copyWith(top: 4, bottom: 8, right: 8),
-          child: Row(
-            mainAxisSize: MainAxisSize.max,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                flex: 1,
-                child: TooltipText(
-                  text: Text(
-                    appLocalizations.options,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleSmall
-                        ?.adjustSize(-2)
-                        .toLight,
-                  ),
-                ),
-              ),
-              Consumer(
-                builder: (_, ref, _) {
-                  final enable = ref.watch(
-                    patchClashConfigProvider.select(
-                      (state) => state.tun.enable,
+          child: Consumer(
+            builder: (context, ref, _) {
+              final enable = ref.watch(
+                patchClashConfigProvider.select((state) => state.tun.enable),
+              );
+              return Row(
+                mainAxisSize: MainAxisSize.max,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Flexible(
+                    flex: 1,
+                    child: TooltipText(
+                      text: Text(
+                        enable
+                            ? appLocalizations.enabled
+                            : appLocalizations.disabled,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleSmall
+                            ?.adjustSize(-2)
+                            .toLight,
+                      ),
                     ),
-                  );
-
-                  return Switch(
+                  ),
+                  Switch(
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     value: enable,
                     onChanged: (_) => globalState.appController.updateTun(),
-                  );
-                },
-              ),
-            ],
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ),
@@ -228,30 +227,31 @@ class SystemProxyButton extends StatelessWidget {
         child: Container(
           alignment: Alignment.bottomCenter,
           padding: baseInfoEdgeInsets.copyWith(top: 4, bottom: 8, right: 8),
-          child: Row(
-            mainAxisSize: MainAxisSize.max,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                flex: 1,
-                child: TooltipText(
-                  text: Text(
-                    appLocalizations.options,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleSmall
-                        ?.adjustSize(-2)
-                        .toLight,
+          child: Consumer(
+            builder: (context, ref, _) {
+              final systemProxy = ref.watch(
+                networkSettingProvider.select((state) => state.systemProxy),
+              );
+              return Row(
+                mainAxisSize: MainAxisSize.max,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Flexible(
+                    flex: 1,
+                    child: TooltipText(
+                      text: Text(
+                        systemProxy
+                            ? appLocalizations.enabled
+                            : appLocalizations.disabled,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleSmall
+                            ?.adjustSize(-2)
+                            .toLight,
+                      ),
+                    ),
                   ),
-                ),
-              ),
-              Consumer(
-                builder: (_, ref, _) {
-                  final systemProxy = ref.watch(
-                    networkSettingProvider.select((state) => state.systemProxy),
-                  );
-
-                  return Switch(
+                  Switch(
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     value: systemProxy,
                     onChanged: (value) {
@@ -261,10 +261,10 @@ class SystemProxyButton extends StatelessWidget {
                             (state) => state.copyWith(systemProxy: value),
                           );
                     },
-                  );
-                },
-              ),
-            ],
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ),

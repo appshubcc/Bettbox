@@ -407,8 +407,11 @@ class _NetworkDetectionState extends ConsumerState<NetworkDetection> {
                               TooltipText(
                                 text: Text(
                                   ipInfo.ip,
-                                  style: context.textTheme.bodyMedium?.toLight
-                                      .adjustSize(1),
+                                  style: dashboardAddressStyle(
+                                    context,
+                                    context.textTheme.bodyMedium?.toLight
+                                        .adjustSize(1),
+                                  ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),

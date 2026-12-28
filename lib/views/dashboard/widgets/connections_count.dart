@@ -168,12 +168,18 @@ class _ConnectionsCountState extends State<ConnectionsCount> {
               children: [
                 Text(
                   '$_count',
-                  style: context.textTheme.bodyLarge?.toLight.adjustSize(2),
+                  style: dashboardFigureStyle(
+                    context,
+                    context.textTheme.bodyLarge?.toLight.adjustSize(2),
+                  ),
                 ),
                 const SizedBox(width: 4),
                 Text(
                   ' Connections',
-                  style: context.textTheme.bodyMedium?.toLight.adjustSize(0),
+                  style: dashboardUnitStyle(
+                    context,
+                    context.textTheme.bodyMedium?.toLight.adjustSize(0),
+                  ),
                 ),
               ],
             ),

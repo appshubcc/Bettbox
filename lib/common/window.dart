@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:bett_box/common/common.dart';
+import 'package:bett_box/models/models.dart';
 import 'package:bett_box/state.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:screen_retriever/screen_retriever.dart';
@@ -28,7 +29,7 @@ class Window {
     }
     const minimumSize = Size(372, 492);
     WindowOptions windowOptions = WindowOptions(
-      size: Size(props.width, math.max(props.height, minimumSize.height)),
+      size: await _initialSize(props, minimumSize),
       minimumSize: minimumSize,
     );
     await windowManager.setTitleBarStyle(TitleBarStyle.hidden);
@@ -76,6 +77,27 @@ class Window {
     await windowManager.waitUntilReadyToShow(windowOptions, () async {
       await windowManager.setPreventClose(true);
     });
+  }
+
+  Future<Size> _initialSize(WindowProps props, Size minimumSize) async {
+    final size = Size(props.width, math.max(props.height, minimumSize.height));
+    if (props.width != defaultWindowProps.width ||
+        props.height != defaultWindowProps.height) {
+      return size;
+    }
+    try {
+      final display = await screenRetriever.getPrimaryDisplay();
+      final visible = display.visibleSize ?? display.size;
+      return Size(
+        math.max(math.min(size.width, visible.width * 0.9), minimumSize.width),
+        math.max(
+          math.min(size.height, visible.height * 0.9),
+          minimumSize.height,
+        ),
+      );
+    } catch (_) {
+      return size;
+    }
   }
 
   void updateMacOSBrightness(Brightness brightness) {}

@@ -308,17 +308,27 @@ class _MemoryInfoState extends State<MemoryInfo> {
                         height: globalState.measure.bodyMediumHeight + 2,
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: system.isDesktop
+                              ? CrossAxisAlignment.baseline
+                              : CrossAxisAlignment.center,
+                          textBaseline: TextBaseline.alphabetic,
                           children: [
                             Text(
                               _memoryValue.showValue,
-                              style: context.textTheme.bodyMedium?.toLight
-                                  .adjustSize(1),
+                              style: dashboardFigureStyle(
+                                context,
+                                context.textTheme.bodyMedium?.toLight
+                                    .adjustSize(1),
+                              ),
                             ),
                             const SizedBox(width: 8),
                             Text(
                               _memoryValue.showUnit,
-                              style: context.textTheme.bodyMedium?.toLight
-                                  .adjustSize(1),
+                              style: dashboardUnitStyle(
+                                context,
+                                context.textTheme.bodyMedium?.toLight
+                                    .adjustSize(1),
+                              ),
                             ),
                           ],
                         ),

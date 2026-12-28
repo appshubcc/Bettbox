@@ -131,6 +131,7 @@ const toolsStoreKey = PageStorageKey<String>('tools');
 const profilesStoreKey = PageStorageKey<String>('profiles');
 
 const defaultPrimaryColor = 0xFF00897B;
+const desktopFallbackColor = 0xFF6750A4;
 
 const maxLength = 1024;
 const maxLogLength = 1024;

@@ -124,17 +124,41 @@ class OutboundModeV2 extends StatelessWidget {
         padding: EdgeInsets.zero,
         child: Column(
           children: [
-            InfoHeader(
-              padding: EdgeInsets.fromLTRB(16.ap, 11.ap, 0, 0),
-              info: Info(
-                label: appLocalizations.runningMode,
-                iconData: Icons.call_split_sharp,
-              ),
-              corner: TapMargin(
-                margin: EdgeInsets.fromLTRB(8, 11.ap, 12.ap, 0),
-                onTap: () => showNetworkSheet(context),
-                child: const _OutboundStatusChips(),
-              ),
+            Consumer(
+              builder: (context, ref, _) {
+                final hasSwitches =
+                    system.isDesktop &&
+                    ref.watch(
+                      dashboardStateProvider.select(
+                        (state) =>
+                            state.dashboardWidgets.contains(
+                              DashboardWidget.tunButton,
+                            ) &&
+                            state.dashboardWidgets.contains(
+                              DashboardWidget.systemProxyButton,
+                            ),
+                      ),
+                    );
+                return InfoHeader(
+                  padding: EdgeInsets.fromLTRB(
+                    16.ap,
+                    hasSwitches ? 14.ap : 11.ap,
+                    0,
+                    0,
+                  ),
+                  info: Info(
+                    label: appLocalizations.runningMode,
+                    iconData: Icons.call_split_sharp,
+                  ),
+                  corner: hasSwitches
+                      ? null
+                      : TapMargin(
+                          margin: EdgeInsets.fromLTRB(8, 11.ap, 12.ap, 0),
+                          onTap: () => showNetworkSheet(context),
+                          child: const _OutboundStatusChips(),
+                        ),
+                );
+              },
             ),
             Expanded(
               child: Padding(

@@ -40,34 +40,48 @@ class NetworkSpeed extends ConsumerWidget {
     required bool primary,
   }) {
     final colorScheme = context.colorScheme;
+    final isDesktop = system.isDesktop;
     return Row(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.end,
+      crossAxisAlignment: isDesktop
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.end,
       children: [
         AppIcon(
           icon,
           size: primary ? 16 : 14,
           color: primary ? colorScheme.primary : colorScheme.onSurfaceVariant,
         ),
-        Text(
-          value.showValue,
-          style: primary
-              ? context.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  height: 1,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                )
-              : context.textTheme.titleSmall?.copyWith(
-                  height: 1,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-        ),
-        const SizedBox(width: 3),
-        Text(
-          '${value.showUnit}/s',
-          style: context.textTheme.bodySmall?.copyWith(
-            color: colorScheme.onSurfaceVariant,
-          ),
+        if (isDesktop) const SizedBox(width: 4),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: isDesktop
+              ? CrossAxisAlignment.baseline
+              : CrossAxisAlignment.end,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Text(
+              value.showValue,
+              style: primary
+                  ? context.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      height: 1,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    )
+                  : context.textTheme.titleSmall?.copyWith(
+                      fontWeight: isDesktop ? FontWeight.w600 : null,
+                      height: 1,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+            ),
+            const SizedBox(width: 3),
+            Text(
+              '${value.showUnit}/s',
+              style: context.textTheme.bodySmall?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -184,20 +198,59 @@ class NetworkSpeed extends ConsumerWidget {
                 iconData: Icons.speed_sharp,
               ),
               actions: [
-                RepaintBoundary(
-                  child: ValueListenableBuilder<int>(
-                    valueListenable: dashboardRefreshManager.tick1s,
-                    builder: (_, _, _) => Text(
-                      _getLastTraffic(ref.read(trafficsProvider).list)
-                          .toSpeedText(),
-                      style: context.textTheme.bodySmall?.copyWith(
-                        color: color,
+                if (!system.isDesktop)
+                  RepaintBoundary(
+                    child: ValueListenableBuilder<int>(
+                      valueListenable: dashboardRefreshManager.tick1s,
+                      builder: (_, _, _) => Text(
+                        _getLastTraffic(ref.read(trafficsProvider).list)
+                            .toSpeedText(),
+                        style: context.textTheme.bodySmall?.copyWith(
+                          color: color,
+                        ),
                       ),
                     ),
                   ),
-                ),
               ],
             ),
+            if (system.isDesktop)
+              Container(
+                alignment: AlignmentDirectional.centerStart,
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                child: RepaintBoundary(
+                  child: ValueListenableBuilder<int>(
+                    valueListenable: dashboardRefreshManager.tick1s,
+                    builder: (context, _, _) {
+                      final traffic = _getLastTraffic(
+                        ref.read(trafficsProvider).list,
+                      );
+                      return FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            _speedValue(
+                              context,
+                              Icons.arrow_downward_rounded,
+                              traffic.down,
+                              primary: true,
+                            ),
+                            const SizedBox(width: 20),
+                            _speedValue(
+                              context,
+                              Icons.arrow_upward_rounded,
+                              traffic.up,
+                              primary: false,
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
             Expanded(
               child: RepaintBoundary(
                 child: Padding(

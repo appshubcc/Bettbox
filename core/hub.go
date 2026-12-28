@@ -488,11 +488,9 @@ func testProxyDelay(ctx context.Context, name, testUrl string, timeout int64) De
 	}
 	ctx, cancel := context.WithTimeout(ctx, time.Millisecond*time.Duration(timeout))
 	defer cancel()
-	start := time.Now()
 	value, err := proxy.URLTest(ctx, testUrl, expectedStatus)
 	if err == nil && value != 0 {
 		delay.Value = int32(value)
-		recordFirstDelay(testUrl, proxy.Name(), time.Since(start), value)
 	}
 	return delay
 }
@@ -1235,13 +1233,14 @@ func handleSuspend(mode int) bool {
 
 func init() {
 	route.SetEmbedMode(true)
-	adapter.UrlTestHook = func(url string, name string, delay uint16) {
+	adapter.UrlTestHook = func(url string, name string, delay uint16, first time.Duration) {
 		value := int32(-1)
 		if delay != 0 {
 			value = int32(delay)
 		}
 		pushDelay(Delay{Url: url, Name: name, Value: value})
 		recordDelaySample(url, name, delay, adapter.UnifiedDelay.Load())
+		recordFirstDelay(url, name, delay, first)
 		noteSmartSample(url)
 	}
 	route.SwitchProxiesCallback = func(group string, _ string) {

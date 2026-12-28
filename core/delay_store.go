@@ -27,8 +27,8 @@ import (
 const (
 	delayStoreFile          = "delay.db"
 	delayStoreFlushInterval = 15 * time.Minute
-	delayStoreFlushLimit    = 512
-	delayStorePendingLimit  = 4096
+	delayStoreFlushLimit    = 1024
+	delayStorePendingLimit  = 8192
 	delayStoreHoldBack      = 15
 	delayStoreGrace         = 15 * time.Second
 	delayDedupWindow        = 60
@@ -329,12 +329,12 @@ func recordDelaySample(url, name string, delay uint16, unified bool) {
 	}
 }
 
-func recordFirstDelay(url, name string, elapsed time.Duration, delay uint16) {
-	first := elapsed.Milliseconds() - int64(delay)
-	if !adapter.UnifiedDelay.Load() || first <= int64(delay) {
+func recordFirstDelay(url, name string, delay uint16, first time.Duration) {
+	value := uint16(min(first.Milliseconds(), 0x7fff))
+	if !adapter.UnifiedDelay.Load() || (value == 0 && delay != 0) {
 		return
 	}
-	recordDelaySample(url, name, uint16(min(first, 0x7fff)), false)
+	recordDelaySample(url, name, value, false)
 }
 
 func flushDelayStore(force bool) {

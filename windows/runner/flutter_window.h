@@ -18,6 +18,7 @@ class FlutterWindow : public Win32Window {
  protected:
   bool OnCreate() override;
   void OnDestroy() override;
+  void OnDisplayMetricsSynced() override;
   LRESULT MessageHandler(HWND window, UINT const message, WPARAM const wparam,
                          LPARAM const lparam) noexcept override;
 

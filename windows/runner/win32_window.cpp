@@ -4,6 +4,8 @@
 #include <dwmapi.h>
 #include <flutter_windows.h>
 
+#include <algorithm>
+
 #include "resource.h"
 
 namespace
@@ -34,6 +36,9 @@ namespace
 
   // The number of Win32Window objects that currently exist.
   static int g_active_window_count = 0;
+
+  constexpr UINT kWmDpiChangedBeforeParent = 0x02E2;
+  constexpr UINT kWmSyncDisplayMetrics = WM_APP + 1;
 
   using EnableNonClientDpiScaling = BOOL __stdcall(HWND hwnd);
 
@@ -158,6 +163,12 @@ bool Win32Window::Create(const std::wstring &title,
   HMONITOR monitor = MonitorFromPoint(target_point, MONITOR_DEFAULTTONEAREST);
   UINT dpi = FlutterDesktopGetDpiForMonitor(monitor);
   double scale_factor = dpi / 96.0;
+  last_dpi_ = dpi;
+  pending_display_sync_ = false;
+  display_sync_scheduled_ = false;
+  in_size_move_ = false;
+  is_minimized_ = false;
+  is_reconciling_ = false;
 
   HWND window = CreateWindow(
       window_class, title.c_str(), WS_OVERLAPPEDWINDOW,
@@ -258,25 +269,102 @@ Win32Window::MessageHandler(HWND hwnd,
     }
     return 0;
 
+  case WM_ENTERSIZEMOVE:
+    in_size_move_ = true;
+    break;
+
+  case WM_EXITSIZEMOVE:
+    in_size_move_ = false;
+    if (pending_display_sync_)
+    {
+      ScheduleDisplaySync();
+    }
+    break;
+
+  case WM_DISPLAYCHANGE:
+    pending_display_sync_ = true;
+    if (IsWindowVisible(hwnd) && !IsIconic(hwnd) && !in_size_move_)
+    {
+      ScheduleDisplaySync();
+    }
+    break;
+
   case WM_DPICHANGED:
   {
+    const UINT new_dpi = LOWORD(wparam);
+    if (IsIconic(hwnd))
+    {
+      // Minimized windows have no normal rect to resize; sync on restore.
+      pending_display_sync_ = true;
+      return 0;
+    }
+
     auto newRectSize = reinterpret_cast<RECT *>(lparam);
     LONG newWidth = newRectSize->right - newRectSize->left;
     LONG newHeight = newRectSize->bottom - newRectSize->top;
 
     SetWindowPos(hwnd, nullptr, newRectSize->left, newRectSize->top, newWidth,
                  newHeight, SWP_NOZORDER | SWP_NOACTIVATE);
+    if (new_dpi > 0)
+    {
+      last_dpi_ = new_dpi;
+    }
+    if (IsWindowVisible(hwnd))
+    {
+      ScheduleDisplaySync();
+    }
+    else
+    {
+      // Defer child view metrics and work-area clamping until shown.
+      pending_display_sync_ = true;
+    }
 
     return 0;
   }
+
+  case WM_SHOWWINDOW:
+    if (wparam == TRUE)
+    {
+      HMONITOR monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+      const UINT dpi = monitor ? FlutterDesktopGetDpiForMonitor(monitor) : 0;
+      if (pending_display_sync_ ||
+          (dpi > 0 && last_dpi_ > 0 && dpi != last_dpi_))
+      {
+        pending_display_sync_ = true;
+        ScheduleDisplaySync();
+      }
+    }
+    break;
+
   case WM_SIZE:
   {
+    if (wparam == SIZE_MINIMIZED)
+    {
+      is_minimized_ = true;
+      return 0;
+    }
+
+    const bool restored_from_minimized = is_minimized_;
+    is_minimized_ = false;
+
     RECT rect = GetClientArea();
     if (child_content_ != nullptr)
     {
       // Size and position the child window.
       MoveWindow(child_content_, rect.left, rect.top, rect.right - rect.left,
                  rect.bottom - rect.top, TRUE);
+    }
+
+    if (restored_from_minimized)
+    {
+      HMONITOR monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+      const UINT dpi = monitor ? FlutterDesktopGetDpiForMonitor(monitor) : 0;
+      if (pending_display_sync_ ||
+          (dpi > 0 && last_dpi_ > 0 && dpi != last_dpi_))
+      {
+        pending_display_sync_ = true;
+        ScheduleDisplaySync();
+      }
     }
     return 0;
   }
@@ -297,9 +385,18 @@ Win32Window::MessageHandler(HWND hwnd,
         wparam == PBT_APMRESUMEAUTOMATIC ||
         wparam == PBT_APMRESUMECRITICAL)
     {
-      PostMessage(hwnd, WM_SIZE, SIZE_RESTORED, 0);
+      pending_display_sync_ = true;
+      if (IsWindowVisible(hwnd) && !IsIconic(hwnd))
+      {
+        ScheduleDisplaySync();
+      }
     }
     return TRUE;
+
+  case kWmSyncDisplayMetrics:
+    display_sync_scheduled_ = false;
+    ReconcileWindowToMonitor();
+    return 0;
 
   }
 
@@ -315,6 +412,12 @@ void Win32Window::Destroy()
     DestroyWindow(window_handle_);
     window_handle_ = nullptr;
   }
+  last_dpi_ = 0;
+  pending_display_sync_ = false;
+  display_sync_scheduled_ = false;
+  in_size_move_ = false;
+  is_minimized_ = false;
+  is_reconciling_ = false;
   if (g_active_window_count == 0)
   {
     WindowClassRegistrar::GetInstance()->UnregisterWindowClass();
@@ -362,7 +465,175 @@ bool Win32Window::OnCreate()
   return true;
 }
 
+void Win32Window::ScheduleDisplaySync()
+{
+  if (!window_handle_ || display_sync_scheduled_)
+  {
+    return;
+  }
+  display_sync_scheduled_ = true;
+  if (!PostMessage(window_handle_, kWmSyncDisplayMetrics, 0, 0))
+  {
+    display_sync_scheduled_ = false;
+  }
+}
+
+void Win32Window::ReconcileWindowToMonitor()
+{
+  if (is_reconciling_ || !window_handle_)
+  {
+    return;
+  }
+  if (!IsWindowVisible(window_handle_) || IsIconic(window_handle_))
+  {
+    pending_display_sync_ = true;
+    return;
+  }
+
+  struct ScopedReset
+  {
+    bool &flag;
+    ~ScopedReset() { flag = false; }
+  };
+
+  is_reconciling_ = true;
+  ScopedReset reset{is_reconciling_};
+
+  HMONITOR monitor = MonitorFromWindow(window_handle_, MONITOR_DEFAULTTONEAREST);
+  MONITORINFO mi{};
+  mi.cbSize = sizeof(mi);
+  const bool has_monitor_info =
+      monitor != nullptr && GetMonitorInfo(monitor, &mi) != 0;
+  const UINT monitor_dpi =
+      monitor != nullptr ? FlutterDesktopGetDpiForMonitor(monitor) : 0;
+
+  const bool should_reconcile_geometry = pending_display_sync_ && !in_size_move_;
+  if (!in_size_move_)
+  {
+    pending_display_sync_ = false;
+  }
+
+  if (should_reconcile_geometry && has_monitor_info)
+  {
+    if (IsZoomed(window_handle_))
+    {
+      SetWindowPos(window_handle_, nullptr, 0, 0, 0, 0,
+                   SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE |
+                       SWP_FRAMECHANGED);
+      if (monitor_dpi > 0)
+      {
+        last_dpi_ = monitor_dpi;
+      }
+    }
+    else
+    {
+      RECT rect{};
+      if (GetWindowRect(window_handle_, &rect))
+      {
+        const LONG cur_w = rect.right - rect.left;
+        const LONG cur_h = rect.bottom - rect.top;
+
+        LONG inset_left = 0;
+        LONG inset_top = 0;
+        LONG inset_right = 0;
+        LONG inset_bottom = 0;
+        RECT visible_rect{};
+        if (SUCCEEDED(DwmGetWindowAttribute(
+                window_handle_, DWMWA_EXTENDED_FRAME_BOUNDS, &visible_rect,
+                sizeof(visible_rect))) &&
+            visible_rect.right > visible_rect.left &&
+            visible_rect.bottom > visible_rect.top)
+        {
+          inset_left = (std::max)(0L, visible_rect.left - rect.left);
+          inset_top = (std::max)(0L, visible_rect.top - rect.top);
+          inset_right = (std::max)(0L, rect.right - visible_rect.right);
+          inset_bottom = (std::max)(0L, rect.bottom - visible_rect.bottom);
+        }
+
+        const LONG vis_w = (std::max)(1L, cur_w - inset_left - inset_right);
+        const LONG vis_h = (std::max)(1L, cur_h - inset_top - inset_bottom);
+        const LONG vis_x = rect.left + inset_left;
+        const LONG vis_y = rect.top + inset_top;
+
+        const RECT &work = mi.rcWork;
+        const LONG work_w = (std::max)(1L, work.right - work.left);
+        const LONG work_h = (std::max)(1L, work.bottom - work.top);
+        const LONG clamped_vis_w = (std::clamp)(vis_w, 1L, work_w);
+        const LONG clamped_vis_h = (std::clamp)(vis_h, 1L, work_h);
+        const LONG clamped_vis_x = (std::clamp)(
+            vis_x, work.left, (std::max)(work.left, work.right - clamped_vis_w));
+        const LONG clamped_vis_y = (std::clamp)(
+            vis_y, work.top, (std::max)(work.top, work.bottom - clamped_vis_h));
+
+        const LONG new_x = clamped_vis_x - inset_left;
+        const LONG new_y = clamped_vis_y - inset_top;
+        const LONG new_w = clamped_vis_w + inset_left + inset_right;
+        const LONG new_h = clamped_vis_h + inset_top + inset_bottom;
+
+        if (monitor_dpi > 0)
+        {
+          last_dpi_ = monitor_dpi;
+        }
+        if (new_x != rect.left || new_y != rect.top || new_w != cur_w ||
+            new_h != cur_h)
+        {
+          SetWindowPos(window_handle_, nullptr, static_cast<int>(new_x),
+                       static_cast<int>(new_y), static_cast<int>(new_w),
+                       static_cast<int>(new_h),
+                       SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+        }
+      }
+    }
+  }
+  else if (monitor_dpi > 0)
+  {
+    last_dpi_ = monitor_dpi;
+  }
+
+  SyncChildViewMetrics();
+}
+
+void Win32Window::SyncChildViewMetrics()
+{
+  if (!window_handle_ || !child_content_ || !IsWindowVisible(window_handle_) ||
+      IsIconic(window_handle_))
+  {
+    return;
+  }
+
+  RECT rect = GetClientArea();
+  const LONG width = rect.right - rect.left;
+  const LONG height = rect.bottom - rect.top;
+  if (width <= 0 || height <= 0)
+  {
+    return;
+  }
+
+  SendMessage(child_content_, kWmDpiChangedBeforeParent, 0, 0);
+
+  RECT child_rect{};
+  GetClientRect(child_content_, &child_rect);
+  if ((child_rect.right - child_rect.left) != width ||
+      (child_rect.bottom - child_rect.top) != height)
+  {
+    MoveWindow(child_content_, static_cast<int>(rect.left),
+               static_cast<int>(rect.top), static_cast<int>(width),
+               static_cast<int>(height), TRUE);
+  }
+
+  SendMessage(child_content_, WM_SIZE,
+              IsZoomed(window_handle_) ? SIZE_MAXIMIZED : SIZE_RESTORED,
+              MAKELPARAM(width, height));
+
+  OnDisplayMetricsSynced();
+}
+
 void Win32Window::OnDestroy()
+{
+  // No-op; provided for subclasses.
+}
+
+void Win32Window::OnDisplayMetricsSynced()
 {
   // No-op; provided for subclasses.
 }

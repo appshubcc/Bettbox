@@ -80,10 +80,17 @@ protected:
   // Called when Destroy is called.
   virtual void OnDestroy();
 
+  // Called after child view DPI and window metrics are re-synchronized.
+  virtual void OnDisplayMetricsSynced();
+
 private:
   friend class WindowClassRegistrar;
 
   bool SendAppLinkToInstance(const std::wstring &title);
+
+  void ScheduleDisplaySync();
+  void ReconcileWindowToMonitor();
+  void SyncChildViewMetrics();
 
   // OS callback called by message pump. Handles the WM_NCCREATE message which
   // is passed when the non-client area is being created and enables automatic
@@ -108,6 +115,13 @@ private:
 
   // window handle for hosted content.
   HWND child_content_ = nullptr;
+
+  UINT last_dpi_ = 0;
+  bool pending_display_sync_ = false;
+  bool display_sync_scheduled_ = false;
+  bool in_size_move_ = false;
+  bool is_minimized_ = false;
+  bool is_reconciling_ = false;
 };
 
 #endif // RUNNER_WIN32_WINDOW_H_

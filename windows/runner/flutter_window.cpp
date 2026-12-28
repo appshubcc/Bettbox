@@ -282,6 +282,12 @@ void FlutterWindow::OnDestroy() {
   Win32Window::OnDestroy();
 }
 
+void FlutterWindow::OnDisplayMetricsSynced() {
+  if (flutter_controller_) {
+    flutter_controller_->ForceRedraw();
+  }
+}
+
 LRESULT
 FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               WPARAM const wparam,

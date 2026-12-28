@@ -20,11 +20,12 @@ class WindowManager extends ConsumerStatefulWidget {
 }
 
 class _WindowContainerState extends ConsumerState<WindowManager>
-    with WindowListener, WindowExtListener {
+    with WindowListener, WindowExtListener, WidgetsBindingObserver {
   Timer? _renderToggleTimer;
   bool? _pendingRenderResume;
   Timer? _windowGeometryTimer;
   int _windowGeometryRevision = 0;
+  double? _lastDevicePixelRatio;
 
   void _scheduleRenderToggle(bool resume) {
     _pendingRenderResume = resume;
@@ -44,6 +45,7 @@ class _WindowContainerState extends ConsumerState<WindowManager>
     _windowGeometryTimer = Timer(const Duration(milliseconds: 125), () async {
       if (!mounted || revision != _windowGeometryRevision) return;
       final isAbnormal =
+          !(await windowManager.isVisible()) ||
           (await windowManager.isMaximized()) ||
           (await windowManager.isFullScreen()) ||
           (await windowManager.isMinimized());
@@ -99,6 +101,13 @@ class _WindowContainerState extends ConsumerState<WindowManager>
         }
       },
     );
+    WidgetsBinding.instance.addObserver(this);
+    if (system.isWindows) {
+      final dpr = windowManager.getDevicePixelRatio();
+      if (dpr.isFinite && dpr > 0) {
+        _lastDevicePixelRatio = dpr;
+      }
+    }
     windowExtManager.addListener(this);
     windowManager.addListener(this);
     if (system.isMacOS) {
@@ -222,7 +231,22 @@ class _WindowContainerState extends ConsumerState<WindowManager>
   }
 
   @override
+  void didChangeMetrics() {
+    if (!system.isWindows) return;
+    final currentDpr = windowManager.getDevicePixelRatio();
+    if (!currentDpr.isFinite || currentDpr <= 0) return;
+    if (_lastDevicePixelRatio != null &&
+        (currentDpr - _lastDevicePixelRatio!).abs() < 0.001) {
+      return;
+    }
+    _lastDevicePixelRatio = currentDpr;
+    unawaited(windowManager.setMinimumSize(Window.minimumSize));
+    _scheduleWindowGeometryCapture();
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _autoLaunchSub?.close();
     _dockVisibleSub?.close();
     windowManager.removeListener(this);

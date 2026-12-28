@@ -130,6 +130,7 @@ extension AppControllerUpdate on AppController {
         ),
       );
       if (_downloadWatched && !_isUpdateDialogOpen) {
+        if (globalState.isAndroidTV) return unawaited(_showUpdateDialog());
         globalState.showNotifier(
           appLocalizations.updateDownloaded,
           onAction: () => unawaited(installAppUpdate()),

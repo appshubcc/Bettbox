@@ -29,6 +29,13 @@ IconButtonThemeData? tvIconButtonTheme(ColorScheme colorScheme) {
   );
 }
 
+WidgetStateBorderSide? tvTextButtonSide(ColorScheme colorScheme) {
+  if (!globalState.isAndroidTV) return null;
+  return WidgetStateBorderSide.fromMap({
+    WidgetState.focused: _tvFocusBorderSide(colorScheme),
+  });
+}
+
 OutlinedBorder tvFabShape(OutlinedBorder shape, ColorScheme colorScheme) {
   if (!globalState.isAndroidTV) return shape;
   return _TvFocusOutlinedBorder(shape, _tvFocusBorderSide(colorScheme));

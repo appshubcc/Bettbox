@@ -1,10 +1,12 @@
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/providers/providers.dart';
+import 'package:bett_box/state.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'builder.dart';
 import 'effect.dart';
 import 'google_bottom_nav_bar.dart';
 import 'text.dart';
@@ -39,6 +41,7 @@ class _GroupTabBarState extends ConsumerState<GroupTabBar> {
   final _scrollKey = GlobalKey();
   final _rowKey = GlobalKey();
   final _haptic = SelectionHaptic();
+  final _moreFocusNode = FocusNode();
   late final ValueNotifier<int> _selectedIndex = ValueNotifier<int>(
     widget.controller.index,
   );
@@ -85,6 +88,7 @@ class _GroupTabBarState extends ConsumerState<GroupTabBar> {
     _detach(widget.controller);
     _scrollController.dispose();
     _wrapController.dispose();
+    _moreFocusNode.dispose();
     _selectedIndex.dispose();
     super.dispose();
   }
@@ -272,14 +276,17 @@ class _GroupTabBarState extends ConsumerState<GroupTabBar> {
       widget.onMore?.call();
       return;
     }
+    final focused = _moreFocusNode.hasFocus;
     setState(() {
       _expanded = !_expanded;
       _ready = false;
     });
     _reportExtraHeight();
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => _reveal(_selectedIndex.value, animate: false),
-    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (focused) _moreFocusNode.requestFocus();
+      _reveal(_selectedIndex.value, animate: false);
+    });
   }
 
   void _measure(_) {
@@ -303,36 +310,43 @@ class _GroupTabBarState extends ConsumerState<GroupTabBar> {
   }) {
     final moreOpen = widget.moreOpen;
     return PressScale(
-      child: Material(
-        color: backgroundColor,
-        shape: CircleBorder(side: BorderSide(color: borderColor)),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: () {
-            _haptic(_feedback);
-            _onMore();
-          },
-          child: SizedBox.square(
-            dimension: GroupTabBar.height,
-            child: IconTheme.merge(
-              data: IconThemeData(color: iconColor, size: 18),
-              child: widget.expandable
-                  ? CommonExpandIcon(
-                      expand: _expanded,
-                      duration: const Duration(milliseconds: 320),
-                    )
-                  : isMobileView && moreOpen != null
-                  ? ValueListenableBuilder(
-                      valueListenable: moreOpen,
-                      builder: (_, open, _) => CommonExpandIcon(
-                        expand: open,
+      child: FocusStateBuilder(
+        builder: (context, focused) => Material(
+          color: backgroundColor,
+          shape: CircleBorder(
+            side: focused && globalState.isAndroidTV
+                ? BorderSide(color: context.colorScheme.primary, width: 2)
+                : BorderSide(color: borderColor),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            focusNode: _moreFocusNode,
+            customBorder: const CircleBorder(),
+            onTap: () {
+              _haptic(_feedback);
+              _onMore();
+            },
+            child: SizedBox.square(
+              dimension: GroupTabBar.height,
+              child: IconTheme.merge(
+                data: IconThemeData(color: iconColor, size: 18),
+                child: widget.expandable
+                    ? CommonExpandIcon(
+                        expand: _expanded,
                         duration: const Duration(milliseconds: 320),
+                      )
+                    : isMobileView && moreOpen != null
+                    ? ValueListenableBuilder(
+                        valueListenable: moreOpen,
+                        builder: (_, open, _) => CommonExpandIcon(
+                          expand: open,
+                          duration: const Duration(milliseconds: 320),
+                        ),
+                      )
+                    : AppIcon(
+                        isMobileView ? Icons.expand_more : Icons.chevron_right,
                       ),
-                    )
-                  : AppIcon(
-                      isMobileView ? Icons.expand_more : Icons.chevron_right,
-                    ),
+              ),
             ),
           ),
         ),
@@ -490,7 +504,9 @@ class _GroupTabBarState extends ConsumerState<GroupTabBar> {
       Stack(
         children: [
           Offstage(
-            child: wrap(const [SizedBox(width: 8 + GroupTabBar.height)]),
+            child: ExcludeFocus(
+              child: wrap(const [SizedBox(width: 8 + GroupTabBar.height)]),
+            ),
           ),
           bar,
         ],
@@ -582,6 +598,7 @@ class _GroupTabChipState extends State<_GroupTabChip>
   );
   bool _selected = false;
   bool _pressed = false;
+  bool _focused = false;
 
   @override
   void initState() {
@@ -621,6 +638,19 @@ class _GroupTabChipState extends State<_GroupTabChip>
     }
   }
 
+  Widget _buildFocusable(Widget child) {
+    if (!globalState.isAndroidTV) return child;
+    return FocusableActionDetector(
+      onFocusChange: (focused) => setState(() => _focused = focused),
+      actions: {
+        ActivateIntent: CallbackAction<ActivateIntent>(
+          onInvoke: (_) => widget.onTap(),
+        ),
+      },
+      child: child,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<int>(
@@ -631,61 +661,73 @@ class _GroupTabChipState extends State<_GroupTabChip>
         selected: value == widget.index,
         child: child,
       ),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: (_) => setState(() => _pressed = true),
-        onTapCancel: () => setState(() => _pressed = false),
-        onTap: () {
-          if (_pressed) setState(() => _pressed = false);
-          widget.onTap();
-        },
-        child: AnimatedScale(
-          scale: _pressed ? 0.95 : 1.0,
-          duration: const Duration(milliseconds: 90),
-          curve: Curves.easeOutCubic,
-          child: AnimatedBuilder(
-            animation: _animation,
-            builder: (_, _) {
-              final t = _animation.value;
-              final bgColor = Color.lerp(
-                widget.unselectedBg,
-                widget.selectedBg,
-                t,
-              )!;
-              final borderColor = Color.lerp(
-                widget.unselectedBorder,
-                widget.selectedBorder,
-                t,
-              )!;
-              final textColor = Color.lerp(
-                widget.unselectedText,
-                widget.selectedText,
-                t,
-              )!;
-              return Container(
-                constraints: const BoxConstraints(
-                  minWidth: 64,
-                  minHeight: GroupTabBar.height,
-                  maxHeight: GroupTabBar.height,
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                decoration: ShapeDecoration(
-                  color: bgColor,
-                  shape: RoundedSuperellipseBorder(
-                    borderRadius: BorderRadius.circular(GroupTabBar.height / 2),
-                    side: BorderSide(color: borderColor, width: 1.0 + 0.15 * t),
+      child: _buildFocusable(
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (_) => setState(() => _pressed = true),
+          onTapCancel: () => setState(() => _pressed = false),
+          onTap: () {
+            if (_pressed) setState(() => _pressed = false);
+            widget.onTap();
+          },
+          child: AnimatedScale(
+            scale: _pressed ? 0.95 : 1.0,
+            duration: const Duration(milliseconds: 90),
+            curve: Curves.easeOutCubic,
+            child: AnimatedBuilder(
+              animation: _animation,
+              builder: (_, _) {
+                final t = _animation.value;
+                final bgColor = Color.lerp(
+                  widget.unselectedBg,
+                  widget.selectedBg,
+                  t,
+                )!;
+                final borderColor = Color.lerp(
+                  widget.unselectedBorder,
+                  widget.selectedBorder,
+                  t,
+                )!;
+                final textColor = Color.lerp(
+                  widget.unselectedText,
+                  widget.selectedText,
+                  t,
+                )!;
+                return Container(
+                  constraints: const BoxConstraints(
+                    minWidth: 64,
+                    minHeight: GroupTabBar.height,
+                    maxHeight: GroupTabBar.height,
                   ),
-                ),
-                child: Center(
-                  widthFactor: 1,
-                  child: EmojiText(
-                    widget.label,
-                    maxLines: 1,
-                    style: widget.style?.copyWith(color: textColor),
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  decoration: ShapeDecoration(
+                    color: bgColor,
+                    shape: RoundedSuperellipseBorder(
+                      borderRadius: BorderRadius.circular(
+                        GroupTabBar.height / 2,
+                      ),
+                      side: _focused
+                          ? BorderSide(
+                              color: context.colorScheme.primary,
+                              width: 2,
+                            )
+                          : BorderSide(
+                              color: borderColor,
+                              width: 1.0 + 0.15 * t,
+                            ),
+                    ),
                   ),
-                ),
-              );
-            },
+                  child: Center(
+                    widthFactor: 1,
+                    child: EmojiText(
+                      widget.label,
+                      maxLines: 1,
+                      style: widget.style?.copyWith(color: textColor),
+                    ),
+                  ),
+                );
+              },
+            ),
           ),
         ),
       ),

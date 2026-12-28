@@ -91,6 +91,9 @@ class ApplicationState extends ConsumerState<Application>
       colorScheme: colorScheme,
       fontFamily: fontFamily,
       iconButtonTheme: tvIconButtonTheme(colorScheme),
+      textButtonTheme: TextButtonThemeData(
+        style: ButtonStyle(side: tvTextButtonSide(colorScheme)),
+      ),
       floatingActionButtonTheme: tvFloatingActionButtonTheme(colorScheme),
       dialogTheme: DialogThemeData(
         backgroundColor: isLight

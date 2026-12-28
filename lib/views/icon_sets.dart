@@ -170,20 +170,33 @@ class _IconSetsSheetState extends ConsumerState<_IconSetsSheet> {
       type: widget.type,
       title: appLocalizations.iconSets,
       actions: [
-        IconButton(
-          tooltip: appLocalizations.importFile,
-          onPressed: importing ? null : _handleImportFile,
-          icon: const AppIcon(Icons.file_open_outlined),
-        ),
-        IconButton(
-          tooltip: appLocalizations.importUrl,
-          onPressed: importing ? null : _handleImportUrl,
-          icon: importing
-              ? const SizedBox.square(
-                  dimension: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const AppIcon(Icons.add_link),
+        CommonPopupBox(
+          targetBuilder: (open) => IconButton(
+            tooltip: appLocalizations.import,
+            onPressed: importing
+                ? null
+                : () => open(offset: const Offset(0, 20)),
+            icon: importing
+                ? const SizedBox.square(
+                    dimension: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const AppIcon(Icons.add),
+          ),
+          popup: CommonPopupMenu(
+            items: [
+              PopupMenuItemData(
+                icon: Icons.file_open_outlined,
+                label: appLocalizations.importFile,
+                onPressed: _handleImportFile,
+              ),
+              PopupMenuItemData(
+                icon: Icons.add_link,
+                label: appLocalizations.importUrl,
+                onPressed: _handleImportUrl,
+              ),
+            ],
+          ),
         ),
       ],
       body: ListView(

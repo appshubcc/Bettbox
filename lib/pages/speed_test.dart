@@ -601,16 +601,39 @@ class _SpeedTestPageState extends ConsumerState<SpeedTestPage>
           _updateSettings(_settings.copyWith(provider: provider));
         },
       ),
-      IconButton(
-        tooltip: appLocalizations.speedTestHistory,
-        onPressed: _openHistory,
-        icon: const AppIcon(Icons.history_rounded),
-      ),
-      IconButton(
-        tooltip: appLocalizations.speedTestSettings,
-        onPressed: _testing ? null : _openSettings,
-        icon: const AppIcon(Icons.settings_outlined),
-      ),
+      if (widget.type == SheetType.page) ...[
+        IconButton(
+          tooltip: appLocalizations.speedTestHistory,
+          onPressed: _openHistory,
+          icon: const AppIcon(Icons.history_rounded),
+        ),
+        IconButton(
+          tooltip: appLocalizations.speedTestSettings,
+          onPressed: _testing ? null : _openSettings,
+          icon: const AppIcon(Icons.settings_outlined),
+        ),
+      ] else
+        CommonPopupBox(
+          targetBuilder: (open) => IconButton(
+            tooltip: appLocalizations.more,
+            onPressed: () => open(offset: const Offset(0, 20)),
+            icon: const AppIcon(Icons.more_vert),
+          ),
+          popup: CommonPopupMenu(
+            items: [
+              PopupMenuItemData(
+                icon: Icons.history_rounded,
+                label: appLocalizations.speedTestHistory,
+                onPressed: _openHistory,
+              ),
+              PopupMenuItemData(
+                icon: Icons.settings_outlined,
+                label: appLocalizations.speedTestSettings,
+                onPressed: _testing ? null : _openSettings,
+              ),
+            ],
+          ),
+        ),
     ];
     final body = LayoutBuilder(
       builder: (context, constraints) {

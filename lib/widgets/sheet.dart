@@ -451,8 +451,23 @@ class _ExpandableBottomSheetState extends State<_ExpandableBottomSheet>
     _controller.animateTo(0, curve: Curves.easeOutCubic);
   }
 
-  void _dismiss() {
+  void _settle() {
+    _offset.animateTo(0, duration: _duration, curve: Curves.easeOutCubic);
+  }
+
+  Future<void> _dismiss() async {
     if (!mounted) return;
+    final onPop = context
+        .findAncestorWidgetOfExactType<CommonPopScope>()
+        ?.onPop;
+    if (onPop != null) {
+      final canPop = await onPop();
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+      if (!canPop) {
+        _settle();
+        return;
+      }
+    }
     Navigator.of(context).pop();
   }
 
@@ -489,7 +504,7 @@ class _ExpandableBottomSheetState extends State<_ExpandableBottomSheet>
         _dismiss();
         return;
       }
-      _offset.animateTo(0, duration: _duration, curve: Curves.easeOutCubic);
+      _settle();
       return;
     }
     if (!_canExpand) return;

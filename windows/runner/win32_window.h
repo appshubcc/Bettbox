@@ -37,16 +37,16 @@ public:
   // consistent size this function will scale the inputted width and height as
   // as appropriate for the default monitor. The window is invisible until
   // |Show| is called. Returns true if the window was created successfully.
-  // If |activate_existing| is false, the new instance will not try to find and
-  // activate an already running instance; this is used for command-line control
-  // clients such as --exit or --restart.
   bool Create(const std::wstring &title,
               const Point &origin,
-              const Size &size,
-              bool activate_existing = true);
+              const Size &size);
 
   // Show the current window. Returns true if the window was successfully shown.
   bool Show();
+
+  // Returns the top-level window of another running instance of this
+  // executable, or nullptr if none is running.
+  static HWND FindRunningInstanceWindow();
 
   // Release OS resources associated with window.
   void Destroy();
@@ -82,8 +82,6 @@ protected:
 
 private:
   friend class WindowClassRegistrar;
-
-  bool SendAppLinkToInstance(const std::wstring &title);
 
   // OS callback called by message pump. Handles the WM_NCCREATE message which
   // is passed when the non-client area is being created and enables automatic

@@ -2,6 +2,8 @@
 #include <flutter/flutter_view_controller.h>
 #include <windows.h>
 
+#include <app_links/app_links_plugin_c_api.h>
+
 #include <dbghelp.h>
 #include <shlobj_core.h>
 #include <shobjidl.h>
@@ -106,12 +108,96 @@ static LONG WINAPI BettboxUnhandledExceptionFilter(
   return EXCEPTION_EXECUTE_HANDLER;
 }
 
+bool HasAppLinkArgument(const std::vector<std::string> &arguments) {
+  if (arguments.size() != 1) {
+    return false;
+  }
+  const std::string &argument = arguments[0];
+  const size_t colon = argument.find(':');
+  if (colon == std::string::npos || colon < 2) {
+    return false;
+  }
+  const auto is_alpha = [](unsigned char c) {
+    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+  };
+  if (!is_alpha(static_cast<unsigned char>(argument[0]))) {
+    return false;
+  }
+  for (size_t i = 1; i < colon; ++i) {
+    const unsigned char c = static_cast<unsigned char>(argument[i]);
+    if (!is_alpha(c) && !(c >= '0' && c <= '9') && c != '+' && c != '.' &&
+        c != '-') {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool ForwardAppLinkToRunningInstance(HWND window) {
+  const auto deadline =
+      std::chrono::steady_clock::now() + std::chrono::seconds(10);
+  while (true) {
+    if (SendAppLink(window)) {
+      return true;
+    }
+    if (std::chrono::steady_clock::now() >= deadline) {
+      return false;
+    }
+    ::Sleep(50);
+  }
+}
+
+void ActivateRunningInstance(HWND window) {
+  DWORD process_id = 0;
+  ::GetWindowThreadProcessId(window, &process_id);
+  if (process_id != 0) {
+    ::AllowSetForegroundWindow(process_id);
+  }
+  WINDOWPLACEMENT placement = {sizeof(WINDOWPLACEMENT)};
+  ::GetWindowPlacement(window, &placement);
+  switch (placement.showCmd) {
+    case SW_SHOWMAXIMIZED:
+      ::ShowWindow(window, SW_SHOWMAXIMIZED);
+      break;
+    case SW_SHOWMINIMIZED:
+      ::ShowWindow(window, SW_RESTORE);
+      break;
+    default:
+      ::ShowWindow(window, SW_NORMAL);
+      break;
+  }
+  ::SetWindowPos(window, HWND_TOP, 0, 0, 0, 0,
+                 SWP_SHOWWINDOW | SWP_NOSIZE | SWP_NOMOVE);
+  ::SetForegroundWindow(window);
+}
+
 }  // namespace
 
 int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
                       _In_ wchar_t *command_line, _In_ int show_command) {
   ::SetCurrentProcessExplicitAppUserModelID(kAppUserModelId);
   ::SetUnhandledExceptionFilter(BettboxUnhandledExceptionFilter);
+
+  std::vector<std::string> command_line_arguments =
+      GetCommandLineArguments();
+
+  const bool is_control_command =
+      std::find(command_line_arguments.begin(),
+                command_line_arguments.end(), "--exit") !=
+          command_line_arguments.end() ||
+      std::find(command_line_arguments.begin(),
+                command_line_arguments.end(), "--restart") !=
+          command_line_arguments.end();
+
+  if (!is_control_command) {
+    if (HWND running = Win32Window::FindRunningInstanceWindow()) {
+      if (HasAppLinkArgument(command_line_arguments)) {
+        ForwardAppLinkToRunningInstance(running);
+      }
+      ActivateRunningInstance(running);
+      return EXIT_SUCCESS;
+    }
+  }
 
   // Attach to console when present (e.g., 'flutter run') or create a
   // new console when running with a debugger.
@@ -126,17 +212,6 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   flutter::DartProject project(L"data");
   project.set_impeller_switch(flutter::ImpellerSwitch::Disabled);
 
-  std::vector<std::string> command_line_arguments =
-      GetCommandLineArguments();
-
-  const bool is_control_command =
-      std::find(command_line_arguments.begin(),
-                command_line_arguments.end(), "--exit") !=
-          command_line_arguments.end() ||
-      std::find(command_line_arguments.begin(),
-                command_line_arguments.end(), "--restart") !=
-          command_line_arguments.end();
-
   project.set_dart_entrypoint_arguments(std::move(command_line_arguments));
 
   FlutterWindow window(project);
@@ -147,7 +222,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
 #else
   const wchar_t *window_title = L"Bettbox";
 #endif
-  if (!window.Create(window_title, origin, size, !is_control_command)) {
+  if (!window.Create(window_title, origin, size)) {
     return EXIT_FAILURE;
   }
   window.SetQuitOnClose(true);

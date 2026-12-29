@@ -158,7 +158,6 @@ extension GlobalStateParams on GlobalState {
         'auto-redirect': system.isLinux,
         if (system.isLinux) 'gso': true,
         'strict-route': tun.strictRoute,
-        'endpoint-independent-nat': tun.endpointIndependentNat,
         'disable-icmp-forwarding': tun.disableIcmpForwarding,
         'mtu': tun.mtu,
       },

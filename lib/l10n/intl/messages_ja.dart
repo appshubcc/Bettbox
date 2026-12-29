@@ -869,13 +869,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "メニューバーに通信速度を表示",
     ),
     "enabled": MessageLookupByLibrary.simpleMessage("有効"),
-    "endpointIndependentNat": MessageLookupByLibrary.simpleMessage("NAT強化"),
-    "endpointIndependentNatConfirmDesc": MessageLookupByLibrary.simpleMessage(
-      "Endpoint-Independent NATを有効にするとパフォーマンスがわずかに低下する場合があります。必要な場合のみ設定してください",
-    ),
-    "endpointIndependentNatDesc": MessageLookupByLibrary.simpleMessage(
-      "UDP / P2Pアプリの通信体験を最適化",
-    ),
     "entries": MessageLookupByLibrary.simpleMessage("件"),
     "exclude": MessageLookupByLibrary.simpleMessage("タスク一覧で非表示"),
     "excludeDesc": MessageLookupByLibrary.simpleMessage("最近のタスク履歴からアプリを隠す"),

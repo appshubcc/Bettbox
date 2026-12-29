@@ -1028,15 +1028,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Show network speed in menu bar",
     ),
     "enabled": MessageLookupByLibrary.simpleMessage("Enabled"),
-    "endpointIndependentNat": MessageLookupByLibrary.simpleMessage(
-      "NAT Enhancement",
-    ),
-    "endpointIndependentNatConfirmDesc": MessageLookupByLibrary.simpleMessage(
-      "Enabling Endpoint-Independent NAT feature may slightly degrade performance. It is recommended to enable it only if necessary and you are familiar with it.",
-    ),
-    "endpointIndependentNatDesc": MessageLookupByLibrary.simpleMessage(
-      "Optimize UDP/P2P application experience",
-    ),
     "entries": MessageLookupByLibrary.simpleMessage(" entries"),
     "exclude": MessageLookupByLibrary.simpleMessage("Hide from Recents"),
     "excludeDesc": MessageLookupByLibrary.simpleMessage(

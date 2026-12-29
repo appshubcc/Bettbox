@@ -283,9 +283,6 @@ abstract class Tun with _$Tun {
     @Default(true)
     bool disableIcmpForwarding,
     @Default(9000) int mtu,
-    @JsonKey(name: 'endpoint-independent-nat')
-    @Default(false)
-    bool endpointIndependentNat,
     @JsonKey(name: 'auto-redirect') @Default(false) bool autoRedirect,
   }) = _Tun;
 

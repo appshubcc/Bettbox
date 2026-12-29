@@ -236,44 +236,6 @@ class DnsHijackItem extends ConsumerWidget {
   }
 }
 
-class EndpointIndependentNatItem extends ConsumerWidget {
-  const EndpointIndependentNatItem({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final endpointIndependentNat = ref.watch(
-      patchClashConfigProvider.select(
-        (state) => state.tun.endpointIndependentNat,
-      ),
-    );
-
-    return ListItem.switchItem(
-      title: Text(appLocalizations.endpointIndependentNat),
-      subtitle: Text(appLocalizations.endpointIndependentNatDesc),
-      delegate: SwitchDelegate(
-        value: endpointIndependentNat,
-        onChanged: (value) async {
-          if (value) {
-            final res = await globalState.showMessage(
-              title: appLocalizations.tip,
-              message: TextSpan(
-                text: appLocalizations.endpointIndependentNatConfirmDesc,
-              ),
-            );
-            if (res != true) return;
-          }
-          ref
-              .read(patchClashConfigProvider.notifier)
-              .updateState(
-                (state) => state.copyWith.tun(endpointIndependentNat: value),
-              );
-          await _handleNetworkConfigChange(ref);
-        },
-      ),
-    );
-  }
-}
-
 class TunStackItem extends ConsumerWidget {
   const TunStackItem({super.key});
 
@@ -725,7 +687,6 @@ class NetworkListView extends ConsumerWidget {
           if (AppIdentity.isStandard) const TunStackItem(),
           const MtuItem(),
           const IcmpForwardingItem(),
-          const EndpointIndependentNatItem(),
         ],
       ),
       if (system.isDesktop)

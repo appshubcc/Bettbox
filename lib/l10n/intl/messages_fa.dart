@@ -1020,15 +1020,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "نمایش سرعت در نوار منو",
     ),
     "enabled": MessageLookupByLibrary.simpleMessage("فعال"),
-    "endpointIndependentNat": MessageLookupByLibrary.simpleMessage(
-      "ارتقای NAT",
-    ),
-    "endpointIndependentNatConfirmDesc": MessageLookupByLibrary.simpleMessage(
-      "فعالسازی Endpoint-Independent NAT ممکن است کارایی را اندکی کاهش دهد. تنها در صورت نیاز استفاده کنید",
-    ),
-    "endpointIndependentNatDesc": MessageLookupByLibrary.simpleMessage(
-      "بهینه‌سازی تجربه برنامه‌های UDP و P2P",
-    ),
     "entries": MessageLookupByLibrary.simpleMessage("مورد"),
     "exclude": MessageLookupByLibrary.simpleMessage("پنهان‌سازی از پس‌زمینه"),
     "excludeDesc": MessageLookupByLibrary.simpleMessage(

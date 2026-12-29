@@ -5110,36 +5110,6 @@ class AppLocalizations {
     );
   }
 
-  /// `NAT Enhancement`
-  String get endpointIndependentNat {
-    return Intl.message(
-      'NAT Enhancement',
-      name: 'endpointIndependentNat',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Optimize UDP/P2P application experience`
-  String get endpointIndependentNatDesc {
-    return Intl.message(
-      'Optimize UDP/P2P application experience',
-      name: 'endpointIndependentNatDesc',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Enabling Endpoint-Independent NAT feature may slightly degrade performance. It is recommended to enable it only if necessary and you are familiar with it.`
-  String get endpointIndependentNatConfirmDesc {
-    return Intl.message(
-      'Enabling Endpoint-Independent NAT feature may slightly degrade performance. It is recommended to enable it only if necessary and you are familiar with it.',
-      name: 'endpointIndependentNatConfirmDesc',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Network`
   String get network {
     return Intl.message('Network', name: 'network', desc: '', args: []);

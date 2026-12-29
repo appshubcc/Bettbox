@@ -796,13 +796,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "在選單欄顯示上傳和下載速率",
     ),
     "enabled": MessageLookupByLibrary.simpleMessage("已開啟"),
-    "endpointIndependentNat": MessageLookupByLibrary.simpleMessage("NAT 增強"),
-    "endpointIndependentNatConfirmDesc": MessageLookupByLibrary.simpleMessage(
-      "啟用 Endpoint-Independent NAT 功能，性能可能會略有下降，此功能僅建議您在必要且熟悉的情況下開啟",
-    ),
-    "endpointIndependentNatDesc": MessageLookupByLibrary.simpleMessage(
-      "優化 UDP/P2P 應用體驗",
-    ),
     "entries": MessageLookupByLibrary.simpleMessage("個項目"),
     "exclude": MessageLookupByLibrary.simpleMessage("背景隱藏"),
     "excludeDesc": MessageLookupByLibrary.simpleMessage("從最近任務中隱藏應用程式"),

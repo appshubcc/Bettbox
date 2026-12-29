@@ -873,13 +873,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "메뉴 막대에 업/다운로드 속도 표시",
     ),
     "enabled": MessageLookupByLibrary.simpleMessage("사용 중"),
-    "endpointIndependentNat": MessageLookupByLibrary.simpleMessage("NAT 향상"),
-    "endpointIndependentNatConfirmDesc": MessageLookupByLibrary.simpleMessage(
-      "Endpoint-Independent NAT를 활성화하면 성능이 약간 저하될 수 있습니다. 필요한 경우에만 설정하세요",
-    ),
-    "endpointIndependentNatDesc": MessageLookupByLibrary.simpleMessage(
-      "UDP / P2P 앱의 네트워크 환경 최적화",
-    ),
     "entries": MessageLookupByLibrary.simpleMessage("개 항목"),
     "exclude": MessageLookupByLibrary.simpleMessage("최근 앱 목록에서 숨기기"),
     "excludeDesc": MessageLookupByLibrary.simpleMessage("최근 실행 앱 목록에서 앱 숨기기"),

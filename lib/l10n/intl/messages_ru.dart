@@ -1056,15 +1056,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Показывать скорость в строке меню",
     ),
     "enabled": MessageLookupByLibrary.simpleMessage("Включено"),
-    "endpointIndependentNat": MessageLookupByLibrary.simpleMessage(
-      "Улучшенный NAT",
-    ),
-    "endpointIndependentNatConfirmDesc": MessageLookupByLibrary.simpleMessage(
-      "Включение функции Endpoint-Independent NAT может незначительно снизить производительность. Рекомендуется включать её только в случае необходимости и если вы с ней знакомы.",
-    ),
-    "endpointIndependentNatDesc": MessageLookupByLibrary.simpleMessage(
-      "Оптимизация работы UDP/P2P приложений",
-    ),
     "entries": MessageLookupByLibrary.simpleMessage(" записей"),
     "exclude": MessageLookupByLibrary.simpleMessage("Скрыть из недавних"),
     "excludeDesc": MessageLookupByLibrary.simpleMessage(

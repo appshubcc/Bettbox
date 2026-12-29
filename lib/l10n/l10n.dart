@@ -380,6 +380,46 @@ class AppLocalizations {
     );
   }
 
+  /// `Connect or disconnect VPN by network. Connect takes priority.`
+  String get smartAutoStopAndroidDesc {
+    return Intl.message(
+      'Connect or disconnect VPN by network. Connect takes priority.',
+      name: 'smartAutoStopAndroidDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Cellular`
+  String get smartNetworkCellular {
+    return Intl.message(
+      'Cellular',
+      name: 'smartNetworkCellular',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connect`
+  String get smartNetworkConnect {
+    return Intl.message(
+      'Connect',
+      name: 'smartNetworkConnect',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Disconnect`
+  String get smartNetworkDisconnect {
+    return Intl.message(
+      'Disconnect',
+      name: 'smartNetworkDisconnect',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Network Match`
   String get networkMatch {
     return Intl.message(

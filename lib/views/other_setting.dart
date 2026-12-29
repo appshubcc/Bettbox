@@ -9,6 +9,8 @@ import 'package:bett_box/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+part 'smart_network_rules.dart';
+
 class SmartAutoStopSection extends ConsumerWidget {
   const SmartAutoStopSection({super.key});
 
@@ -21,12 +23,22 @@ class SmartAutoStopSection extends ConsumerWidget {
       vpnSettingProvider.select((state) => state.smartAutoStopNetworks),
     );
 
+    void updateNetworks(String value) {
+      ref
+          .read(vpnSettingProvider.notifier)
+          .updateState((state) => state.copyWith(smartAutoStopNetworks: value));
+    }
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         ListItem.switchItem(
           title: Text(appLocalizations.smartAutoStop),
-          subtitle: Text(appLocalizations.smartAutoStopDesc),
+          subtitle: Text(
+            system.isAndroid
+                ? appLocalizations.smartAutoStopAndroidDesc
+                : appLocalizations.smartAutoStopDesc,
+          ),
           delegate: SwitchDelegate(
             value: smartAutoStop,
             onChanged: (bool value) async {
@@ -48,35 +60,28 @@ class SmartAutoStopSection extends ConsumerWidget {
             indent: 16,
             endIndent: 16,
           ),
-          ListItem.input(
-            title: Text(appLocalizations.networkMatch),
-            subtitle: Text(
-              smartAutoStopNetworks.isEmpty
-                  ? appLocalizations.networkMatchHint
-                  : smartAutoStopNetworks,
-            ),
-            delegate: InputDelegate(
-              title: appLocalizations.networkMatch,
+          if (system.isAndroid)
+            SmartNetworkRules(
               value: smartAutoStopNetworks,
-              onChanged: (String? value) {
-                if (value != null) {
-                  ref
-                      .read(vpnSettingProvider.notifier)
-                      .updateState(
-                        (state) => state.copyWith(smartAutoStopNetworks: value),
-                      );
-                }
-              },
-              validator: (String? value) {
-                if (value == null || value.isEmpty) return null;
-                return NetworkMatcher.getValidationError(
-                  value,
-                  invalidFormatMsg: appLocalizations.invalidIpFormat,
-                  tooManyRulesMsg: appLocalizations.tooManyRules,
-                );
-              },
+              onChanged: updateNetworks,
+            )
+          else
+            ListItem.input(
+              title: Text(appLocalizations.networkMatch),
+              subtitle: Text(
+                smartAutoStopNetworks.isEmpty
+                    ? appLocalizations.networkMatchHint
+                    : smartAutoStopNetworks,
+              ),
+              delegate: InputDelegate(
+                title: appLocalizations.networkMatch,
+                value: smartAutoStopNetworks,
+                onChanged: (value) {
+                  if (value != null) updateNetworks(value);
+                },
+                validator: _validateNetworks,
+              ),
             ),
-          ),
         ],
       ],
     );

@@ -2565,6 +2565,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "skipSrcAddress": MessageLookupByLibrary.simpleMessage("Skip Source IP"),
     "slow": MessageLookupByLibrary.simpleMessage("Slow"),
     "smartAutoStop": MessageLookupByLibrary.simpleMessage("Smart Auto-Stop"),
+    "smartAutoStopAndroidDesc": MessageLookupByLibrary.simpleMessage(
+      "Connect or disconnect VPN by network. Connect takes priority.",
+    ),
     "smartAutoStopDesc": MessageLookupByLibrary.simpleMessage(
       "Stop VPN on specific networks",
     ),
@@ -2576,8 +2579,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "Launch after network connected",
     ),
     "smartNetwork": MessageLookupByLibrary.simpleMessage("Per-Network Records"),
+    "smartNetworkCellular": MessageLookupByLibrary.simpleMessage("Cellular"),
+    "smartNetworkConnect": MessageLookupByLibrary.simpleMessage("Connect"),
     "smartNetworkDesc": MessageLookupByLibrary.simpleMessage(
       "When on, records are kept separately for the current network type for more accurate Smart takeover",
+    ),
+    "smartNetworkDisconnect": MessageLookupByLibrary.simpleMessage(
+      "Disconnect",
     ),
     "smartSensitivity": MessageLookupByLibrary.simpleMessage(
       "Switch Sensitivity",

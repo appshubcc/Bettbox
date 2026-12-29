@@ -2663,6 +2663,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "slow": MessageLookupByLibrary.simpleMessage("Медленно"),
     "smartAutoStop": MessageLookupByLibrary.simpleMessage("Умная остановка"),
+    "smartAutoStopAndroidDesc": MessageLookupByLibrary.simpleMessage(
+      "Автоматически переключать VPN по сети. Правила подключения имеют приоритет.",
+    ),
     "smartAutoStopDesc": MessageLookupByLibrary.simpleMessage(
       "Останавливать прокси при подключении к заданной сети",
     ),
@@ -2674,9 +2677,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "Запуск после успешного подключения к сети",
     ),
     "smartNetwork": MessageLookupByLibrary.simpleMessage("Учёт по сети"),
+    "smartNetworkCellular": MessageLookupByLibrary.simpleMessage(
+      "Мобильная сеть",
+    ),
+    "smartNetworkConnect": MessageLookupByLibrary.simpleMessage("Подключить"),
     "smartNetworkDesc": MessageLookupByLibrary.simpleMessage(
       "Если включено, записи разделяются по типу текущей сети для более точного переключения Smart",
     ),
+    "smartNetworkDisconnect": MessageLookupByLibrary.simpleMessage("Отключить"),
     "smartSensitivity": MessageLookupByLibrary.simpleMessage(
       "Чувствительность переключения",
     ),

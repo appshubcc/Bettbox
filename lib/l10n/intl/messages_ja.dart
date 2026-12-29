@@ -2159,6 +2159,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "skipSrcAddress": MessageLookupByLibrary.simpleMessage("除外送信元IP"),
     "slow": MessageLookupByLibrary.simpleMessage("遅い"),
     "smartAutoStop": MessageLookupByLibrary.simpleMessage("スマート自動停止"),
+    "smartAutoStopAndroidDesc": MessageLookupByLibrary.simpleMessage(
+      "ネットワークに応じて VPN を自動で切り替えます。接続ルールが優先されます。",
+    ),
     "smartAutoStopDesc": MessageLookupByLibrary.simpleMessage(
       "指定ネットワーク接続時にプロキシを停止",
     ),
@@ -2170,9 +2173,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "ネットワーク接続完了後に起動",
     ),
     "smartNetwork": MessageLookupByLibrary.simpleMessage("ネットワーク別に記録"),
+    "smartNetworkCellular": MessageLookupByLibrary.simpleMessage("モバイルデータ"),
+    "smartNetworkConnect": MessageLookupByLibrary.simpleMessage("接続"),
     "smartNetworkDesc": MessageLookupByLibrary.simpleMessage(
       "オンにすると、現在のネットワーク種別ごとに記録を分け、より正確な Smart の引き継ぎを行います",
     ),
+    "smartNetworkDisconnect": MessageLookupByLibrary.simpleMessage("切断"),
     "smartSensitivity": MessageLookupByLibrary.simpleMessage("切り替え感度"),
     "smartSensitivityActive": MessageLookupByLibrary.simpleMessage("積極的"),
     "smartSensitivityActiveDesc": MessageLookupByLibrary.simpleMessage(

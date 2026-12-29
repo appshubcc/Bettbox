@@ -63,7 +63,7 @@ object GlobalState {
     var isSmartStopped = false
 
     @Volatile
-    var smartStopOverride = false
+    var smartStopOverride: Long? = null
 
     @Volatile
     var isStopping = false

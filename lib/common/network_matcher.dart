@@ -1,4 +1,30 @@
+class NetworkRule {
+  static const cellular = 'Cellular';
+  static const _connectPrefix = 'Connect:';
+
+  final String target;
+  final bool connect;
+
+  const NetworkRule(this.target, {this.connect = false});
+
+  factory NetworkRule.parse(String value) {
+    final rule = value.trim();
+    final connect = rule.toLowerCase().startsWith(_connectPrefix.toLowerCase());
+    return NetworkRule(
+      connect ? rule.substring(_connectPrefix.length).trim() : rule,
+      connect: connect,
+    );
+  }
+
+  bool get isCellular => target.toLowerCase() == cellular.toLowerCase();
+
+  bool get isValid => isCellular || NetworkMatcher.isValidTarget(target);
+
+  String encode() => connect ? '$_connectPrefix$target' : target;
+}
+
 class NetworkMatcher {
+  static const maxRules = 5;
   static const _gatewayPrefix = 'gateway:';
   static final _octetRegExp = RegExp(r'^\d{1,3}$');
   static final _prefixRegExp = RegExp(r'^\d{1,2}$');
@@ -77,81 +103,64 @@ class NetworkMatcher {
     return trimmed.substring(_gatewayPrefix.length).trim();
   }
 
-  static bool matchAny(String? ip, String rules) {
-    if (ip == null || ip.isEmpty || rules.isEmpty) return false;
+  static bool matchAny(String? ip, String rules) =>
+      shouldStop(ips: [?ip], gateways: const [], rules: rules);
 
-    return rules
-        .split(',')
-        .any((rule) => _gatewayTarget(rule) == null && matchRule(ip, rule));
-  }
-
-  static bool matchAnyGateway(String? gateway, String rules) {
-    if (gateway == null || gateway.isEmpty || rules.isEmpty) return false;
-
-    return rules.split(',').any((rule) {
-      final target = _gatewayTarget(rule);
-      return target != null && matchRule(gateway, target);
-    });
-  }
+  static bool matchAnyGateway(String? gateway, String rules) =>
+      shouldStop(ips: const [], gateways: [?gateway], rules: rules);
 
   static bool shouldStop({
     required Iterable<String> ips,
     required Iterable<String> gateways,
     required String rules,
   }) {
-    return ips.any((ip) => matchAny(ip, rules)) ||
-        gateways.any((gateway) => matchAnyGateway(gateway, rules));
+    var stop = false;
+    for (final rule in parseRules(rules)) {
+      if (rule.isCellular) continue;
+      final gateway = _gatewayTarget(rule.target);
+      final matches = gateway == null
+          ? ips.any((ip) => matchRule(ip, rule.target))
+          : gateways.any((ip) => matchRule(ip, gateway));
+      if (!matches) continue;
+      if (rule.connect) return false;
+      stop = true;
+    }
+    return stop;
   }
 
   static String networkKey(Iterable<String> ips) {
     return (ips.toSet().toList()..sort()).join(',');
   }
 
-  static bool _isValidAddressRule(String rule) {
+  static bool isValidTarget(String rule) {
     final trimmed = rule.trim();
     if (trimmed.isEmpty) return false;
-    return trimmed.contains('/')
-        ? parseCIDR(trimmed) != null
-        : parseIPv4(trimmed) != null;
+    final address = _gatewayTarget(trimmed) ?? trimmed;
+    return parseCIDR(address) != null;
   }
 
-  static bool isValidRule(String rule) {
-    final trimmed = rule.trim();
-    if (trimmed.isEmpty) return false;
-    return _isValidAddressRule(_gatewayTarget(trimmed) ?? trimmed);
-  }
+  static bool isValidRule(String rule) => NetworkRule.parse(rule).isValid;
 
-  static List<String> _nonEmptyRules(String rules) {
-    return rules
-        .split(',')
-        .map((rule) => rule.trim())
-        .where((rule) => rule.isNotEmpty)
-        .toList();
-  }
+  static List<NetworkRule> parseRules(String rules) => rules
+      .split(',')
+      .where((rule) => rule.trim().isNotEmpty)
+      .map(NetworkRule.parse)
+      .toList();
 
-  static bool isValidRules(String rules) {
-    if (rules.isEmpty) return true;
-
-    final ruleList = _nonEmptyRules(rules);
-    if (ruleList.length > 5) return false;
-
-    return ruleList.every(isValidRule);
-  }
+  static bool isValidRules(String rules) => getValidationError(rules) == null;
 
   static String? getValidationError(
     String rules, {
     String invalidFormatMsg = 'Invalid IP or CIDR format',
     String tooManyRulesMsg = 'Maximum 5 rules allowed',
+    String duplicateMsg = 'Duplicate network target',
   }) {
-    if (rules.isEmpty) return null;
-
-    final ruleList = _nonEmptyRules(rules);
-    if (ruleList.length > 5) return tooManyRulesMsg;
-
-    for (final rule in ruleList) {
-      if (!isValidRule(rule)) {
-        return invalidFormatMsg;
-      }
+    final entries = parseRules(rules);
+    if (entries.length > maxRules) return tooManyRulesMsg;
+    final targets = <String>{};
+    for (final rule in entries) {
+      if (!rule.isValid) return invalidFormatMsg;
+      if (!targets.add(rule.target.toLowerCase())) return duplicateMsg;
     }
     return null;
   }

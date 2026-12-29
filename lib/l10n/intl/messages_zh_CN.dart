@@ -1935,6 +1935,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "skipSrcAddress": MessageLookupByLibrary.simpleMessage("跳过来源 IP"),
     "slow": MessageLookupByLibrary.simpleMessage("慢"),
     "smartAutoStop": MessageLookupByLibrary.simpleMessage("智能启停"),
+    "smartAutoStopAndroidDesc": MessageLookupByLibrary.simpleMessage(
+      "根据当前网络自动开关 VPN，连接规则优先",
+    ),
     "smartAutoStopDesc": MessageLookupByLibrary.simpleMessage("连接指定网络后停止代理服务"),
     "smartAutoStopServiceRunning": MessageLookupByLibrary.simpleMessage(
       "智能启停服务运行中",
@@ -1944,9 +1947,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "仅在网络成功连接以后启动",
     ),
     "smartNetwork": MessageLookupByLibrary.simpleMessage("按网络标识记录"),
+    "smartNetworkCellular": MessageLookupByLibrary.simpleMessage("蜂窝数据"),
+    "smartNetworkConnect": MessageLookupByLibrary.simpleMessage("连接"),
     "smartNetworkDesc": MessageLookupByLibrary.simpleMessage(
       "开启后将根据当前网络类型分离记录，以实现更精准的智能接管逻辑",
     ),
+    "smartNetworkDisconnect": MessageLookupByLibrary.simpleMessage("断开连接"),
     "smartSensitivity": MessageLookupByLibrary.simpleMessage("切换灵敏度"),
     "smartSensitivityActive": MessageLookupByLibrary.simpleMessage("积极"),
     "smartSensitivityActiveDesc": MessageLookupByLibrary.simpleMessage(

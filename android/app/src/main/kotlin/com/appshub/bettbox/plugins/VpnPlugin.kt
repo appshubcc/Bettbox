@@ -31,6 +31,7 @@ import com.appshub.bettbox.extensions.trafficSpeedInfo
 import com.appshub.bettbox.models.StartForegroundParams
 import com.appshub.bettbox.models.VpnOptions
 import com.appshub.bettbox.modules.SmartAutoStop
+import com.appshub.bettbox.modules.SmartStopNetwork
 import com.appshub.bettbox.modules.SuspendModule
 import com.appshub.bettbox.services.BaseServiceInterface
 import com.appshub.bettbox.services.BettboxService
@@ -146,8 +147,6 @@ data object VpnPlugin {
         }
     }
 
-    fun hasPhysicalNetwork(): Boolean = getActivePhysicalNetworks().isNotEmpty()
-
     private fun getActivePhysicalNetworks(): Set<Network> {
         val current = networks
         if (current.isNotEmpty()) return current
@@ -170,36 +169,43 @@ data object VpnPlugin {
         }
     }
 
+    private fun LinkProperties.localIps() = linkAddresses
+        .map { it.address }
+        .filterIsInstance<Inet4Address>()
+        .filterNot { it.isLoopbackAddress }
+        .mapNotNull { it.hostAddress }
+
+    private fun LinkProperties.localGateways() = routes
+        .filter { it.isDefaultRoute() }
+        .mapNotNull { it.gateway }
+        .filterIsInstance<Inet4Address>()
+        .filterNot { it.isLoopbackAddress || it.isAnyLocalAddress }
+        .mapNotNull { it.hostAddress }
+
     fun getLocalIpAddresses(): List<String> = runCatching {
-        getLanNetworks().flatMap { network ->
-            connectivity?.getLinkProperties(network)
-                ?.linkAddresses
-                ?.mapNotNull { it.address }
-                ?.filter { !it.isLoopbackAddress && it.hostAddress?.contains(":") == false }
-                ?.mapNotNull { it.hostAddress }
-                ?: emptyList()
-        }
+        getLanNetworks().flatMap { connectivity?.getLinkProperties(it)?.localIps().orEmpty() }
     }.getOrElse {
         android.util.Log.e("VpnPlugin", "getLocalIpAddresses error: ${it.message}")
         emptyList()
     }
 
     fun getLocalGateways(): List<String> = runCatching {
-        getLanNetworks().flatMap { network ->
-            connectivity?.getLinkProperties(network)
-                ?.routes
-                ?.filter { it.isDefaultRoute() }
-                ?.mapNotNull { it.gateway }
-                ?.filter {
-                    !it.isLoopbackAddress && !it.isAnyLocalAddress &&
-                        it.hostAddress?.contains(":") == false
-                }
-                ?.mapNotNull { it.hostAddress }
-                ?: emptyList()
-        }
+        getLanNetworks().flatMap { connectivity?.getLinkProperties(it)?.localGateways().orEmpty() }
     }.getOrElse {
         android.util.Log.e("VpnPlugin", "getLocalGateways error: ${it.message}")
         emptyList()
+    }
+
+    // A standby mobile network can coexist with Wi-Fi. Match only the VPN upstream.
+    internal fun smartStopNetwork(): SmartStopNetwork? {
+        val cm = connectivity ?: return null
+        val network = getDefaultPhysicalUpstreamNetwork() ?: return null
+        val caps = cm.getNetworkCapabilities(network) ?: return null
+        if (caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) {
+            return SmartStopNetwork(network.networkHandle, cellular = true)
+        }
+        val link = cm.getLinkProperties(network) ?: return null
+        return SmartStopNetwork(network.networkHandle, false, link.localIps(), link.localGateways())
     }
 
     private val physicalTransports = listOf(
@@ -491,6 +497,7 @@ data object VpnPlugin {
             val dnsList = linkProperties.dnsServers.map { it.asSocketAddressText(53) }
             networkDnsMap[network] = dnsList
             onUpdateNetwork()
+            SmartAutoStop.check()
         }
     }
 
@@ -572,11 +579,11 @@ data object VpnPlugin {
             isPhysicalInternetCapabilities(connectivity?.getNetworkCapabilities(it))
         }
         syncUnderlyingNetworks(availableNetwork = physicalAvailable)
-        if (!changed) return
-
-        defaultNetworkChangedAt = SystemClock.elapsedRealtime()
-        ServicePlugin.notifyNetworkChanged()
-        SmartAutoStop.check(defaultChanged = true)
+        if (changed) {
+            defaultNetworkChangedAt = SystemClock.elapsedRealtime()
+            ServicePlugin.notifyNetworkChanged()
+        }
+        SmartAutoStop.check(defaultChanged = changed)
     }
 
     fun handleQuickResponse() {
@@ -746,7 +753,9 @@ data object VpnPlugin {
                     }
                     wasSmartStopped = GlobalState.isSmartStopped
                     GlobalState.isSmartStopped = false
-                    GlobalState.smartStopOverride = wasSmartStopped
+                    GlobalState.smartStopOverride = if (wasSmartStopped) {
+                        getDefaultPhysicalUpstreamNetwork()?.networkHandle
+                    } else null
                     GlobalState.updateRunState(RunState.START)
                     lastStartForegroundParams = null
                     true
@@ -959,7 +968,7 @@ data object VpnPlugin {
         GlobalState.runLock.withLock {
             if (!force && GlobalState.currentRunState == RunState.STOP) return
             GlobalState.isSmartStopped = false
-            GlobalState.smartStopOverride = false
+            GlobalState.smartStopOverride = null
             GlobalState.updateIsStopping(true)
             GlobalState.updateRunState(RunState.STOP)
             if (!force) {
@@ -1045,7 +1054,7 @@ data object VpnPlugin {
         registerNetworkCallback()
         scope.launch {
             val startAllowed = GlobalState.runLock.withLock {
-                if (GlobalState.currentRunState == RunState.START) return@withLock false
+                if (!GlobalState.isSmartStopped) return@withLock false
                 GlobalState.isSmartStopped = false
                 this@VpnPlugin.options = options
 
@@ -1062,8 +1071,8 @@ data object VpnPlugin {
 
             (bettBoxService as? BettboxService)?.resetNotificationBuilder()
             (bettBoxService as? BettboxVpnService)?.resetNotificationBuilder()
-            performStartCore(options, retry = false, notifyOnFailure = false)
-            withContext(Dispatchers.Main) {
+            val started = performStartCore(options, retry = false, notifyOnFailure = false)
+            if (started) withContext(Dispatchers.Main) {
                 Toast.makeText(BettboxApplication.getAppContext(), "Bettbox Connected", Toast.LENGTH_SHORT).show()
             }
             ServicePlugin.notifyNetworkChanged()

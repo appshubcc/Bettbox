@@ -2145,6 +2145,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "skipSrcAddress": MessageLookupByLibrary.simpleMessage("제외 출발지 IP"),
     "slow": MessageLookupByLibrary.simpleMessage("느림"),
     "smartAutoStop": MessageLookupByLibrary.simpleMessage("스마트 자동 정지"),
+    "smartAutoStopAndroidDesc": MessageLookupByLibrary.simpleMessage(
+      "네트워크에 따라 VPN을 자동으로 전환합니다. 연결 규칙이 우선합니다.",
+    ),
     "smartAutoStopDesc": MessageLookupByLibrary.simpleMessage(
       "지정된 네트워크 연결 시 프록시 서비스 정지",
     ),
@@ -2156,9 +2159,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "네트워크 연결 완료 후 시작",
     ),
     "smartNetwork": MessageLookupByLibrary.simpleMessage("네트워크별 기록"),
+    "smartNetworkCellular": MessageLookupByLibrary.simpleMessage("모바일 데이터"),
+    "smartNetworkConnect": MessageLookupByLibrary.simpleMessage("연결"),
     "smartNetworkDesc": MessageLookupByLibrary.simpleMessage(
       "켜면 현재 네트워크 유형별로 기록을 분리하여 더 정확한 Smart 전환을 수행합니다",
     ),
+    "smartNetworkDisconnect": MessageLookupByLibrary.simpleMessage("연결 해제"),
     "smartSensitivity": MessageLookupByLibrary.simpleMessage("전환 민감도"),
     "smartSensitivityActive": MessageLookupByLibrary.simpleMessage("적극적"),
     "smartSensitivityActiveDesc": MessageLookupByLibrary.simpleMessage(

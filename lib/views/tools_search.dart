@@ -373,7 +373,9 @@ extension _ToolsSearchItems on _ToolViewState {
     items.addAll([
       _SearchItem(
         title: appLocalizations.smartAutoStop,
-        subtitle: appLocalizations.smartAutoStopDesc,
+        subtitle: system.isAndroid
+            ? appLocalizations.smartAutoStopAndroidDesc
+            : appLocalizations.smartAutoStopDesc,
         category: otherSettingsCategory,
         onTap: (context, _) => _pushPage(
           context,

@@ -95,6 +95,43 @@ void main() {
     });
   });
 
+  group('smart network rules', () {
+    test('round trips both actions and legacy comma lists', () {
+      const text = 'Gateway:192.168.50.1,Cellular,Connect:Gateway:192.168.1.1';
+      final rules = NetworkMatcher.parseRules(text);
+      expect(NetworkMatcher.isValidRules(text), isTrue);
+      expect(rules.first.connect, isFalse);
+      expect(rules[1].isCellular, isTrue);
+      expect(rules.last.connect, isTrue);
+      expect(rules.map((rule) => rule.encode()).join(','), text);
+      expect(NetworkMatcher.isValidRule('connect: cellular'), isTrue);
+      expect(NetworkMatcher.isValidRule('Gateway:Cellular'), isFalse);
+      expect(NetworkMatcher.isValidRule('Connect:Connect:Cellular'), isFalse);
+      expect(NetworkMatcher.isValidRule('Connect:'), isFalse);
+      expect(NetworkMatcher.isValidRules('Cellular,Connect:cellular'), isFalse);
+      expect(
+        NetworkMatcher.isValidRules(
+          '1.1.1.1,2.2.2.2,3.3.3.3,4.4.4.4,5.5.5.5,Cellular',
+        ),
+        isFalse,
+      );
+    });
+
+    test('an explicit connection overrides a matching LAN subnet', () {
+      bool stop(String rules) => NetworkMatcher.shouldStop(
+        ips: ['192.168.1.9'],
+        gateways: ['192.168.1.1'],
+        rules: rules,
+      );
+      const subnet = '192.168.0.0/16';
+      const office = 'Connect:Gateway:192.168.1.1';
+      expect(stop(subnet), isTrue);
+      expect(stop('$subnet,$office'), isFalse);
+      expect(stop('$office,$subnet'), isFalse);
+      expect(stop('Cellular'), isFalse);
+    });
+  });
+
   group('networkKey', () {
     test('ignores order and duplicates', () {
       expect(

@@ -2602,6 +2602,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "skipSrcAddress": MessageLookupByLibrary.simpleMessage("IP مبدا مستثنی"),
     "slow": MessageLookupByLibrary.simpleMessage("کند"),
     "smartAutoStop": MessageLookupByLibrary.simpleMessage("توقف هوشمند"),
+    "smartAutoStopAndroidDesc": MessageLookupByLibrary.simpleMessage(
+      "تغییر خودکار وضعیت VPN بر اساس شبکه. قوانین اتصال اولویت دارند.",
+    ),
     "smartAutoStopDesc": MessageLookupByLibrary.simpleMessage(
       "توقف سرویس پروکسی هنگام اتصال به شبکه مشخص",
     ),
@@ -2613,9 +2616,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "اجرا تنها پس از اتصال موفق شبکه",
     ),
     "smartNetwork": MessageLookupByLibrary.simpleMessage("ثبت به تفکیک شبکه"),
+    "smartNetworkCellular": MessageLookupByLibrary.simpleMessage("داده همراه"),
+    "smartNetworkConnect": MessageLookupByLibrary.simpleMessage("اتصال"),
     "smartNetworkDesc": MessageLookupByLibrary.simpleMessage(
       "با روشن‌کردن، ثبت‌ها بر اساس نوع شبکه فعلی جدا می‌شوند تا جابه‌جایی هوشمند Smart دقیق‌تر شود",
     ),
+    "smartNetworkDisconnect": MessageLookupByLibrary.simpleMessage("قطع اتصال"),
     "smartSensitivity": MessageLookupByLibrary.simpleMessage(
       "حساسیت جابه‌جایی",
     ),

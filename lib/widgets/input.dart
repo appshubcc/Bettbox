@@ -13,6 +13,7 @@ import 'effect.dart';
 import 'float_layout.dart';
 import 'list.dart';
 import 'scaffold.dart';
+import 'tv_focus.dart';
 import 'tv_text_field.dart';
 
 class OptionsDialog<T> extends StatelessWidget {
@@ -408,6 +409,12 @@ class ListInputPage extends StatelessWidget {
     onChange(entries);
   }
 
+  void _handleMove(int from, int to) {
+    final nextItems = List<String>.from(items);
+    nextItems.insert(to, nextItems.removeAt(from));
+    onChange(nextItems);
+  }
+
   @override
   Widget build(BuildContext context) {
     return FloatLayout(
@@ -447,13 +454,18 @@ class ListInputPage extends StatelessWidget {
                           subtitle: subtitleBuilder != null
                               ? subtitleBuilder!(e)
                               : null,
-                          trailing: IconButton(
-                            icon: Icon(
-                              context.resolveIcon(Icons.delete_outline),
+                          trailing: _buildItemActions(
+                            index: index,
+                            count: items.length,
+                            onMove: _handleMove,
+                            delete: IconButton(
+                              icon: Icon(
+                                context.resolveIcon(Icons.delete_outline),
+                              ),
+                              onPressed: () {
+                                _handleDelete(e);
+                              },
                             ),
-                            onPressed: () {
-                              _handleDelete(e);
-                            },
                           ),
                         ),
                         onPressed: () {
@@ -468,10 +480,7 @@ class ListInputPage extends StatelessWidget {
                   if (oldIndex < newIndex) {
                     newIndex -= 1;
                   }
-                  final nextItems = List<String>.from(items);
-                  final item = nextItems.removeAt(oldIndex);
-                  nextItems.insert(newIndex, item);
-                  onChange(nextItems);
+                  _handleMove(oldIndex, newIndex);
                 },
               ),
             ),
@@ -573,6 +582,12 @@ class MapInputPage extends StatelessWidget {
     onChange(Map.fromEntries(entries));
   }
 
+  void _handleMove(int from, int to) {
+    final nextItems = List<MapEntry<String, String>>.from(items);
+    nextItems.insert(to, nextItems.removeAt(from));
+    onChange(Map.fromEntries(nextItems));
+  }
+
   @override
   Widget build(BuildContext context) {
     return FloatLayout(
@@ -613,16 +628,21 @@ class MapInputPage extends StatelessWidget {
                           subtitle: subtitleBuilder != null
                               ? subtitleBuilder!(e)
                               : null,
-                          trailing: (canDelete == null || canDelete!(e))
-                              ? IconButton(
-                                  icon: Icon(
-                                    context.resolveIcon(Icons.delete_outline),
-                                  ),
-                                  onPressed: () {
-                                    _handleDelete(e);
-                                  },
-                                )
-                              : null,
+                          trailing: _buildItemActions(
+                            index: index,
+                            count: items.length,
+                            onMove: _handleMove,
+                            delete: (canDelete == null || canDelete!(e))
+                                ? IconButton(
+                                    icon: Icon(
+                                      context.resolveIcon(Icons.delete_outline),
+                                    ),
+                                    onPressed: () {
+                                      _handleDelete(e);
+                                    },
+                                  )
+                                : null,
+                          ),
                         ),
                         onPressed: () {
                           _handleAddOrEdit(e);
@@ -636,15 +656,28 @@ class MapInputPage extends StatelessWidget {
                   if (oldIndex < newIndex) {
                     newIndex -= 1;
                   }
-                  final nextItems = List<MapEntry<String, String>>.from(items);
-                  final item = nextItems.removeAt(oldIndex);
-                  nextItems.insert(newIndex, item);
-                  onChange(Map.fromEntries(nextItems));
+                  _handleMove(oldIndex, newIndex);
                 },
               ),
             ),
     );
   }
+}
+
+Widget? _buildItemActions({
+  required int index,
+  required int count,
+  required void Function(int from, int to) onMove,
+  required Widget? delete,
+}) {
+  if (!globalState.isAndroidTV) return delete;
+  return Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      TvReorderButtons(index: index, count: count, onMove: onMove),
+      ?delete,
+    ],
+  );
 }
 
 class AddDialog extends StatefulWidget {

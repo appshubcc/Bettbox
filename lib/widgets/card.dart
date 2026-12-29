@@ -9,6 +9,7 @@ import 'package:bett_box/widgets/wallpaper.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'text.dart';
+import 'tv_focus.dart';
 
 class Info {
   final String label;
@@ -419,11 +420,14 @@ class CommonCard extends StatelessWidget {
     }
 
     final card = isInteractive
-        ? _InteractiveCard(
-            onPressed: onPressed,
+        ? TvLongPress(
             onLongPress: onLongPress,
-            selected: _selectable ? isSelected : null,
-            builder: buildCard,
+            child: _InteractiveCard(
+              onPressed: onPressed,
+              onLongPress: onLongPress,
+              selected: _selectable ? isSelected : null,
+              builder: buildCard,
+            ),
           )
         : buildCard(context, const <WidgetState>{});
 

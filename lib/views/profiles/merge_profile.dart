@@ -429,6 +429,12 @@ class _MergeProfileViewState extends ConsumerState<MergeProfileView> {
     ]);
   }
 
+  void _handleMove(int from, int to) {
+    final members = List.of(_members);
+    members.insert(to, members.removeAt(from));
+    _setMembers(members);
+  }
+
   Widget _buildMember(
     BuildContext context,
     int index,
@@ -449,17 +455,24 @@ class _MergeProfileViewState extends ConsumerState<MergeProfileView> {
         ListItem(
           padding: const EdgeInsets.only(left: 8, right: 4),
           horizontalTitleGap: 4,
-          leading: ReorderableDragStartListener(
-            index: index,
-            child: SizedBox.square(
-              dimension: 32,
-              child: AppIcon(
-                Icons.drag_indicator,
-                size: 20,
-                color: context.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
+          leading: globalState.isAndroidTV
+              ? TvReorderButtons(
+                  index: index,
+                  count: _members.length,
+                  size: 32,
+                  onMove: _handleMove,
+                )
+              : ReorderableDragStartListener(
+                  index: index,
+                  child: SizedBox.square(
+                    dimension: 32,
+                    child: AppIcon(
+                      Icons.drag_indicator,
+                      size: 20,
+                      color: context.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
           title: EmojiText(label, maxLines: 1, overflow: TextOverflow.ellipsis),
           subtitle: Text(
             url != null
@@ -515,11 +528,7 @@ class _MergeProfileViewState extends ConsumerState<MergeProfileView> {
                 buildDefaultDragHandles: false,
                 padding: EdgeInsets.zero,
                 itemCount: _members.length,
-                onReorderItem: (oldIndex, newIndex) {
-                  final members = List.of(_members);
-                  members.insert(newIndex, members.removeAt(oldIndex));
-                  _setMembers(members);
-                },
+                onReorderItem: _handleMove,
                 itemBuilder: (context, index) =>
                     _buildMember(context, index, profiles, failures),
               ),

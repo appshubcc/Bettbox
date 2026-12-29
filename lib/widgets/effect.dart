@@ -4,6 +4,8 @@ import 'dart:ui';
 import 'package:bett_box/common/common.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'tv_focus.dart';
+
 class EffectGestureDetector extends StatefulWidget {
   final Widget child;
   final GestureLongPressCallback? onLongPress;
@@ -56,7 +58,10 @@ class _EffectGestureDetectorState extends State<EffectGestureDetector>
             _scale = 1;
           });
         },
-        child: widget.child,
+        child: TvLongPress(
+          onLongPress: widget.onLongPress,
+          child: widget.child,
+        ),
       ),
     );
   }

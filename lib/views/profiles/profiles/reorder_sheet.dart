@@ -31,6 +31,10 @@ class _ReorderableSheetState<T> extends State<_ReorderableSheet<T>> {
     _items = List.from(widget.items);
   }
 
+  void _handleMove(int from, int to) {
+    setState(() => _items.insert(to, _items.removeAt(from)));
+  }
+
   Widget _proxyDecorator(Widget child, int index, Animation<double> animation) {
     final item = _items[index];
     return AnimatedBuilder(
@@ -76,12 +80,7 @@ class _ReorderableSheetState<T> extends State<_ReorderableSheet<T>> {
           32 + MediaQuery.paddingOf(context).bottom,
         ),
         proxyDecorator: _proxyDecorator,
-        onReorderItem: (oldIndex, newIndex) {
-          setState(() {
-            final item = _items.removeAt(oldIndex);
-            _items.insert(newIndex, item);
-          });
-        },
+        onReorderItem: _handleMove,
         itemBuilder: (_, index) {
           final item = _items[index];
           return Container(
@@ -92,10 +91,16 @@ class _ReorderableSheetState<T> extends State<_ReorderableSheet<T>> {
               child: ListTile(
                 contentPadding: const EdgeInsets.only(right: 16, left: 16),
                 title: EmojiText(widget.labelOf(item)),
-                trailing: ReorderableDragStartListener(
-                  index: index,
-                  child: Icon(context.resolveIcon(Icons.drag_handle)),
-                ),
+                trailing: globalState.isAndroidTV
+                    ? TvReorderButtons(
+                        index: index,
+                        count: _items.length,
+                        onMove: _handleMove,
+                      )
+                    : ReorderableDragStartListener(
+                        index: index,
+                        child: Icon(context.resolveIcon(Icons.drag_handle)),
+                      ),
               ),
             ),
           );

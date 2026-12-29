@@ -127,6 +127,8 @@ class CodeForge extends StatefulWidget {
   final bool enablePinchZoom;
   final ValueChanged<double>? onZoomEnd;
 
+  final bool remoteNavigation;
+
   final int _tabSize;
 
   /// Creates a [CodeForge] code editor widget.
@@ -157,6 +159,7 @@ class CodeForge extends StatefulWidget {
     this.lineNumberMaxZoom = double.infinity,
     this.enablePinchZoom = true,
     this.onZoomEnd,
+    this.remoteNavigation = false,
   }) : _tabSize = tabSize ?? (useSpaceAsTab ? 2 : 1);
 
   @override
@@ -352,6 +355,7 @@ class _CodeForgeState extends State<CodeForge>
   GlobalKey _codeFieldKey = GlobalKey();
   final GlobalKey _editorStackKey = GlobalKey();
   TextInputConnection? _connection;
+  bool _keyboardRequested = false;
   bool _isHovering = false;
   double _lastBottomViewInset = 0;
 
@@ -482,6 +486,7 @@ class _CodeForgeState extends State<CodeForge>
     final bottomInset = View.of(context).viewInsets.bottom;
     final insetGrew = bottomInset > _lastBottomViewInset;
     _lastBottomViewInset = bottomInset;
+    if (bottomInset == 0) _keyboardRequested = false;
     if (!insetGrew || !_focusNode.hasFocus) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final renderer = _renderer;
@@ -961,6 +966,7 @@ extension _EditorStateKeyboard on _CodeForgeState {
       _openImeConnection();
       return;
     }
+    _keyboardRequested = false;
     _controller.suggestionsNotifier.value = null;
     if (!_controller.isComposingActive) return;
     _controller.commitComposition();
@@ -1002,6 +1008,27 @@ extension _EditorStateKeyboard on _CodeForgeState {
         viewId: View.of(context).viewId,
       ),
     );
+  }
+
+  bool _handleActivateKey(KeyEvent event) {
+    if (_readOnly) return false;
+    final composing = _controller.isComposingActive;
+    if (!composing && (_controller.suggestions?.isNotEmpty ?? false)) {
+      return false;
+    }
+    final activates = switch (event.logicalKey) {
+      LogicalKeyboardKey.select => true,
+      LogicalKeyboardKey.enter || LogicalKeyboardKey.numpadEnter =>
+        widget.remoteNavigation && !_keyboardRequested && !composing,
+      _ => false,
+    };
+    if (!activates) return false;
+    if (event is KeyDownEvent) {
+      _keyboardRequested = true;
+      _openImeConnection();
+      _connection?.show();
+    }
+    return true;
   }
 
   void _resetImeConnection() {
@@ -1173,6 +1200,9 @@ extension _EditorStateKeyboard on _CodeForgeState {
   }
 
   KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
+    if (event is! KeyUpEvent && _handleActivateKey(event)) {
+      return KeyEventResult.handled;
+    }
     if (_controller.isComposingActive ||
         (event is! KeyDownEvent && event is! KeyRepeatEvent)) {
       return KeyEventResult.ignored;
@@ -1188,6 +1218,11 @@ extension _EditorStateKeyboard on _CodeForgeState {
     }
     final key = event.logicalKey;
     if (_handleSuggestionKey(key)) return KeyEventResult.handled;
+    if (widget.remoteNavigation &&
+        key == LogicalKeyboardKey.arrowUp &&
+        _controller.getLineAtOffset(_controller.selection.extentOffset) <= 0) {
+      return KeyEventResult.ignored;
+    }
     final handled = _handleEditingKey(
       key,
       shift: keyboard.isShiftPressed,
@@ -1205,7 +1240,9 @@ extension _EditorStateKeyboard on _CodeForgeState {
         _controller.moveSuggestionSelection(1);
       case LogicalKeyboardKey.arrowUp:
         _controller.moveSuggestionSelection(-1);
-      case LogicalKeyboardKey.enter || LogicalKeyboardKey.tab:
+      case LogicalKeyboardKey.enter ||
+          LogicalKeyboardKey.select ||
+          LogicalKeyboardKey.tab:
         _controller.acceptSuggestion();
       case LogicalKeyboardKey.escape:
         _controller.suggestionsNotifier.value = null;

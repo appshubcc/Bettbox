@@ -341,6 +341,11 @@ class _IpDetailDialogState extends ConsumerState<_IpDetailDialog> {
     );
   }
 
+  void _startEditing(String ip) {
+    _ipController.text = ip;
+    setState(() => _editing = true);
+  }
+
   Widget _buildRiskIpTile(String ip) {
     final valueStyle = context.textTheme.titleSmall?.copyWith(
       fontWeight: FontWeight.bold,
@@ -377,29 +382,29 @@ class _IpDetailDialogState extends ConsumerState<_IpDetailDialog> {
                 onSubmitted: _submitIp,
               ),
             )
-          : GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () {
-                _ipController.text = ip;
-                setState(() => _editing = true);
-              },
-              child: Row(
-                children: [
-                  Flexible(
-                    child: Text(
-                      ip,
-                      style: valueStyle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+          : TvFocusable(
+              onTap: () => _startEditing(ip),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => _startEditing(ip),
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        ip,
+                        style: valueStyle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 4),
-                  AppIcon(
-                    Icons.edit_outlined,
-                    size: 13,
-                    color: context.colorScheme.onSurfaceVariant,
-                  ),
-                ],
+                    const SizedBox(width: 4),
+                    AppIcon(
+                      Icons.edit_outlined,
+                      size: 13,
+                      color: context.colorScheme.onSurfaceVariant,
+                    ),
+                  ],
+                ),
               ),
             ),
       action: _editing

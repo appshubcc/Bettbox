@@ -12,6 +12,7 @@ import 'card.dart';
 import 'input.dart';
 import 'scaffold.dart';
 import 'sheet.dart';
+import 'tv_focus.dart';
 import 'wallpaper.dart';
 
 class Delegate {
@@ -503,26 +504,31 @@ class ListItem<T> extends StatelessWidget implements HasLeadingWidget {
     }
     if (delegate is CheckboxDelegate) {
       final checkboxDelegate = delegate as CheckboxDelegate;
-      return _buildListTile(
-        context,
-        onTap: () {
-          if (checkboxDelegate.onChanged != null) {
-            checkboxDelegate.onChanged!(!checkboxDelegate.value);
-          }
-        },
+      return TvLongPress(
         onLongPress: checkboxDelegate.onLongPress,
-        trailing: Padding(
-          padding: const EdgeInsets.only(right: 8),
-          child: Semantics(
-            checked: checkboxDelegate.value,
-            child: AppIcon(
-              checkboxDelegate.value
-                  ? Icons.check_circle_rounded
-                  : Icons.circle_outlined,
-              size: 24,
-              color: checkboxDelegate.value
-                  ? context.colorScheme.primary
-                  : context.colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+        child: _buildListTile(
+          context,
+          onTap: () {
+            if (checkboxDelegate.onChanged != null) {
+              checkboxDelegate.onChanged!(!checkboxDelegate.value);
+            }
+          },
+          onLongPress: checkboxDelegate.onLongPress,
+          trailing: Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Semantics(
+              checked: checkboxDelegate.value,
+              child: AppIcon(
+                checkboxDelegate.value
+                    ? Icons.check_circle_rounded
+                    : Icons.circle_outlined,
+                size: 24,
+                color: checkboxDelegate.value
+                    ? context.colorScheme.primary
+                    : context.colorScheme.onSurfaceVariant.withValues(
+                        alpha: 0.6,
+                      ),
+              ),
             ),
           ),
         ),

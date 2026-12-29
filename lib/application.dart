@@ -14,6 +14,7 @@ import 'package:bett_box/plugins/app.dart';
 import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/state.dart';
 import 'package:bett_box/widgets/sidebar.dart';
+import 'package:bett_box/widgets/tv_focus.dart';
 import 'package:bett_box/widgets/wallpaper.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -418,7 +419,9 @@ class ApplicationState extends ConsumerState<Application>
                             child: _buildApp(
                               WallpaperHost(
                                 child: AppSidebarContainer(
-                                  child: _buildPlatformApp(child!),
+                                  child: _buildPlatformApp(
+                                    TvTraversalScope(child: child!),
+                                  ),
                                 ),
                               ),
                             ),

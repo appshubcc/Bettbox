@@ -528,20 +528,24 @@ class RuleRow extends StatefulWidget {
     super.key,
     required this.rules,
     required this.index,
+    required this.count,
     required this.isSelected,
     required this.scope,
     required this.isSelectMode,
     required this.onEdit,
     required this.onTab,
+    required this.onMove,
   });
 
   final List<Rule> rules;
   final int index;
+  final int count;
   final bool isSelected;
   final RuleScope scope;
   final bool isSelectMode;
   final VoidCallback onEdit;
   final VoidCallback onTab;
+  final void Function(int from, int to) onMove;
 
   @override
   State<RuleRow> createState() => _RuleRowState();
@@ -780,27 +784,35 @@ class _RuleRowState extends State<RuleRow> {
                                 ),
                               ),
                             ),
-                            Listener(
-                              behavior: HitTestBehavior.opaque,
-                              onPointerDown: _handleIconPointerDown,
-                              child: Tooltip(
-                                message: appLocalizations.sort,
-                                child: InkResponse(
-                                  onTap: _handleTap,
-                                  mouseCursor: SystemMouseCursors.move,
-                                  radius: 16,
-                                  child: SizedBox(
-                                    width: 24,
-                                    height: 24,
-                                    child: AppIcon(
-                                      Icons.drag_indicator,
-                                      size: 20,
-                                      color: context.colorScheme.outline,
+                            if (globalState.isAndroidTV)
+                              TvReorderButtons(
+                                index: widget.index,
+                                count: widget.count,
+                                size: 24,
+                                onMove: widget.onMove,
+                              )
+                            else
+                              Listener(
+                                behavior: HitTestBehavior.opaque,
+                                onPointerDown: _handleIconPointerDown,
+                                child: Tooltip(
+                                  message: appLocalizations.sort,
+                                  child: InkResponse(
+                                    onTap: _handleTap,
+                                    mouseCursor: SystemMouseCursors.move,
+                                    radius: 16,
+                                    child: SizedBox(
+                                      width: 24,
+                                      height: 24,
+                                      child: AppIcon(
+                                        Icons.drag_indicator,
+                                        size: 20,
+                                        color: context.colorScheme.outline,
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
-                            ),
                           ],
                         ],
                       ),
@@ -894,15 +906,33 @@ class RuleContent extends ConsumerWidget {
       );
     }
     final groups = _mergeRules(rules, scopes);
+    void handleMove(int from, int to) {
+      final newGroups = List.of(groups);
+      newGroups.insert(to, newGroups.removeAt(from));
+      final newRules = [for (final group in newGroups) ...group];
+      ref.read(profileOverrideStateProvider.notifier).updateState((state) {
+        final data = state.overrideData;
+        if (data == null) return state;
+        return state.copyWith(
+          overrideData: data.copyWith(
+            rule: data.rule.updateRules((_) => newRules),
+          ),
+        );
+      });
+    }
+
     return CacheItemExtentSliverReorderableList(
       tag: CacheTag.rules,
       itemBuilder: (context, index) {
         final group = groups[index];
         final rule = group.first;
         return RuleRow(
-          key: ObjectKey(rule),
+          key: globalState.isAndroidTV
+              ? GlobalObjectKey(rule)
+              : ObjectKey(rule),
           rules: group,
           index: index,
+          count: groups.length,
           isSelected: group.every((item) => selectedRules.contains(item.id)),
           scope: scopes[rule.id] ?? RuleScope.profile,
           isSelectMode: isSelectMode,
@@ -912,6 +942,7 @@ class RuleContent extends ConsumerWidget {
           onTab: () {
             _handleSelect(ref, group);
           },
+          onMove: handleMove,
         );
       },
       proxyDecorator: proxyDecorator,
@@ -920,18 +951,7 @@ class RuleContent extends ConsumerWidget {
         if (oldIndex < newIndex) {
           newIndex -= 1;
         }
-        final newGroups = List.of(groups);
-        newGroups.insert(newIndex, newGroups.removeAt(oldIndex));
-        final newRules = [for (final group in newGroups) ...group];
-        ref.read(profileOverrideStateProvider.notifier).updateState((state) {
-          final data = state.overrideData;
-          if (data == null) return state;
-          return state.copyWith(
-            overrideData: data.copyWith(
-              rule: data.rule.updateRules((_) => newRules),
-            ),
-          );
-        });
+        handleMove(oldIndex, newIndex);
       },
       keyBuilder: (int index) {
         return groups[index]

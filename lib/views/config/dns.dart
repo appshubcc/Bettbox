@@ -350,6 +350,7 @@ class FakeIpFilterItem extends StatelessWidget {
       title: Text(appLocalizations.fakeipFilter),
       delegate: NextDelegate(
         blur: false,
+        wrap: false,
         title: appLocalizations.fakeipFilter,
         widget: Consumer(
           builder: (_, ref, _) {
@@ -430,6 +431,7 @@ class DefaultNameserverItem extends StatelessWidget {
       subtitle: Text(appLocalizations.defaultNameserverDesc),
       delegate: NextDelegate(
         blur: false,
+        wrap: false,
         title: appLocalizations.defaultNameserver,
         widget: Consumer(
           builder: (_, ref, _) {
@@ -470,6 +472,7 @@ class NameserverItem extends StatelessWidget {
       delegate: NextDelegate(
         title: appLocalizations.nameserver,
         blur: false,
+        wrap: false,
         widget: Consumer(
           builder: (_, ref, _) {
             final nameserver = ref.watch(
@@ -620,6 +623,7 @@ class ProxyServerNameserverItem extends StatelessWidget {
       subtitle: Text(appLocalizations.proxyNameserverDesc),
       delegate: NextDelegate(
         blur: false,
+        wrap: false,
         title: appLocalizations.proxyNameserver,
         widget: Consumer(
           builder: (_, ref, _) {
@@ -659,6 +663,7 @@ class DirectNameserverItem extends StatelessWidget {
       subtitle: Text(appLocalizations.directNameserverDesc),
       delegate: NextDelegate(
         blur: false,
+        wrap: false,
         title: appLocalizations.directNameserver,
         widget: Consumer(
           builder: (_, ref, _) {
@@ -725,6 +730,7 @@ class FallbackItem extends StatelessWidget {
       subtitle: Text(appLocalizations.fallbackDesc),
       delegate: NextDelegate(
         blur: false,
+        wrap: false,
         title: appLocalizations.fallback,
         widget: Consumer(
           builder: (_, ref, _) {
@@ -848,6 +854,7 @@ class IpcidrItem extends StatelessWidget {
       title: Text(appLocalizations.ipcidr),
       delegate: NextDelegate(
         blur: false,
+        wrap: false,
         title: appLocalizations.ipcidr,
         widget: Consumer(
           builder: (_, ref, _) {

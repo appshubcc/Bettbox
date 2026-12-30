@@ -1612,5 +1612,13 @@
   "notification": "通知",
   "infoNodes": "ノード",
   "infoGroups": "グループ",
-  "infoRules": "ルール"
+  "infoRules": "ルール",
+  "batchDelete": "一括削除",
+  "deleteItemsTip": "選択した {count} 件を削除しますか？",
+  "itemPerLineTip": "1行に1件",
+  "itemPerLineCommaTip": "1行に1件、カンマ区切りも可",
+  "addItemsTip": "{count} 件を追加",
+  "addItemsSkippedTip": "{count} 件を追加、既存の {skipped} 件はスキップ",
+  "invalidCidrTip": "有効な IP またはサブネットではありません：{value}",
+  "vpnRouteTip": "注意：Android では、このリストの IP 範囲は VPN Service を経由し、それ以外は自動的にバイパスされます"
 }

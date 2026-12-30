@@ -1612,5 +1612,13 @@
   "notification": "通知",
   "infoNodes": "節點",
   "infoGroups": "代理組",
-  "infoRules": "規則"
+  "infoRules": "規則",
+  "batchDelete": "批次刪除",
+  "deleteItemsTip": "確定刪除選取的 {count} 條嗎？",
+  "itemPerLineTip": "每行一條",
+  "itemPerLineCommaTip": "每行一條，也可用逗號分隔",
+  "addItemsTip": "將新增 {count} 條",
+  "addItemsSkippedTip": "將新增 {count} 條，略過 {skipped} 條已存在的",
+  "invalidCidrTip": "不是有效的 IP 或網段：{value}",
+  "vpnRouteTip": "注意：在Android上，此清單中的IP段清單會經過VPN Service，其餘網段則會自動繞過"
 }

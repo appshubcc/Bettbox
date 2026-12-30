@@ -1611,5 +1611,13 @@
   "notification": "Notifications",
   "infoNodes": "Nodes",
   "infoGroups": "Groups",
-  "infoRules": "Rules"
+  "infoRules": "Rules",
+  "batchDelete": "Batch delete",
+  "deleteItemsTip": "Delete {count} selected items?",
+  "itemPerLineTip": "One per line",
+  "itemPerLineCommaTip": "One per line, or separated by commas",
+  "addItemsTip": "Items to add: {count}",
+  "addItemsSkippedTip": "Items to add: {count}, already existing: {skipped}",
+  "invalidCidrTip": "Not a valid IP or subnet: {value}",
+  "vpnRouteTip": "Note: On Android, the IP ranges in this list go through the VPN Service, and all others bypass it automatically"
 }

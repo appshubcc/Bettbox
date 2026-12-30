@@ -1612,5 +1612,13 @@
   "notification": "알림",
   "infoNodes": "노드",
   "infoGroups": "그룹",
-  "infoRules": "규칙"
+  "infoRules": "규칙",
+  "batchDelete": "일괄 삭제",
+  "deleteItemsTip": "선택한 {count}개 항목을 삭제하시겠습니까?",
+  "itemPerLineTip": "한 줄에 하나씩",
+  "itemPerLineCommaTip": "한 줄에 하나씩, 쉼표로도 구분 가능",
+  "addItemsTip": "{count}개 추가",
+  "addItemsSkippedTip": "{count}개 추가, 이미 있는 {skipped}개는 건너뜀",
+  "invalidCidrTip": "올바른 IP 또는 서브넷이 아닙니다: {value}",
+  "vpnRouteTip": "참고: Android에서는 이 목록의 IP 대역이 VPN Service를 거치고 나머지는 자동으로 우회합니다"
 }

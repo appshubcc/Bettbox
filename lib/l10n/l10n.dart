@@ -13923,6 +13923,86 @@ class AppLocalizations {
   String get infoRules {
     return Intl.message('Rules', name: 'infoRules', desc: '', args: []);
   }
+
+  /// `Batch delete`
+  String get batchDelete {
+    return Intl.message(
+      'Batch delete',
+      name: 'batchDelete',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Delete {count} selected items?`
+  String deleteItemsTip(Object count) {
+    return Intl.message(
+      'Delete $count selected items?',
+      name: 'deleteItemsTip',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `One per line`
+  String get itemPerLineTip {
+    return Intl.message(
+      'One per line',
+      name: 'itemPerLineTip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `One per line, or separated by commas`
+  String get itemPerLineCommaTip {
+    return Intl.message(
+      'One per line, or separated by commas',
+      name: 'itemPerLineCommaTip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Items to add: {count}`
+  String addItemsTip(Object count) {
+    return Intl.message(
+      'Items to add: $count',
+      name: 'addItemsTip',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Items to add: {count}, already existing: {skipped}`
+  String addItemsSkippedTip(Object count, Object skipped) {
+    return Intl.message(
+      'Items to add: $count, already existing: $skipped',
+      name: 'addItemsSkippedTip',
+      desc: '',
+      args: [count, skipped],
+    );
+  }
+
+  /// `Not a valid IP or subnet: {value}`
+  String invalidCidrTip(Object value) {
+    return Intl.message(
+      'Not a valid IP or subnet: $value',
+      name: 'invalidCidrTip',
+      desc: '',
+      args: [value],
+    );
+  }
+
+  /// `Note: On Android, the IP ranges in this list go through the VPN Service, and all others bypass it automatically`
+  String get vpnRouteTip {
+    return Intl.message(
+      'Note: On Android, the IP ranges in this list go through the VPN Service, and all others bypass it automatically',
+      name: 'vpnRouteTip',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

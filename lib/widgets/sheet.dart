@@ -231,6 +231,7 @@ class AdaptiveSheetScaffold extends ConsumerWidget implements WallpaperTarget {
   final String title;
   final String? badge;
   final List<Widget> actions;
+  final AppBarEditState? editState;
   final bool? expandable;
   final double? initialFraction;
   final double? maxFraction;
@@ -242,6 +243,7 @@ class AdaptiveSheetScaffold extends ConsumerWidget implements WallpaperTarget {
     required this.title,
     this.badge,
     this.actions = const [],
+    this.editState,
     this.expandable,
     this.initialFraction,
     this.maxFraction,
@@ -267,6 +269,7 @@ class AdaptiveSheetScaffold extends ConsumerWidget implements WallpaperTarget {
       );
     }
 
+    final editState = this.editState;
     final sideSheet = type == SheetType.sideSheet;
     final actionStyle = type == SheetType.page
         ? ref.watch(themeSettingProvider.select((state) => state.actionStyle))
@@ -276,12 +279,26 @@ class AdaptiveSheetScaffold extends ConsumerWidget implements WallpaperTarget {
         : null;
     final appBar = AppBar(
       automaticallyImplyLeading: actions.isEmpty && sideSheet ? false : true,
-      leading: genStyledLeading(context, null, actionStyle),
+      leading: genStyledLeading(
+        context,
+        editState == null
+            ? null
+            : IconButton(
+                onPressed: editState.onExit,
+                icon: const AppIcon(Icons.close),
+                tooltip: appLocalizations.cancel,
+              ),
+        actionStyle,
+      ),
       backgroundColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
       surfaceTintColor: Colors.transparent,
-      title: _SheetTitle(title: title, badge: badge),
+      title: editState == null
+          ? _SheetTitle(title: title, badge: badge)
+          : _SheetTitle(
+              title: appLocalizations.selectedCountTitle(editState.editCount),
+            ),
       titleTextStyle: pageTitleStyle(context),
       actions: genStyledActions(context, [
         if (actions.isEmpty && sideSheet) const CloseButton(),
@@ -289,15 +306,19 @@ class AdaptiveSheetScaffold extends ConsumerWidget implements WallpaperTarget {
       ], actionStyle),
     );
 
-    final isTv = globalState.isAndroidTV;
+    final intercept = globalState.isAndroidTV || editState != null;
     return PopScope(
-      canPop: !isTv,
-      onPopInvokedWithResult: !isTv
+      canPop: !intercept,
+      onPopInvokedWithResult: !intercept
           ? null
           : (didPop, result) {
               if (didPop) return;
               if (dismissTvInputFocus()) return;
               if (ModalRoute.of(context)?.isCurrent != true) return;
+              if (editState != null) {
+                editState.onExit();
+                return;
+              }
               Navigator.of(context).pop();
             },
       child: CommonScaffold(

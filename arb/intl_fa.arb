@@ -1612,5 +1612,13 @@
   "notification": "اعلان‌ها",
   "infoNodes": "گره‌ها",
   "infoGroups": "گروه‌ها",
-  "infoRules": "قوانین"
+  "infoRules": "قوانین",
+  "batchDelete": "حذف گروهی",
+  "deleteItemsTip": "{count} مورد انتخاب‌شده حذف شود؟",
+  "itemPerLineTip": "هر مورد در یک خط",
+  "itemPerLineCommaTip": "هر مورد در یک خط، یا جداشده با ویرگول",
+  "addItemsTip": "{count} مورد افزوده می‌شود",
+  "addItemsSkippedTip": "{count} مورد افزوده می‌شود، {skipped} مورد تکراری نادیده گرفته می‌شود",
+  "invalidCidrTip": "IP یا زیرشبکه معتبر نیست: {value}",
+  "vpnRouteTip": "توجه: در اندروید، بازه‌های IP این فهرست از VPN Service عبور می‌کنند و بقیه به‌طور خودکار آن را دور می‌زنند"
 }

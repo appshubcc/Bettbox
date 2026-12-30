@@ -1,3 +1,5 @@
+import 'dart:io';
+
 class NetworkMatcher {
   static const _gatewayPrefix = 'gateway:';
   static final _octetRegExp = RegExp(r'^\d{1,3}$');
@@ -42,6 +44,21 @@ class NetworkMatcher {
 
     final mask = prefix == 0 ? 0 : (0xFFFFFFFF << (32 - prefix)) & 0xFFFFFFFF;
     return (ip & mask, prefix);
+  }
+
+  static String? normalizeCIDR(String value) {
+    final parts = value.split('/');
+    if (parts.length > 2 || value.contains('%')) return null;
+    final ipv4 = parseIPv4(parts.first);
+    final address = ipv4 != null ? formatIPv4(ipv4) : parts.first;
+    if (ipv4 == null &&
+        InternetAddress.tryParse(address)?.type != InternetAddressType.IPv6) {
+      return null;
+    }
+    final maxPrefix = ipv4 != null ? 32 : 128;
+    final prefix = parts.length == 1 ? maxPrefix : int.tryParse(parts.last);
+    if (prefix == null || prefix < 0 || prefix > maxPrefix) return null;
+    return '$address/$prefix';
   }
 
   static bool isIPInCIDR(String ip, String cidr) {

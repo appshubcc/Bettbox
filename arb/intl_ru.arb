@@ -1616,5 +1616,13 @@
   "notification": "Уведомления",
   "infoNodes": "Узлы",
   "infoGroups": "Группы",
-  "infoRules": "Правила"
+  "infoRules": "Правила",
+  "batchDelete": "Массовое удаление",
+  "deleteItemsTip": "Удалить выбранные элементы ({count})?",
+  "itemPerLineTip": "По одному в строке",
+  "itemPerLineCommaTip": "По одному в строке или через запятую",
+  "addItemsTip": "Будет добавлено: {count}",
+  "addItemsSkippedTip": "Будет добавлено: {count}, уже есть: {skipped}",
+  "invalidCidrTip": "Неверный IP или подсеть: {value}",
+  "vpnRouteTip": "Внимание: на Android диапазоны IP из этого списка идут через VPN Service, остальные автоматически идут в обход"
 }

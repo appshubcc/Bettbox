@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:bett_box/common/common.dart';
+import 'package:bett_box/common/network_matcher.dart';
 import 'package:bett_box/models/common.dart';
+import 'package:bett_box/models/widget.dart';
 import 'package:bett_box/state.dart';
 import 'package:bett_box/widgets/dialog.dart';
 import 'package:bett_box/widgets/null_status.dart';
@@ -12,7 +14,9 @@ import 'card.dart';
 import 'effect.dart';
 import 'float_layout.dart';
 import 'list.dart';
+import 'popup.dart';
 import 'scaffold.dart';
+import 'sheet.dart';
 import 'tv_focus.dart';
 import 'tv_text_field.dart';
 
@@ -345,13 +349,18 @@ class _InputDialogState extends State<InputDialog> with IdleAutofocusMixin {
   }
 }
 
-class ListInputPage extends StatelessWidget {
+class ListInputPage extends StatefulWidget {
   final String title;
   final List<String> items;
   final Widget Function(String item) titleBuilder;
   final Widget Function(String item)? subtitleBuilder;
   final Widget Function(String item)? leadingBuilder;
   final String? valueLabel;
+  final Widget? header;
+  final SheetType type;
+  final bool splitByComma;
+  final bool isCidr;
+  final VoidCallback? onReset;
   final Function(List<String> items) onChange;
 
   const ListInputPage({
@@ -363,127 +372,273 @@ class ListInputPage extends StatelessWidget {
     this.leadingBuilder,
     this.valueLabel,
     this.subtitleBuilder,
+    this.header,
+    this.type = SheetType.page,
+    this.splitByComma = false,
+    this.isCidr = false,
+    this.onReset,
   });
 
-  Future<void> _handleAddOrEdit([String? item]) async {
-    uniqueValidator(String? value) {
-      final index = items.indexWhere((entry) {
-        return entry == value;
-      });
-      final current = item == value;
-      if (index != -1 && !current) {
-        return appLocalizations.existsTip(appLocalizations.value);
-      }
-      return null;
-    }
+  @override
+  State<ListInputPage> createState() => _ListInputPageState();
+}
 
-    final valueField = Field(
-      label: valueLabel ?? appLocalizations.value,
-      value: item ?? '',
-      validator: uniqueValidator,
-    );
-    final value = await globalState.showCommonDialog<String>(
-      child: AddDialog(valueField: valueField, title: title),
-    );
-    if (value == null) return;
-    final index = items.indexWhere((entry) {
-      return entry == item;
-    });
-    final nextItems = List<String>.from(items);
-    if (item != null) {
-      nextItems[index] = value;
-    } else {
-      nextItems.add(value);
+class _ListInputPageState extends State<ListInputPage> {
+  static final _separatorRegExp = RegExp(r'[\s,;，；、]+');
+
+  Set<String>? _selected;
+
+  List<String> get items => widget.items;
+
+  Set<String> _parse(String text) => {
+    for (final part in text.split(
+      widget.splitByComma ? _separatorRegExp : '\n',
+    ))
+      if (part.trim() case final value when value.isNotEmpty)
+        widget.isCidr ? NetworkMatcher.normalizeCIDR(value) ?? value : value,
+  };
+
+  String? _validate(String? text, Set<String> others) {
+    final values = _parse(text ?? '');
+    if (values.isEmpty) {
+      return appLocalizations.emptyTip(appLocalizations.value);
     }
-    onChange(nextItems);
+    if (widget.isCidr) {
+      for (final value in values) {
+        if (NetworkMatcher.normalizeCIDR(value) == null) {
+          return appLocalizations.invalidCidrTip(value);
+        }
+      }
+    }
+    if (others.containsAll(values)) {
+      return appLocalizations.existsTip(appLocalizations.value);
+    }
+    return null;
   }
 
-  void _handleDelete(String? item) {
-    final entries = List<String>.from(items);
-    final index = entries.indexWhere((entry) {
-      return entry == item;
-    });
-    if (index != -1) {
-      entries.removeAt(index);
+  String _helperOf(String text) {
+    final values = _parse(text);
+    if (values.length < 2) {
+      return widget.splitByComma
+          ? appLocalizations.itemPerLineCommaTip
+          : appLocalizations.itemPerLineTip;
     }
-    onChange(entries);
+    final count = values.difference(items.toSet()).length;
+    final skipped = values.length - count;
+    return skipped == 0
+        ? appLocalizations.addItemsTip(count)
+        : appLocalizations.addItemsSkippedTip(count, skipped);
+  }
+
+  Future<void> _handleAddOrEdit([String? item]) async {
+    final others = items.toSet()..remove(item);
+    final text = await globalState.showCommonDialog<String>(
+      child: AddDialog(
+        valueField: Field(
+          label: widget.valueLabel ?? appLocalizations.value,
+          value: item ?? '',
+          validator: (text) => _validate(text, others),
+        ),
+        title: widget.title,
+        helperBuilder: item == null ? _helperOf : null,
+      ),
+    );
+    if (text == null || !mounted) return;
+    final values = _parse(text).difference(others);
+    final nextItems = List<String>.from(items);
+    final index = item == null ? -1 : nextItems.indexOf(item);
+    if (index == -1) {
+      nextItems.addAll(values);
+    } else {
+      nextItems.replaceRange(index, index + 1, values);
+    }
+    widget.onChange(nextItems);
+  }
+
+  void _handleDelete(String item) {
+    widget.onChange(List<String>.from(items)..remove(item));
   }
 
   void _handleMove(int from, int to) {
     final nextItems = List<String>.from(items);
     nextItems.insert(to, nextItems.removeAt(from));
-    onChange(nextItems);
+    widget.onChange(nextItems);
+  }
+
+  void _handleSelect(String item) {
+    setState(() {
+      _selected = switch (_selected) {
+        final selected? when selected.contains(item) => selected.difference({
+          item,
+        }),
+        final selected => {...?selected, item},
+      };
+    });
+  }
+
+  Future<void> _handleDeleteSelected(Set<String> selected) async {
+    final res = await globalState.showMessage(
+      title: appLocalizations.tip,
+      message: TextSpan(text: appLocalizations.deleteItemsTip(selected.length)),
+      confirmText: appLocalizations.delete,
+    );
+    if (res != true || !mounted) return;
+    setState(() => _selected = null);
+    widget.onChange([
+      for (final item in items)
+        if (!selected.contains(item)) item,
+    ]);
+  }
+
+  Future<void> _handleReset(VoidCallback onReset) async {
+    final res = await globalState.showMessage(
+      title: appLocalizations.reset,
+      message: TextSpan(text: appLocalizations.resetTip),
+    );
+    if (res != true || !mounted) return;
+    onReset();
+  }
+
+  List<Widget> _buildActions() {
+    if (_selected case final selected?) {
+      final isSelectAll = selected.containsAll(items);
+      return [
+        IconButton(
+          onPressed: () {
+            setState(() => _selected = isSelectAll ? {} : items.toSet());
+          },
+          tooltip: appLocalizations.selectAll,
+          icon: AppIcon(isSelectAll ? Icons.deselect : Icons.select_all),
+        ),
+        IconButton(
+          onPressed: selected.isEmpty
+              ? null
+              : () => _handleDeleteSelected(selected),
+          tooltip: appLocalizations.delete,
+          icon: const AppIcon(Icons.delete_outline),
+        ),
+      ];
+    }
+    final menuItems = [
+      if (items.isNotEmpty)
+        PopupMenuItemData(
+          icon: Icons.delete_sweep_outlined,
+          label: appLocalizations.batchDelete,
+          onPressed: () => setState(() => _selected = {}),
+        ),
+      if (widget.onReset case final onReset?)
+        PopupMenuItemData(
+          icon: Icons.replay,
+          label: appLocalizations.reset,
+          onPressed: () => _handleReset(onReset),
+        ),
+    ];
+    return [
+      if (menuItems.isNotEmpty)
+        CommonPopupBox(
+          targetBuilder: (open) => IconButton(
+            onPressed: () => open(offset: const Offset(0, 20)),
+            tooltip: appLocalizations.more,
+            icon: const AppIcon(Icons.more_vert),
+          ),
+          popup: CommonPopupMenu(items: menuItems),
+        ),
+    ];
+  }
+
+  Widget _buildItem(int index) {
+    final item = items[index];
+    final selected = _selected;
+    final isSelected = selected?.contains(item);
+    final card = CommonCard(
+      elevated: false,
+      isSelected: isSelected,
+      child: ListItem(
+        leading: widget.leadingBuilder?.call(item),
+        title: widget.titleBuilder(item),
+        subtitle: widget.subtitleBuilder?.call(item),
+        trailing: isSelected != null
+            ? ExcludeSemantics(
+                child: CommonCheckBox(
+                  isCircle: true,
+                  value: isSelected,
+                  onChanged: (_) => _handleSelect(item),
+                ),
+              )
+            : _buildItemActions(
+                index: index,
+                count: items.length,
+                onMove: _handleMove,
+                delete: IconButton(
+                  icon: Icon(context.resolveIcon(Icons.delete_outline)),
+                  onPressed: () => _handleDelete(item),
+                ),
+              ),
+      ),
+      onPressed: () {
+        if (isSelected != null) {
+          _handleSelect(item);
+        } else {
+          _handleAddOrEdit(item);
+        }
+      },
+    );
+    return _InputItem(
+      key: ValueKey(item),
+      isSelected != null
+          ? card
+          : ReorderableDelayedDragStartListener(index: index, child: card),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return FloatLayout(
-      floatingWidget: FloatWrapper(
-        child: FloatingActionButton(
-          onPressed: () async {
-            await context.dismissKeyboard();
-            if (!context.mounted) return;
-            unawaited(_handleAddOrEdit());
-          },
-          child: Icon(context.resolveIcon(Icons.add)),
-        ),
-      ),
-      child: items.isEmpty
-          ? NullStatus(label: appLocalizations.noData)
-          : ScrollEdgeRise(
-              builder: (_, rise) => ReorderableListView.builder(
-                padding: EdgeInsets.only(
-                  top: rise,
-                  bottom: 16 + 64 + MediaQuery.viewPaddingOf(context).bottom,
-                ),
-                buildDefaultDragHandles: false,
-                itemCount: items.length,
-                itemBuilder: (context, index) {
-                  final e = items[index];
-                  return _InputItem(
-                    key: ValueKey(e),
-                    ReorderableDelayedDragStartListener(
-                      index: index,
-                      child: CommonCard(
-                        elevated: false,
-                        child: ListItem(
-                          leading: leadingBuilder != null
-                              ? leadingBuilder!(e)
-                              : null,
-                          title: titleBuilder(e),
-                          subtitle: subtitleBuilder != null
-                              ? subtitleBuilder!(e)
-                              : null,
-                          trailing: _buildItemActions(
-                            index: index,
-                            count: items.length,
-                            onMove: _handleMove,
-                            delete: IconButton(
-                              icon: Icon(
-                                context.resolveIcon(Icons.delete_outline),
-                              ),
-                              onPressed: () {
-                                _handleDelete(e);
-                              },
-                            ),
-                          ),
-                        ),
-                        onPressed: () {
-                          _handleAddOrEdit(e);
-                        },
-                      ),
-                    ),
-                  );
-                },
-                // ignore: deprecated_member_use
-                onReorder: (oldIndex, newIndex) {
-                  if (oldIndex < newIndex) {
-                    newIndex -= 1;
-                  }
-                  _handleMove(oldIndex, newIndex);
-                },
-              ),
+    final selected = _selected;
+    return AdaptiveSheetScaffold(
+      type: widget.type,
+      title: widget.title,
+      actions: _buildActions(),
+      editState: selected == null
+          ? null
+          : AppBarEditState(
+              editCount: selected.length,
+              onExit: () => setState(() => _selected = null),
             ),
+      body: FloatLayout(
+        floatingWidget: selected != null
+            ? const SizedBox.shrink()
+            : FloatWrapper(
+                child: FloatingActionButton(
+                  onPressed: () async {
+                    await context.dismissKeyboard();
+                    if (!context.mounted) return;
+                    unawaited(_handleAddOrEdit());
+                  },
+                  child: Icon(context.resolveIcon(Icons.add)),
+                ),
+              ),
+        child: items.isEmpty
+            ? NullStatus(label: appLocalizations.noData)
+            : ScrollEdgeRise(
+                builder: (_, rise) => ReorderableListView.builder(
+                  header: widget.header,
+                  padding: EdgeInsets.only(
+                    top: rise,
+                    bottom: 16 + 64 + MediaQuery.viewPaddingOf(context).bottom,
+                  ),
+                  buildDefaultDragHandles: false,
+                  itemCount: items.length,
+                  itemBuilder: (_, index) => _buildItem(index),
+                  // ignore: deprecated_member_use
+                  onReorder: (oldIndex, newIndex) {
+                    if (oldIndex < newIndex) {
+                      newIndex -= 1;
+                    }
+                    _handleMove(oldIndex, newIndex);
+                  },
+                ),
+              ),
+      ),
     );
   }
 }
@@ -684,12 +839,14 @@ class AddDialog extends StatefulWidget {
   final String title;
   final Field? keyField;
   final Field valueField;
+  final String Function(String text)? helperBuilder;
 
   const AddDialog({
     super.key,
     required this.title,
     this.keyField,
     required this.valueField,
+    this.helperBuilder,
   });
 
   @override
@@ -739,6 +896,7 @@ class _AddDialogState extends State<AddDialog> with IdleAutofocusMixin {
 
   @override
   Widget build(BuildContext context) {
+    final helperBuilder = widget.helperBuilder;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
@@ -793,12 +951,20 @@ class _AddDialogState extends State<AddDialog> with IdleAutofocusMixin {
                   focusNode: tv.focusNode,
                   readOnly: tv.readOnly,
                   showCursor: tv.showCursor,
-                  maxLines: 3,
+                  maxLines: helperBuilder == null ? 3 : 6,
                   minLines: 1,
                   controller: valueController,
                   decoration: InputDecoration(
                     border: const OutlineInputBorder(),
                     labelText: valueField.label,
+                    errorMaxLines: 2,
+                    helper: helperBuilder == null
+                        ? null
+                        : ValueListenableBuilder(
+                            valueListenable: valueController,
+                            builder: (_, value, _) =>
+                                Text(helperBuilder(value.text)),
+                          ),
                   ),
                   validator: (String? value) {
                     String? res;

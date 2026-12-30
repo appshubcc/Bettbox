@@ -665,6 +665,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "directNameserverFollowPolicy": MessageLookupByLibrary.simpleMessage(
       "直连 DNS 遵循规则",
     ),
+    "directUpdate": MessageLookupByLibrary.simpleMessage("通过直连更新"),
     "disableDelayHistoryTitle": MessageLookupByLibrary.simpleMessage(
       "关闭并删除记录？",
     ),

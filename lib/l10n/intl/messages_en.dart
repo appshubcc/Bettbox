@@ -859,6 +859,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "directNameserverFollowPolicy": MessageLookupByLibrary.simpleMessage(
       "Direct DNS Follows Policy",
     ),
+    "directUpdate": MessageLookupByLibrary.simpleMessage(
+      "Update via direct connection",
+    ),
     "disableDelayHistoryTitle": MessageLookupByLibrary.simpleMessage(
       "Turn off and delete records?",
     ),

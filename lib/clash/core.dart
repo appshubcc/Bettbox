@@ -13,6 +13,7 @@ import 'package:bett_box/state.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart';
+import 'package:synchronized/synchronized.dart';
 
 @visibleForTesting
 List<Group> buildGroups(String proxiesRaw) {
@@ -960,13 +961,16 @@ class ClashCore {
   }
 
   int _toolProxyUsers = 0;
+  final Lock _toolProxyLock = Lock();
 
-  Future<int> startToolProxy({bool acquire = true}) async {
+  Future<int> startToolProxy({bool acquire = true}) {
     if (acquire) _toolProxyUsers++;
-    final value = await clashInterface.toolboxInvoke(
-      ActionMethod.startToolProxy,
-    );
-    return int.tryParse(value) ?? 0;
+    return _toolProxyLock.synchronized(() async {
+      final value = await clashInterface.toolboxInvoke(
+        ActionMethod.startToolProxy,
+      );
+      return int.tryParse(value) ?? 0;
+    });
   }
 
   String toolProxyRoute(String proxyName, int port) {
@@ -977,10 +981,14 @@ class ClashCore {
     return 'PROXY $user:x@127.0.0.1:$port';
   }
 
-  Future<void> stopToolProxy() async {
+  Future<void> stopToolProxy() {
     if (_toolProxyUsers > 0) _toolProxyUsers--;
-    if (_toolProxyUsers > 0) return;
-    await clashInterface.toolboxInvoke(ActionMethod.stopToolProxy);
+    return _toolProxyLock.synchronized(() async {
+      if (_toolProxyUsers > 0) return;
+      await clashInterface
+          .toolboxInvoke(ActionMethod.stopToolProxy)
+          .timeout(const Duration(seconds: 1), onTimeout: () => '');
+    });
   }
 
   Future<AgeCryptResult> ageCrypt({

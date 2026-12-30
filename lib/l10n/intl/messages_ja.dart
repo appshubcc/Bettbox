@@ -726,6 +726,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "directNameserverFollowPolicy": MessageLookupByLibrary.simpleMessage(
       "直連DNSもポリシーに従う",
     ),
+    "directUpdate": MessageLookupByLibrary.simpleMessage("直接接続で更新"),
     "disableDelayHistoryTitle": MessageLookupByLibrary.simpleMessage(
       "オフにして記録を削除しますか？",
     ),

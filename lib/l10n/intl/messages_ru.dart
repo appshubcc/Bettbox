@@ -882,6 +882,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "directNameserverFollowPolicy": MessageLookupByLibrary.simpleMessage(
       "Прямой DNS учитывает политики DNS",
     ),
+    "directUpdate": MessageLookupByLibrary.simpleMessage(
+      "Обновлять через прямое подключение",
+    ),
     "disableDelayHistoryTitle": MessageLookupByLibrary.simpleMessage(
       "Отключить и удалить записи?",
     ),

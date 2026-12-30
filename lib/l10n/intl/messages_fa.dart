@@ -852,6 +852,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "directNameserverFollowPolicy": MessageLookupByLibrary.simpleMessage(
       "DNS مستقیم از سیاست پیروی کند",
     ),
+    "directUpdate": MessageLookupByLibrary.simpleMessage(
+      "به‌روزرسانی با اتصال مستقیم",
+    ),
     "disableDelayHistoryTitle": MessageLookupByLibrary.simpleMessage(
       "خاموش شود و سوابق حذف شوند؟",
     ),

@@ -229,6 +229,8 @@ bool _isNonTestableProxy(Proxy proxy) {
       _isNonTestableProxyType(proxy.type);
 }
 
+const _nestedTestDelay = Duration(seconds: 1);
+
 Future<void> delayTest(
   List<Proxy> proxies, {
   String? testUrl,
@@ -237,11 +239,13 @@ Future<void> delayTest(
 }) async {
   Future<void> runTest() async {
     final appController = globalState.appController;
+    final epoch = delayTestCoordinator.epoch;
     final currentGroups = appController.getCurrentGroups();
-    final testProxies = (groupName != null && groupName.isNotEmpty)
-        ? currentGroups.getGroup(groupName)?.all ?? proxies
-        : proxies;
+    final group = currentGroups.getGroup(groupName ?? '');
+    final testProxies = group?.all ?? proxies;
+    final testNested = group != null && group.type != GroupType.Selector;
     final targets = <DelayTestTarget>{};
+    final nestedTargets = <DelayTestTarget>{};
     for (final proxy in testProxies) {
       if (_isNonTestableProxy(proxy)) {
         continue;
@@ -258,9 +262,21 @@ Future<void> delayTest(
         continue;
       }
       targets.add(DelayTestTarget(name: name, url: url));
+      if (testNested && name != proxy.name) {
+        nestedTargets.add(
+          DelayTestTarget(
+            name: proxy.name,
+            url: appController.getRealTestUrl(testUrl),
+          ),
+        );
+      }
     }
     await _testProxyDelays(targets, onDelayUpdated: onDelayUpdated);
     appController.addSortNum();
+    if (nestedTargets.isEmpty) return;
+    await Future<void>.delayed(_nestedTestDelay);
+    if (epoch != delayTestCoordinator.epoch) return;
+    await _testProxyDelays(nestedTargets, onDelayUpdated: onDelayUpdated);
   }
 
   if (groupName == null || groupName.isEmpty) {

@@ -15,6 +15,7 @@ import (
 	"os"
 	"runtime"
 	"runtime/debug"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -229,6 +230,27 @@ func clearRestoredURLTestPicks() {
 		}
 		selector.ForceSet("")
 	}
+}
+
+func resolveSelected(proxies map[string]constant.Proxy, mapping map[string]string) map[string]string {
+	resolved := maps.Clone(mapping)
+	for name, selected := range mapping {
+		_, group, ok := proxyGroupOf(proxies[name])
+		if !ok || group.Type() != constant.Selector {
+			continue
+		}
+		if slices.ContainsFunc(group.Providers(), func(provider cp.ProxyProvider) bool {
+			return provider.VehicleType() != cp.Compatible
+		}) {
+			continue
+		}
+		if !slices.ContainsFunc(group.Proxies(), func(proxy constant.Proxy) bool {
+			return proxy.Name() == selected
+		}) {
+			resolved[name] = group.Now()
+		}
+	}
+	return resolved
 }
 
 func patchSelectGroup(proxies map[string]constant.Proxy, mapping map[string]string) {
@@ -609,6 +631,7 @@ func setupConfig(params *profile.SetupParams) (global string, err error) {
 		maps.Copy(selectedMap, params.SelectedMap)
 		selectedMap["GLOBAL"] = prepared.global
 	}
+	selectedMap = resolveSelected(currentConfig.Proxies, selectedMap)
 	patchSelectGroup(currentConfig.Proxies, selectedMap)
 	hub.ApplyConfig(currentConfig)
 	clearRestoredURLTestPicks()

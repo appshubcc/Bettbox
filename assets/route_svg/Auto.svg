@@ -1,13 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
-  <defs>
-    <linearGradient id="auto-grad" x1="0" y1="19" x2="0" y2="124" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFC43D"/>
-      <stop offset="50%" stop-color="#FFB11E"/>
-      <stop offset="100%" stop-color="#FF9E01"/>
-    </linearGradient>
-  </defs>
-  <polygon points="43,19 0,79 29,79 30.5,124 73,65 43,65" fill="url(#auto-grad)"/>
-  <rect x="63" y="33" width="60.5" height="16.5" rx="8.25" fill="url(#auto-grad)"/>
-  <rect x="88" y="63" width="55.5" height="16.5" rx="8.25" fill="url(#auto-grad)"/>
-  <rect x="63" y="94" width="60.5" height="16.5" rx="8.25" fill="url(#auto-grad)"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144"><defs><linearGradient id="auto-grad" x1="0" y1="20.82" x2="0" y2="123.18" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFC43D"/><stop offset="0.5" stop-color="#FFB11E"/><stop offset="1" stop-color="#FF9E01"/></linearGradient></defs><path fill="url(#auto-grad)" d="M43.92 31.18c0-3.89 0-5.83-.94-6.34a1.8 1.8 0 00-.64-.21c-1.06-.13-2.19 1.45-4.45 4.61L6.62 72.87c-1.85 2.57-2.77 3.86-2.43 4.91a2.2 2.2 0 00 .33.64c.66.89 2.24.89 5.4.89H26.69c1.55 0 2.33 0 2.86.41a2 2 0 01 .34.32c.42.53.45 1.3.5 2.85l1.02 30.54c.12 3.69.18 5.53 1.11 6.02a1.8 1.8 0 00 .64.19c1.05.11 2.12-1.38 4.28-4.38L68.52 72.11c1.86-2.57 2.79-3.86 2.45-4.92a2.2 2.2 0 00-.33-.64c-.66-.89-2.24-.89-5.42-.89H47.62c-1.59 0-2.39 0-2.94-.43a2 2 0 01-.33-.33c-.43-.54-.43-1.34-.43-2.94Z"/><path fill="url(#auto-grad)" d="M71.46 34.47h42.9a8.04 8.04 0 01 0 16.08H71.46a8.04 8.04 0 01 0-16.08ZM95.84 63.71h38.02a8.04 8.04 0 01 0 16.09H95.84a8.04 8.04 0 01 0-16.09ZM71.46 93.94h42.9a8.04 8.04 0 01 0 16.08H71.46a8.04 8.04 0 01 0-16.08Z"/></svg>

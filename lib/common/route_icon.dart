@@ -1,6 +1,7 @@
 final _routeIconKeyPattern = RegExp(r'[^a-z0-9]');
 final _routeTokenPattern = RegExp(r'[-_.]+');
 final _routeTrailingDigits = RegExp(r'\d+$');
+final _routeIconVariant = RegExp(r'\(\d+\)$');
 final routeWordPattern = RegExp(r'[a-z0-9]+|[\p{Script=Han}]+', unicode: true);
 final routeHanPattern = RegExp(r'[\p{Script=Han}]', unicode: true);
 final sensitiveRoutePattern = RegExp(
@@ -200,6 +201,7 @@ Map<String, String> routeIconIndex(Iterable<String> files) {
     final name = base.endsWith('.svg')
         ? base.substring(0, base.length - 4)
         : base;
+    if (_routeIconVariant.hasMatch(name)) continue;
     final key = routeIconKey(name);
     if (key.isNotEmpty) index.putIfAbsent(key, () => file);
   }

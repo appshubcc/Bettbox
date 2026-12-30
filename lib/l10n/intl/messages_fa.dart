@@ -1897,6 +1897,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "networkMatchHint": MessageLookupByLibrary.simpleMessage(
       "IP یا CIDR یا Gateway:IP/CIDR",
     ),
+    "networkMatchTip": MessageLookupByLibrary.simpleMessage(
+      "هنگام اتصال به شبکهٔ منطبق، پروکسی متوقف و پس از ترک آن خودکار دوباره شروع می‌شود؛ مناسب محیط‌هایی که روتر یا دستگاه مشابه از قبل پروکسی دارد\n\nقالب‌های پشتیبانی‌شده، جداشده با ویرگول انگلیسی:\n• 192.168.0.100: ‏IP داخلی\n• 192.168.10.0/24: محدودهٔ IP داخلی\n• Gateway:192.168.60.1: ‏IP دروازه\n• Cellular: دادهٔ همراه (فقط Android)\n\nدر Gateway و Cellular بزرگی و کوچکی حروف مهم نیست",
+    ),
     "networkSpeed": MessageLookupByLibrary.simpleMessage("سرعت شبکه"),
     "networkSpeedNotification": MessageLookupByLibrary.simpleMessage(
       "اعلان سرعت",

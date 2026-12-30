@@ -400,6 +400,16 @@ class AppLocalizations {
     );
   }
 
+  /// `Stops the proxy when you connect to a matching network and resumes it automatically after you leave. Suited to networks that already have a proxy, such as on the router\n\nSupported formats, separated by commas:\n• 192.168.0.100: LAN IP\n• 192.168.10.0/24: LAN IP range\n• Gateway:192.168.60.1: gateway IP\n• Cellular: mobile data (Android only)\n\nGateway and Cellular are case-insensitive`
+  String get networkMatchTip {
+    return Intl.message(
+      'Stops the proxy when you connect to a matching network and resumes it automatically after you leave. Suited to networks that already have a proxy, such as on the router\n\nSupported formats, separated by commas:\n• 192.168.0.100: LAN IP\n• 192.168.10.0/24: LAN IP range\n• Gateway:192.168.60.1: gateway IP\n• Cellular: mobile data (Android only)\n\nGateway and Cellular are case-insensitive',
+      name: 'networkMatchTip',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Smart Auto-Stop running`
   String get smartAutoStopServiceRunning {
     return Intl.message(

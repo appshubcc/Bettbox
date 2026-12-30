@@ -14,6 +14,7 @@ import 'text.dart';
 
 class CommonDialog extends ConsumerWidget {
   final String title;
+  final String? titleTip;
   final Widget? titleTrailing;
   final Widget? child;
   final List<Widget>? actions;
@@ -25,6 +26,7 @@ class CommonDialog extends ConsumerWidget {
   const CommonDialog({
     super.key,
     required this.title,
+    this.titleTip,
     this.titleTrailing,
     this.actions,
     this.child,
@@ -64,6 +66,39 @@ class CommonDialog extends ConsumerWidget {
     ];
   }
 
+  Widget _buildTip(String tip) {
+    return IconButton(
+      onPressed: () => globalState.showCommonDialog<void>(
+        child: Builder(
+          builder: (context) => CommonDialog(
+            title: title,
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(appLocalizations.confirm),
+              ),
+            ],
+            child: SelectableText(
+              tip,
+              style: context.textTheme.bodyLarge?.copyWith(
+                fontSize: 15,
+                height: 1.5,
+              ),
+            ),
+          ),
+        ),
+      ),
+      tooltip: appLocalizations.tip,
+      iconSize: 20,
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints.tightFor(width: 36, height: 36),
+      style: IconButton.styleFrom(
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+      icon: const AppIcon(Icons.info_outline_rounded),
+    );
+  }
+
   Widget _buildSheet(BuildContext context) {
     final actions = _buildActions(context);
     final inset = padding?.horizontal == 0 ? 0.0 : 16.0;
@@ -79,7 +114,7 @@ class CommonDialog extends ConsumerWidget {
     return AdaptiveSheetScaffold(
       type: SheetType.bottomSheet,
       title: title,
-      actions: [?titleTrailing],
+      actions: [if (titleTip case final tip?) _buildTip(tip), ?titleTrailing],
       body: Padding(
         padding: EdgeInsets.only(
           bottom: hasActions || overrideScroll ? bottom : 0,
@@ -142,12 +177,18 @@ class CommonDialog extends ConsumerWidget {
         insetPadding: isMobileView
             ? const EdgeInsets.symmetric(horizontal: 24, vertical: 24)
             : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
-        title: titleTrailing == null
+        title: titleTrailing == null && titleTip == null
             ? EmojiText(title)
             : Row(
                 children: [
-                  Expanded(child: EmojiText(title)),
-                  const SizedBox(width: 8),
+                  Flexible(
+                    fit: titleTip == null ? FlexFit.tight : FlexFit.loose,
+                    child: EmojiText(title),
+                  ),
+                  if (titleTip case final tip?)
+                    _buildTip(tip)
+                  else
+                    const SizedBox(width: 8),
                   ?titleTrailing,
                 ],
               ),

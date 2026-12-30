@@ -1599,6 +1599,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "networkMatchHint": MessageLookupByLibrary.simpleMessage(
       "IP、CIDR または Gateway:IP/CIDR",
     ),
+    "networkMatchTip": MessageLookupByLibrary.simpleMessage(
+      "一致するネットワークに接続するとプロキシを停止し、離れると自動で再開します。ルーターなどにすでにプロキシがある環境向けです\n\n次の形式を半角カンマ区切りで指定できます：\n• 192.168.0.100：LAN の IP\n• 192.168.10.0/24：LAN の IP 範囲\n• Gateway:192.168.60.1：ゲートウェイの IP\n• Cellular：モバイルデータ（Android のみ）\n\nGateway と Cellular は大文字と小文字を区別しません",
+    ),
     "networkSpeed": MessageLookupByLibrary.simpleMessage("通信速度"),
     "networkSpeedNotification": MessageLookupByLibrary.simpleMessage("速度通知"),
     "networkSpeedNotificationDesc": MessageLookupByLibrary.simpleMessage(

@@ -1959,7 +1959,10 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "networkMatch": MessageLookupByLibrary.simpleMessage("Сопоставление сети"),
     "networkMatchHint": MessageLookupByLibrary.simpleMessage(
-      "Введите IP или CIDR, максимум 2, через запятую",
+      "Введите IP, CIDR или Gateway:IP/CIDR",
+    ),
+    "networkMatchTip": MessageLookupByLibrary.simpleMessage(
+      "Прокси останавливается при подключении к подходящей сети и автоматически возобновляется после выхода из неё. Подходит для сетей, где прокси уже есть, например на роутере\n\nПоддерживаемые форматы, через запятую:\n• 192.168.0.100: локальный IP\n• 192.168.10.0/24: диапазон локальных IP\n• Gateway:192.168.60.1: IP шлюза\n• Cellular: мобильная сеть (только Android)\n\nРегистр в Gateway и Cellular не важен",
     ),
     "networkSpeed": MessageLookupByLibrary.simpleMessage("Скорость сети"),
     "networkSpeedNotification": MessageLookupByLibrary.simpleMessage(

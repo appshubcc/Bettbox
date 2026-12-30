@@ -1454,6 +1454,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "networkMatchHint": MessageLookupByLibrary.simpleMessage(
       "輸入 IP、CIDR 或 Gateway:IP/CIDR",
     ),
+    "networkMatchTip": MessageLookupByLibrary.simpleMessage(
+      "當連線到匹配的網路時停止代理，離開後自動恢復，適合路由器等已有代理的環境\n\n支援以下格式，用英文逗號分隔：\n• 192.168.0.100：內網 IP\n• 192.168.10.0/24：內網 IP 段\n• Gateway:192.168.60.1：閘道 IP\n• Cellular：行動數據（僅 Android）\n\nGateway 和 Cellular 不區分大小寫",
+    ),
     "networkSpeed": MessageLookupByLibrary.simpleMessage("網路速度"),
     "networkSpeedNotification": MessageLookupByLibrary.simpleMessage("網速通知"),
     "networkSpeedNotificationDesc": MessageLookupByLibrary.simpleMessage(

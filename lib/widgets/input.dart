@@ -181,6 +181,7 @@ class CommonCheckBox extends StatelessWidget {
 
 class InputDialog extends StatefulWidget {
   final String title;
+  final String? tip;
   final String value;
   final String? suffixText;
   final String? labelText;
@@ -198,6 +199,7 @@ class InputDialog extends StatefulWidget {
   const InputDialog({
     super.key,
     required this.title,
+    this.tip,
     required this.value,
     this.suffixText,
     this.resetValue,
@@ -276,6 +278,7 @@ class _InputDialogState extends State<InputDialog> with IdleAutofocusMixin {
       },
       child: CommonDialog(
         title: title,
+        titleTip: widget.tip,
         actions: [
           if (widget.resetValue != null &&
               textController.value.text != widget.resetValue) ...[

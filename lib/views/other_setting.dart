@@ -57,6 +57,7 @@ class SmartAutoStopSection extends ConsumerWidget {
             ),
             delegate: InputDelegate(
               title: appLocalizations.networkMatch,
+              tip: appLocalizations.networkMatchTip,
               value: smartAutoStopNetworks,
               onChanged: (String? value) {
                 if (value != null) {

@@ -1599,6 +1599,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "networkMatchHint": MessageLookupByLibrary.simpleMessage(
       "IP, CIDR 또는 Gateway:IP/CIDR 입력",
     ),
+    "networkMatchTip": MessageLookupByLibrary.simpleMessage(
+      "일치하는 네트워크에 연결되면 프록시를 중지하고 벗어나면 자동으로 다시 시작합니다. 라우터 등에 이미 프록시가 있는 환경에 적합합니다\n\n다음 형식을 쉼표로 구분해 입력할 수 있습니다:\n• 192.168.0.100: 내부 IP\n• 192.168.10.0/24: 내부 IP 대역\n• Gateway:192.168.60.1: 게이트웨이 IP\n• Cellular: 모바일 데이터(Android 전용)\n\nGateway와 Cellular는 대소문자를 구분하지 않습니다",
+    ),
     "networkSpeed": MessageLookupByLibrary.simpleMessage("네트워크 속도"),
     "networkSpeedNotification": MessageLookupByLibrary.simpleMessage("속도 알림"),
     "networkSpeedNotificationDesc": MessageLookupByLibrary.simpleMessage(

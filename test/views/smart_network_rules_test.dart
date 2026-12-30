@@ -58,6 +58,11 @@ void main() {
     await tap(find.byTooltip('添加规则'));
     await tap(find.text('操作'));
     await tap(find.text('连接'));
+    final duplicate = appLocalizations.existsTip(appLocalizations.networkMatch);
+    await tester.enterText(find.byType(TextField), 'gateway: 192.168.50.1/32');
+    await tap(find.text('保存'));
+    expect(find.text(duplicate), findsOneWidget);
+    expect(value, 'Gateway:192.168.50.1,Cellular');
     await tester.enterText(find.byType(TextField), 'Gateway:192.168.1.1');
     await tap(find.text('保存'));
     expect(value, 'Gateway:192.168.50.1,Cellular,Connect:Gateway:192.168.1.1');
@@ -80,6 +85,12 @@ void main() {
     expect(value, 'Gateway:192.168.50.1,Cellular');
 
     await tap(find.byTooltip(appLocalizations.edit));
+    await tester.enterText(
+      find.byType(TextFormField),
+      'Gateway:192.168.50.1,Connect:Gateway: 192.168.50.1',
+    );
+    await tap(find.text(appLocalizations.submit));
+    expect(find.text(duplicate), findsOneWidget);
     await tester.enterText(find.byType(TextFormField), 'Connect:Cellular');
     await tap(find.text(appLocalizations.submit));
     expect(value, 'Connect:Cellular');

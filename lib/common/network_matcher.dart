@@ -18,7 +18,15 @@ class NetworkRule {
 
   bool get isCellular => target.toLowerCase() == cellular.toLowerCase();
 
-  bool get isValid => isCellular || NetworkMatcher.isValidTarget(target);
+  String? get targetKey {
+    if (isCellular) return cellular;
+    final gateway = NetworkMatcher._gatewayTarget(target);
+    final cidr = NetworkMatcher.parseCIDR(gateway ?? target);
+    if (cidr == null) return null;
+    final (network, prefix) = cidr;
+    final address = NetworkMatcher.formatIPv4(network);
+    return "${gateway == null ? '' : 'Gateway:'}$address/$prefix";
+  }
 
   String encode() => connect ? '$_connectPrefix$target' : target;
 }
@@ -132,14 +140,8 @@ class NetworkMatcher {
     return (ips.toSet().toList()..sort()).join(',');
   }
 
-  static bool isValidTarget(String rule) {
-    final trimmed = rule.trim();
-    if (trimmed.isEmpty) return false;
-    final address = _gatewayTarget(trimmed) ?? trimmed;
-    return parseCIDR(address) != null;
-  }
-
-  static bool isValidRule(String rule) => NetworkRule.parse(rule).isValid;
+  static bool isValidRule(String rule) =>
+      NetworkRule.parse(rule).targetKey != null;
 
   static List<NetworkRule> parseRules(String rules) => rules
       .split(',')
@@ -159,8 +161,9 @@ class NetworkMatcher {
     if (entries.length > maxRules) return tooManyRulesMsg;
     final targets = <String>{};
     for (final rule in entries) {
-      if (!rule.isValid) return invalidFormatMsg;
-      if (!targets.add(rule.target.toLowerCase())) return duplicateMsg;
+      final key = rule.targetKey;
+      if (key == null) return invalidFormatMsg;
+      if (!targets.add(key)) return duplicateMsg;
     }
     return null;
   }

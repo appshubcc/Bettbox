@@ -35,7 +35,7 @@ class SmartNetworkRules extends StatelessWidget {
           initial: index == null ? null : rules[index],
           otherTargets: {
             for (final (i, entry) in rules.indexed)
-              if (i != index) entry.target.toLowerCase(),
+              if (i != index) ?entry.targetKey,
           },
         ),
       );
@@ -129,17 +129,19 @@ class _NetworkRuleDialogState extends State<_NetworkRuleDialog> {
 
   void _save() {
     final target = cellular ? NetworkRule.cellular : controller.text.trim();
-    if (!cellular && !NetworkMatcher.isValidTarget(target)) {
+    final rule = NetworkRule(target, connect: connect);
+    final key = rule.targetKey;
+    if (key == null || (!cellular && rule.isCellular)) {
       setState(() => error = appLocalizations.invalidIpFormat);
       return;
     }
-    if (widget.otherTargets.contains(target.toLowerCase())) {
+    if (widget.otherTargets.contains(key)) {
       setState(
         () => error = appLocalizations.existsTip(appLocalizations.networkMatch),
       );
       return;
     }
-    Navigator.of(context).pop(NetworkRule(target, connect: connect));
+    Navigator.of(context).pop(rule);
   }
 
   @override

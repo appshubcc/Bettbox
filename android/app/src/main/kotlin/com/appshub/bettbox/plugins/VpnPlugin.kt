@@ -62,6 +62,8 @@ data object VpnPlugin {
     @Volatile
     private var isBind = false
     private val isBinding = AtomicBoolean(false)
+    @Volatile
+    private var bindingForSmartResume = false
 
     val isConnecting: Boolean get() = isBinding.get() || bettBoxService != null
 
@@ -110,7 +112,12 @@ data object VpnPlugin {
                 is BettboxService.LocalBinder -> service.getService()
                 else -> throw Exception("invalid binder")
             }
-            handleStartService()
+            if (bindingForSmartResume) {
+                bindingForSmartResume = false
+                requestSmartAutoStopCheck()
+            } else {
+                handleStartService()
+            }
         }
 
         override fun onServiceDisconnected(arg: ComponentName) {
@@ -205,7 +212,16 @@ data object VpnPlugin {
             return SmartStopNetwork(network.networkHandle, cellular = true)
         }
         val link = cm.getLinkProperties(network) ?: return null
-        return SmartStopNetwork(network.networkHandle, false, link.localIps(), link.localGateways())
+        val ips = link.localIps()
+        return SmartStopNetwork(
+            handle = network.networkHandle,
+            cellular = false,
+            ips = ips,
+            gateways = link.localGateways(),
+            hasDefaultRoute = link.routes.any {
+                it.isDefaultRoute() && (ips.isEmpty() || it.destination.address is Inet4Address)
+            },
+        )
     }
 
     private val physicalTransports = listOf(
@@ -376,6 +392,7 @@ data object VpnPlugin {
     }
 
     fun handleStart(options: VpnOptions): Boolean {
+        bindingForSmartResume = false
         registerNetworkCallback()
         onUpdateNetwork()
         if (options.enable != this.options?.enable) {
@@ -887,6 +904,7 @@ data object VpnPlugin {
                 Core.stopTun()
                 return@withLock false
             }
+            GlobalState.isSmartStopped = false
             scope.launch {
                 startForeground()
                 startStickyService()
@@ -966,7 +984,7 @@ data object VpnPlugin {
         val wasBound: Boolean
         val shouldForceStop: Boolean
         GlobalState.runLock.withLock {
-            if (!force && GlobalState.currentRunState == RunState.STOP) return
+            if (!force && GlobalState.currentRunState == RunState.STOP && !GlobalState.isSmartStopped) return
             GlobalState.isSmartStopped = false
             GlobalState.smartStopOverride = null
             GlobalState.updateIsStopping(true)
@@ -1028,7 +1046,7 @@ data object VpnPlugin {
 
     fun handleSmartStop() {
         GlobalState.runLock.withLock {
-            if (GlobalState.currentRunState == RunState.STOP) return
+            if (GlobalState.currentRunState != RunState.START || bettBoxService == null) return
             GlobalState.updateRunState(RunState.STOP)
             GlobalState.isSmartStopped = true
         }
@@ -1050,42 +1068,46 @@ data object VpnPlugin {
         ServicePlugin.notifyNetworkChanged()
     }
 
-    fun handleSmartResume(options: VpnOptions): Boolean {
-        registerNetworkCallback()
-        scope.launch {
-            val startAllowed = GlobalState.runLock.withLock {
-                if (!GlobalState.isSmartStopped) return@withLock false
-                GlobalState.isSmartStopped = false
-                this@VpnPlugin.options = options
-
-                if (bettBoxService == null) {
-                    bindService()
-                    return@withLock false
-                }
-
-                GlobalState.updateRunState(RunState.START)
-                lastStartForegroundParams = null
-                true
+    suspend fun handleSmartResume(options: VpnOptions) {
+        GlobalState.runLock.withLock {
+            if (!GlobalState.isSmartStopped || GlobalState.currentRunState != RunState.STOP) return
+            this.options = options
+            if (bettBoxService == null) {
+                bindService(smartResume = true)
+                return
             }
-            if (!startAllowed) return@launch
+            GlobalState.updateRunState(RunState.START)
+            lastStartForegroundParams = null
+        }
 
-            (bettBoxService as? BettboxService)?.resetNotificationBuilder()
-            (bettBoxService as? BettboxVpnService)?.resetNotificationBuilder()
-            val started = performStartCore(options, retry = false, notifyOnFailure = false)
-            if (started) withContext(Dispatchers.Main) {
-                Toast.makeText(BettboxApplication.getAppContext(), "Bettbox Connected", Toast.LENGTH_SHORT).show()
+        (bettBoxService as? BettboxService)?.resetNotificationBuilder()
+        (bettBoxService as? BettboxVpnService)?.resetNotificationBuilder()
+        // Only a successful start clears the suspension. Manual stop clears it independently.
+        try {
+            if (performStartCore(options, retry = false, notifyOnFailure = false)) {
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(BettboxApplication.getAppContext(), "Bettbox Connected", Toast.LENGTH_SHORT).show()
+                }
+            }
+        } finally {
+            GlobalState.runLock.withLock {
+                if (GlobalState.isSmartStopped) {
+                    GlobalState.updateRunState(RunState.STOP)
+                    (bettBoxService as? BettboxVpnService)?.clearEstablishedState()
+                    Core.suspended(true)
+                }
             }
             ServicePlugin.notifyNetworkChanged()
         }
-        return true
     }
 
     fun resumeCore() {
         Core.suspended(false)
     }
 
-    private fun bindService() {
+    private fun bindService(smartResume: Boolean = false) {
         if (!isBinding.compareAndSet(false, true)) return
+        bindingForSmartResume = smartResume
 
         bindTimeoutJob?.cancel()
         bindTimeoutJob = scope.launch {

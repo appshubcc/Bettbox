@@ -117,6 +117,26 @@ void main() {
       );
     });
 
+    test('compares normalized targets independently of the action', () {
+      for (final rules in [
+        'Gateway:192.168.50.1,Connect:gateway: 192.168.50.1',
+        'Gateway:192.168.50.1,Connect:Gateway:192.168.50.1/32',
+        '192.168.1.9/24,192.168.1.0/24',
+        '10.0.0.1,Connect:010.0.0.1',
+      ]) {
+        expect(
+          NetworkMatcher.getValidationError(rules, duplicateMsg: 'duplicate'),
+          'duplicate',
+          reason: rules,
+        );
+      }
+      expect(NetworkMatcher.isValidRules('10.0.0.1,Gateway:10.0.0.1'), isTrue);
+      expect(
+        NetworkMatcher.isValidRules('10.0.0.0/8,Connect:10.0.0.1'),
+        isTrue,
+      );
+    });
+
     test('an explicit connection overrides a matching LAN subnet', () {
       bool stop(String rules) => NetworkMatcher.shouldStop(
         ips: ['192.168.1.9'],

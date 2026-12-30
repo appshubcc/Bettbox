@@ -5,6 +5,7 @@ internal data class SmartStopNetwork(
     val cellular: Boolean,
     val ips: List<String> = emptyList(),
     val gateways: List<String> = emptyList(),
+    val hasDefaultRoute: Boolean = gateways.isNotEmpty(),
 )
 
 internal object NetworkMatcher {
@@ -56,14 +57,16 @@ internal object NetworkMatcher {
         return value == parseIPv4(trimmed)
     }
 
-    private fun matches(network: SmartStopNetwork, target: String): Boolean {
+    // A missing address before the default route arrives is still undecided.
+    // An IPv6-only default route is complete, even without an IPv4 gateway.
+    private fun matches(network: SmartStopNetwork, target: String): Boolean? {
         if (target.equals("Cellular", ignoreCase = true)) return network.cellular
         if (network.cellular) return false
-        if (target.startsWith(GATEWAY_PREFIX, ignoreCase = true)) {
-            val gateway = target.substring(GATEWAY_PREFIX.length).trim()
-            return network.gateways.any { matchRule(it, gateway) }
-        }
-        return network.ips.any { matchRule(it, target) }
+        val gateway = target.startsWith(GATEWAY_PREFIX, ignoreCase = true)
+        val addresses = if (gateway) network.gateways else network.ips
+        if (addresses.isEmpty() && !network.hasDefaultRoute) return null
+        val address = if (gateway) target.substringAfter(':').trim() else target
+        return addresses.any { matchRule(it, address) }
     }
 
     // A connect exception wins over a broader stop range, regardless of list order.
@@ -78,14 +81,20 @@ internal object NetworkMatcher {
         if (network.handle == overrideHandle) return false
 
         var stop = false
+        var pendingStop = false
+        var pendingConnect = false
         for (entry in rules.split(',')) {
             val rule = entry.trim()
             val connect = rule.startsWith("Connect:", ignoreCase = true)
             val target = if (connect) rule.substringAfter(':').trim() else rule
-            if (!matches(network, target)) continue
-            if (connect) return false
-            stop = true
+            when (matches(network, target)) {
+                true -> if (connect) return false else stop = true
+                false -> continue
+                null -> if (connect) pendingConnect = true else pendingStop = true
+            }
         }
+        val pending = if (stop) pendingConnect else pendingStop
+        if (pending) return suspended
         return stop
     }
 }

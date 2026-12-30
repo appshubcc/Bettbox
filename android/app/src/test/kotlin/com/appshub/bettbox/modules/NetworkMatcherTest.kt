@@ -50,6 +50,28 @@ class NetworkMatcherTest {
     }
 
     @Test
+    fun missingGatewayKeepsSuspensionUntilTheRouteArrives() {
+        val rules = "Cellular,Gateway:192.168.50.1"
+        val pending = SmartStopNetwork(1, false, ips = home.ips)
+        assertTrue(NetworkMatcher.shouldStop(pending, rules, suspended = true))
+        assertFalse(NetworkMatcher.shouldStop(pending, rules, suspended = false))
+        assertTrue(NetworkMatcher.shouldStop(home, rules, suspended = true))
+        assertFalse(NetworkMatcher.shouldStop(office, rules, suspended = true))
+        assertFalse(NetworkMatcher.shouldStop(pending, "Cellular", suspended = true))
+        val ipv6 = SmartStopNetwork(4, false, hasDefaultRoute = true)
+        assertFalse(NetworkMatcher.shouldStop(ipv6, rules, suspended = true))
+    }
+
+    @Test
+    fun waitingForConnectExceptionKeepsRunningVpn() {
+        val rules = "192.168.0.0/16,Connect:Gateway:192.168.1.1"
+        val pending = SmartStopNetwork(3, false, ips = office.ips)
+        assertFalse(NetworkMatcher.shouldStop(pending, rules))
+        assertFalse(NetworkMatcher.shouldStop(office, rules))
+        assertTrue(NetworkMatcher.shouldStop(home, rules))
+    }
+
+    @Test
     fun legacyRulesDistinguishGatewayFromInterface() {
         assertTrue(NetworkMatcher.shouldStop(home, "10.1.1.1, Gateway:192.168.50.0/24"))
         assertFalse(NetworkMatcher.shouldStop(home, "192.168.50.1,Gateway:192.168.50.9"))

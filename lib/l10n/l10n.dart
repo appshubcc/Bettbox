@@ -6435,6 +6435,16 @@ class AppLocalizations {
     );
   }
 
+  /// `Failed to start the TUN adapter: {reason}`
+  String tunStartFailed(Object reason) {
+    return Intl.message(
+      'Failed to start the TUN adapter: $reason',
+      name: 'tunStartFailed',
+      desc: '',
+      args: [reason],
+    );
+  }
+
   /// `Restart TUN for changes to take effect`
   String get restartTip {
     return Intl.message(

@@ -110,6 +110,11 @@ extension GlobalStateTasks on GlobalState {
     final blockedPort = _pendingBlockedPort;
     _pendingBlockedPort = null;
     if (blockedPort != null) showPortInUse(blockedPort);
+    final tunError = _pendingTunError;
+    _pendingTunError = null;
+    if (tunError != null && !appState.realTunEnable) {
+      showNotifier(appLocalizations.tunStartFailed(tunError));
+    }
     windows?.setBackgroundMemoryPriority(false);
     _backgroundCoreGcTimer?.cancel();
     _backgroundCoreGcTimer = null;
@@ -215,6 +220,15 @@ extension GlobalStateTasks on GlobalState {
       _pendingBlockedPort = port;
     } else {
       showPortInUse(port);
+    }
+  }
+
+  void handleTunFailed(String reason) {
+    appController.ref.read(realTunEnableProvider.notifier).value = false;
+    if (backgroundMode.value) {
+      _pendingTunError = reason;
+    } else {
+      showNotifier(appLocalizations.tunStartFailed(reason));
     }
   }
 

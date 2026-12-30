@@ -261,12 +261,14 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m112(name) =>
       "网卡「${name}」已开启 IPv4 转发（通常为开启 Windows 移动热点），TUN 模式下 IPv4 连接预期失败。请先关闭移动热点，如无法生效，请在管理员 PowerShell 中运行：";
 
-  static String m113(appName) =>
+  static String m113(reason) => "虚拟网卡启动失败：${reason}";
+
+  static String m114(appName) =>
       "新版本安装包已下载就绪，为保障服务正常，升级前将会主动关闭正在运行中的 ${appName}，点击确认后开始安装";
 
-  static String m114(label) => "${label}必须为 URL";
+  static String m115(label) => "${label}必须为 URL";
 
-  static String m115(count) => "${Intl.plural(count, other: '年')}";
+  static String m116(count) => "${Intl.plural(count, other: '年')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -2259,6 +2261,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "启用 TUN 虚拟网卡功能需要管理员或 Root 权限",
     ),
     "tunForwardingConflict": m112,
+    "tunStartFailed": m113,
     "tunVirtualAddress": MessageLookupByLibrary.simpleMessage("TUN 虚拟网卡地址"),
     "tunnel": MessageLookupByLibrary.simpleMessage("Tunnel"),
     "tunnelAddress": MessageLookupByLibrary.simpleMessage("监听地址"),
@@ -2306,7 +2309,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "updateDownloaded": MessageLookupByLibrary.simpleMessage("新版本已下载完成"),
     "updateDownloading": MessageLookupByLibrary.simpleMessage("新版本正在下载中"),
     "updateInstallFailed": MessageLookupByLibrary.simpleMessage("更新安装失败"),
-    "updateReadyAppTip": m113,
+    "updateReadyAppTip": m114,
     "updateTime": MessageLookupByLibrary.simpleMessage("更新时间"),
     "updateTip": MessageLookupByLibrary.simpleMessage("升级提示"),
     "upload": MessageLookupByLibrary.simpleMessage("上传"),
@@ -2315,7 +2318,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlDesc": MessageLookupByLibrary.simpleMessage("通过 URL 获取配置文件"),
-    "urlTip": m114,
+    "urlTip": m115,
     "usageStyle": MessageLookupByLibrary.simpleMessage("用量样式"),
     "usageStyleBar": MessageLookupByLibrary.simpleMessage("条形"),
     "usageStyleConcentric": MessageLookupByLibrary.simpleMessage("同心环"),
@@ -2413,7 +2416,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "xattrUnsupportedFallback": MessageLookupByLibrary.simpleMessage(
       "文件系统不支持文件能力（xattr），已回退到 setuid",
     ),
-    "years": m115,
+    "years": m116,
     "zerotierDesc": MessageLookupByLibrary.simpleMessage(
       "填写网络 ID 加入 ZeroTier 网络",
     ),

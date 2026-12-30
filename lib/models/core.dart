@@ -27,6 +27,8 @@ abstract mixin class AppMessageListener {
   void onTraceroute(TracerouteState state) {}
 
   void onTunForwarding(String interfaceName) {}
+
+  void onTunFailed(String reason) {}
 }
 
 @freezed

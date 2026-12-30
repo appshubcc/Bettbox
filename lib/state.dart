@@ -100,6 +100,7 @@ class GlobalState {
   bool isInit = false;
   String? _coldStartData;
   int? _pendingBlockedPort;
+  String? _pendingTunError;
   String? providerRefreshProfileId;
 
   bool get hasMediaUnlockWidget {

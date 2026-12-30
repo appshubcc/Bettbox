@@ -231,6 +231,7 @@ const _$AppMessageTypeEnumMap = {
   AppMessageType.localPing: 'localPing',
   AppMessageType.traceroute: 'traceroute',
   AppMessageType.tunForwarding: 'tunForwarding',
+  AppMessageType.tunFailed: 'tunFailed',
 };
 
 _InvokeMessage _$InvokeMessageFromJson(Map<String, dynamic> json) =>

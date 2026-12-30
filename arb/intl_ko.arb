@@ -771,6 +771,7 @@
   "wakelock": "화면 켜짐 고정",
   "wakelockDescription": "화면 자동 꺼짐을 방지하는 스크린 웨이크록을 활성화합니다. 백그라운드 작업을 유지할 때 유용합니다.",
   "tunEnableRequireAdmin": "TUN 가상 어댑터 기능을 사용하려면 관리자(ROOT) 권한이 필요합니다",
+  "tunStartFailed": "TUN 가상 어댑터를 시작하지 못했습니다: {reason}",
   "restartTip": "TUN 재시작 후 적용됩니다",
   "restart": "재시작",
   "restartCoreTitle": "코어 재시작",

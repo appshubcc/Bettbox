@@ -284,12 +284,14 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m112(name) =>
       "IPv4 forwarding is enabled on \"${name}\" (usually because Windows Mobile Hotspot is on), so IPv4 connections are expected to fail in TUN mode. Turn off Mobile Hotspot first; if that does not help, run this in an administrator PowerShell:";
 
-  static String m113(appName) =>
+  static String m113(reason) => "Failed to start the TUN adapter: ${reason}";
+
+  static String m114(appName) =>
       "The new version package is ready. To keep the service safe, the running ${appName} will be closed before upgrading. Confirm to start the installation.";
 
-  static String m114(label) => "${label} must be a URL";
+  static String m115(label) => "${label} must be a URL";
 
-  static String m115(count) =>
+  static String m116(count) =>
       "${Intl.plural(count, one: 'year', other: 'years')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -2983,6 +2985,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Enabling the TUN virtual network adapter requires Administrator or ROOT privileges.",
     ),
     "tunForwardingConflict": m112,
+    "tunStartFailed": m113,
     "tunVirtualAddress": MessageLookupByLibrary.simpleMessage(
       "TUN Virtual Network Adapter",
     ),
@@ -3058,7 +3061,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "updateInstallFailed": MessageLookupByLibrary.simpleMessage(
       "Update install failed",
     ),
-    "updateReadyAppTip": m113,
+    "updateReadyAppTip": m114,
     "updateTime": MessageLookupByLibrary.simpleMessage("Update Time"),
     "updateTip": MessageLookupByLibrary.simpleMessage("Upgrade Notice"),
     "upload": MessageLookupByLibrary.simpleMessage("Upload"),
@@ -3067,7 +3070,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlDesc": MessageLookupByLibrary.simpleMessage("Get profile via URL"),
-    "urlTip": m114,
+    "urlTip": m115,
     "usageStyle": MessageLookupByLibrary.simpleMessage("Usage Style"),
     "usageStyleBar": MessageLookupByLibrary.simpleMessage("Bars"),
     "usageStyleConcentric": MessageLookupByLibrary.simpleMessage(
@@ -3211,7 +3214,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "xattrUnsupportedFallback": MessageLookupByLibrary.simpleMessage(
       "The filesystem does not support file capabilities, falling back to setuid",
     ),
-    "years": m115,
+    "years": m116,
     "zerotierDesc": MessageLookupByLibrary.simpleMessage(
       "Join a ZeroTier network by its network ID",
     ),

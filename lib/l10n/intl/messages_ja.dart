@@ -266,12 +266,14 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m112(name) =>
       "ネットワークアダプター「${name}」で IPv4 転送が有効になっています（通常は Windows のモバイル ホットスポットをオンにしたことが原因です）。TUN モードでは IPv4 接続が失敗する見込みです。まずモバイル ホットスポットをオフにしてください。改善しない場合は、管理者として PowerShell で次を実行してください：";
 
-  static String m113(appName) =>
+  static String m113(reason) => "TUN仮想NICの起動に失敗しました：${reason}";
+
+  static String m114(appName) =>
       "新しいバージョンのパッケージの準備ができました。サービスを保護するため、アップグレード前に実行中の ${appName} を終了します。確認するとインストールを開始します。";
 
-  static String m114(label) => "${label} は有効なURLである必要があります";
+  static String m115(label) => "${label} は有効なURLである必要があります";
 
-  static String m115(count) => "${Intl.plural(count, other: '年')}";
+  static String m116(count) => "${Intl.plural(count, other: '年')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -2520,6 +2522,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "TUN仮想NIC機能の有効化には管理者（ROOT）権限が必要です",
     ),
     "tunForwardingConflict": m112,
+    "tunStartFailed": m113,
     "tunVirtualAddress": MessageLookupByLibrary.simpleMessage(
       "TUN 仮想ネットワークアダプター",
     ),
@@ -2589,7 +2592,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "updateInstallFailed": MessageLookupByLibrary.simpleMessage(
       "アップデートのインストールに失敗しました",
     ),
-    "updateReadyAppTip": m113,
+    "updateReadyAppTip": m114,
     "updateTime": MessageLookupByLibrary.simpleMessage("更新日時"),
     "updateTip": MessageLookupByLibrary.simpleMessage("アップグレードのお知らせ"),
     "upload": MessageLookupByLibrary.simpleMessage("送信"),
@@ -2598,7 +2601,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlDesc": MessageLookupByLibrary.simpleMessage("URLから設定を取得"),
-    "urlTip": m114,
+    "urlTip": m115,
     "usageStyle": MessageLookupByLibrary.simpleMessage("使用量の表示"),
     "usageStyleBar": MessageLookupByLibrary.simpleMessage("バー"),
     "usageStyleConcentric": MessageLookupByLibrary.simpleMessage("同心リング"),
@@ -2708,7 +2711,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "xattrUnsupportedFallback": MessageLookupByLibrary.simpleMessage(
       "ファイルシステムがファイルケーパビリティ（xattr）に対応していないため、setuid にフォールバックしました",
     ),
-    "years": m115,
+    "years": m116,
     "zerotierDesc": MessageLookupByLibrary.simpleMessage(
       "ネットワーク ID で ZeroTier ネットワークに参加",
     ),

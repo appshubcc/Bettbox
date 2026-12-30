@@ -771,6 +771,7 @@
   "wakelock": "قفل روشن ماندن صفحه",
   "wakelockDescription": "جلوگیری از خاموش شدن خودکار صفحه نمایش برای فعال ماندن برنامه‌ها در پس‌زمینه.",
   "tunEnableRequireAdmin": "استفاده از حالت TUN نیازمند دسترسی Admin یا ROOT است",
+  "tunStartFailed": "راه‌اندازی کارت شبکه مجازی TUN ناموفق بود: {reason}",
   "restartTip": "تغییرات پس از راه‌اندازی مجدد TUN اعمال می‌شود",
   "restart": "راه‌اندازی مجدد",
   "restartCoreTitle": "راه‌اندازی مجدد هسته",

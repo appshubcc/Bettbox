@@ -770,6 +770,7 @@
   "wakelock": "Wakelock",
   "wakelockDescription": "Keeps the screen on and app active in the background without requiring special CPU wakelock permissions.",
   "tunEnableRequireAdmin": "Enabling the TUN virtual network adapter requires Administrator or ROOT privileges.",
+  "tunStartFailed": "Failed to start the TUN adapter: {reason}",
   "restartTip": "Restart TUN for changes to take effect",
   "restart": "Restart",
   "restartCoreTitle": "Restart Core",

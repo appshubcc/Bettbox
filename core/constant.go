@@ -202,6 +202,7 @@ const (
 	GroupsChangedMessage MessageType = "groupsChanged"
 	RequestMessage       MessageType = "request"
 	TunForwardingMessage MessageType = "tunForwarding"
+	TunFailedMessage     MessageType = "tunFailed"
 )
 
 func (message *Message) Json() (string, error) {

@@ -771,6 +771,7 @@
   "wakelock": "亮屏锁",
   "wakelockDescription": "本功能不需要任何特殊权限，因为它仅启用屏幕唤醒锁，而不是任何 CPU 唤醒锁，应用会在后台保持必要的活跃，且屏幕不会自动熄灭，这在一些场景下会很有用",
   "tunEnableRequireAdmin": "启用 TUN 虚拟网卡功能需要管理员或 Root 权限",
+  "tunStartFailed": "虚拟网卡启动失败：{reason}",
   "restartTip": "重启 TUN 后生效",
   "restart": "重启",
   "restartCoreTitle": "重启内核",

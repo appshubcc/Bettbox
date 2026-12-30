@@ -825,6 +825,8 @@ func recordLogHistory(entry logEntry) {
 	logHistory = append(logHistory, entry)
 }
 
+const tunErrorPrefix = "Start TUN listening error: "
+
 func ensureLogSubscriber() {
 	if logSubscriber != nil {
 		return
@@ -839,6 +841,9 @@ func ensureLogSubscriber() {
 	go func() {
 		defer close(pending)
 		for logData := range logSubscriber {
+			if reason, ok := strings.CutPrefix(logData.Payload, tunErrorPrefix); ok {
+				go sendMessage(Message{Type: TunFailedMessage, Data: reason})
+			}
 			if logData.LogLevel < log.Level() {
 				continue
 			}

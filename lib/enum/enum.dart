@@ -148,6 +148,7 @@ enum AppMessageType {
   localPing,
   traceroute,
   tunForwarding,
+  tunFailed,
 }
 
 enum InvokeMessageType { protect, process }

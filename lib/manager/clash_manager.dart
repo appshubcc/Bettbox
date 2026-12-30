@@ -27,6 +27,7 @@ class _ClashContainerState extends ConsumerState<ClashManager>
   static const _flushDuration = Duration(milliseconds: 300);
   static const _errorInterval = Duration(seconds: 10);
   static const _mixedPortError = 'Start Mixed(http+socks) server error';
+  static const _tunError = 'Start TUN listening error';
   final Map<String, DateTime> _errorNotified = {};
   bool _pendingDelaySort = false;
 
@@ -178,7 +179,7 @@ class _ClashContainerState extends ConsumerState<ClashManager>
           '$_mixedPortError $port',
           () => globalState.showPortInUse(port),
         );
-      } else {
+      } else if (!log.payload.startsWith(_tunError)) {
         _notifyError(log.payload, () => globalState.showNotifier(log.payload));
       }
     }
@@ -200,6 +201,12 @@ class _ClashContainerState extends ConsumerState<ClashManager>
       ),
     );
     super.onTunForwarding(interfaceName);
+  }
+
+  @override
+  void onTunFailed(String reason) {
+    globalState.handleTunFailed(reason);
+    super.onTunFailed(reason);
   }
 
   @override

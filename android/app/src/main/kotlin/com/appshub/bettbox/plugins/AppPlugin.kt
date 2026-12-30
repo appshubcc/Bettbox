@@ -28,6 +28,7 @@ import com.appshub.bettbox.BettboxApplication
 import com.appshub.bettbox.GlobalState
 import com.appshub.bettbox.MainActivity
 import com.appshub.bettbox.R
+import com.appshub.bettbox.core.Core
 import com.appshub.bettbox.extensions.awaitResult
 import com.appshub.bettbox.extensions.getActionIntent
 import com.appshub.bettbox.models.Package
@@ -259,7 +260,12 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
                 }
             }
             "notifyLowMemory" -> {
+                scope.launch { packagesMutex.withLock { packages = emptyList() } }
                 GlobalState.notifyLowMemory()
+                result.success(true)
+            }
+            "releaseCodePages" -> scope.launch {
+                withContext(Dispatchers.IO) { Core.dropCodePages() }
                 result.success(true)
             }
             "updateExcludeFromRecents" -> {

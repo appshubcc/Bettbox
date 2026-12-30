@@ -160,16 +160,13 @@ extension GlobalStateTasks on GlobalState {
     });
 
     _backgroundCleanupTimer?.cancel();
-    _backgroundCleanupTimer = Timer(
-      Duration(seconds: system.isAndroid ? 180 : 300),
-      () {
-        _backgroundCleanupTimer = null;
-        if (!backgroundMode.value) {
-          return;
-        }
-        cleanupBackgroundResources();
-      },
-    );
+    _backgroundCleanupTimer = Timer(const Duration(seconds: 180), () {
+      _backgroundCleanupTimer = null;
+      if (!backgroundMode.value) {
+        return;
+      }
+      cleanupBackgroundResources();
+    });
   }
 
   Future<void> _checkAndRunBackgroundCoreGc() async {
@@ -188,6 +185,11 @@ extension GlobalStateTasks on GlobalState {
 
   void cleanupBackgroundResources() async {
     if (!backgroundMode.value) return;
+
+    final ref = appController.ref;
+    if (system.isAndroid && !ref.read(packagesProvider.exists)) {
+      ref.read(packagesProvider.notifier).value = const [];
+    }
 
     final imageCache = PaintingBinding.instance.imageCache;
     imageCache.clearLiveImages();

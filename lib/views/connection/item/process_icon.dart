@@ -3,7 +3,7 @@ part of '../item.dart';
 final _iconCache = <String, Uint8List?>{};
 final _iconDecodeSizes = <String, Set<int>>{};
 final _iconPending = <String, Future<Uint8List?>>{};
-const _maxIconCacheSize = 100;
+const _maxIconCacheSize = 50;
 const _processIconSize = 38;
 Uint8List? _defaultIconCache;
 Future<Uint8List?>? _defaultIconFuture;

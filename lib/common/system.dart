@@ -655,15 +655,16 @@ class System {
   Future<void> releaseCodePages() async {
     if (!isAndroid && !isLinux) return;
     try {
-      await Isolate.run(_releaseCodePages);
+      if (isAndroid) {
+        await app.releaseCodePages();
+      } else {
+        await Isolate.run(_releaseCodePages);
+      }
     } catch (_) {}
   }
 
   static void _releaseCodePages() {
-    final libc = Platform.isAndroid
-        ? DynamicLibrary.open('libc.so')
-        : DynamicLibrary.process();
-    final madvise = libc
+    final madvise = DynamicLibrary.process()
         .lookupFunction<
           Int32 Function(Pointer<Void> addr, UintPtr length, Int32 advice),
           int Function(Pointer<Void> addr, int length, int advice)
@@ -686,7 +687,7 @@ class System {
       madvise(
         Pointer.fromAddress(start),
         int.parse(range.last, radix: 16) - start,
-        Platform.isAndroid ? 4 : 21,
+        21,
       );
     }
   }

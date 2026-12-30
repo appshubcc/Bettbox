@@ -272,7 +272,7 @@ func orderedGroupNames(proxies map[string]constant.Proxy) []string {
 	seen := map[string]bool{}
 	names := make([]string, 0)
 	add := func(name string) {
-		if seen[name] {
+		if seen[name] || profile.IsFrontGroup(name) {
 			return
 		}
 		if _, _, ok := proxyGroupOf(proxies[name]); !ok {
@@ -289,7 +289,7 @@ func orderedGroupNames(proxies map[string]constant.Proxy) []string {
 	}
 	rest := make([]string, 0)
 	for name, proxy := range proxies {
-		if seen[name] {
+		if seen[name] || profile.IsFrontGroup(name) {
 			continue
 		}
 		if _, _, ok := proxyGroupOf(proxy); ok {
@@ -340,15 +340,17 @@ func marshalProxiesAt(proxies map[string]constant.Proxy, seq uint64) ([]byte, er
 			TestUrl: shape.testUrl,
 			Hidden:  group.Hidden(),
 			Icon:    group.Icon(),
-			All:     make([]int, len(members)),
+			All:     make([]int, 0, len(members)),
 		}
 		if shape.hasNow {
 			now := group.Now()
 			item.Now = &now
 			nows[name] = now
 		}
-		for i, member := range members {
-			item.All[i] = indexOf(member)
+		for _, member := range members {
+			if !profile.IsFrontGroup(member.Name()) {
+				item.All = append(item.All, indexOf(member))
+			}
 		}
 		payload.Groups = append(payload.Groups, item)
 	}

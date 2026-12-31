@@ -190,39 +190,44 @@ class TrackerInfoDetailView extends ConsumerWidget
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Material(
-                  color: context.colorScheme.primary.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(6),
-                  child: InkWell(
+                Flexible(
+                  child: Material(
+                    color: context.colorScheme.primary.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(6),
-                    onTap: () {
-                      showIpDetailDialog(context, ip, followRiskSetting: false);
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          AppIcon(
-                            icon,
-                            size: 14,
-                            color: context.colorScheme.primary,
-                          ),
-                          const SizedBox(width: 4),
-                          Flexible(
-                            child: Text(
-                              ip,
-                              style: context.textTheme.bodyMedium?.copyWith(
-                                color: context.colorScheme.primary,
-                                fontWeight: FontWeight.w600,
-                              ),
-                              overflow: TextOverflow.ellipsis,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(6),
+                      onTap: () {
+                        showIpDetailDialog(
+                          context,
+                          ip,
+                          followRiskSetting: false,
+                        );
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            AppIcon(
+                              icon,
+                              size: 14,
+                              color: context.colorScheme.primary,
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                ip,
+                                style: context.textTheme.bodyMedium?.copyWith(
+                                  color: context.colorScheme.primary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),

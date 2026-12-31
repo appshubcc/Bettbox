@@ -50,8 +50,7 @@ class AddProfileView extends StatelessWidget with WallpaperProfilesTarget {
     );
   }
 
-  Future<void> _handleAddProfileFromText(String text) =>
-      text.toLowerCase().isUrl
+  Future<void> _handleAddProfileFromText(String text) => text.isProfileUrl
       ? _handleAddProfileFormURL(text)
       : globalState.appController.importNodes(text);
 

@@ -58,9 +58,9 @@ extension GlobalStateParams on GlobalState {
 
   Future<SetupParams?> buildValidateParams(Profile profile) async {
     final currentProfileId = config.currentProfileId;
-    if (isService ||
-        _scriptActive(profile) ||
-        (currentProfileId != null && currentProfileId != profile.id)) {
+    final scripted = _scriptActive(profile);
+    final inactive = currentProfileId != null && currentProfileId != profile.id;
+    if (isService || (!profile.isLocalNodes && (scripted || inactive))) {
       return null;
     }
     final patchConfig = config.patchClashConfig;
@@ -69,6 +69,7 @@ extension GlobalStateParams on GlobalState {
         enable: patchConfig.tun.enable && appState.realTunEnable,
       ),
       profile: profile,
+      runScript: !scripted,
     );
   }
 

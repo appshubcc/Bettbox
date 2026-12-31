@@ -334,7 +334,11 @@ extension AppControllerRecovery on AppController {
           if (file == null) continue;
           final path = join(staging.path, '${profile.id}.yaml');
           try {
-            await profile.saveFile(file.content, output: path);
+            await profile.saveFile(
+              file.content,
+              validate: !profile.isLocalNodes,
+              output: path,
+            );
             staged[profile.id] = path;
           } catch (e) {
             commonPrint.warn(

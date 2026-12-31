@@ -186,7 +186,7 @@ class _TvQrImportDialogState extends State<TvQrImportDialog> {
     if (!mounted) return;
     setState(() {
       _isSuccess = true;
-      _successName = url.isUrl ? url : null;
+      _successName = url.isProfileUrl ? url : null;
     });
 
     Future.delayed(const Duration(milliseconds: 1200), () {
@@ -194,7 +194,7 @@ class _TvQrImportDialogState extends State<TvQrImportDialog> {
         Navigator.of(context).pop();
         final appController = globalState.appController;
         unawaited(
-          url.isUrl
+          url.isProfileUrl
               ? appController.addProfileFormURL(url)
               : appController.importNodes(url),
         );

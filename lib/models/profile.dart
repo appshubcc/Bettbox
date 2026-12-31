@@ -255,6 +255,10 @@ extension ProfileExtension on Profile {
       ? ProfileType.file
       : ProfileType.url;
 
+  bool get isLocalNodes => id == localProfileId;
+
+  bool get isMergeable => bundle == null && !isLocalNodes;
+
   bool get realAutoUpdate => url.isEmpty == true ? false : autoUpdate;
 
   bool get isManaged => bundle != null ? scriptId == null : managed;

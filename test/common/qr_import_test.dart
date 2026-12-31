@@ -143,20 +143,15 @@ void main() {
         'bettbox_qr_import.png',
       );
       expect(
-        await picker.decodeProfileUrlFromQrImage(path),
+        await picker.decodeConfigFromQrImage(path),
         'https://example.com/subscribe?token=abc123',
       );
     });
 
-    test('非 URL 的二维码提示「请上传有效的二维码」', () async {
-      final path = writeTempImage(
-        encodeQrImage('hello world'),
-        'bettbox_qr_not_url.png',
-      );
-      await expectLater(
-        picker.decodeProfileUrlFromQrImage(path),
-        throwsA(predicate<String>((e) => e.contains('二维码'), '二维码提示文案')),
-      );
+    test('节点分享链接的二维码返回原始内容', () async {
+      const link = 'trojan://secret@example.com:443?sni=example.com#node';
+      final path = writeTempImage(encodeQrImage(link), 'bettbox_qr_node.png');
+      expect(await picker.decodeConfigFromQrImage(path), link);
     });
 
     test('图片里没有二维码时提示「请上传有效的二维码」', () async {
@@ -164,7 +159,7 @@ void main() {
       img.fill(blank, color: img.ColorRgba8(255, 255, 255, 255));
       final path = writeTempImage(img.encodePng(blank), 'bettbox_qr_blank.png');
       await expectLater(
-        picker.decodeProfileUrlFromQrImage(path),
+        picker.decodeConfigFromQrImage(path),
         throwsA(predicate<String>((e) => e.contains('二维码'), '二维码提示文案')),
       );
     });

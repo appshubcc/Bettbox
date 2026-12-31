@@ -247,7 +247,8 @@ class EditNodeViewState extends ConsumerState<EditNodeView> {
     super.initState();
     final profile = ref.read(currentProfileProvider);
     final managed = profile == null || profile.isManaged;
-    _scripted = !managed && globalState.nodesScripted(profile);
+    _scripted =
+        !managed && !profile.isLocalNodes && globalState.nodesScripted(profile);
     _binding = managed
         ? null
         : _scripted
@@ -414,6 +415,12 @@ class EditNodeViewState extends ConsumerState<EditNodeView> {
       if (nodes.every((node) => node.isOverlay)) {
         _role = NodeRole.regular;
         _managed = const NodeBinding(groups: [managedManualGroup]);
+      }
+      if (ref.read(currentProfileIdProvider) == localProfileId) {
+        _nodes = [for (final node in nodes) node.copyWith(scriptEnable: false)];
+        _role = NodeRole.regular;
+        _managedEnable = false;
+        _binding = const NodeBinding();
       }
     });
     unawaited(_loadManaged());
@@ -662,6 +669,8 @@ class EditNodeViewState extends ConsumerState<EditNodeView> {
           child: Text(
             landing
                 ? appLocalizations.landingNodeDesc
+                : ref.watch(currentProfileIdProvider) == localProfileId
+                ? appLocalizations.localNodeDesc
                 : appLocalizations.regularNodeDesc,
             style: context.textTheme.bodySmall?.copyWith(
               color: context.colorScheme.onSurfaceVariant,
@@ -743,7 +752,7 @@ class EditNodeViewState extends ConsumerState<EditNodeView> {
           _binding = value ? const NodeBinding() : null;
         }),
       ),
-      if (binding != null) ...[
+      if (binding != null && (landing || !profile.isLocalNodes)) ...[
         const SizedBox(height: 12),
         _buildCard(
           groups.isEmpty

@@ -552,41 +552,42 @@ class EditProfileViewState extends State<EditProfileView> {
             ),
           ),
       ],
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: CommonCard(
-          type: CommonCardType.filled,
-          radius: 16,
-          child: ListItem.switchItem(
-            title: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(child: Text(appLocalizations.managedMode)),
-                const SizedBox(width: 2),
-                IconButton(
-                  onPressed: () => showManagedOptions(context),
-                  tooltip: appLocalizations.managedOptions,
-                  iconSize: 18,
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints.tightFor(
-                    width: 30,
-                    height: 30,
+      if (!profile.isLocalNodes)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: CommonCard(
+            type: CommonCardType.filled,
+            radius: 16,
+            child: ListItem.switchItem(
+              title: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(child: Text(appLocalizations.managedMode)),
+                  const SizedBox(width: 2),
+                  IconButton(
+                    onPressed: () => showManagedOptions(context),
+                    tooltip: appLocalizations.managedOptions,
+                    iconSize: 18,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints.tightFor(
+                      width: 30,
+                      height: 30,
+                    ),
+                    style: IconButton.styleFrom(
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    icon: const AppIcon(Icons.settings_outlined),
                   ),
-                  style: IconButton.styleFrom(
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  icon: const AppIcon(Icons.settings_outlined),
-                ),
-              ],
-            ),
-            subtitle: Text(appLocalizations.managedModeDesc),
-            delegate: SwitchDelegate<bool>(
-              value: managed,
-              onChanged: (value) => setState(() => managed = value),
+                ],
+              ),
+              subtitle: Text(appLocalizations.managedModeDesc),
+              delegate: SwitchDelegate<bool>(
+                value: managed,
+                onChanged: (value) => setState(() => managed = value),
+              ),
             ),
           ),
         ),
-      ),
       if (!widget.isNew)
         ValueListenableBuilder<FileInfo?>(
           valueListenable: fileInfoNotifier,

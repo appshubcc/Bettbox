@@ -1330,10 +1330,10 @@ class AppLocalizations {
     return Intl.message('QR Code', name: 'qrcode', desc: '', args: []);
   }
 
-  /// `Scan QR code to import profile`
+  /// `Scan a subscription or node QR code`
   String get qrcodeDesc {
     return Intl.message(
-      'Scan QR code to import profile',
+      'Scan a subscription or node QR code',
       name: 'qrcodeDesc',
       desc: '',
       args: [],
@@ -1345,10 +1345,10 @@ class AppLocalizations {
     return Intl.message('Clipboard', name: 'clipboard', desc: '', args: []);
   }
 
-  /// `Get profile link from clipboard`
+  /// `Recognize subscription links or node share links`
   String get clipboardDesc {
     return Intl.message(
-      'Get profile link from clipboard',
+      'Recognize subscription links or node share links',
       name: 'clipboardDesc',
       desc: '',
       args: [],
@@ -3363,6 +3363,48 @@ class AppLocalizations {
   /// `Local File`
   String get localFile {
     return Intl.message('Local File', name: 'localFile', desc: '', args: []);
+  }
+
+  /// `My Profile`
+  String get localProfile {
+    return Intl.message('My Profile', name: 'localProfile', desc: '', args: []);
+  }
+
+  /// `Single nodes`
+  String get singleNode {
+    return Intl.message('Single nodes', name: 'singleNode', desc: '', args: []);
+  }
+
+  /// `Added {count} nodes to {label}`
+  String nodesAdded(Object count, Object label) {
+    return Intl.message(
+      'Added $count nodes to $label',
+      name: 'nodesAdded',
+      desc: '',
+      args: [count, label],
+    );
+  }
+
+  /// `Proxy`
+  String get localSelectGroup {
+    return Intl.message('Proxy', name: 'localSelectGroup', desc: '', args: []);
+  }
+
+  /// `Auto`
+  String get localAutoGroup {
+    return Intl.message('Auto', name: 'localAutoGroup', desc: '', args: []);
+  }
+
+  /// `{count, plural, one{Its {count} node will also be deleted} other{Its {count} nodes will also be deleted}}`
+  String deleteLocalNodesTip(num count) {
+    return Intl.plural(
+      count,
+      one: 'Its $count node will also be deleted',
+      other: 'Its $count nodes will also be deleted',
+      name: 'deleteLocalNodesTip',
+      desc: '',
+      args: [count],
+    );
   }
 
   /// `Expired`
@@ -12234,6 +12276,16 @@ class AppLocalizations {
     return Intl.message(
       'Connects directly and joins the selected proxy groups',
       name: 'regularNodeDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connects directly and joins this profile's groups automatically`
+  String get localNodeDesc {
+    return Intl.message(
+      'Connects directly and joins this profile\'s groups automatically',
+      name: 'localNodeDesc',
       desc: '',
       args: [],
     );

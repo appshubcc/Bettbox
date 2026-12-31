@@ -669,7 +669,7 @@ class _MergeProfileViewState extends ConsumerState<MergeProfileView> {
     final current = profiles.getProfile(_id);
     final candidates = [
       for (final profile in profiles)
-        if (profile.bundle == null &&
+        if (profile.isMergeable &&
             !_members.any((member) => member.id == profile.id))
           profile,
     ];

@@ -764,6 +764,8 @@ class _ScriptSettingsSheet extends ConsumerWidget {
                           title: label,
                           options: profile.bundle != null
                               ? bundleOptions
+                              : profile.isLocalNodes
+                              ? options.sublist(1)
                               : options,
                           value: value,
                           textBuilder: (value) => _labelOf(value, props),

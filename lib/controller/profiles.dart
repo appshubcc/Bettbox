@@ -22,6 +22,7 @@ extension AppControllerProfiles on AppController {
         unawaited(updateStatus(false));
       }
     }
+    if (id == localProfileId) _detachLocalNodes();
   }
 
   Future<void> updateProviders() async {
@@ -349,9 +350,9 @@ extension AppControllerProfiles on AppController {
   }
 
   Future<void> addProfileFormQrCode() async {
-    final url = await safeRun(picker.pickerConfigQRCode);
-    if (url == null) return;
-    unawaited(addProfileFormURL(url));
+    final text = await safeRun(picker.pickerConfigQRCode);
+    if (text == null) return;
+    unawaited(text.isUrl ? addProfileFormURL(text) : importNodes(text));
   }
 
   void setProvider(ExternalProvider? provider) {

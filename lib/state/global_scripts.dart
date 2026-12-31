@@ -97,7 +97,9 @@ extension GlobalStateScripts on GlobalState {
       profile.bundle == null && config.scriptProps.scriptOf(profile) != null;
 
   List<Map<String, dynamic>> _scriptNodes(Profile profile) =>
-      nodesScripted(profile) ? config.nodes.scriptProxies : const [];
+      nodesScripted(profile)
+      ? config.nodes.scriptProxiesOf(profile.id)
+      : const [];
 
   Future<String> _writeScriptedConfig(
     Profile profile, {

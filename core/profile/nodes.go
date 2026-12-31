@@ -26,6 +26,7 @@ type PatchNode struct {
 	Landing     bool           `json:"landing"`
 	AutoConnect bool           `json:"auto-connect"`
 	Scripted    bool           `json:"scripted"`
+	Follow      bool           `json:"follow"`
 }
 
 const (
@@ -530,6 +531,7 @@ func patchNodes(raw *config.RawConfig, nodes []PatchNode) {
 				}
 			}
 		}
+		isOverlay := overlay.IsProxy(proxy)
 		exclude := "^" + regexp.QuoteMeta(name) + "$"
 		for _, group := range raw.ProxyGroup {
 			current, ok := groupName(group)
@@ -549,6 +551,7 @@ func patchNodes(raw *config.RawConfig, nodes []PatchNode) {
 			case targets[current] && isSelectGroup(group) && matchesGroupFilter(group, name):
 				members, _ := group["proxies"].([]any)
 				group["proxies"] = slices.Insert(members, leadingMembersEnd(members, groups, isNode), any(name))
+			case node.Follow && includeAll && (!isOverlay || isSelectGroup(group)):
 			case !targets[current] && includeAll:
 				combineExcludeFilter(group, exclude)
 			}

@@ -207,6 +207,71 @@ extension AppControllerBundles on AppController {
     );
   }
 
+  String _localProfileContent() {
+    final locale =
+        utils.getLocaleForString(_ref.read(appSettingProvider).locale) ??
+        utils.getSystemLocale();
+    return localProfileTemplate(
+      region: localProfileRegion(
+        locale.languageCode,
+        WidgetsBinding.instance.platformDispatcher.locale.countryCode,
+      ),
+      selectGroup: appLocalizations.localSelectGroup,
+      autoGroup: appLocalizations.localAutoGroup,
+    );
+  }
+
+  void _detachLocalNodes() {
+    final nodes = _ref.read(nodesProvider);
+    final removed = nodes.localOnlyIds(_ref.read(profilesProvider));
+    _ref.read(nodesProvider.notifier).value = [
+      for (final node in nodes)
+        if (!removed.contains(node.id))
+          node.copyWith(bindings: {...node.bindings}..remove(localProfileId)),
+    ];
+  }
+
+  Future<void> importNodes(String text) async {
+    final res = await safeRun(
+      () async {
+        final res = await parseNodes(text);
+        final existing = _ref.read(profilesProvider).getProfile(localProfileId);
+        final created = existing != null
+            ? null
+            : await Profile.normal(label: appLocalizations.localProfile)
+                  .copyWith(id: localProfileId)
+                  .saveFileWithString(_localProfileContent());
+        _ref.read(nodesProvider.notifier).add([
+          for (final node in res.nodes)
+            node.copyWith(
+              role: NodeRole.regular,
+              managedEnable: false,
+              scriptEnable: false,
+              bindings: const {localProfileId: NodeBinding()},
+            ),
+        ]);
+        if (created != null) await addProfile(created);
+        return res;
+      },
+      needLoading: true,
+      silence: false,
+      title: appLocalizations.add,
+    );
+    if (res == null) return;
+    globalState.navigatorKey.currentState?.popUntil((route) => route.isFirst);
+    toProfiles();
+    final profile = _ref.read(profilesProvider).getProfile(localProfileId);
+    globalState.showNotifier(
+      appLocalizations.nodesAdded(
+        res.nodes.length,
+        profile?.label ?? appLocalizations.localProfile,
+      ),
+    );
+    if (res.invalid > 0) {
+      globalState.showNotifier(appLocalizations.nodeImportSkipped(res.invalid));
+    }
+  }
+
   Future<ProxyNode> updateNodeProxy(ProxyNode node, String text) async {
     final (:proxies, invalid: _) = await _parseNodes(text);
     final names = {

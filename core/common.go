@@ -194,6 +194,9 @@ func syncRunningTunInet6() {
 	if !isRunning || currentConfig == nil || !currentConfig.General.Tun.Enable {
 		return
 	}
+	if currentConfig.General.Interface == "" && !t.HasDefaultInterface() {
+		return
+	}
 	if !t.SyncInet6(currentConfig, currentTunInet6) {
 		return
 	}

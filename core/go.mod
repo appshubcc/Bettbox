@@ -159,4 +159,4 @@ replace google.golang.org/protobuf => github.com/metacubex/protobuf-go v0.0.0-20
 
 replace github.com/metacubex/mipstack => github.com/appshubcc/mipstack v0.0.0-20261222020528-decde14e3bdc
 
-replace github.com/metacubex/sing-tun => github.com/appshubcc/sing-tun v0.4.31-0.20261222020605-d30a4ed81f80
+replace github.com/metacubex/sing-tun => github.com/appshubcc/sing-tun v0.4.31-0.20261231133559-d92d51043af4

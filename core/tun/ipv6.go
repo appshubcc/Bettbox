@@ -85,6 +85,11 @@ var hasOutboundIPv6 = func(interfaceName, tunDevice string) bool {
 	return false
 }
 
+func HasDefaultInterface() bool {
+	monitor := ipv6IfaceMonitor.Load()
+	return monitor == nil || (*monitor).DefaultInterface() != nil
+}
+
 func CloneSortedPrefixes(prefixes []netip.Prefix) []netip.Prefix {
 	if len(prefixes) == 0 {
 		return nil

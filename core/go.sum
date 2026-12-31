@@ -14,8 +14,8 @@ github.com/appshubcc/go-iperf3 v0.2.0 h1:VA/LWWJ65YfABziUO8hROhmVBPxzfgY4TnL6Pvd
 github.com/appshubcc/go-iperf3 v0.2.0/go.mod h1:+CkGK4MMY/V/KP3Kv3+FHghXJv8mJo7zxwfvpmdtqyU=
 github.com/appshubcc/mipstack v0.0.0-20261222020528-decde14e3bdc h1:KsQrN4q+7UVIuZRrXGBAwQuETHF7/N38DiAyHyQ+5hs=
 github.com/appshubcc/mipstack v0.0.0-20261222020528-decde14e3bdc/go.mod h1:+bbwALZI0pbi2auSG5A3ptdpV2DZ2eLObziXo+P7oj0=
-github.com/appshubcc/sing-tun v0.4.31-0.20261222020605-d30a4ed81f80 h1:rObEM1mcLKZTHBB5U17LFv8y/rowcUdIZnvxduuJ3c8=
-github.com/appshubcc/sing-tun v0.4.31-0.20261222020605-d30a4ed81f80/go.mod h1:go8dWoi6zdUS7isnO15dsqbTUJseI4GZGyoXyiQZRK4=
+github.com/appshubcc/sing-tun v0.4.31-0.20261231133559-d92d51043af4 h1:4QlRS3g6Mj0bR+JcvXZssyKWLUh7KphcZ99FDzsbLPE=
+github.com/appshubcc/sing-tun v0.4.31-0.20261231133559-d92d51043af4/go.mod h1:go8dWoi6zdUS7isnO15dsqbTUJseI4GZGyoXyiQZRK4=
 github.com/bahlo/generic-list-go v0.2.0 h1:5sz/EEAK+ls5wF+NeqDpk5+iNdMDXrh3z3nPnH1Wvgk=
 github.com/bahlo/generic-list-go v0.2.0/go.mod h1:2KvAjgMlE5NNynlg/5iLrrCCZ2+5xWbdbCW3pNTGyYg=
 github.com/blang/semver v3.5.1+incompatible/go.mod h1:kRBLl5iJ+tD4TcOOxsy/0fnwebNt5EWlYSAyrTnjyyk=

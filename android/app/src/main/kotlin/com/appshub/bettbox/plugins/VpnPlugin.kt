@@ -147,7 +147,7 @@ data object VpnPlugin {
         }
     }
 
-    fun hasPhysicalNetwork(): Boolean = getActivePhysicalNetworks().isNotEmpty()
+    fun hasPhysicalNetwork(): Boolean = getPhysicalUpstreamNetworks().isNotEmpty()
 
     private fun getActivePhysicalNetworks(): Set<Network> {
         val current = networks
@@ -715,6 +715,11 @@ data object VpnPlugin {
         }
     }
 
+    private fun handleStartFailed() {
+        ServicePlugin.notifyVpnStartFailed()
+        if (GlobalState.flutterEngine == null) ColdStart.stop()
+    }
+
     private fun handleStartService() {
         if (GlobalState.isCurrentlyStopping()) {
             android.util.Log.w("VpnPlugin", "VPN is in stopping state, delay start request")
@@ -727,7 +732,7 @@ data object VpnPlugin {
                     }
                 }
                 GlobalState.updateRunState(RunState.STOP)
-                ServicePlugin.notifyVpnStartFailed()
+                handleStartFailed()
             }
             return
         }
@@ -818,13 +823,13 @@ data object VpnPlugin {
                             val granted = runCatching {
                                 android.net.VpnService.prepare(BettboxApplication.getAppContext())
                             }.getOrNull() == null
-                            if (granted) handleStartService() else ServicePlugin.notifyVpnStartFailed()
+                            if (granted) handleStartService() else handleStartFailed()
                         }
                     }
                     return false
                 }
                 ServicePlugin.appWarn("VpnPlugin", "VPN permission required")
-                ServicePlugin.notifyVpnStartFailed()
+                handleStartFailed()
                 return false
             }
         }
@@ -842,7 +847,7 @@ data object VpnPlugin {
         if (fd == null || (currentOptions.enable && fd <= 0)) {
             ServicePlugin.appError("VpnPlugin", "Establish VPN failed after retry")
             GlobalState.runLock.withLock { GlobalState.updateRunState(RunState.STOP) }
-            ServicePlugin.notifyVpnStartFailed()
+            handleStartFailed()
             return false
         }
 
@@ -863,7 +868,7 @@ data object VpnPlugin {
         if (!tunStarted) {
             ServicePlugin.appError("VpnPlugin", "Start TUN failed")
             GlobalState.runLock.withLock { GlobalState.updateRunState(RunState.STOP) }
-            ServicePlugin.notifyVpnStartFailed()
+            handleStartFailed()
             return false
         }
 
@@ -1060,8 +1065,6 @@ data object VpnPlugin {
                 withContext(Dispatchers.Main) {
                     Toast.makeText(BettboxApplication.getAppContext(), "Bettbox Connected", Toast.LENGTH_SHORT).show()
                 }
-            } else if (GlobalState.flutterEngine == null) {
-                ColdStart.stop()
             }
             ServicePlugin.notifyNetworkChanged()
         }

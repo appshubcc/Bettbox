@@ -446,6 +446,7 @@ func patchNodes(raw *config.RawConfig, nodes []PatchNode) {
 			"hidden":                true,
 			"include-all-providers": true,
 			"filter":                "^" + strings.ReplaceAll(regexp.QuoteMeta(front), "`", `\x60`) + "$",
+			"empty-fallback":        "REJECT",
 		}
 		raw.ProxyGroup = append(raw.ProxyGroup, group)
 		groups[name] = group
@@ -481,6 +482,8 @@ func patchNodes(raw *config.RawConfig, nodes []PatchNode) {
 				dialer = renamed[node.Dialer]
 			case len(raw.ProxyProvider) > 0:
 				dialer = providerFront(node.Dialer)
+			default:
+				dialer = "REJECT"
 			}
 		}
 		var blocked map[string]bool

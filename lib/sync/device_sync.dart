@@ -11,6 +11,7 @@ import '../models/models.dart';
 import '../state.dart';
 import 'document.dart';
 import 'remote.dart';
+import 'scope.dart';
 import 'service.dart';
 
 /// Bound to the app lifetime rather than a particular navigator context.
@@ -38,7 +39,10 @@ class DeviceSync extends ChangeNotifier {
       _connection?.$1 != null &&
       _connection!.$1!.uri.trim().isNotEmpty &&
       _connection!.$2.trim().isNotEmpty;
-  String get deviceName => Platform.localHostname;
+  String get alias => _service?.alias ?? '';
+  String? get deviceId => _service?.deviceId;
+  Set<SyncCategory> get categories =>
+      _service?.categories ?? defaultSyncCategories;
 
   void start(DAV? dav, String password, {required bool foreground}) {
     _active = true;
@@ -102,7 +106,9 @@ class DeviceSync extends ChangeNotifier {
     _key = key;
     _enabled = prefs?.getBool(key) ?? false;
     _last = DateTime.tryParse(prefs?.getString('${key}_last') ?? '');
-    _service = SyncService(
+    final service = SyncService(
+      categories: defaultSyncCategories,
+      registerDevice: true,
       remote: WebDavSyncRemote(dav, password),
       journal: SyncJournal(
         File(path.join(root, '.device-sync', '$space.json')),
@@ -114,9 +120,11 @@ class DeviceSync extends ChangeNotifier {
           globalState.appController.applySyncDocument(doc, expected: expected),
       needsReview: syncNeedsReview,
       platform: Platform.operatingSystem,
-      label: deviceName,
       isCurrent: () => epoch == _epoch && _active,
     );
+    await service.initialize();
+    if (epoch != _epoch) return;
+    _service = service;
     _ready = true;
     notifyListeners();
     _schedule(immediate: true);
@@ -140,14 +148,39 @@ class DeviceSync extends ChangeNotifier {
     if (value) _schedule(immediate: true);
   }
 
-  void changed() {
+  Future<void> setCategories(Set<SyncCategory> value) =>
+      _run((service, epoch) async {
+        await service.setCategories(value);
+        if (epoch != _epoch) return;
+        _preview = null;
+        _attention = false;
+        _schedule(immediate: true);
+      });
+
+  Future<void> setAlias(String value) => _run((service, epoch) async {
+    await service.setAlias(value);
+    if (epoch != _epoch) return;
+    _preview = null;
+    _schedule(immediate: true);
+  });
+
+  void changed([Config? snapshot]) {
     final service = _service;
     if (!_enabled || service == null || service.applying) return;
     final epoch = _epoch;
     unawaited(
-      service.record().catchError((Object failure) {
-        if (epoch == _epoch) _report(failure);
-      }),
+      service
+          .record(
+            snapshot: snapshot == null
+                ? null
+                : (base) => globalState.appController.captureSyncDocument(
+                    base,
+                    snapshot: snapshot,
+                  ),
+          )
+          .catchError((Object failure) {
+            if (epoch == _epoch) _report(failure);
+          }),
     );
     _schedule();
   }
@@ -227,12 +260,19 @@ class DeviceSync extends ChangeNotifier {
     }
   }
 
-  Future<SyncPlan> preview({String? rollbackId}) =>
-      _run((service, epoch) async {
-        final plan = await service.plan(rollbackId: rollbackId);
-        if (_epoch == epoch) _preview = plan;
-        return plan;
-      });
+  Future<SyncPlan> preview({
+    String? rollbackId,
+    String? undoId,
+    String? undoPath,
+  }) => _run((service, epoch) async {
+    final plan = await service.plan(
+      rollbackId: rollbackId,
+      undoId: undoId,
+      undoPath: undoPath,
+    );
+    if (_epoch == epoch) _preview = plan;
+    return plan;
+  });
 
   void dismissPreview() {
     _preview = null;

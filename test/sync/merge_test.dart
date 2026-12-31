@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:bett_box/sync/document.dart' show validateSyncData;
 import 'package:bett_box/sync/merge.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -12,6 +13,82 @@ SyncDoc _rules(List<String> ids, {Map<String, String> edits = const {}}) => {
 
 void main() {
   group('three-way sync merge', () {
+    test(
+      'merges resets of sparse settings by field, omitting empty sections',
+      () {
+        for (final section in [
+          'appSetting',
+          'themeProps',
+          'proxiesStyle',
+          'patchClashConfig',
+        ]) {
+          final base = {
+            section: {'old': true},
+          };
+          final remote = {
+            section: {'old': true, 'new': false},
+          };
+          final expected = {
+            section: {'new': false},
+          };
+          final merged = mergeSync(base, {}, remote);
+          expect(merged.conflicts, isEmpty);
+          expect(merged.value, expected);
+          expect(mergeSync(base, remote, {}).value, expected);
+          expect(mergeSync(base, {}, base).value, isEmpty);
+          expect(
+            mergeSync(
+              {
+                section: {'a': 1, 'b': 2},
+              },
+              {
+                section: {'a': 1},
+              },
+              {
+                section: {'b': 2},
+              },
+            ).value,
+            isEmpty,
+          );
+          expect(applySyncDiff(base, syncDiff(base, merged.value)), expected);
+        }
+      },
+    );
+
+    test('conflicts only on the reset field, preserving explicit null and unknown settings', () {
+      final base = {
+        'appSetting': {'locale': 'en'},
+      };
+      final remote = {
+        'appSetting': {'locale': null, 'future': true},
+      };
+      final preview = mergeSync(base, {}, remote);
+      final conflict = preview.conflicts.single;
+      expect(conflict.path, '/appSetting/locale');
+      expect(conflict.dependency, isFalse);
+      expect(conflict.local, same(syncMissing));
+      expect(conflict.remote, isNull);
+      expect(preview.value, {
+        'appSetting': {'future': true},
+      });
+      expect(
+        mergeSync(base, {}, remote, choices: {conflict.path: false}).value,
+        remote,
+      );
+      expect(
+        mergeSync(
+          {
+            'unknown': {'a': 1},
+          },
+          {},
+          {
+            'unknown': {'a': 1, 'b': 2},
+          },
+        ).conflicts.single.path,
+        '/unknown',
+      );
+    });
+
     test('preserves unrelated settings and rules on first contact', () {
       final local = {
         'settings': {'theme': 'dark', 'rules': null},
@@ -94,6 +171,160 @@ void main() {
       expect(mergeSync({'a': 1}, {}, {'a': 1}).value, isEmpty);
       expect(mergeSync({'a': 1}, {'a': null}, {'a': 1}).value, {'a': null});
     });
+
+    test('keeping an edited deletion can expose a second order conflict', () {
+      final base = _rules(['a', 'b', 'c']);
+      final local = _rules(['c', 'a']);
+      final remote = _rules(['a', 'b', 'c'], edits: {'b': 'edited'});
+      final initial = mergeSync(base, local, remote);
+      expect(initial.conflicts.single.path, '/rules/@b');
+      expect(initial.value, local);
+      final keep = {'/rules/@b': false};
+      final second = mergeSync(base, local, remote, choices: keep);
+      expect(second.conflicts.single.path, '/rules/#order');
+      for (final preferLocal in [true, false]) {
+        final resolved = mergeSync(
+          base,
+          local,
+          remote,
+          choices: {...keep, '/rules/#order': preferLocal},
+        );
+        expect(resolved.conflicts, isEmpty);
+        expect(
+          resolved.value,
+          preferLocal
+              ? _rules(['c', 'a', 'b'], edits: {'b': 'edited'})
+              : remote,
+        );
+        expect(
+          applySyncDiff(local, syncDiff(local, resolved.value)),
+          resolved.value,
+        );
+      }
+    });
+
+    test(
+      'competing new rule targets require an explicit choice, not UUID order',
+      () {
+        const ours = {'id': 'z', 'value': 'DOMAIN-SUFFIX,example.org,DIRECT'};
+        const theirs = {
+          'id': 'a',
+          'value': 'DOMAIN-SUFFIX, example.org, REJECT',
+        };
+        const localExtra = {'id': 'y', 'value': 'DOMAIN,local.org,DIRECT'};
+        const remoteExtra = {'id': 'x', 'value': 'DOMAIN,remote.org,REJECT'};
+        SyncDoc doc(List<SyncDoc> rules) => {
+          'managedProps': {'rules': rules},
+        };
+        final base = doc([]);
+        final local = doc([ours, localExtra]);
+        final remote = doc([theirs, remoteExtra]);
+        final result = mergeSync(base, local, remote);
+        final conflict = result.conflicts.single;
+        expect(conflict.path, '/managedProps/rules/@a');
+        expect(conflict.base, same(syncMissing));
+        expect(conflict.local, ours);
+        expect(conflict.remote, theirs);
+        expect(conflict.dependency, isFalse);
+        expect(result.value, doc([remoteExtra, ours, localExtra]));
+        final chosen = mergeSync(
+          base,
+          local,
+          remote,
+          choices: {conflict.path: false},
+        );
+        expect(chosen.conflicts, isEmpty);
+        expect(chosen.value, doc([theirs, remoteExtra, localExtra]));
+        expect(mergeSync(base, remote, local).value, chosen.value);
+        expect(
+          applySyncDiff(local, syncDiff(local, chosen.value)),
+          chosen.value,
+        );
+      },
+    );
+
+    test(
+      'recognizes MATCH and simple rule flags on the actual override path',
+      () {
+        SyncDoc doc(String id, String target) => {
+          'profiles': [
+            {
+              'id': 'p',
+              'overrideData': {
+                'rule': {
+                  'addedRules': [
+                    {'id': '${id}1', 'value': 'GEOIP,CN,$target,no-resolve'},
+                    {'id': '${id}2', 'value': 'MATCH,$target'},
+                  ],
+                },
+              },
+            },
+          ],
+        };
+        final local = doc('l', 'DIRECT');
+        final remote = doc('r', 'REJECT');
+        final result = mergeSync({}, local, remote);
+        const prefix = '/profiles/@p/overrideData/rule/addedRules';
+        expect(result.conflicts.map((c) => c.path), [
+          '$prefix/@l1',
+          '$prefix/@l2',
+        ]);
+        expect(result.value, local);
+        expect(
+          mergeSync(
+            {},
+            local,
+            remote,
+            choices: {
+              for (final conflict in result.conflicts) conflict.path: false,
+            },
+          ).value,
+          remote,
+        );
+      },
+    );
+
+    test(
+      'does not conflate scopes, flags, existing rules or ambiguous syntax',
+      () {
+        for (final (a, b, shared) in [
+          ('GEOIP,CN,DIRECT,src', 'GEOIP,CN,REJECT', false),
+          ('DOMAIN,example.org', 'DOMAIN,example.org,REJECT', false),
+          ('SUB-RULE,(DOMAIN,a),x', 'SUB-RULE,(DOMAIN,a),y', false),
+          ('DOMAIN,a,DIRECT', 'DOMAIN,a,REJECT', true),
+          ('DOMAIN,a,DIRECT', 'DOMAIN,a,DIRECT', false),
+        ]) {
+          final left = {'id': 'a', 'value': a, 'shared': false};
+          final right = {'id': 'b', 'value': b, 'shared': shared};
+          final result = mergeSync(
+            {},
+            {
+              'rules': [left],
+            },
+            {
+              'rules': [right],
+            },
+          );
+          expect(result.conflicts, isEmpty);
+          expect(result.value['rules'], [left, right]);
+        }
+        final base = _rules(['a'], edits: {'a': 'DOMAIN,a,DIRECT'});
+        final local = _rules(['a'], edits: {'a': 'DOMAIN,a,Proxy'});
+        final remote = _rules(
+          ['a', 'b'],
+          edits: {'a': 'DOMAIN,a,DIRECT', 'b': 'DOMAIN,a,REJECT'},
+        );
+        final result = mergeSync(base, local, remote);
+        expect(result.conflicts, isEmpty);
+        expect(
+          result.value,
+          _rules(
+            ['a', 'b'],
+            edits: {'a': 'DOMAIN,a,Proxy', 'b': 'DOMAIN,a,REJECT'},
+          ),
+        );
+      },
+    );
 
     test('merges single-sided and independent reorders with value edits', () {
       final base = _rules(['a', 'b', 'c', 'd']);
@@ -195,6 +426,311 @@ void main() {
       merged.clear();
       expect(source, hasLength(1));
     });
+  });
+
+  group('sync dependency choices', () {
+    const p = {
+      'id': 'p',
+      'url': 'https://example.org/p',
+      'autoUpdateDuration': 1,
+    };
+    const other = {
+      'id': 'q',
+      'url': 'https://example.org/q',
+      'autoUpdateDuration': 1,
+    };
+    const binding = {'all': true};
+    const proxy = {'type': 'ss', 'name': 'node'};
+    SyncDoc node(SyncDoc bindings, {bool enabled = true}) => {
+      'id': 'n',
+      'proxy': proxy,
+      'bindings': bindings,
+      'enable': enabled,
+    };
+    SyncDoc bundle(List<SyncDoc> members) => {
+      'id': 'b',
+      'autoUpdateDuration': 1,
+      'bundle': {'members': members},
+    };
+
+    test('one decision covers new bindings, bundle members and selections for the same profile', () {
+      final base = {
+        'profiles': [p, other],
+        'nodes': [
+          node({'q': binding}),
+        ],
+      };
+      final deleted = {
+        'profiles': [other],
+        'nodes': [
+          node({'q': binding}, enabled: false),
+        ],
+      };
+      final linked = {
+        'profiles': [
+          p,
+          other,
+          bundle([
+            {'id': 'q'},
+            {'id': 'p', 'prefix': 'edit'},
+          ]),
+        ],
+        'nodes': [
+          node({'p': binding, 'q': binding}),
+        ],
+        'nodeSelections': {
+          'p': {'group': 'node'},
+        },
+        'testInterval': 42,
+      };
+      final expectedKeep = {
+        ...linked,
+        'nodes': [
+          node({'p': binding, 'q': binding}, enabled: false),
+        ],
+      };
+      final expectedRemove = {
+        ...deleted,
+        'profiles': [
+          other,
+          bundle([
+            {'id': 'q'},
+          ]),
+        ],
+        'testInterval': 42,
+      };
+      for (final isLocal in [true, false]) {
+        final local = isLocal ? deleted : linked;
+        final remote = isLocal ? linked : deleted;
+        final result = mergeSync(base, local, remote);
+        final conflict = result.conflicts.single;
+        expect(conflict.path, '/profiles/@p');
+        expect(conflict.dependency, isTrue);
+        expect(conflict.base, p);
+        expect(isLocal ? conflict.local : conflict.remote, same(syncMissing));
+        expect(isLocal ? conflict.remote : conflict.local, p);
+        expect(result.value, isLocal ? expectedRemove : expectedKeep);
+        for (final keep in [true, false]) {
+          final resolved = mergeSync(
+            base,
+            local,
+            remote,
+            choices: {conflict.path: keep != isLocal},
+          );
+          expect(resolved.conflicts, isEmpty);
+          expect(resolved.value, keep ? expectedKeep : expectedRemove);
+          validateSyncData(resolved.value);
+          expect(
+            applySyncDiff(base, syncDiff(base, resolved.value)),
+            resolved.value,
+          );
+          expect(
+            applySyncDiff(resolved.value, syncDiff(resolved.value, base)),
+            base,
+          );
+        }
+      }
+    });
+
+    test(
+      'resolves each kind of new link, including edits to existing links',
+      () {
+        for (final kind in ['node', 'bundle', 'selection']) {
+          SyncDoc doc(String? version, {bool deleted = false}) => {
+            'profiles': [
+              if (!deleted) p,
+              if (kind == 'bundle')
+                bundle([
+                  if (version != null) {'id': 'p', 'prefix': version},
+                ]),
+            ],
+            if (kind == 'node')
+              'nodes': [
+                node({
+                  if (version != null) 'p': {'front': version},
+                }),
+              ],
+            if (kind == 'selection' && version != null)
+              'nodeSelections': {
+                'p': {'group': version},
+              },
+          };
+          for (final before in [null, 'old']) {
+            final base = doc(before);
+            final deleted = doc(null, deleted: true);
+            final updated = doc('new');
+            final pending = mergeSync(base, deleted, updated);
+            expect(pending.conflicts.single.path, '/profiles/@p');
+            expect(pending.conflicts.single.dependency, isTrue);
+            expect(pending.value, deleted);
+            final resolved = mergeSync(
+              base,
+              deleted,
+              updated,
+              choices: {'/profiles/@p': false},
+            );
+            expect(resolved.conflicts, isEmpty);
+            expect(resolved.value, updated);
+          }
+        }
+      },
+    );
+
+    test('a node rename does not turn removal of its unchanged binding into a conflict', () {
+      final base = {
+        'profiles': [p],
+        'nodes': [
+          node({'p': binding}),
+        ],
+      };
+      final deleted = {
+        'profiles': [],
+        'nodes': [node({})],
+      };
+      final renamed = {
+        ...node({'p': binding}),
+        'proxy': {...proxy, 'name': 'new'},
+      };
+      final result = mergeSync(base, deleted, {
+        ...base,
+        'nodes': [renamed],
+      });
+      expect(result.conflicts, isEmpty);
+      expect(result.value, {
+        'profiles': [],
+        'nodes': [
+          {...renamed, 'bindings': {}},
+        ],
+      });
+    });
+
+    test('a script deletion conflicts with new references without deleting the owners', () {
+      const script = {'id': 's', 'label': 'script', 'content': 'original'};
+      final edited = {...script, 'content': 'edited'};
+      const extra = {'id': 'other', 'label': 'other', 'content': ''};
+      final base = {
+        'scriptProps': {
+          'scripts': [script],
+        },
+        'profiles': [
+          {...p, 'scriptId': null},
+        ],
+      };
+      final linked = {
+        'scriptProps': {
+          'scripts': [edited],
+        },
+        'profiles': [
+          {...p, 'scriptId': 's'},
+          {...other, 'scriptId': 's'},
+        ],
+      };
+      final deleted = {
+        'scriptProps': {
+          'scripts': [extra],
+        },
+        'profiles': [
+          {...p, 'label': 'new', 'scriptId': null},
+        ],
+      };
+      final result = mergeSync(base, linked, deleted);
+      final conflict = result.conflicts.single;
+      expect(conflict.path, '/scriptProps/scripts/@s');
+      expect(conflict.dependency, isTrue);
+      expect(conflict.base, script);
+      expect(conflict.local, edited);
+      expect(conflict.remote, same(syncMissing));
+      for (final keep in [true, false]) {
+        final resolved = mergeSync(
+          base,
+          linked,
+          deleted,
+          choices: {conflict.path: keep},
+        );
+        expect(resolved.conflicts, isEmpty);
+        expect(resolved.value['profiles'], [
+          {...p, 'scriptId': keep ? 's' : null, 'label': 'new'},
+          {...other, 'scriptId': keep ? 's' : null},
+        ]);
+        expect(resolved.value['scriptProps'], {
+          'scripts': [extra, if (keep) edited],
+        });
+        validateSyncData(resolved.value);
+      }
+    });
+
+    test(
+      'restoring a subscription also checks its pre-existing script link',
+      () {
+        const script = {'id': 's', 'label': 'script', 'content': ''};
+        final base = {
+          'profiles': [
+            {...p, 'scriptId': 's'},
+          ],
+          'scriptProps': {
+            'scripts': [script],
+          },
+          'nodes': [],
+        };
+        final linked = {
+          ...base,
+          'nodes': [
+            node({'p': binding}),
+          ],
+        };
+        final deleted = <String, dynamic>{'nodes': []};
+        final initial = mergeSync(base, deleted, linked);
+        expect(initial.conflicts.single.path, '/profiles/@p');
+        final keep = {'/profiles/@p': false};
+        final next = mergeSync(base, deleted, linked, choices: keep);
+        expect(next.conflicts.single.path, '/scriptProps/scripts/@s');
+        expect(next.conflicts.single.dependency, isTrue);
+        expect(next.value['profiles'], [
+          {...p, 'scriptId': null},
+        ]);
+        validateSyncData(next.value);
+        final complete = mergeSync(
+          base,
+          deleted,
+          linked,
+          choices: {...keep, next.conflicts.single.path: false},
+        );
+        expect(complete.conflicts, isEmpty);
+        expect(complete.value, linked);
+        validateSyncData(complete.value);
+      },
+    );
+
+    test(
+      'a single-item undo may leave an existing binding on the deleting side',
+      () {
+        final baseline = {
+          'profiles': [p],
+          'nodes': [
+            node({'p': binding}),
+          ],
+        };
+        final target = {...baseline, 'profiles': []};
+        final preview = mergeSync(baseline, baseline, target);
+        expect(preview.conflicts.single.dependency, isTrue);
+        expect(preview.value, baseline);
+        final resolved = mergeSync(
+          baseline,
+          baseline,
+          target,
+          choices: {'/profiles/@p': false},
+        );
+        expect(resolved.conflicts, isEmpty);
+        expect(resolved.value, {
+          'profiles': [],
+          'nodes': [node({})],
+        });
+        expect(
+          () => mergeSync(resolved.value, resolved.value, target),
+          throwsFormatException,
+        );
+      },
+    );
   });
 
   group('sync delta', () {

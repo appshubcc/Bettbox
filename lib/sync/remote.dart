@@ -86,7 +86,10 @@ final class SyncPasswordError extends SyncRemoteException {
 }
 
 final class SyncCorruptData extends SyncRemoteException {
-  const SyncCorruptData() : super('Invalid or incomplete remote sync data');
+  const SyncCorruptData({this.missingHead = false})
+    : super('Invalid or incomplete remote sync data');
+
+  final bool missingHead;
 }
 
 final class SyncPayloadTooLarge extends SyncRemoteException {
@@ -124,7 +127,9 @@ final class WebDavSyncRemote implements SyncRemote {
     _requirePassword();
     var head = await _readHead();
     if (head == null) {
-      if (cached?.exists ?? false) throw const SyncCorruptData();
+      if (cached?.exists ?? false) {
+        throw const SyncCorruptData(missingHead: true);
+      }
       return const RemoteState();
     }
     for (var attempt = 0; ; attempt++) {

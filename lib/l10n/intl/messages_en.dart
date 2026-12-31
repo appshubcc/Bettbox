@@ -263,21 +263,24 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m104(kind) =>
       "${Intl.select(kind, {'steady': 'steady', 'jittery': 'variable', 'other': 'laggy'})}";
 
-  static String m105(time) => "Last synced: ${time}";
+  static String m105(count) =>
+      "${Intl.plural(count, one: '${count} entry', other: '${count} entries')}";
 
-  static String m106(hops) => "Reached in ${hops} hops";
+  static String m106(time) => "Last synced: ${time}";
 
-  static String m107(round, count) => "Round ${round} / ${count}";
+  static String m107(hops) => "Reached in ${hops} hops";
 
-  static String m108(name) =>
+  static String m108(round, count) => "Round ${round} / ${count}";
+
+  static String m109(name) =>
       "IPv4 forwarding is enabled on \"${name}\" (usually because Windows Mobile Hotspot is on), so IPv4 connections are expected to fail in TUN mode. Turn off Mobile Hotspot first; if that does not help, run this in an administrator PowerShell:";
 
-  static String m109(appName) =>
+  static String m110(appName) =>
       "The new version package is ready. To keep the service safe, the running ${appName} will be closed before upgrading. Confirm to start the installation.";
 
-  static String m110(label) => "${label} must be a URL";
+  static String m111(label) => "${label} must be a URL";
 
-  static String m111(count) =>
+  static String m112(count) =>
       "${Intl.plural(count, one: 'year', other: 'years')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -506,7 +509,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Backup & Restore",
     ),
     "backupAndRecoveryDesc": MessageLookupByLibrary.simpleMessage(
-      "Sync data via WebDAV or locally",
+      "Back up and restore data locally or via WebDAV",
     ),
     "backupEncryptedTip": MessageLookupByLibrary.simpleMessage(
       "Backup encrypted with AES-256",
@@ -831,7 +834,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "deviceSync": MessageLookupByLibrary.simpleMessage("Device sync"),
     "deviceSyncDesc": MessageLookupByLibrary.simpleMessage(
-      "Review and sync Bettbox settings across your devices",
+      "Review changes and sync Bettbox settings across devices via WebDAV",
     ),
     "dialerIp4pConvert": MessageLookupByLibrary.simpleMessage(
       "Enable Dialer IP4P Conversion",
@@ -2780,12 +2783,20 @@ class MessageLookup extends MessageLookupByLibrary {
     "switchLabel": MessageLookupByLibrary.simpleMessage("Switch"),
     "sync": MessageLookupByLibrary.simpleMessage("Sync"),
     "syncAdded": MessageLookupByLibrary.simpleMessage("Added"),
+    "syncAlias": MessageLookupByLibrary.simpleMessage("Device alias"),
+    "syncAliasHint": MessageLookupByLibrary.simpleMessage(
+      "Use up to 32 visible characters. Leave blank to appear anonymously.",
+    ),
     "syncAll": MessageLookupByLibrary.simpleMessage("Sync All"),
     "syncAlternative": MessageLookupByLibrary.simpleMessage("Other version"),
+    "syncAppearanceScope": MessageLookupByLibrary.simpleMessage(
+      "Appearance and theme",
+    ),
     "syncApply": MessageLookupByLibrary.simpleMessage("Apply sync"),
     "syncAuthError": MessageLookupByLibrary.simpleMessage(
       "Check your WebDAV sign-in and permissions.",
     ),
+    "syncBefore": MessageLookupByLibrary.simpleMessage("Previous value"),
     "syncBootstrapWarning": MessageLookupByLibrary.simpleMessage(
       "First sync will create the shared copy from this device. This cannot be undone to an empty cloud state.",
     ),
@@ -2799,6 +2810,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Review every conflict before applying changes.",
     ),
     "syncConflicts": MessageLookupByLibrary.simpleMessage("Conflicts"),
+    "syncContents": MessageLookupByLibrary.simpleMessage("Sync content"),
     "syncDataError": MessageLookupByLibrary.simpleMessage(
       "Sync data is damaged or invalid.",
     ),
@@ -2808,24 +2820,49 @@ class MessageLookup extends MessageLookupByLibrary {
     "syncDeleteWarning": MessageLookupByLibrary.simpleMessage(
       "This sync includes deletions. Check both lists before continuing.",
     ),
+    "syncDependency": MessageLookupByLibrary.simpleMessage(
+      "Deletion conflicts with a new reference. Keep the referenced item or remove its links.",
+    ),
+    "syncDetails": MessageLookupByLibrary.simpleMessage("Show details"),
     "syncDevice": MessageLookupByLibrary.simpleMessage("Device"),
+    "syncDevices": MessageLookupByLibrary.simpleMessage("My devices"),
     "syncDisabled": MessageLookupByLibrary.simpleMessage("Device sync is off"),
+    "syncDnsScope": MessageLookupByLibrary.simpleMessage("DNS settings"),
     "syncDownloadChanges": MessageLookupByLibrary.simpleMessage(
       "Download to this device",
     ),
+    "syncDraftChanged": MessageLookupByLibrary.simpleMessage(
+      "These rules changed on another device while you were editing. Review conflicts before saving.",
+    ),
+    "syncDraftDiscard": MessageLookupByLibrary.simpleMessage("Discard edits"),
+    "syncDraftKeep": MessageLookupByLibrary.simpleMessage("Use my edits"),
+    "syncDraftLatest": MessageLookupByLibrary.simpleMessage(
+      "Use synced changes",
+    ),
+    "syncDraftUnavailable": MessageLookupByLibrary.simpleMessage(
+      "This profile was removed or its managed mode changed. Your edits have not been saved.",
+    ),
     "syncEnable": MessageLookupByLibrary.simpleMessage("Enable automatic sync"),
+    "syncEntryCount": m105,
     "syncError": MessageLookupByLibrary.simpleMessage(
       "Sync could not be completed. Check the WebDAV connection and try again.",
     ),
     "syncFailed": MessageLookupByLibrary.simpleMessage("Sync Failed"),
     "syncFieldChanged": MessageLookupByLibrary.simpleMessage("Setting changed"),
     "syncFirstSync": MessageLookupByLibrary.simpleMessage("First sync"),
+    "syncHideDetails": MessageLookupByLibrary.simpleMessage("Hide details"),
     "syncHistory": MessageLookupByLibrary.simpleMessage("Sync history"),
     "syncHistoryDetail": MessageLookupByLibrary.simpleMessage("Change details"),
     "syncJoinHint": MessageLookupByLibrary.simpleMessage(
       "First sync enables automatic sync. Use the same WebDAV file name and backup password on all devices.",
     ),
-    "syncLastSuccess": m105,
+    "syncKeepCurrent": MessageLookupByLibrary.simpleMessage(
+      "Keep current value",
+    ),
+    "syncKeepLinked": MessageLookupByLibrary.simpleMessage(
+      "Keep item and links",
+    ),
+    "syncLastSuccess": m106,
     "syncLocal": MessageLookupByLibrary.simpleMessage("Keep this device"),
     "syncMerge": MessageLookupByLibrary.simpleMessage("Merge changes"),
     "syncMissingRemote": MessageLookupByLibrary.simpleMessage(
@@ -2839,23 +2876,37 @@ class MessageLookup extends MessageLookupByLibrary {
     "syncNoRemote": MessageLookupByLibrary.simpleMessage(
       "No shared data exists yet.",
     ),
+    "syncNodesScope": MessageLookupByLibrary.simpleMessage("Manual nodes"),
     "syncNotConfigured": MessageLookupByLibrary.simpleMessage(
       "Configure WebDAV and a non-empty local backup password to use device sync.",
     ),
+    "syncNow": MessageLookupByLibrary.simpleMessage("Sync now"),
     "syncOrderChanged": MessageLookupByLibrary.simpleMessage("Order changed"),
     "syncOther": MessageLookupByLibrary.simpleMessage("Other settings"),
     "syncOutcome": MessageLookupByLibrary.simpleMessage("Result"),
     "syncPasswordError": MessageLookupByLibrary.simpleMessage(
       "The local backup password does not match the sync data.",
     ),
+    "syncPausedUndo": MessageLookupByLibrary.simpleMessage(
+      "Enable the affected sync categories and sync first.",
+    ),
     "syncPendingError": MessageLookupByLibrary.simpleMessage(
       "Sync pending changes and resolve conflicts first.",
     ),
     "syncPreview": MessageLookupByLibrary.simpleMessage("Preview changes"),
     "syncProfiles": MessageLookupByLibrary.simpleMessage("Profiles"),
+    "syncProfilesScope": MessageLookupByLibrary.simpleMessage("Subscriptions"),
     "syncReady": MessageLookupByLibrary.simpleMessage("Ready to sync"),
+    "syncRecentDevices": MessageLookupByLibrary.simpleMessage(
+      "Devices seen in shared history",
+    ),
+    "syncRefresh": MessageLookupByLibrary.simpleMessage("Refresh devices"),
     "syncRemote": MessageLookupByLibrary.simpleMessage("Use other device"),
+    "syncRemoveLinks": MessageLookupByLibrary.simpleMessage(
+      "Remove item and links",
+    ),
     "syncRemoved": MessageLookupByLibrary.simpleMessage("Removed"),
+    "syncResolve": MessageLookupByLibrary.simpleMessage("Review conflicts"),
     "syncReturn": MessageLookupByLibrary.simpleMessage(
       "Return to backup settings",
     ),
@@ -2869,20 +2920,49 @@ class MessageLookup extends MessageLookupByLibrary {
     "syncRollbackWarning": MessageLookupByLibrary.simpleMessage(
       "This rolls back the selected change and every later change. It creates a new sync record; history is preserved.",
     ),
+    "syncRulesScope": MessageLookupByLibrary.simpleMessage("Routing rules"),
+    "syncScopeDependency": MessageLookupByLibrary.simpleMessage(
+      "Sync subscriptions to include linked rules, nodes and selections.",
+    ),
+    "syncScopeHint": MessageLookupByLibrary.simpleMessage(
+      "Turning off a category preserves both copies. Review differences when turning it back on.",
+    ),
+    "syncScopeReview": MessageLookupByLibrary.simpleMessage(
+      "Review changes to sync content before applying.",
+    ),
     "syncScripts": MessageLookupByLibrary.simpleMessage("Scripts"),
+    "syncScriptsScope": MessageLookupByLibrary.simpleMessage(
+      "Override scripts",
+    ),
+    "syncSelectionScope": MessageLookupByLibrary.simpleMessage(
+      "Selected nodes",
+    ),
     "syncSensitive": MessageLookupByLibrary.simpleMessage(
       "Sensitive configuration",
     ),
     "syncServerError": MessageLookupByLibrary.simpleMessage(
       "The WebDAV server cannot safely store sync data.",
     ),
+    "syncSettingsScope": MessageLookupByLibrary.simpleMessage(
+      "General settings",
+    ),
+    "syncSetup": MessageLookupByLibrary.simpleMessage("Configure WebDAV"),
     "syncSizeError": MessageLookupByLibrary.simpleMessage(
       "Sync data exceeds the size limit.",
     ),
     "syncStaleError": MessageLookupByLibrary.simpleMessage(
       "Changes arrived during preview. Refresh the preview and try again.",
     ),
+    "syncThisDevice": MessageLookupByLibrary.simpleMessage("This device"),
     "syncTime": MessageLookupByLibrary.simpleMessage("Time"),
+    "syncUndo": MessageLookupByLibrary.simpleMessage("Undo this change"),
+    "syncUndoConfirm": MessageLookupByLibrary.simpleMessage("Apply undo"),
+    "syncUndoTarget": MessageLookupByLibrary.simpleMessage(
+      "Restore previous value",
+    ),
+    "syncUndoWarning": MessageLookupByLibrary.simpleMessage(
+      "Only the selected change will be undone. Later changes may need review.",
+    ),
     "syncUploadChanges": MessageLookupByLibrary.simpleMessage(
       "Upload to the cloud",
     ),
@@ -2979,12 +3059,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "Private address",
     ),
     "tracerouteQuick": MessageLookupByLibrary.simpleMessage("Quick"),
-    "tracerouteReached": m106,
+    "tracerouteReached": m107,
     "tracerouteReady": MessageLookupByLibrary.simpleMessage(
       "Enter a target to start tracing",
     ),
     "tracerouteResult": MessageLookupByLibrary.simpleMessage("Trace Result"),
-    "tracerouteRound": m107,
+    "tracerouteRound": m108,
     "tracerouteRounds": MessageLookupByLibrary.simpleMessage("Rounds"),
     "tracerouteRunning": MessageLookupByLibrary.simpleMessage("Tracing"),
     "tracerouteStandard": MessageLookupByLibrary.simpleMessage("Standard"),
@@ -3045,7 +3125,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tunEnableRequireAdmin": MessageLookupByLibrary.simpleMessage(
       "Enabling the TUN virtual network adapter requires Administrator or ROOT privileges.",
     ),
-    "tunForwardingConflict": m108,
+    "tunForwardingConflict": m109,
     "tunVirtualAddress": MessageLookupByLibrary.simpleMessage(
       "TUN Virtual Network Adapter",
     ),
@@ -3121,7 +3201,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "updateInstallFailed": MessageLookupByLibrary.simpleMessage(
       "Update install failed",
     ),
-    "updateReadyAppTip": m109,
+    "updateReadyAppTip": m110,
     "updateTime": MessageLookupByLibrary.simpleMessage("Update Time"),
     "updateTip": MessageLookupByLibrary.simpleMessage("Upgrade Notice"),
     "upload": MessageLookupByLibrary.simpleMessage("Upload"),
@@ -3130,7 +3210,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlDesc": MessageLookupByLibrary.simpleMessage("Get profile via URL"),
-    "urlTip": m110,
+    "urlTip": m111,
     "usageStyle": MessageLookupByLibrary.simpleMessage("Usage Style"),
     "usageStyleBar": MessageLookupByLibrary.simpleMessage("Bars"),
     "usageStyleConcentric": MessageLookupByLibrary.simpleMessage(
@@ -3271,7 +3351,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "xattrUnsupportedFallback": MessageLookupByLibrary.simpleMessage(
       "The filesystem does not support file capabilities, falling back to setuid",
     ),
-    "years": m111,
+    "years": m112,
     "zerotierDesc": MessageLookupByLibrary.simpleMessage(
       "Join a ZeroTier network by its network ID",
     ),

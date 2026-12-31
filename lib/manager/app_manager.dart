@@ -76,7 +76,7 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
         globalState.appController.savePreferencesDebounce();
         final sync = globalState.appController.deviceSync;
         sync.configure(next.dav, next.appSetting.backupPassword);
-        sync.changed();
+        sync.changed(next);
       }
     });
     ref.listenManual(profilesProvider, (prev, next) {

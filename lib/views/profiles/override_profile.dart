@@ -5,9 +5,10 @@ import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/models/models.dart';
 import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/state.dart';
+import 'package:bett_box/sync/merge.dart';
 import 'package:bett_box/views/profiles/add_rule_dialog.dart';
+import 'package:bett_box/views/profiles/rule_draft.dart';
 import 'package:bett_box/widgets/widgets.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:material_ui/material_ui.dart';
@@ -25,12 +26,19 @@ class OverrideProfileView extends StatefulWidget with WallpaperProfilesTarget {
 
 class _OverrideProfileViewState extends State<OverrideProfileView> {
   final _controller = ScrollController();
+  final _editorOverride = profileOverrideStateProvider.overrideWith(
+    ProfileOverrideState.new,
+  );
   double _currentMaxWidth = 0;
   bool _initialized = false;
+  bool _unavailable = false;
+  bool _saving = false;
+  ProfileOverrideStateModel? _base;
 
   void _initState(WidgetRef ref) {
     if (_initialized) return;
     _initialized = true;
+    final store = ProviderScope.containerOf(ref.context, listen: false);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       context.afterRouteTransition(() async {
@@ -40,23 +48,21 @@ class _OverrideProfileViewState extends State<OverrideProfileView> {
         );
         if (!mounted) return;
         final snippet = ClashConfigSnippet.fromJson(rawConfig);
-        final (managed, sharedRules) = _readShared(ref);
-        final overrideData = _withShared(
-          ref.read(getProfileOverrideDataProvider(widget.profileId)),
-          sharedRules,
-        );
+        final base = readRuleDraft(store, widget.profileId);
+        if (base == null) {
+          setState(() => _unavailable = true);
+          return;
+        }
+        _base = base;
         ref
             .read(profileOverrideStateProvider.notifier)
             .updateState(
-              (state) => state.copyWith(
+              (_) => base.copyWith(
                 snippet: snippet,
-                overrideData: overrideData,
-                managed: managed,
-                sharedRules: {for (final rule in sharedRules) rule.id},
                 nodes: globalState.appController.ruleNodeTargets(
                   widget.profileId,
                   snippet,
-                  managed: managed,
+                  managed: base.managed,
                 ),
               ),
             );
@@ -70,60 +76,137 @@ class _OverrideProfileViewState extends State<OverrideProfileView> {
     super.dispose();
   }
 
-  (bool, List<Rule>) _readShared(WidgetRef ref) {
-    final managed =
-        ref.read(profilesProvider).getProfile(widget.profileId)?.isManaged ??
-        false;
-    return (
-      managed,
-      managed ? ref.read(managedSettingProvider).rules : const <Rule>[],
-    );
+  Future<bool> _handleSave(WidgetRef ref, {bool leaving = false}) async {
+    final base = _base;
+    if (base == null || _saving) return false;
+    final store = ProviderScope.containerOf(ref.context, listen: false);
+    final draft = store.read(profileOverrideStateProvider);
+    final l = appLocalizations;
+    _saving = true;
+    try {
+      final save = await globalState.showCommonDialog<bool>(
+        child: Builder(
+          builder: (context) => CommonDialog(
+            title: l.saveChanges,
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(l.cancel),
+              ),
+              if (leaving)
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(false),
+                  child: Text(l.syncDraftDiscard),
+                ),
+              FilledButton(
+                onPressed: () => Navigator.of(context).pop(true),
+                child: Text(l.save),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (!mounted || save == null) return false;
+      if (ruleDraftChanged(draft, store.read(profileOverrideStateProvider))) {
+        globalState.showNotifier(l.syncStaleError);
+        return false;
+      }
+      if (!save) return leaving;
+      final result = await saveRuleDraft(
+        store: store,
+        profileId: widget.profileId,
+        base: base,
+        choose: _chooseRule,
+      );
+      if (!mounted) return false;
+      switch (result) {
+        case RuleSave.cancelled:
+          return false;
+        case RuleSave.unavailable:
+          globalState.showNotifier(l.syncDraftUnavailable);
+          return false;
+        case RuleSave.invalid:
+          globalState.showNotifier(l.syncDataError);
+          return false;
+        case RuleSave.stale:
+          globalState.showNotifier(l.syncStaleError);
+          return false;
+        case RuleSave.saved:
+        case RuleSave.unchanged:
+          setState(() => _base = store.read(profileOverrideStateProvider));
+          if (result == RuleSave.saved) {
+            globalState.appController.setupClashConfigDebounce();
+          }
+          return true;
+      }
+    } finally {
+      _saving = false;
+    }
   }
 
-  OverrideData? _withShared(OverrideData? overrideData, List<Rule> shared) {
-    if (overrideData == null || shared.isEmpty) return overrideData;
-    return overrideData.copyWith(
-      rule: overrideData.rule.updateRules((rules) => [...rules, ...shared]),
-    );
-  }
+  Future<bool?> _chooseRule(
+    SyncConflict conflict,
+    ProfileOverrideStateModel draft,
+    ProfileOverrideStateModel latest,
+  ) async {
+    final l = appLocalizations;
+    String describe(Object? value, ProfileOverrideStateModel state) {
+      if (identical(value, syncMissing)) return l.syncRemoved;
+      if (value is SyncDoc) {
+        final scope = value['shared'] == true ? l.applyToAllManaged : l.profile;
+        return '$scope · ${value['value']}';
+      }
+      if (value is List<Object?>) {
+        final rules = {
+          for (final rule in state.overrideData!.rule.rules)
+            rule.id: rule.value,
+        };
+        return [
+          for (final (index, id) in value.indexed)
+            if (rules[id] case final rule?) '${index + 1}. $rule',
+        ].join('\n');
+      }
+      if (value is bool) return value ? l.enabled : l.disabled;
+      return value as String;
+    }
 
-  void _handleSave(WidgetRef ref, OverrideData overrideData) {
-    final (managed, sharedIds) = ref.read(
-      profileOverrideStateProvider.select(
-        (state) => (state.managed, state.sharedRules),
+    final choice = await globalState.showCommonDialog<bool>(
+      child: Builder(
+        builder: (context) => CommonDialog(
+          title: conflict.path.endsWith('/#order')
+              ? l.syncOrderChanged
+              : l.syncConflict,
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(l.cancel),
+            ),
+          ],
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l.syncDraftChanged),
+              if (!identical(conflict.base, syncMissing))
+                ListTile(
+                  title: Text(l.syncBefore),
+                  subtitle: Text(describe(conflict.base, _base!)),
+                ),
+              for (final (local, label, value, state) in [
+                (true, l.syncDraftKeep, conflict.local, draft),
+                (false, l.syncDraftLatest, conflict.remote, latest),
+              ])
+                ListTile(
+                  title: Text(label),
+                  subtitle: Text(describe(value, state)),
+                  onTap: () => Navigator.of(context).pop(local),
+                ),
+            ],
+          ),
+        ),
       ),
     );
-    final own = <Rule>[];
-    final shared = <Rule>[];
-    for (final rule in overrideData.rule.rules) {
-      (managed && sharedIds.contains(rule.id) ? shared : own).add(rule);
-    }
-    ref
-        .read(profilesProvider.notifier)
-        .updateProfile(
-          widget.profileId,
-          (state) => state.copyWith(
-            overrideData: overrideData.copyWith(
-              rule: overrideData.rule.updateRules((_) => own),
-            ),
-          ),
-        );
-    if (managed) {
-      ref
-          .read(managedSettingProvider.notifier)
-          .updateState((state) => state.copyWith(rules: shared));
-    }
-    ref
-        .read(profileOverrideStateProvider.notifier)
-        .updateState(
-          (state) => state.copyWith(
-            overrideData: overrideData.copyWith(
-              rule: overrideData.rule.updateRules((_) => [...own, ...shared]),
-            ),
-            sharedRules: {for (final rule in shared) rule.id},
-          ),
-        );
-    globalState.appController.setupClashConfigDebounce();
+    return mounted ? choice : null;
   }
 
   Future<void> _handleDelete(WidgetRef ref) async {
@@ -161,6 +244,9 @@ class _OverrideProfileViewState extends State<OverrideProfileView> {
   }
 
   Widget _buildContent() {
+    if (_unavailable) {
+      return Center(child: Text(appLocalizations.syncDraftUnavailable));
+    }
     return Consumer(
       builder: (_, ref, child) {
         final isInit = ref.watch(
@@ -217,9 +303,7 @@ class _OverrideProfileViewState extends State<OverrideProfileView> {
   @override
   Widget build(BuildContext context) {
     return ProviderScope(
-      overrides: [
-        profileOverrideStateProvider.overrideWith(() => ProfileOverrideState()),
-      ],
+      overrides: [_editorOverride],
       child: Consumer(
         builder: (_, ref, child) {
           _initState(ref);
@@ -227,74 +311,25 @@ class _OverrideProfileViewState extends State<OverrideProfileView> {
         },
         child: Consumer(
           builder: (_, ref, _) {
-            final selectCount = ref.watch(
-              profileOverrideStateProvider.select(
-                (state) => state.selectedRules.length,
-              ),
-            );
-            final isSelectMode = selectCount != 0;
-            final managed = ref.watch(
-              profilesProvider.select(
-                (state) =>
-                    state.getProfile(widget.profileId)?.isManaged ?? false,
-              ),
-            );
-            final sharedRules = managed
-                ? ref.watch(
-                    managedSettingProvider.select((state) => state.rules),
-                  )
-                : const <Rule>[];
-            final overrideData = _withShared(
-              ref.watch(getProfileOverrideDataProvider(widget.profileId)),
-              sharedRules,
-            );
-            final newOverrideData = ref.watch(
-              profileOverrideStateProvider.select(
-                (state) => state.overrideData,
-              ),
-            );
-            final newSharedRules = ref.watch(
-              profileOverrideStateProvider.select((state) => state.sharedRules),
-            );
-            final equals =
-                overrideData == newOverrideData &&
-                setEquals({
-                  for (final rule in sharedRules) rule.id,
-                }, newSharedRules);
+            final draft = ref.watch(profileOverrideStateProvider);
+            final selectCount = draft.selectedRules.length;
+            final base = _base;
             final hasUnsavedChanges =
-                !isSelectMode && !equals && newOverrideData != null;
+                base != null && ruleDraftChanged(base, draft);
 
             return CommonPopScope(
               onPop: () async {
-                if (!hasUnsavedChanges) {
-                  return true;
-                }
-                final res = await globalState.showMessage(
-                  message: TextSpan(text: appLocalizations.saveChanges),
-                );
-                if (res == null) {
-                  return false;
-                }
-                if (res == true && context.mounted) {
-                  _handleSave(ref, newOverrideData);
-                }
-                return true;
+                if (selectCount > 0 || _saving) return false;
+                if (!hasUnsavedChanges) return true;
+                return _handleSave(ref, leaving: true);
               },
               child: CommonScaffold(
                 title: appLocalizations.override,
                 body: _buildContent(),
                 actions: [
-                  if (hasUnsavedChanges)
+                  if (hasUnsavedChanges && selectCount == 0)
                     IconButton(
-                      onPressed: () async {
-                        final res = await globalState.showMessage(
-                          message: TextSpan(text: appLocalizations.saveChanges),
-                        );
-                        if (res != true) {
-                          return;
-                        }
-                        _handleSave(ref, newOverrideData);
-                      },
+                      onPressed: () => _handleSave(ref),
                       tooltip: appLocalizations.save,
                       icon: AppIcon(Icons.save),
                     ),

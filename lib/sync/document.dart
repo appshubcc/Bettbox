@@ -2,8 +2,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:collection/collection.dart';
+import 'package:crypto/crypto.dart' show sha256;
 import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
+
+part 'asset_transaction.dart';
 
 typedef _Json = Map<String, dynamic>;
 
@@ -238,6 +241,7 @@ const _localOnly = {
   '/patchClashConfig/ntp': {'write-to-system'},
 };
 const _opaqueMaps = {
+  '/profiles/*/group-switches',
   '/nodes/*/proxy',
   '/nodes/*/bindings',
   '/managedProps/options',
@@ -306,6 +310,7 @@ Object? _withUnknown(
 ) {
   if (value is Map) {
     final local = _map(value);
+    if (path == '/nodeSelections') return local;
     final known = switch (shape) {
       final Set<String> keys => keys,
       final Map<String, dynamic> fields => fields.keys.toSet(),
@@ -343,6 +348,8 @@ Object? _shape(String path, Object? fallback) => switch (path) {
     ..._sections.keys,
     'profiles',
     'nodes',
+    'nodeSelections',
+    'syncDevices',
     'scriptProps',
     'managedProps',
     'managedScript',
@@ -368,21 +375,24 @@ Object? _shape(String path, Object? fallback) => switch (path) {
   _ => fallback,
 };
 
-Object? _nonDefault(Object? value, Object? defaults) {
-  if (syncDocumentsEqual(value, defaults)) return const _DefaultValue();
-  if (value is Map && defaults is Map) {
-    return {
-      for (final entry in _map(value).entries)
-        if (!syncDocumentsEqual(entry.value, defaults[entry.key]) ||
-            !defaults.containsKey(entry.key))
-          entry.key: entry.value,
-    };
-  }
-  return value;
-}
-
-class _DefaultValue {
-  const _DefaultValue();
+// After an entire setting returns to its default, retain only the fields
+// the model could not represent. Do not sparsify a user-owned map (hosts,
+// sniff protocols, etc.): its keys, including deliberate removals, are data.
+_Json _unknownSettings(_Json full, _Json model, String path) {
+  if (syncDocumentsEqual(full, model)) return {};
+  if (_opaqueMaps.contains(path)) return full;
+  return {
+    for (final entry in full.entries)
+      if (!model.containsKey(entry.key))
+        entry.key: entry.value
+      else if (_unknownSettings(
+            _map(entry.value),
+            _map(model[entry.key]),
+            '$path/${entry.key}',
+          )
+          case final nested when nested.isNotEmpty)
+        entry.key: nested,
+  };
 }
 
 Object? _portableField(Object? value, String path) =>
@@ -402,7 +412,14 @@ Map<String, dynamic> projectSyncDocument(
   final profiles = _byId(config['profiles']);
   final scripts = _byId(_map(config['scriptProps'])['scripts']);
   final managed = _pick(_map(config['managedProps']), _managed);
+  final selections = {
+    for (final entry in profiles.entries)
+      if (_map(entry.value['selectedMap']) case final groups
+          when groups.isNotEmpty)
+        entry.key: groups,
+  };
   final doc = <String, dynamic>{
+    if (selections.isNotEmpty) 'nodeSelections': selections,
     'profiles': [
       for (final row in _items(config['profiles']))
         {
@@ -420,7 +437,9 @@ Map<String, dynamic> projectSyncDocument(
             }
           else if (_localUrl(row['url']))
             'url': '',
-          'file': ?profileFiles[row['id']],
+          if (row['bundle'] == null &&
+              ((row['url'] ?? '') == '' || _localUrl(row['url'])))
+            'file': ?profileFiles[row['id']],
         },
     ],
     'nodes': [
@@ -466,28 +485,38 @@ Map<String, dynamic> projectSyncDocument(
     for (final key in _settings)
       if (!syncDocumentsEqual(config[key], defaults[key])) key: config[key],
     for (final MapEntry(:key, :value) in _sections.entries)
-      if (_nonDefault(
-            {
-              for (final entry in _pick(_map(config[key]), value).entries)
-                entry.key: _portableField(entry.value, '/$key/${entry.key}'),
-            },
-            {
-              for (final entry in _pick(_map(defaults[key]), value).entries)
-                entry.key: _portableField(entry.value, '/$key/${entry.key}'),
-            },
-          )
-          case final Map<Object?, Object?> portable when portable.isNotEmpty)
-        key: portable,
+      key: {
+        for (final entry in _pick(_map(config[key]), value).entries)
+          entry.key: _portableField(entry.value, '/$key/${entry.key}'),
+      },
   };
   final result = _map(_withUnknown(doc, baseline, '', _shape('', null)));
-  // Optional portable settings are sparse. Preserve a future field even when
-  // all known keys in its section have returned to their defaults.
-  for (final MapEntry(:key, :value) in _sections.entries) {
-    if (result.containsKey(key)) continue;
-    final future = _map(
-      _withUnknown(<String, dynamic>{}, baseline[key], '/$key', value),
-    );
-    if (future.isNotEmpty) result[key] = future;
+  // Recover nested future fields before compacting known values. In particular,
+  // a default DNS object is still the schema for DNS fields a newer peer sent.
+  for (final key in _sections.keys) {
+    final section = _map(result[key]);
+    final standard = _map(defaults[key]);
+    for (final entry in _map(doc[key]).entries) {
+      final path = '/$key/${entry.key}';
+      if (!standard.containsKey(entry.key) ||
+          !syncDocumentsEqual(
+            entry.value,
+            _portableField(standard[entry.key], path),
+          )) {
+        continue;
+      }
+      final extra = _unknownSettings(
+        _map(section[entry.key]),
+        _map(entry.value),
+        path,
+      );
+      if (extra.isEmpty) {
+        section.remove(entry.key);
+      } else {
+        section[entry.key] = extra;
+      }
+    }
+    if (section.isEmpty) result.remove(key);
   }
   return result;
 }
@@ -533,13 +562,17 @@ Map<String, dynamic> restoreSyncConfig(
   final oldRoutes = _byId(oldManaged['routes']);
   final managed = _pick(_map(next['managedProps']), _managed);
   final profileIds = _byId(next['profiles']).keys.toSet();
+  final selections = _map(next['nodeSelections']);
   final scripts = _items(_map(next['scriptProps'])['scripts']).toList();
   final selected = ids[local['currentProfileId']] ?? local['currentProfileId'];
   return {
     ...local,
     'profiles': [
       for (final row in newProfiles)
-        _restoreProfile(row, source[row['id']] ?? {}),
+        {
+          ..._restoreProfile(row, source[row['id']] ?? {}),
+          'selectedMap': _map(selections[row['id']]),
+        },
     ],
     'currentProfileId': profileIds.contains(selected)
         ? selected
@@ -619,8 +652,10 @@ _Json _restoreSettings(
 }
 
 _Json _restoreProfile(_Json row, _Json old) {
+  final oldSource = _source(old);
   final sourceChanged =
       (row['url'] ?? '') != (old['url'] ?? '') &&
+      !(oldSource != null && _source(row) == oldSource) &&
       !(_localUrl(old['url']) && row['url'] == '');
   final bundle = row['bundle'];
   final oldBundle = _map(old['bundle']);
@@ -746,10 +781,17 @@ Map<String, dynamic> alignSyncIdentities(
             },
         },
     ],
-    'nodes': [
-      for (final node in _items(local['nodes']))
-        {...node, 'bindings': _remapBindings(node['bindings'], ids)},
-    ],
+    if (local.containsKey('nodes'))
+      'nodes': [
+        for (final node in _items(local['nodes']))
+          {
+            ...node,
+            if (node.containsKey('bindings'))
+              'bindings': _remapBindings(node['bindings'], ids),
+          },
+      ],
+    if (local.containsKey('nodeSelections'))
+      'nodeSelections': _remapBindings(local['nodeSelections'], ids),
   };
 }
 
@@ -762,10 +804,53 @@ bool syncHasUserData(Map<String, dynamic> document) {
   return document.values.any(nonempty);
 }
 
-/// Only inputs a running core can use to load/execute script or imported
-/// configuration require the optional automatic-sync confirmation.
+/// Review executable bodies and network inputs, not ordinary rules, node
+/// bindings, labels, or selections that merely refer to existing resources.
 bool syncNeedsReview(Map<String, dynamic> local, Map<String, dynamic> next) {
-  Map<String, Object?> executable(_Json doc) => {
+  final before = _byId(local['profiles']);
+  final after = _byId(next['profiles']);
+  for (final entry in after.entries) {
+    final row = entry.value;
+    final old = before[entry.key];
+    if ((row['url'] ?? '') != (old?['url'] ?? '')) return true;
+    if ((row['url'] ?? '') == '') continue;
+    if (row['skipCertVerify'] != old?['skipCertVerify'] ||
+        row['userAgent'] != old?['userAgent'] ||
+        (old?['autoUpdate'] == false && row['autoUpdate'] != false)) {
+      return true;
+    }
+  }
+  // The editor offers to turn off refresh when a user edits a subscription.
+  // A regular subscription deletion still propagates without intervention.
+  for (final entry in before.entries) {
+    if (!after.containsKey(entry.key) &&
+        entry.value['autoUpdate'] == false &&
+        _source(entry.value) != null) {
+      return true;
+    }
+  }
+  Map<String, Object?> sensitive(_Json doc) => {
+    'overrides': _pick(doc, {'overrideDns', 'nodeDns', 'overrideNtp'}),
+    'app': _pick(_map(doc['appSetting']), {'testUrl', 'overrideTestUrl'}),
+    'network': _pick(_map(doc['patchClashConfig']), {
+      'hosts',
+      'dns',
+      'ntp',
+      'geox-url',
+      'global-ua',
+      'proxy-groups',
+    }),
+    'proxies': {
+      for (final row in _items(doc['nodes']))
+        if (row['proxy'] != null) row['id'] as String: row['proxy'],
+    },
+    'ruleSources': {
+      for (final route in _items(_map(doc['managedProps'])['routes']))
+        for (final source
+            in (route['sets'] as List? ?? const []).whereType<String>())
+          if (source.startsWith('domain:') || source.startsWith('ipcidr:'))
+            source,
+    },
     'managed': doc['managedScript'],
     if (doc['managedScript'] != null)
       'options': _map(doc['managedProps'])['options'],
@@ -782,12 +867,12 @@ bool syncNeedsReview(Map<String, dynamic> local, Map<String, dynamic> next) {
           row['id'] as String: {
             if (row['scriptId'] != null) 'scriptId': row['scriptId'],
             if (row['file'] != null) 'file': row['file'],
-            if (doc['managedScript'] != null)
+            if (doc['managedScript'] != null || row['scriptId'] != null)
               'managed': row['managed'] == true || row['bundle'] != null,
           },
     },
   };
-  return !syncDocumentsEqual(executable(local), executable(next));
+  return !syncDocumentsEqual(sensitive(local), sensitive(next));
 }
 
 final _fileId = RegExp(r'^[a-zA-Z0-9_-]{1,128}$');
@@ -903,6 +988,18 @@ void validateSyncData(Map<String, dynamic> document) {
     fileId: true,
   );
   final byProfile = _byId(profiles);
+  if (document.containsKey('nodeSelections')) {
+    final selections = document['nodeSelections'];
+    if (selections is! Map) _bad('node selections');
+    for (final entry in selections.entries) {
+      final groups = entry.value;
+      if (!byProfile.containsKey(entry.key) ||
+          groups is! Map ||
+          groups.values.any((value) => value is! String)) {
+        _bad('node selection reference');
+      }
+    }
+  }
   final scriptProps = document['scriptProps'];
   final managedProps = document['managedProps'];
   if ((scriptProps != null && scriptProps is! Map) ||
@@ -1053,169 +1150,4 @@ void validateSyncProfileFile(String text) {
   }
 
   check(config, 0);
-}
-
-/// Checked access to the exact same filenames as AppPath. Only synced profile
-/// and script resources may be targets; download caches and settings are never
-/// swept. A symlink below the trusted application data directory is rejected.
-class SyncAssetStore {
-  SyncAssetStore(this.root);
-
-  final String root;
-
-  static String profile(String id) => _asset('profiles', id, 'yaml');
-  static String script(String id) => _asset('scripts', id, 'js');
-
-  static String _asset(String directory, String id, String ext) {
-    if (!isSyncFileId(id)) _bad('resource ID');
-    return '$directory/$id.$ext';
-  }
-
-  static final _file = RegExp(
-    r'^(profiles|scripts)/([A-Za-z0-9_-]+)\.(yaml|js)$',
-  );
-
-  File _target(String asset, {bool create = false}) {
-    final match = _file.firstMatch(asset);
-    if (match == null ||
-        !isSyncFileId(match.group(2)!) ||
-        (match.group(1) == 'profiles') != (match.group(3) == 'yaml')) {
-      _bad('resource path');
-    }
-    final directory = Directory(p.join(root, match.group(1)!));
-    final kind = FileSystemEntity.typeSync(directory.path, followLinks: false);
-    if (kind == FileSystemEntityType.notFound) {
-      if (create) directory.createSync();
-    } else if (kind != FileSystemEntityType.directory) {
-      _bad('unsafe resource directory');
-    }
-    final file = File(
-      p.join(directory.path, '${match.group(2)}.${match.group(3)}'),
-    );
-    final type = FileSystemEntity.typeSync(file.path, followLinks: false);
-    if (type != FileSystemEntityType.notFound &&
-        type != FileSystemEntityType.file) {
-      _bad('unsafe resource file');
-    }
-    return file;
-  }
-
-  bool exists(String asset) => _target(asset).existsSync();
-
-  String? read(String asset) {
-    final file = _target(asset);
-    if (!file.existsSync()) return null;
-    final max = asset.startsWith('profiles/')
-        ? syncProfileBytes
-        : syncScriptBytes;
-    final stream = file.openSync();
-    try {
-      if (stream.lengthSync() > max) _bad('resource size');
-      final bytes = stream.readSync(max + 1);
-      if (bytes.length > max) _bad('resource size');
-      try {
-        return utf8.decode(bytes);
-      } on FormatException {
-        _bad('resource encoding');
-      }
-    } finally {
-      stream.closeSync();
-    }
-  }
-
-  /// Preflight and stage all replacements before mutating any target. Keep the
-  /// original files until the app confirms its configuration was persisted.
-  Future<void> replace(
-    Map<String, String?> changes, {
-    required Future<void> Function() commit,
-    required Future<void> Function() restore,
-    void Function(Object)? onCleanupError,
-  }) async {
-    if (changes.isEmpty) {
-      try {
-        await commit();
-      } catch (_) {
-        await restore();
-        rethrow;
-      }
-      return;
-    }
-    final base = Directory(root)..createSync(recursive: true);
-    final stage = base.createTempSync('.sync-');
-    final files = <({String asset, File? value, File backup})>[];
-    final changed = <({String asset, File? value, File backup})>[];
-    var keep = false;
-    var triedCommit = false;
-    try {
-      final paths = <String>{};
-      for (final entry in changes.entries) {
-        final asset = entry.key;
-        if (!paths.add(asset.toLowerCase())) _bad('duplicate resource path');
-        _target(asset);
-        final content = entry.value;
-        final index = files.length;
-        File? staged;
-        if (content != null) {
-          _checkText(
-            content,
-            asset.startsWith('profiles/') ? syncProfileBytes : syncScriptBytes,
-            'resource',
-          );
-          staged = File(p.join(stage.path, '$index.new'))
-            ..writeAsStringSync(content, flush: true);
-        }
-        files.add((
-          asset: asset,
-          value: staged,
-          backup: File(p.join(stage.path, '$index.old')),
-        ));
-      }
-      for (final row in files) {
-        final file = _target(row.asset, create: row.value != null);
-        if (file.existsSync()) file.renameSync(row.backup.path);
-        changed.add(row);
-        row.value?.renameSync(file.path);
-      }
-      triedCommit = true;
-      await commit();
-    } catch (error, stack) {
-      Object? rollbackError;
-      for (final row in changed.reversed) {
-        try {
-          final file = _target(row.asset);
-          final installed = row.value != null && !row.value!.existsSync();
-          final present = file.existsSync();
-          if (present && !installed) {
-            throw const FileSystemException('Resource changed during sync');
-          }
-          if (present) file.deleteSync();
-          if (row.backup.existsSync()) row.backup.renameSync(file.path);
-        } catch (e) {
-          rollbackError ??= e;
-        }
-      }
-      if (triedCommit) {
-        try {
-          await restore();
-        } catch (e) {
-          rollbackError ??= e;
-        }
-      }
-      if (rollbackError != null) {
-        keep = true;
-        throw StateError(
-          'Sync rollback incomplete; original resources retained in ${stage.path}',
-        );
-      }
-      Error.throwWithStackTrace(error, stack);
-    } finally {
-      if (!keep) {
-        try {
-          stage.deleteSync(recursive: true);
-        } on FileSystemException catch (e) {
-          onCleanupError?.call(e);
-        }
-      }
-    }
-  }
 }

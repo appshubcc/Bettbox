@@ -1,13 +1,23 @@
 import 'package:bett_box/common/app_localizations.dart';
 import 'package:bett_box/l10n/l10n.dart';
+import 'package:bett_box/models/clash_config.dart' show ParsedRule;
+import 'package:bett_box/sync/device_info.dart';
 import 'package:bett_box/sync/device_sync.dart';
 import 'package:bett_box/sync/merge.dart';
 import 'package:bett_box/sync/remote.dart';
+import 'package:bett_box/sync/scope.dart';
 import 'package:bett_box/sync/service.dart';
+import 'package:bett_box/sync/undo.dart';
+import 'package:bett_box/views/backup_and_recovery.dart';
+import 'package:bett_box/widgets/input.dart';
 import 'package:bett_box/widgets/list.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Presented by the backup page's adaptive navigation container.
+part 'sync_controls.dart';
+
+typedef _HistoryAction = ({String id, String? path});
+typedef _Changes = ({SyncDoc updates, SyncDoc uploads});
+
 class WebDavSyncPage extends StatefulWidget {
   const WebDavSyncPage({super.key, required this.sync});
 
@@ -20,8 +30,10 @@ class WebDavSyncPage extends StatefulWidget {
 class _WebDavSyncPageState extends State<WebDavSyncPage> {
   DeviceSync get _sync => widget.sync;
   SyncPlan? _plan;
-  ({SyncDoc updates, SyncDoc uploads})? _changes;
-  final _choices = <String, bool>{};
+  _Changes? _changes;
+  Map<String, bool> _choices = {};
+  List<SyncConflict> _conflicts = const [];
+  int _remaining = 0;
   _ChangeLabels _labels = _ChangeLabels();
   bool _useRemote = false;
   bool _busy = false;
@@ -45,6 +57,8 @@ class _WebDavSyncPageState extends State<WebDavSyncPage> {
     _plan = null;
     _changes = null;
     _choices.clear();
+    _conflicts = const [];
+    _remaining = 0;
     _useRemote = false;
     _releasePreview();
   }
@@ -73,60 +87,108 @@ class _WebDavSyncPageState extends State<WebDavSyncPage> {
     }
   }
 
-  Future<void> _preview({String? rollbackId}) => _run(() async {
+  Future<void> _preview({
+    bool now = false,
+    String? rollbackId,
+    String? undoId,
+    String? undoPath,
+  }) => _run(() async {
     _clearPlan();
-    final plan = await _sync.preview(rollbackId: rollbackId);
+    final plan = await _sync.preview(
+      rollbackId: rollbackId,
+      undoId: undoId,
+      undoPath: undoPath,
+    );
     _previewHeld = true;
     if (!mounted) {
       _releasePreview();
       return;
     }
     try {
-      final changes = plan.changesFor(const {});
+      final changes = _previewChanges(plan, _choices, false);
+      final conflicts = plan.resolve(_choices).conflicts;
+      if (now &&
+          changes != null &&
+          !plan.needsConfirmation &&
+          conflicts.isEmpty &&
+          !_hasScripts(changes) &&
+          !_hasDeletions(changes)) {
+        await _sync.accept(plan);
+        _releasePreview();
+        return;
+      }
       setState(() {
         _plan = plan;
         _changes = changes;
+        _conflicts = conflicts;
+        _remaining = conflicts.length;
         _labels = _ChangeLabels();
       });
     } catch (_) {
       _releasePreview();
       rethrow;
     }
-  }, rollback: rollbackId != null);
+  }, rollback: rollbackId != null || undoId != null);
 
   Future<void> _toggle(bool value) => value && _sync.lastSuccess == null
       ? _preview()
       : _run(() => _sync.setEnabled(value));
 
-  bool get _resolved =>
-      _useRemote || (_plan?.conflicts.every((c) => _choices.containsKey(c.path)) ?? false);
+  bool get _resolved => _changes != null && (_useRemote || _remaining == 0);
 
-  bool get _scripts {
-    final plan = _plan!;
-    final changes = _changes!;
-    return plan.review ||
-        changes.updates.keys.any(_scriptPath) ||
-        changes.uploads.keys.any(_scriptPath) ||
-        (!_useRemote && plan.conflicts.any((c) => _scriptPath(c.path)));
-  }
+  bool get _scripts =>
+      (_changes != null && _hasScripts(_changes!)) ||
+      (!_useRemote && _conflicts.any((c) => _scriptPath(c.path)));
 
   void _choose(SyncConflict conflict, bool local) {
-    final next = {..._choices, conflict.path: local};
-    final changes = _plan!.changesFor(next);
-    setState(() {
-      _choices[conflict.path] = local;
-      _changes = changes;
-    });
+    final next = {..._choices};
+    if (next.containsKey(conflict.path)) {
+      if (next[conflict.path] == local) return;
+      // Later answers may refer to an item/order that no longer exists.
+      for (final path in _choices.keys.toList().reversed) {
+        if (path == conflict.path) break;
+        next.remove(path);
+      }
+    }
+    next[conflict.path] = local;
+    _updateChoices(next, false);
   }
 
-  void _chooseCloud(bool cloud) {
+  _Changes? _previewChanges(
+    SyncPlan plan,
+    Map<String, bool> choices,
+    bool cloud,
+  ) {
+    try {
+      return cloud
+          ? (updates: plan.remoteUpdates, uploads: <String, dynamic>{})
+          : plan.changesFor(choices);
+    } on SyncFailure catch (error) {
+      if (error.reason != SyncIssue.disabled) rethrow;
+      // Do not present an incomplete preview as 'no changes'. Keep choices
+      // editable so a different answer can preserve the paused category.
+      return null;
+    }
+  }
+
+  void _updateChoices(Map<String, bool> choices, bool cloud) {
     final plan = _plan!;
-    final changes = cloud
-        ? (updates: plan.remoteUpdates, uploads: <String, dynamic>{})
-        : plan.changesFor(_choices);
+    final pending = plan.resolve(choices).conflicts;
+    final changes = _previewChanges(plan, choices, cloud);
+    final remaining = {for (final c in pending) c.path: c};
+    // Retain editable answers and use only the resolver's current unanswered
+    // set. A deletion can remove an order decision or expose a new one.
+    final rows = [
+      for (final c in _conflicts)
+        if (choices.containsKey(c.path)) c else ?remaining.remove(c.path),
+      ...remaining.values,
+    ];
     setState(() {
-      _useRemote = cloud;
+      _choices = choices;
+      _conflicts = rows;
+      _remaining = pending.length;
       _changes = changes;
+      _useRemote = cloud;
     });
   }
 
@@ -135,22 +197,29 @@ class _WebDavSyncPageState extends State<WebDavSyncPage> {
     if (plan == null || !_resolved || _busy || _sync.busy) return;
     final l = appLocalizations;
     final rollback = plan.rollbackId != null;
-    final changes = _changes!;
+    final undo = plan.undoId != null;
     final warnings = [
       if (_useRemote) l.syncUseCloudWarning,
       if (rollback) l.syncRollbackWarning,
-      if (_scripts) l.syncReviewWarning,
+      if (undo) l.syncUndoWarning,
+      if (plan.scopeReview) l.syncScopeReview,
+      if (plan.review || _scripts) l.syncReviewWarning,
       if (!_useRemote && !rollback && !plan.hasRemote) l.syncBootstrapWarning,
       if (plan.first) l.syncJoinHint,
-      if (!_useRemote && !rollback &&
-          [...changes.updates.values, ...changes.uploads.values].any(_removed))
+      if (!_useRemote && !rollback && _hasDeletions(_changes!))
         l.syncDeleteWarning,
     ];
     if (warnings.isNotEmpty) {
       final yes = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: Text(rollback ? l.syncRollbackConfirm : l.syncApply),
+          title: Text(
+            undo
+                ? l.syncUndoConfirm
+                : rollback
+                ? l.syncRollbackConfirm
+                : l.syncApply,
+          ),
           content: Text(warnings.join('\n\n')),
           scrollable: true,
           actions: [
@@ -180,50 +249,35 @@ class _WebDavSyncPageState extends State<WebDavSyncPage> {
           _releasePreview();
         }
       }
-    }, rollback: rollback);
+    }, rollback: rollback || undo);
+  }
+
+  Future<T?> _readSnapshot<T>(T Function(SyncPlan) read) async {
+    T? snapshot;
+    await _run(() async {
+      final plan = await _sync.preview();
+      try {
+        snapshot = read(plan);
+      } finally {
+        _sync.dismissPreview();
+      }
+    });
+    return snapshot;
   }
 
   Future<void> _openHistory() async {
-    List<SyncDoc>? history;
-    await _run(() async {
-      try {
-        final plan = await _sync.preview();
-        _previewHeld = true;
-        history = plan.history;
-      } finally {
-        _releasePreview();
-      }
-    });
-    final events = history;
-    if (!mounted || events == null) return;
+    final history = await _readSnapshot(
+      (plan) => (
+        events: plan.history.where((e) => e['registration'] != true).toList(),
+        devices: plan.devices,
+      ),
+    );
+    if (!mounted || history == null) return;
+    final events = history.events;
+    final devices = _DeviceLabels(events, registered: history.devices);
     final l = appLocalizations;
-    final devices = <String, int>{};
-    String device(SyncDoc row) {
-      final id = row['device'];
-      final label = id is String && id.isNotEmpty
-          ? '${l.syncDevice} #${devices.putIfAbsent(id, () => devices.length + 1)}'
-          : l.syncDevice;
-      final platform = switch (row['platform']) {
-        'android' => 'Android',
-        'ios' => 'iOS',
-        'macos' => 'macOS',
-        'linux' => 'Linux',
-        'windows' => 'Windows',
-        _ => null,
-      };
-      return platform == null ? label : '$label · $platform';
-    }
-
-    // Assign aliases in chronological order, consistently across parent and
-    // grouped events. Do not render remote hostnames, IDs or platform strings.
-    for (final event in events) {
-      device(event);
-      for (final edit in _events(event['edits'])) {
-        device(edit);
-      }
-    }
     final newest = events.reversed.toList(growable: false);
-    final rollbackId = await showDialog<String>(
+    final action = await showDialog<_HistoryAction>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(l.syncHistory),
@@ -233,36 +287,50 @@ class _WebDavSyncPageState extends State<WebDavSyncPage> {
                 final event = newest[index];
                 final at = _eventTime(context, event);
                 final delta = _delta(event['delta']);
-                final info = [device(event), ?at].join(' · ');
+                final info = [devices.label(event), ?at].join(' · ');
                 return ListTile(
-                  leading: Icon(event['rollback'] == null
-                      ? Icons.history
-                      : Icons.restore),
+                  leading: Icon(
+                    event['undo'] != null
+                        ? Icons.undo
+                        : event['rollback'] == null
+                        ? Icons.history
+                        : Icons.restore,
+                  ),
                   title: Text(info),
-                  subtitle: Text([
-                    if (event['bootstrap'] == true) l.syncFirstSync,
-                    if (event['rollback'] != null) l.syncRollbackConfirm,
-                    '${delta.length} ${l.entries}',
-                  ].join(' · ')),
+                  subtitle: Text(
+                    [
+                      if (event['bootstrap'] == true) l.syncFirstSync,
+                      if (event['rollback'] != null) l.syncRollbackConfirm,
+                      if (event['undo'] != null) l.undo,
+                      l.syncEntryCount(delta.length),
+                    ].join(' · '),
+                  ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () async {
-                    final id = await _showEvent(event, device);
-                    if (id != null && dialogContext.mounted) {
-                      Navigator.pop(dialogContext, id);
+                    final result = await _showEvent(event, devices.label);
+                    if (result != null && dialogContext.mounted) {
+                      Navigator.pop(dialogContext, result);
                     }
                   },
                 );
               }),
-        actions: [TextButton(
-          onPressed: () => Navigator.pop(dialogContext),
-          child: Text(l.close),
-        )],
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(l.close),
+          ),
+        ],
       ),
     );
-    if (rollbackId != null && mounted) await _preview(rollbackId: rollbackId);
+    if (!mounted || action == null) return;
+    if (action.path == null) {
+      await _preview(rollbackId: action.id);
+    } else {
+      await _preview(undoId: action.id, undoPath: action.path);
+    }
   }
 
-  Future<String?> _showEvent(
+  Future<_HistoryAction?> _showEvent(
     SyncDoc event,
     String Function(SyncDoc) device,
   ) {
@@ -273,35 +341,56 @@ class _WebDavSyncPageState extends State<WebDavSyncPage> {
     final alternative = _delta(event['alternative']);
     final edits = _events(event['edits']);
     final labels = _ChangeLabels();
-    return showDialog<String>(
+    return showDialog<_HistoryAction>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l.syncHistoryDetail),
-        content: _dialogList(context, 2 + edits.length +
-            (alternative.isNotEmpty ? 1 : 0), (context, index) {
-          if (index == 0) {
-            return ListTile(
-              title: Text(device(event)),
-              subtitle: Text([
-                ?_eventTime(context, event),
-                if (bootstrap) l.syncBootstrapWarning,
-                if (event['rollback'] != null) l.syncRollbackWarning,
-              ].join('\n')),
-            );
-          }
-          if (index == 1) {
-            return _deltaLink(l.syncHistoryDetail, delta, labels);
-          }
-          if (index - 2 < edits.length) {
-            final edit = edits[index - 2];
-            return _deltaLink(
-              [device(edit), ?_eventTime(context, edit)].join(' · '),
-              _delta(edit['delta']),
-              labels,
-            );
-          }
-          return _deltaLink(l.syncAlternative, alternative, labels);
-        }),
+        content: _dialogList(
+          context,
+          2 + edits.length + (alternative.isNotEmpty ? 1 : 0),
+          (context, index) {
+            if (index == 0) {
+              return ListTile(
+                title: Text(device(event)),
+                subtitle: Text(
+                  [
+                    ?_eventTime(context, event),
+                    if (bootstrap) l.syncBootstrapWarning,
+                    if (event['rollback'] != null) l.syncRollbackWarning,
+                    if (event['undo'] != null) l.undo,
+                  ].join('\n'),
+                ),
+              );
+            }
+            if (index == 1) {
+              return _deltaLink(
+                l.syncHistoryDetail,
+                delta,
+                labels,
+                event: id is String && id.isNotEmpty && !bootstrap
+                    ? event
+                    : null,
+                onUndo: (path) {
+                  if (context.mounted && id is String) {
+                    Navigator.pop<_HistoryAction>(context, (
+                      id: id,
+                      path: path,
+                    ));
+                  }
+                },
+              );
+            }
+            if (index - 2 < edits.length) {
+              final edit = edits[index - 2];
+              return _deltaLink(
+                [device(edit), ?_eventTime(context, edit)].join(' · '),
+                _delta(edit['delta']),
+                labels,
+              );
+            }
+            return _deltaLink(l.syncAlternative, alternative, labels);
+          },
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -309,7 +398,8 @@ class _WebDavSyncPageState extends State<WebDavSyncPage> {
           ),
           if (id is String && id.isNotEmpty && !bootstrap)
             FilledButton.tonal(
-              onPressed: () => Navigator.pop(context, id),
+              onPressed: () =>
+                  Navigator.pop<_HistoryAction>(context, (id: id, path: null)),
               child: Text(l.syncRollback),
             ),
         ],
@@ -335,109 +425,220 @@ class _WebDavSyncPageState extends State<WebDavSyncPage> {
     final last = _sync.lastSuccess;
     final failure = _failure ?? _sync.error;
     return generateListView([
-      ...generateSection(title: l.status, items: [
-        ListItem(
-          leading: Icon(_sync.enabled
-              ? Icons.cloud_done_outlined : Icons.cloud_off_outlined),
-          title: Text(!configured ? l.syncNotConfigured
-              : _sync.needsAttention ? l.syncNeedsAttention
-              : _sync.enabled ? l.syncReady : l.syncDisabled),
-          subtitle: Text(last == null ? l.deviceSyncDesc
-              : l.syncLastSuccess(_dateTime(context, last))),
-        ),
-        if (failure != null)
+      ...generateSection(
+        title: l.status,
+        items: [
           ListItem(
-            leading: const Icon(Icons.error_outline),
-            title: Text(_errorText(failure)),
-          ),
-        if (configured)
-          ListItem.switchItem(
-            key: const ValueKey('sync-auto'),
-            title: Text(l.syncEnable),
-            delegate: SwitchDelegate<bool>(
-              value: _sync.enabled,
-              onChanged: busy ? null : _toggle,
+            leading: Icon(
+              _sync.enabled
+                  ? Icons.cloud_done_outlined
+                  : Icons.cloud_off_outlined,
+            ),
+            title: Text(
+              !configured
+                  ? l.syncNotConfigured
+                  : _sync.needsAttention
+                  ? l.syncNeedsAttention
+                  : _sync.enabled
+                  ? l.syncReady
+                  : l.syncDisabled,
+            ),
+            subtitle: Text(
+              last == null
+                  ? l.deviceSyncDesc
+                  : l.syncLastSuccess(_dateTime(context, last)),
             ),
           ),
-      ]),
-      if (configured)
-        ...generateSection(title: l.sync, items: [
-          ListItem(
-            key: const ValueKey('sync-preview'),
-            title: Text(l.syncPreview),
-            leading: const Icon(Icons.sync),
-            onTap: busy ? null : () => _preview(),
-            trailing: busy
-                ? const SizedBox.square(dimension: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.chevron_right),
+          if (failure != null)
+            ListItem(
+              leading: const Icon(Icons.error_outline),
+              title: Text(_errorText(failure)),
+            ),
+          if (configured)
+            ListItem.switchItem(
+              key: const ValueKey('sync-auto'),
+              title: Text(l.syncEnable),
+              delegate: SwitchDelegate<bool>(
+                value: _sync.enabled,
+                onChanged: busy ? null : _toggle,
+              ),
+            ),
+          if (!configured)
+            ListItem.open(
+              key: const ValueKey('sync-setup'),
+              leading: const Icon(Icons.settings_outlined),
+              title: Text(l.syncSetup),
+              delegate: OpenDelegate(
+                title: l.backupAndRecovery,
+                widget: const BackupAndRecovery(),
+              ),
+            ),
+        ],
+      ),
+      if (configured) ...[
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: FilledButton.icon(
+            key: const ValueKey('sync-now'),
+            onPressed: busy ? null : () => _preview(now: !_sync.needsAttention),
+            icon: busy
+                ? const SizedBox.square(
+                    dimension: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.sync),
+            label: Text(_sync.needsAttention ? l.syncResolve : l.syncNow),
           ),
-          ListItem(
-            key: const ValueKey('sync-history'),
-            leading: const Icon(Icons.history),
-            title: Text(l.syncHistory),
-            onTap: busy ? null : _openHistory,
-            trailing: const Icon(Icons.chevron_right),
-          ),
-        ]),
+        ),
+        ...generateSection(
+          title: l.sync,
+          items: [
+            ListItem(
+              key: const ValueKey('sync-preview'),
+              title: Text(l.syncPreview),
+              leading: const Icon(Icons.compare_arrows_outlined),
+              onTap: busy ? null : () => _preview(),
+              trailing: const Icon(Icons.chevron_right),
+            ),
+            ListItem(
+              key: const ValueKey('sync-history'),
+              leading: const Icon(Icons.history),
+              title: Text(l.syncHistory),
+              onTap: busy ? null : _openHistory,
+              trailing: const Icon(Icons.chevron_right),
+            ),
+            ListItem(
+              key: const ValueKey('sync-contents'),
+              leading: const Icon(Icons.tune),
+              title: Text(l.syncContents),
+              subtitle: Text(
+                '${_sync.categories.length} / ${SyncCategory.values.length}',
+              ),
+              onTap: busy ? null : _editScope,
+              trailing: const Icon(Icons.chevron_right),
+            ),
+            ListItem(
+              key: const ValueKey('sync-devices'),
+              leading: const Icon(Icons.devices_outlined),
+              title: Text(l.syncDevices),
+              subtitle: Text(
+                _sync.alias.isEmpty ? l.syncThisDevice : _sync.alias,
+              ),
+              onTap: busy ? null : _openDevices,
+              trailing: const Icon(Icons.chevron_right),
+            ),
+          ],
+        ),
+      ],
     ]);
   }
 
   Widget _buildPreview(BuildContext context, SyncPlan plan) {
     final l = appLocalizations;
-    final changes = _changes!;
+    final changes = _changes;
     final busy = _busy || _sync.busy;
     final rollback = plan.rollbackId != null;
-    final conflicts = _useRemote ? const <SyncConflict>[] : plan.conflicts;
+    final undo = plan.undoId != null;
+    final conflicts = _useRemote ? const <SyncConflict>[] : _conflicts;
     final colors = Theme.of(context).colorScheme;
     final controls = <Widget>[
-      if (plan.first || rollback)
+      if (plan.first || rollback || undo)
         ListTile(
-          leading: Icon(rollback ? Icons.restore : Icons.devices_outlined),
-          title: Text(rollback ? l.syncRollback : l.syncFirstSync),
-          subtitle: Text(rollback ? l.syncRollbackWarning
-              : !plan.hasRemote ? l.syncBootstrapWarning : l.syncJoinHint),
+          leading: Icon(
+            undo
+                ? Icons.undo
+                : rollback
+                ? Icons.restore
+                : Icons.devices_outlined,
+          ),
+          title: Text(
+            undo
+                ? l.syncUndo
+                : rollback
+                ? l.syncRollback
+                : l.syncFirstSync,
+          ),
+          subtitle: Text(
+            undo
+                ? l.syncUndoWarning
+                : rollback
+                ? l.syncRollbackWarning
+                : !plan.hasRemote
+                ? l.syncBootstrapWarning
+                : l.syncJoinHint,
+          ),
         ),
-      if (plan.first && plan.hasRemote)
+      if (plan.scopeReview)
+        ListTile(
+          leading: const Icon(Icons.tune),
+          title: Text(l.syncContents),
+          subtitle: Text(l.syncScopeReview),
+        ),
+      if ((plan.first || plan.scopeReview) && plan.hasRemote)
         SwitchListTile(
           key: const ValueKey('sync-cloud'),
           title: Text(l.syncUseCloud),
           subtitle: Text(l.syncUseCloudWarning),
           value: _useRemote,
-          onChanged: busy ? null : _chooseCloud,
+          onChanged: busy ? null : (cloud) => _updateChoices(_choices, cloud),
         ),
-      if (_scripts)
+      if (changes == null)
+        ListTile(
+          leading: const Icon(Icons.error_outline),
+          title: Text(l.syncPausedUndo),
+          subtitle: Text(l.syncContents),
+          trailing: const Icon(Icons.tune),
+          onTap: busy
+              ? null
+              : () async {
+                  setState(_clearPlan);
+                  await _editScope();
+                },
+        ),
+      if (plan.review || _scripts)
         ListTile(
           tileColor: colors.errorContainer,
           textColor: colors.onErrorContainer,
           iconColor: colors.onErrorContainer,
           leading: const Icon(Icons.warning_amber_rounded),
-          title: Text(l.syncScripts),
-          subtitle: Text(l.syncReviewWarning),
+          title: Text(_scripts ? l.syncScripts : l.syncReviewWarning),
+          subtitle: _scripts ? Text(l.syncReviewWarning) : null,
         ),
-      _deltaLink(l.syncDownloadChanges, changes.updates, _labels),
-      _deltaLink(l.syncUploadChanges, changes.uploads, _labels),
+      if (changes != null) ...[
+        _deltaLink(l.syncDownloadChanges, changes.updates, _labels),
+        _deltaLink(l.syncUploadChanges, changes.uploads, _labels),
+      ],
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: OverflowBar(spacing: 8, children: [
-          TextButton(
-            key: const ValueKey('sync-cancel'),
-            onPressed: busy ? null : () => setState(_clearPlan),
-            child: Text(l.cancel),
-          ),
-          FilledButton(
-            key: const ValueKey('sync-apply'),
-            onPressed: !busy && _resolved ? _accept : null,
-            child: Text(rollback ? l.syncRollbackConfirm
-                : plan.first && !_useRemote ? l.syncMerge : l.syncApply),
-          ),
-        ]),
+        child: OverflowBar(
+          spacing: 8,
+          children: [
+            TextButton(
+              key: const ValueKey('sync-cancel'),
+              onPressed: busy ? null : () => setState(_clearPlan),
+              child: Text(l.cancel),
+            ),
+            FilledButton(
+              key: const ValueKey('sync-apply'),
+              onPressed: !busy && _resolved ? _accept : null,
+              child: Text(
+                undo
+                    ? l.syncUndoConfirm
+                    : rollback
+                    ? l.syncRollbackConfirm
+                    : (plan.first || plan.scopeReview) && !_useRemote
+                    ? l.syncMerge
+                    : l.syncApply,
+              ),
+            ),
+          ],
+        ),
       ),
       if (conflicts.isNotEmpty)
         ListTile(
           leading: const Icon(Icons.compare_arrows_outlined),
-          title: Text('${l.syncConflicts} · ${conflicts.length}'),
-          subtitle: Text(l.syncConflictError),
+          title: Text('${l.syncConflicts} · $_remaining'),
+          subtitle: _resolved ? null : Text(l.syncConflictError),
         ),
     ];
     return ListView.builder(
@@ -445,57 +646,117 @@ class _WebDavSyncPageState extends State<WebDavSyncPage> {
       padding: const EdgeInsets.only(bottom: 24),
       itemCount: controls.length + conflicts.length,
       itemBuilder: (context, index) => index < controls.length
-          ? controls[index] : _conflict(conflicts[index - controls.length],
-              index - controls.length, busy),
+          ? controls[index]
+          : _conflict(
+              conflicts[index - controls.length],
+              index - controls.length,
+              busy,
+            ),
     );
   }
 
   Widget _conflict(SyncConflict conflict, int index, bool busy) {
     final l = appLocalizations;
-    final choice = _choices[conflict.path];
+    final undo = _plan!.undoId != null;
+    final localLabel = undo ? l.syncKeepCurrent : l.syncLocal;
+    final remoteLabel = undo ? l.syncUndoTarget : l.syncRemote;
+    final path = conflict.path;
+    final choice = _choices[path];
     String variant(Object? value) {
+      if (conflict.dependency) {
+        return identical(value, syncMissing)
+            ? l.syncRemoveLinks
+            : l.syncKeepLinked;
+      }
       if (identical(value, syncMissing)) return l.syncRemoved;
       final status = identical(conflict.base, syncMissing)
-          ? l.syncAdded : l.syncChanged;
-      final detail = _safeValue(conflict.path, value, l);
+          ? l.syncAdded
+          : l.syncChanged;
+      final detail = _safeValue(path, value, l);
       return detail == null ? status : '$status · $detail';
     }
+
+    final variants = [
+      (l.syncBefore, conflict.base),
+      (localLabel, conflict.local),
+      (remoteLabel, conflict.remote),
+    ];
+    final details = _ruleDetails(path, variants);
+    final base = identical(conflict.base, syncMissing)
+        ? l.none
+        : _safeValue(path, conflict.base, l) ?? l.syncSensitive;
     return ListTile(
-      title: Text('${index + 1}. ${_labels.path(conflict.path, l)}'),
-      subtitle: Wrap(
-        spacing: 8,
-        runSpacing: 4,
+      key: ObjectKey(conflict),
+      title: Text('${index + 1}. ${_labels.path(path, l)}'),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final (local, action, value) in [
-            (true, l.syncLocal, conflict.local),
-            (false, l.syncRemote, conflict.remote),
-          ])
-            ChoiceChip(
-              key: ValueKey('sync-choice-$index-$local'),
-              label: Text('$action · ${variant(value)}'),
-              selected: choice == local,
-              onSelected: busy ? null : (_) => _choose(conflict, local),
-            ),
+          if (conflict.dependency) Text(l.syncDependency),
+          if (path.endsWith('/#order'))
+            for (final (label, order) in variants)
+              Text('$label · ${_labels.order(path, order, l)}')
+          else
+            Text('${l.syncBefore} · $base'),
+          if (details.isNotEmpty) _RuleDetails(details),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              for (final (local, action, value) in [
+                (true, localLabel, conflict.local),
+                (false, remoteLabel, conflict.remote),
+              ])
+                ChoiceChip(
+                  key: ValueKey('sync-choice-$index-$local'),
+                  label: Text('$action · ${variant(value)}'),
+                  selected: choice == local,
+                  onSelected: busy ? null : (_) => _choose(conflict, local),
+                ),
+            ],
+          ),
         ],
       ),
     );
   }
 
-  Widget _deltaLink(String title, SyncDoc delta, _ChangeLabels labels) {
+  Widget _deltaLink(
+    String title,
+    SyncDoc delta,
+    _ChangeLabels labels, {
+    SyncDoc? event,
+    ValueChanged<String>? onUndo,
+  }) {
     final l = appLocalizations;
     return ListTile(
+      key: event == null ? null : const ValueKey('sync-event-changes'),
       title: Text(title),
-      subtitle: Text(delta.isEmpty ? l.syncNoChanges
-          : '${delta.length} ${l.entries}'),
+      subtitle: Text(
+        delta.isEmpty ? l.syncNoChanges : l.syncEntryCount(delta.length),
+      ),
       trailing: delta.isEmpty ? null : const Icon(Icons.chevron_right),
-      onTap: delta.isEmpty ? null : () => _showChanges(title, delta, labels),
+      onTap: delta.isEmpty
+          ? null
+          : () async {
+              final path = await _showChanges(
+                title,
+                delta,
+                labels,
+                event == null ? const {} : undoPaths(event).toSet(),
+              );
+              if (path != null) onUndo?.call(path);
+            },
     );
   }
 
-  Future<void> _showChanges(String title, SyncDoc delta, _ChangeLabels labels) {
+  Future<String?> _showChanges(
+    String title,
+    SyncDoc delta,
+    _ChangeLabels labels,
+    Set<String> undoable,
+  ) {
     final l = appLocalizations;
     final rows = delta.entries.toList(growable: false);
-    return showDialog<void>(
+    return showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(title),
@@ -503,23 +764,52 @@ class _WebDavSyncPageState extends State<WebDavSyncPage> {
           final row = rows[index];
           final path = row.key;
           final change = _delta(row.value);
-          final operation = path.endsWith('/#order') ? l.syncOrderChanged
-              : _removed(change) ? l.syncRemoved
-              : !change.containsKey('before') ? l.syncAdded : l.syncChanged;
+          final order = path.endsWith('/#order');
+          final operation = order
+              ? l.syncOrderChanged
+              : _removed(change)
+              ? l.syncRemoved
+              : !change.containsKey('before')
+              ? l.syncAdded
+              : l.syncChanged;
           final before = _safeValue(path, change['before'], l);
           final after = _safeValue(path, change['after'], l);
           final description = before != null && after != null && before != after
-              ? '$before → $after' : after ?? before;
+              ? '$before → $after'
+              : after ?? before;
+          final variants = [
+            if (change.containsKey('before')) (l.syncBefore, change['before']),
+            if (change.containsKey('after')) (l.syncOutcome, change['after']),
+          ];
+          final details = _ruleDetails(path, variants);
           return ListTile(
             leading: _scriptPath(path) ? const Icon(Icons.warning_amber) : null,
             title: Text(labels.path(path, l)),
-            subtitle: Text([operation, ?description].join(' · ')),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text([operation, ?description].join(' · ')),
+                if (order)
+                  for (final (name, value) in variants)
+                    Text('$name · ${labels.order(path, value, l)}'),
+                if (details.isNotEmpty) _RuleDetails(details),
+                if (undoable.contains(path))
+                  TextButton.icon(
+                    key: ValueKey('sync-undo-$index'),
+                    icon: const Icon(Icons.undo),
+                    onPressed: () => Navigator.pop(context, path),
+                    label: Text(l.syncUndo),
+                  ),
+              ],
+            ),
           );
         }),
-        actions: [TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l.close),
-        )],
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l.close),
+          ),
+        ],
       ),
     );
   }
@@ -530,12 +820,16 @@ class _WebDavSyncPageState extends State<WebDavSyncPage> {
       SyncRace() || SyncFailure(reason: SyncIssue.stale) => l.syncStaleError,
       SyncFailure(reason: SyncIssue.pending) =>
         _rollbackFailed ? l.syncPendingError : l.syncConflictError,
+      SyncCorruptData(missingHead: true) ||
       SyncFailure(reason: SyncIssue.absent) => l.syncMissingRemote,
+      SyncFailure(reason: SyncIssue.disabled) => l.syncPausedUndo,
       SyncFailure(reason: SyncIssue.busy) => l.syncBusy,
       SyncPasswordError() => l.syncPasswordError,
       SyncUnsupportedVersion() => l.syncVersionError,
       SyncUnsafeServer() => l.syncServerError,
-      SyncCorruptData() || FormatException() || SyncFailure(reason: SyncIssue.invalid) => l.syncDataError,
+      SyncCorruptData() ||
+      FormatException() ||
+      SyncFailure(reason: SyncIssue.invalid) => l.syncDataError,
       SyncPayloadTooLarge() => l.syncSizeError,
       SyncTransportError(statusCode: 401 || 403) => l.syncAuthError,
       _ => l.syncError,
@@ -543,18 +837,23 @@ class _WebDavSyncPageState extends State<WebDavSyncPage> {
   }
 }
 
-Widget _dialogList(BuildContext context, int count, IndexedWidgetBuilder item) =>
-    SizedBox(
-      width: 520,
-      height: MediaQuery.sizeOf(context).height * 0.5,
-      child: ListView.builder(itemCount: count, itemBuilder: item),
-    );
+Widget _dialogList(
+  BuildContext context,
+  int count,
+  IndexedWidgetBuilder item,
+) => SizedBox(
+  width: 520,
+  height: MediaQuery.sizeOf(context).height * 0.5,
+  child: ListView.builder(itemCount: count, itemBuilder: item),
+);
 
 SyncDoc _delta(Object? value) => value is SyncDoc ? value : const {};
 List<SyncDoc> _events(Object? value) =>
     value is List<Object?> ? value.whereType<SyncDoc>().toList() : const [];
-bool _removed(Object? value) => value is SyncDoc &&
-    value.containsKey('before') && !value.containsKey('after');
+bool _removed(Object? value) =>
+    value is SyncDoc &&
+    value.containsKey('before') &&
+    !value.containsKey('after');
 
 String? _eventTime(BuildContext context, SyncDoc event) {
   final stamp = event['at'];
@@ -568,35 +867,55 @@ String _dateTime(BuildContext context, DateTime value) {
   return '${l.formatCompactDate(date)} · ${l.formatTimeOfDay(TimeOfDay.fromDateTime(date))}';
 }
 
-bool _scriptPath(String path) => path.split('/').any(const {
-  'scriptProps', 'scripts', 'managedScript', 'scriptId', 'script', 'scriptEnable',
-}.contains);
+bool _hasDeletions(_Changes changes) =>
+    changes.updates.values.any(_removed) ||
+    changes.uploads.values.any(_removed);
+
+bool _hasScripts(_Changes changes) =>
+    changes.updates.keys.any(_scriptPath) ||
+    changes.uploads.keys.any(_scriptPath);
+
+bool _scriptPath(String path) => path
+    .split('/')
+    .any(
+      const {
+        'scriptProps',
+        'scripts',
+        'managedScript',
+        'scriptId',
+        'script',
+        'scriptEnable',
+      }.contains,
+    );
 
 String? _safeValue(String path, Object? value, AppLocalizations l) {
   final parts = path.split('/');
   final root = parts.length > 1 ? parts[1] : '';
   final field = parts.last;
-  if (value is bool && (const {'overrideDns', 'overrideNtp', 'overrideSniffer', 'nodeDns'}.contains(root) ||
-      (root == 'patchClashConfig' && const {'ipv6', 'enable', 'unified-delay', 'tcp-concurrent'}.contains(field)) ||
-      (root == 'profiles' && const {'autoUpdate', 'skipCertVerify', 'managed'}.contains(field)))) {
+  if (value is bool &&
+      (const {
+            'overrideDns',
+            'overrideNtp',
+            'overrideSniffer',
+            'nodeDns',
+          }.contains(root) ||
+          (root == 'patchClashConfig' &&
+              const {
+                'ipv6',
+                'enable',
+                'unified-delay',
+                'tcp-concurrent',
+              }.contains(field)) ||
+          (root == 'profiles' &&
+              const {
+                'autoUpdate',
+                'skipCertVerify',
+                'managed',
+              }.contains(field)))) {
     return value ? l.enabled : l.disabled;
   }
-  if ((root == 'managedProps' && parts.contains('rules')) ||
-      (root == 'profiles' && parts.contains('addedRules'))) {
-    final rule = value is SyncDoc ? value['value'] : value;
-    if (rule is String && rule.length <= 65536) {
-      final delimiter = rule.indexOf(',');
-      if (delimiter < 0 || delimiter > 24) return null;
-      final kind = rule.substring(0, delimiter);
-      if (const {
-        'DOMAIN', 'DOMAIN-SUFFIX', 'DOMAIN-KEYWORD', 'IP-CIDR', 'IP-CIDR6',
-        'GEOIP', 'GEOSITE', 'RULE-SET', 'PROCESS-NAME', 'PROCESS-PATH', 'MATCH',
-      }.contains(kind)) {
-        return kind;
-      }
-    }
-  }
-  return null;
+  final rule = _ruleValue(path, value);
+  return rule?.substring(0, rule.indexOf(','));
 }
 
 /// Only translated schema labels and per-preview anonymous numbers are shown.
@@ -604,13 +923,29 @@ String? _safeValue(String path, Object? value, AppLocalizations l) {
 class _ChangeLabels {
   final _items = <String, int>{};
 
+  String order(String path, Object? value, AppLocalizations l) {
+    if (value is! List<Object?> || value.isEmpty) return l.none;
+    final root = path.substring(0, path.lastIndexOf('/'));
+    // Use the same anonymous item labels in the order and field changes.
+    return [
+      for (final id in value.take(20).whereType<String>())
+        _number(
+          '$root/@${id.replaceAll('~', '~0').replaceAll('/', '~1').replaceAll('@', '~2').replaceAll('#', '~3')}',
+        ),
+      if (value.length > 20) '…',
+    ].join(' → ');
+  }
+
+  String _number(String path) =>
+      '#${_items.putIfAbsent(path, () => _items.length + 1)}';
+
   String path(String path, AppLocalizations l) {
     final parts = path.split('/');
     final labels = <String>[];
     for (var i = 1; i < parts.length && i <= 9; i++) {
       final segment = parts[i];
       final label = segment.startsWith('@')
-          ? '#${_items.putIfAbsent(parts.take(i + 1).join('/'), () => _items.length + 1)}'
+          ? _number(parts.take(i + 1).join('/'))
           : _field(segment, l);
       if (labels.isEmpty || labels.last != label) labels.add(label);
     }
@@ -620,7 +955,12 @@ class _ChangeLabels {
   String _field(String field, AppLocalizations l) => switch (field) {
     '#order' || 'order' => l.sort,
     'profiles' => l.syncProfiles,
-    'scriptProps' || 'scripts' || 'managedScript' || 'scriptId' || 'script' || 'content' => l.syncScripts,
+    'scriptProps' ||
+    'scripts' ||
+    'managedScript' ||
+    'scriptId' ||
+    'script' ||
+    'content' => l.syncScripts,
     'nodes' => l.infoNodes,
     'managedProps' => l.managedMode,
     'rule' || 'rules' || 'addedRules' || 'routes' => l.infoRules,

@@ -32,6 +32,7 @@ import 'backup_and_recovery.dart';
 import 'developer.dart';
 import 'theme.dart';
 import 'wallpaper.dart';
+import 'webdav_sync.dart';
 
 part 'tools_search.dart';
 
@@ -264,7 +265,7 @@ class _ToolViewState extends ConsumerState<ToolsView> {
     if (_query.isEmpty) {
       return const [];
     }
-    final key = _moreItemsKey(moreItems);
+    final key = '${Intl.getCurrentLocale()}\x00${_moreItemsKey(moreItems)}';
     if (_cachedSearchItems != null && _cachedMoreItemsKey == key) {
       return _cachedSearchItems!;
     }
@@ -273,9 +274,15 @@ class _ToolViewState extends ConsumerState<ToolsView> {
     return _cachedSearchItems!;
   }
 
-  void _pushPage(BuildContext context, String title, Widget page) {
+  void _pushPage(
+    BuildContext context,
+    String title,
+    Widget page, {
+    bool forceFull = false,
+  }) {
     showExtend(
       context,
+      props: ExtendProps(forceFull: forceFull),
       builder: (_, type) =>
           AdaptiveSheetScaffold(type: type, title: title, body: page),
     );
@@ -365,6 +372,7 @@ class _ToolViewState extends ConsumerState<ToolsView> {
           _LocaleItem(),
           _ThemeItem(),
           _BackupItem(),
+          _DeviceSyncItem(),
           if (system.isDesktop) _HotkeyItem(),
           if (system.isWindows) _LoopbackItem(),
           if (system.isAndroid) _AccessItem(),
@@ -518,6 +526,24 @@ class _BackupItem extends _ToolsItem {
       delegate: NextDelegate(
         title: appLocalizations.backupAndRecovery,
         builder: (_) => const BackupAndRecovery(),
+      ),
+    );
+  }
+}
+
+class _DeviceSyncItem extends _ToolsItem {
+  const _DeviceSyncItem();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListItem.next(
+      leading: const AppIcon(Icons.devices_outlined),
+      title: Text(appLocalizations.deviceSync),
+      subtitle: Text(appLocalizations.deviceSyncDesc),
+      delegate: NextDelegate(
+        title: appLocalizations.deviceSync,
+        builder: (_) =>
+            WebDavSyncPage(sync: globalState.appController.deviceSync),
       ),
     );
   }

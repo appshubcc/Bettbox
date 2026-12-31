@@ -325,7 +325,13 @@ void main() {
       server.files.remove(server.headPath);
       await expectLater(
         writer.pull(cached: base),
-        throwsA(isA<SyncCorruptData>()),
+        throwsA(
+          isA<SyncCorruptData>().having(
+            (e) => e.missingHead,
+            'missingHead',
+            isTrue,
+          ),
+        ),
       );
       await expectLater(
         writer.commit(base, _document(4), []),
@@ -343,7 +349,16 @@ void main() {
       final path = server.objectPaths.single;
       final valid = server.files[path]!;
       server.files.remove(path);
-      await expectLater(writer.pull(), throwsA(isA<SyncCorruptData>()));
+      await expectLater(
+        writer.pull(),
+        throwsA(
+          isA<SyncCorruptData>().having(
+            (e) => e.missingHead,
+            'missingHead',
+            isFalse,
+          ),
+        ),
+      );
       final tampered = Uint8List.fromList(valid.bytes)..[25] ^= 1;
       server.seed(path, tampered);
       await expectLater(writer.pull(), throwsA(isA<SyncCorruptData>()));

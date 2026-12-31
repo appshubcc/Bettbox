@@ -244,21 +244,23 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m104(kind) =>
       "${Intl.select(kind, {'steady': '波动小', 'jittery': '波动偏大', 'other': '高延迟偏多'})}";
 
-  static String m105(time) => "上次同步：${time}";
+  static String m105(count) => "${count} 个条目";
 
-  static String m106(hops) => "${hops} 跳到达目标";
+  static String m106(time) => "上次同步：${time}";
 
-  static String m107(round, count) => "第 ${round} / ${count} 轮";
+  static String m107(hops) => "${hops} 跳到达目标";
 
-  static String m108(name) =>
+  static String m108(round, count) => "第 ${round} / ${count} 轮";
+
+  static String m109(name) =>
       "网卡「${name}」已开启 IPv4 转发（通常为开启 Windows 移动热点），TUN 模式下 IPv4 连接预期失败。请先关闭移动热点，如无法生效，请在管理员 PowerShell 中运行：";
 
-  static String m109(appName) =>
+  static String m110(appName) =>
       "新版本安装包已下载就绪，为保障服务正常，升级前将会主动关闭正在运行中的 ${appName}，点击确认后开始安装";
 
-  static String m110(label) => "${label}必须为 URL";
+  static String m111(label) => "${label}必须为 URL";
 
-  static String m111(count) => "${Intl.plural(count, other: '年')}";
+  static String m112(count) => "${Intl.plural(count, other: '年')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -410,7 +412,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "backupAll": MessageLookupByLibrary.simpleMessage("备份所有数据"),
     "backupAndRecovery": MessageLookupByLibrary.simpleMessage("备份与恢复"),
     "backupAndRecoveryDesc": MessageLookupByLibrary.simpleMessage(
-      "通过 WebDAV 或本地同步数据",
+      "通过 WebDAV 或在本地备份和恢复数据",
     ),
     "backupEncryptedTip": MessageLookupByLibrary.simpleMessage(
       "已使用 AES-256 加密备份",
@@ -647,7 +649,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "developerModeEnableTip": MessageLookupByLibrary.simpleMessage("开发者模式已启用。"),
     "deviceSync": MessageLookupByLibrary.simpleMessage("多设备同步"),
     "deviceSyncDesc": MessageLookupByLibrary.simpleMessage(
-      "预览并同步 Bettbox 设置到其他设备",
+      "预览差异，通过 WebDAV 在设备间同步 Bettbox 设置",
     ),
     "dialerIp4pConvert": MessageLookupByLibrary.simpleMessage("启用拨号 IP4P 地址转换"),
     "dialerIp4pConvertDesc": MessageLookupByLibrary.simpleMessage(
@@ -2104,12 +2106,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "switchLabel": MessageLookupByLibrary.simpleMessage("开关"),
     "sync": MessageLookupByLibrary.simpleMessage("同步"),
     "syncAdded": MessageLookupByLibrary.simpleMessage("新增"),
+    "syncAlias": MessageLookupByLibrary.simpleMessage("设备别名"),
+    "syncAliasHint": MessageLookupByLibrary.simpleMessage(
+      "最多输入 32 个可见字符。留空则匿名显示。",
+    ),
     "syncAll": MessageLookupByLibrary.simpleMessage("全部同步"),
     "syncAlternative": MessageLookupByLibrary.simpleMessage("另一版本"),
+    "syncAppearanceScope": MessageLookupByLibrary.simpleMessage("外观与主题"),
     "syncApply": MessageLookupByLibrary.simpleMessage("应用同步"),
     "syncAuthError": MessageLookupByLibrary.simpleMessage(
       "请检查 WebDAV 登录信息和访问权限。",
     ),
+    "syncBefore": MessageLookupByLibrary.simpleMessage("原值"),
     "syncBootstrapWarning": MessageLookupByLibrary.simpleMessage(
       "首次同步会以本机设置创建共享副本；无法恢复为空云端状态。",
     ),
@@ -2119,27 +2127,47 @@ class MessageLookup extends MessageLookupByLibrary {
     "syncConflict": MessageLookupByLibrary.simpleMessage("解决冲突"),
     "syncConflictError": MessageLookupByLibrary.simpleMessage("请先为每个冲突选择处理方式。"),
     "syncConflicts": MessageLookupByLibrary.simpleMessage("冲突项"),
+    "syncContents": MessageLookupByLibrary.simpleMessage("同步内容"),
     "syncDataError": MessageLookupByLibrary.simpleMessage("同步数据已损坏或无效。"),
     "syncDelayAnimation": MessageLookupByLibrary.simpleMessage("同步动画到其他页面"),
     "syncDeleteWarning": MessageLookupByLibrary.simpleMessage(
       "本次同步包含删除操作，请核对上传和下载清单后再继续。",
     ),
+    "syncDependency": MessageLookupByLibrary.simpleMessage(
+      "要删除的项目有了新的引用。请选择保留该项目及其关联，或将它们一并删除。",
+    ),
+    "syncDetails": MessageLookupByLibrary.simpleMessage("显示详情"),
     "syncDevice": MessageLookupByLibrary.simpleMessage("设备"),
+    "syncDevices": MessageLookupByLibrary.simpleMessage("我的设备"),
     "syncDisabled": MessageLookupByLibrary.simpleMessage("多设备同步已关闭"),
+    "syncDnsScope": MessageLookupByLibrary.simpleMessage("DNS 设置"),
     "syncDownloadChanges": MessageLookupByLibrary.simpleMessage("下载到此设备"),
+    "syncDraftChanged": MessageLookupByLibrary.simpleMessage(
+      "编辑期间，其他设备修改了这些规则。请先核对冲突再保存。",
+    ),
+    "syncDraftDiscard": MessageLookupByLibrary.simpleMessage("放弃修改"),
+    "syncDraftKeep": MessageLookupByLibrary.simpleMessage("使用我的修改"),
+    "syncDraftLatest": MessageLookupByLibrary.simpleMessage("使用已同步的更改"),
+    "syncDraftUnavailable": MessageLookupByLibrary.simpleMessage(
+      "此配置已删除或托管模式已变更，暂未保存你的编辑。",
+    ),
     "syncEnable": MessageLookupByLibrary.simpleMessage("开启自动同步"),
+    "syncEntryCount": m105,
     "syncError": MessageLookupByLibrary.simpleMessage(
       "同步未完成。请检查 WebDAV 连接后重试。",
     ),
     "syncFailed": MessageLookupByLibrary.simpleMessage("同步失败"),
     "syncFieldChanged": MessageLookupByLibrary.simpleMessage("设置项已更改"),
     "syncFirstSync": MessageLookupByLibrary.simpleMessage("首次同步"),
+    "syncHideDetails": MessageLookupByLibrary.simpleMessage("收起详情"),
     "syncHistory": MessageLookupByLibrary.simpleMessage("同步历史"),
     "syncHistoryDetail": MessageLookupByLibrary.simpleMessage("变更详情"),
     "syncJoinHint": MessageLookupByLibrary.simpleMessage(
       "首次同步后会开启自动同步。请在各设备使用相同的 WebDAV 文件名和备份密码。",
     ),
-    "syncLastSuccess": m105,
+    "syncKeepCurrent": MessageLookupByLibrary.simpleMessage("保留当前值"),
+    "syncKeepLinked": MessageLookupByLibrary.simpleMessage("保留项目及关联"),
+    "syncLastSuccess": m106,
     "syncLocal": MessageLookupByLibrary.simpleMessage("保留本机"),
     "syncMerge": MessageLookupByLibrary.simpleMessage("合并差异"),
     "syncMissingRemote": MessageLookupByLibrary.simpleMessage(
@@ -2151,23 +2179,33 @@ class MessageLookup extends MessageLookupByLibrary {
     "syncNoChanges": MessageLookupByLibrary.simpleMessage("没有需要同步的变更"),
     "syncNoHistory": MessageLookupByLibrary.simpleMessage("暂无同步历史"),
     "syncNoRemote": MessageLookupByLibrary.simpleMessage("尚无共享数据。"),
+    "syncNodesScope": MessageLookupByLibrary.simpleMessage("手动添加的节点"),
     "syncNotConfigured": MessageLookupByLibrary.simpleMessage(
       "请先配置 WebDAV 和非空的本地备份密码。",
     ),
+    "syncNow": MessageLookupByLibrary.simpleMessage("立即同步"),
     "syncOrderChanged": MessageLookupByLibrary.simpleMessage("顺序已更改"),
     "syncOther": MessageLookupByLibrary.simpleMessage("其他设置"),
     "syncOutcome": MessageLookupByLibrary.simpleMessage("结果"),
     "syncPasswordError": MessageLookupByLibrary.simpleMessage(
       "本地备份密码与同步数据不匹配。",
     ),
+    "syncPausedUndo": MessageLookupByLibrary.simpleMessage(
+      "请先开启相关类别的同步，并完成一次同步。",
+    ),
     "syncPendingError": MessageLookupByLibrary.simpleMessage(
       "请先完成待同步的更改并解决冲突。",
     ),
     "syncPreview": MessageLookupByLibrary.simpleMessage("预览同步差异"),
     "syncProfiles": MessageLookupByLibrary.simpleMessage("配置文件"),
+    "syncProfilesScope": MessageLookupByLibrary.simpleMessage("订阅"),
     "syncReady": MessageLookupByLibrary.simpleMessage("已准备好同步"),
+    "syncRecentDevices": MessageLookupByLibrary.simpleMessage("共享历史中出现过的设备"),
+    "syncRefresh": MessageLookupByLibrary.simpleMessage("刷新设备列表"),
     "syncRemote": MessageLookupByLibrary.simpleMessage("采用其他设备"),
+    "syncRemoveLinks": MessageLookupByLibrary.simpleMessage("删除项目及关联"),
     "syncRemoved": MessageLookupByLibrary.simpleMessage("已删除"),
+    "syncResolve": MessageLookupByLibrary.simpleMessage("查看冲突"),
     "syncReturn": MessageLookupByLibrary.simpleMessage("返回备份设置"),
     "syncReviewWarning": MessageLookupByLibrary.simpleMessage(
       "本次变更包含脚本或敏感配置，请仔细检查后再应用。",
@@ -2177,16 +2215,35 @@ class MessageLookup extends MessageLookupByLibrary {
     "syncRollbackWarning": MessageLookupByLibrary.simpleMessage(
       "将撤销所选记录及其之后的所有记录，并创建一条新同步记录；原历史会保留。",
     ),
+    "syncRulesScope": MessageLookupByLibrary.simpleMessage("分流规则"),
+    "syncScopeDependency": MessageLookupByLibrary.simpleMessage(
+      "要同步关联的规则、节点和节点选择，请先开启订阅同步。",
+    ),
+    "syncScopeHint": MessageLookupByLibrary.simpleMessage(
+      "关闭某类同步后，本机和云端的数据都会保留。重新开启时，请先核对差异。",
+    ),
+    "syncScopeReview": MessageLookupByLibrary.simpleMessage("应用前请核对同步内容的变化。"),
     "syncScripts": MessageLookupByLibrary.simpleMessage("脚本"),
+    "syncScriptsScope": MessageLookupByLibrary.simpleMessage("覆写脚本"),
+    "syncSelectionScope": MessageLookupByLibrary.simpleMessage("已选节点"),
     "syncSensitive": MessageLookupByLibrary.simpleMessage("敏感配置"),
     "syncServerError": MessageLookupByLibrary.simpleMessage(
       "WebDAV 服务器无法安全保存同步数据。",
     ),
+    "syncSettingsScope": MessageLookupByLibrary.simpleMessage("通用设置"),
+    "syncSetup": MessageLookupByLibrary.simpleMessage("配置 WebDAV"),
     "syncSizeError": MessageLookupByLibrary.simpleMessage("同步数据超过大小限制。"),
     "syncStaleError": MessageLookupByLibrary.simpleMessage(
       "预览期间数据有变动，请刷新预览后重试。",
     ),
+    "syncThisDevice": MessageLookupByLibrary.simpleMessage("本机"),
     "syncTime": MessageLookupByLibrary.simpleMessage("时间"),
+    "syncUndo": MessageLookupByLibrary.simpleMessage("撤销此项变更"),
+    "syncUndoConfirm": MessageLookupByLibrary.simpleMessage("确认撤销"),
+    "syncUndoTarget": MessageLookupByLibrary.simpleMessage("恢复原值"),
+    "syncUndoWarning": MessageLookupByLibrary.simpleMessage(
+      "仅撤销所选变更。之后的变更可能需要核对。",
+    ),
     "syncUploadChanges": MessageLookupByLibrary.simpleMessage("上传到云端"),
     "syncUseCloud": MessageLookupByLibrary.simpleMessage("采用云端数据"),
     "syncUseCloudWarning": MessageLookupByLibrary.simpleMessage(
@@ -2261,10 +2318,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "tracerouteNotReached": MessageLookupByLibrary.simpleMessage("未到达目标"),
     "traceroutePrivate": MessageLookupByLibrary.simpleMessage("私有地址"),
     "tracerouteQuick": MessageLookupByLibrary.simpleMessage("快速"),
-    "tracerouteReached": m106,
+    "tracerouteReached": m107,
     "tracerouteReady": MessageLookupByLibrary.simpleMessage("输入目标后开始追踪"),
     "tracerouteResult": MessageLookupByLibrary.simpleMessage("追踪结果"),
-    "tracerouteRound": m107,
+    "tracerouteRound": m108,
     "tracerouteRounds": MessageLookupByLibrary.simpleMessage("轮数"),
     "tracerouteRunning": MessageLookupByLibrary.simpleMessage("正在追踪"),
     "tracerouteStandard": MessageLookupByLibrary.simpleMessage("标准"),
@@ -2309,7 +2366,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tunEnableRequireAdmin": MessageLookupByLibrary.simpleMessage(
       "启用 TUN 虚拟网卡功能需要管理员或 Root 权限",
     ),
-    "tunForwardingConflict": m108,
+    "tunForwardingConflict": m109,
     "tunVirtualAddress": MessageLookupByLibrary.simpleMessage("TUN 虚拟网卡地址"),
     "tunnel": MessageLookupByLibrary.simpleMessage("Tunnel"),
     "tunnelAddress": MessageLookupByLibrary.simpleMessage("监听地址"),
@@ -2357,7 +2414,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "updateDownloaded": MessageLookupByLibrary.simpleMessage("新版本已下载完成"),
     "updateDownloading": MessageLookupByLibrary.simpleMessage("新版本正在下载中"),
     "updateInstallFailed": MessageLookupByLibrary.simpleMessage("更新安装失败"),
-    "updateReadyAppTip": m109,
+    "updateReadyAppTip": m110,
     "updateTime": MessageLookupByLibrary.simpleMessage("更新时间"),
     "updateTip": MessageLookupByLibrary.simpleMessage("升级提示"),
     "upload": MessageLookupByLibrary.simpleMessage("上传"),
@@ -2366,7 +2423,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlDesc": MessageLookupByLibrary.simpleMessage("通过 URL 获取配置文件"),
-    "urlTip": m110,
+    "urlTip": m111,
     "usageStyle": MessageLookupByLibrary.simpleMessage("用量样式"),
     "usageStyleBar": MessageLookupByLibrary.simpleMessage("条形"),
     "usageStyleConcentric": MessageLookupByLibrary.simpleMessage("同心环"),
@@ -2461,7 +2518,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "xattrUnsupportedFallback": MessageLookupByLibrary.simpleMessage(
       "文件系统不支持文件能力（xattr），已回退到 setuid",
     ),
-    "years": m111,
+    "years": m112,
     "zerotierDesc": MessageLookupByLibrary.simpleMessage(
       "填写网络 ID 加入 ZeroTier 网络",
     ),

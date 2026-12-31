@@ -15,12 +15,17 @@ final class SyncConflict {
     required this.base,
     required this.local,
     required this.remote,
+    this.dependency = false,
   });
 
   final String path;
   final Object? base;
   final Object? local;
   final Object? remote;
+
+  /// The path identifies the referenced item, not any one incoming link.
+  /// Choosing [syncMissing] removes it and its links, never their owners.
+  final bool dependency;
 }
 
 final class SyncMerge {
@@ -40,13 +45,36 @@ SyncMerge mergeSync(
   Map<String, bool> choices = const {},
 }) {
   final merger = _Merger(choices);
-  final value = merger.merge(
-    '',
-    _copyJson(base),
-    _copyJson(local),
-    _copyJson(remote),
-  ) as SyncDoc;
+  final b = _workingCopy(base);
+  final l = _workingCopy(local);
+  final r = _workingCopy(remote);
+  merger.resolveDeletions(b, l, r);
+  final value = merger.merge('', b, l, r) as SyncDoc;
+  for (final key in _sparseSections) {
+    if (value[key] case final SyncDoc section when section.isEmpty) {
+      value.remove(key);
+    }
+  }
+  _checkReferences(value);
   return SyncMerge(value, List.unmodifiable(merger.conflicts));
+}
+
+// These maps omit their default fields, including the last one. Treat an
+// absent section as an empty map only during merge, never in stored deltas.
+const _sparseSections = {
+  'appSetting',
+  'themeProps',
+  'proxiesStyle',
+  'patchClashConfig',
+  'nodeSelections',
+};
+
+SyncDoc _workingCopy(SyncDoc doc) {
+  final copy = _copyJson(doc) as SyncDoc;
+  for (final key in _sparseSections) {
+    copy.putIfAbsent(key, () => <String, dynamic>{});
+  }
+  return copy;
 }
 
 const _equality = DeepCollectionEquality(_SyncScalarEquality());
@@ -131,19 +159,280 @@ Map<String, SyncDoc>? _keyed(List<Object?> list) {
   return items;
 }
 
+const _profiles = '/profiles';
+const _scripts = '/scriptProps/scripts';
+String _itemPath(String collection, String id) => '$collection/@${_escape(id)}';
+
+SyncDoc _map(Object? value) => value is SyncDoc ? value : const {};
+
+Map<String, SyncDoc> _items(Object? value) =>
+    value is List<Object?> ? _keyed(value) ?? const {} : const {};
+
+Object? _scriptsOf(SyncDoc doc) => _map(doc['scriptProps'])['scripts'];
+
+// Index links by target and owner. An owner edit unrelated to the link
+// (e.g. renaming a node) is not a reason to block an ordinary deletion.
+Map<String, SyncDoc> _links(SyncDoc doc) {
+  final links = <String, SyncDoc>{};
+  void add(String path, String owner, Object? data) {
+    links.putIfAbsent(path, () => <String, dynamic>{})[owner] = data;
+  }
+
+  for (final entry in _map(doc['nodeSelections']).entries) {
+    add(_itemPath(_profiles, entry.key), 'selection', entry.value);
+  }
+  for (final node in _items(doc['nodes']).entries) {
+    for (final entry in _map(node.value['bindings']).entries) {
+      add(_itemPath(_profiles, entry.key), 'node:${node.key}', entry.value);
+    }
+  }
+  for (final profile in _items(doc['profiles']).entries) {
+    if (profile.value['scriptId'] case final String id) {
+      add(_itemPath(_scripts, id), _itemPath(_profiles, profile.key), id);
+    }
+    final members = _items(_map(profile.value['bundle'])['members']);
+    for (final member in members.entries) {
+      add(
+        _itemPath(_profiles, member.key),
+        _itemPath(_profiles, profile.key),
+        member.value,
+      );
+    }
+  }
+  return links;
+}
+
+// Remove just the target and its references from a private working copy.
+// The node, bundle, or subscription that owns a link is merged normally.
+void _unlink(SyncDoc doc, Set<String> paths) {
+  if (paths.isEmpty) return;
+  bool removed(String id) => paths.contains(_itemPath(_profiles, id));
+  void prune(Object? rows, String path) {
+    if (rows is List<Object?>) {
+      rows.removeWhere(
+        (row) =>
+            row is SyncDoc &&
+            row['id'] is String &&
+            paths.contains(_itemPath(path, row['id'] as String)),
+      );
+    }
+  }
+
+  prune(doc['profiles'], _profiles);
+  prune(_scriptsOf(doc), _scripts);
+  if (doc['nodeSelections'] case final SyncDoc selected) {
+    selected.removeWhere((id, _) => removed(id));
+  }
+  for (final node in _items(doc['nodes']).values) {
+    if (node['bindings'] case final SyncDoc bindings) {
+      bindings.removeWhere((id, _) => removed(id));
+    }
+  }
+  for (final profile in _items(doc['profiles']).values) {
+    prune(_map(profile['bundle'])['members'], _profiles);
+    if (profile['scriptId'] case final String id
+        when paths.contains(_itemPath(_scripts, id))) {
+      profile['scriptId'] = null;
+    }
+  }
+}
+
+// A single-entry undo can restore a link after the referenced item has
+// disappeared from every version. There is then no safe item to offer.
+void _checkReferences(SyncDoc doc) {
+  final profiles = _items(doc['profiles']);
+  final scripts = _items(_scriptsOf(doc));
+  if (doc.containsKey('profiles')) {
+    if (_map(doc['nodeSelections']).keys
+            .any((id) => !profiles.containsKey(id)) ||
+        _items(doc['nodes']).values.any(
+          (node) =>
+              _map(node['bindings']).keys
+                  .any((id) => !profiles.containsKey(id)),
+        )) {
+      throw const FormatException('Missing sync subscription');
+    }
+  }
+  for (final profile in profiles.values) {
+    if (_scriptsOf(doc) != null &&
+        profile['scriptId'] != null &&
+        !scripts.containsKey(profile['scriptId'])) {
+      throw const FormatException('Missing sync script');
+    }
+    for (final id in _items(_map(profile['bundle'])['members']).keys) {
+      if (!profiles.containsKey(id) || profiles[id]!['bundle'] != null) {
+        throw const FormatException('Missing sync bundle member');
+      }
+    }
+  }
+}
+
+// Recognize only unambiguous, fixed-field rules. Do not infer targets for
+// arbitrary syntax (e.g. nested predicates, SUB-RULE, or a missing policy).
+typedef _RuleMatch = (String, String, bool, bool, bool);
+typedef _RuleTarget = ({String id, String target});
+
+(_RuleMatch, String)? _ruleMatch(SyncDoc rule) {
+  final raw = rule['value'];
+  if (raw is! String) return null;
+  final parts = raw.split(',').map((part) => part.trim()).toList();
+  if (parts.length < 2 || parts.any((part) => part.isEmpty)) return null;
+  final type = parts.first;
+  final shared = rule['shared'] == true;
+  if (type == 'MATCH' && parts.length == 2) {
+    return ((type, '', false, false, shared), parts.last);
+  }
+  const simple = {
+    'DOMAIN',
+    'DOMAIN-KEYWORD',
+    'DOMAIN-SUFFIX',
+    'GEOSITE',
+    'PROCESS-NAME',
+    'PROCESS-PATH',
+    'SRC-IP-CIDR',
+    'SRC-PORT',
+    'DST-PORT',
+    'NETWORK',
+    'UID',
+  };
+  const withFlags = {
+    'IP-CIDR',
+    'IP-CIDR6',
+    'IP-SUFFIX',
+    'IP-ASN',
+    'SRC-IP-ASN',
+    'GEOIP',
+    'RULE-SET',
+  };
+  if (parts.length < 3 ||
+      (!simple.contains(type) && !withFlags.contains(type))) {
+    return null;
+  }
+  final flags = parts.skip(3).toSet();
+  if (flags.isNotEmpty &&
+      (!withFlags.contains(type) ||
+          !const {'src', 'no-resolve'}.containsAll(flags) ||
+          flags.length != parts.length - 3)) {
+    return null;
+  }
+  return (
+    (
+      type,
+      parts[1],
+      flags.contains('src'),
+      flags.contains('no-resolve'),
+      shared,
+    ),
+    parts[2],
+  );
+}
+
 final class _Merger {
   _Merger(this.choices);
 
   final Map<String, bool> choices;
   final conflicts = <SyncConflict>[];
 
-  bool _chooseLocal(String path, Object? base, Object? local, Object? remote) {
+  bool _chooseLocal(
+    String path,
+    Object? base,
+    Object? local,
+    Object? remote, {
+    bool dependency = false,
+  }) {
     final choice = choices[path];
     if (choice != null) return choice;
     conflicts.add(
-      SyncConflict(path: path, base: base, local: local, remote: remote),
+      SyncConflict(
+        path: path,
+        base: base,
+        local: local,
+        remote: remote,
+        dependency: dependency,
+      ),
     );
     return true;
+  }
+
+  // Decide once per deleted target, even when many new links point at it.
+  // Removing it from the baseline makes the retaining side an insertion,
+  // preserving its order and links. Dropping it from both branches instead
+  // lets all unrelated fields continue through the same three-way merge.
+  void resolveDeletions(SyncDoc base, SyncDoc local, SyncDoc remote) {
+    final keep = <String>{};
+    final remove = <String>{};
+    final restored = <String>{};
+    late final oldLinks = _links(base);
+    late final localLinks = _links(local);
+    late final remoteLinks = _links(remote);
+
+    void resolve(String path, Object? original, Object? left, Object? right) {
+      final b = _items(original);
+      if (b.isEmpty) return;
+      final l = _items(left);
+      final r = _items(right);
+      // Restoring a deleted owner also restores its previously unchanged links.
+      // Visit owners first: bundle -> subscription -> script.
+      final ids = [
+        for (final bundle in [true, false])
+          for (final entry in b.entries)
+            if ((entry.value['bundle'] != null) == bundle) entry.key,
+      ];
+      for (final id in ids) {
+        final localDeleted = !l.containsKey(id);
+        if (localDeleted == !r.containsKey(id)) continue;
+        final target = _itemPath(path, id);
+        final deleted = localDeleted ? localLinks : remoteLinks;
+        final retained = localDeleted ? remoteLinks : localLinks;
+        final before = oldLinks[target] ?? const <String, dynamic>{};
+        // A partial undo may delete an item without undoing its links.
+        if (!deleted.containsKey(target) &&
+            !(retained[target]?.entries.any(
+                  (e) =>
+                      restored.contains(e.key) ||
+                      !_same(_at(before, e.key), e.value),
+                ) ??
+                false)) {
+          // Ordinary edit vs. delete is still resolved by the item merger.
+          if (path == _profiles &&
+              (choices[target] ?? true) != localDeleted &&
+              !_same(b[id], localDeleted ? r[id] : l[id])) {
+            restored.add(target);
+          }
+          continue;
+        }
+        final chooseLocal = _chooseLocal(
+          target,
+          b[id],
+          _at(l, id),
+          _at(r, id),
+          dependency: true,
+        );
+        if (chooseLocal == localDeleted) {
+          remove.add(target);
+        } else {
+          keep.add(target);
+          restored.add(target);
+          // A partial document can omit a whole empty collection. Make the
+          // insertion merge at the item path, not as an edit to its parent.
+          final absent = localDeleted ? local : remote;
+          if (path == _profiles) {
+            absent.putIfAbsent('profiles', () => <Object?>[]);
+          } else {
+            absent.putIfAbsent('scriptProps', () => <String, dynamic>{});
+            if (absent['scriptProps'] case final SyncDoc props) {
+              props.putIfAbsent('scripts', () => <Object?>[]);
+            }
+          }
+        }
+      }
+    }
+
+    resolve(_profiles, base['profiles'], local['profiles'], remote['profiles']);
+    resolve(_scripts, _scriptsOf(base), _scriptsOf(local), _scriptsOf(remote));
+    _unlink(base, {...keep, ...remove});
+    _unlink(local, remove);
+    _unlink(remote, remove);
   }
 
   Object? merge(String path, Object? base, Object? local, Object? remote) {
@@ -185,6 +474,50 @@ final class _Merger {
     return _chooseLocal(path, base, local, remote) ? local : remote;
   }
 
+  // Only compare independent additions. Existing rules have a stable ID and
+  // edits to them must still use the normal three-way conflict paths. For a
+  // given match, the selected side keeps its own actions and insertion order.
+  void _resolveRuleTargets(
+    String path,
+    Map<String, SyncDoc> base,
+    Map<String, SyncDoc> local,
+    Map<String, SyncDoc> remote,
+    Map<String, SyncDoc> items,
+  ) {
+    final additions = <_RuleMatch, (List<_RuleTarget>, List<_RuleTarget>)>{};
+    for (final (side, other, isLocal) in [
+      (local, remote, true),
+      (remote, local, false),
+    ]) {
+      for (final entry in side.entries) {
+        final id = entry.key;
+        if (base.containsKey(id) || other.containsKey(id)) continue;
+        if (_ruleMatch(entry.value) case (final key, final target)) {
+          final (left, right) = additions.putIfAbsent(key, () => ([], []));
+          (isLocal ? left : right).add((id: id, target: target));
+        }
+      }
+    }
+    for (final (left, right) in additions.values) {
+      if (left.isEmpty ||
+          right.isEmpty ||
+          left.first.target == right.first.target) {
+        continue;
+      }
+      final l = left.first.id;
+      final r = right.first.id;
+      final keepLocal = _chooseLocal(
+        _itemPath(path, l.compareTo(r) < 0 ? l : r),
+        syncMissing,
+        local[l],
+        remote[r],
+      );
+      for (final rule in keepLocal ? right : left) {
+        items.remove(rule.id);
+      }
+    }
+  }
+
   List<SyncDoc> _mergeItems(
     String path,
     Map<String, SyncDoc> base,
@@ -195,12 +528,18 @@ final class _Merger {
     final items = <String, SyncDoc>{};
     for (final id in ids) {
       final value = merge(
-        '$path/@${_escape(id)}',
+        _itemPath(path, id),
         _at(base, id),
         _at(local, id),
         _at(remote, id),
       );
       if (value is SyncDoc) items[id] = value;
+    }
+    if (path == '/rules' ||
+        path == '/managedProps/rules' ||
+        (path.startsWith('/profiles/@') &&
+            path.endsWith('/overrideData/rule/addedRules'))) {
+      _resolveRuleTargets(path, base, local, remote, items);
     }
 
     final b = base.keys.where(items.containsKey).toList();

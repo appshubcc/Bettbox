@@ -265,21 +265,24 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m104(kind) =>
       "${Intl.select(kind, {'steady': 'ровно', 'jittery': 'скачет', 'other': 'лаги'})}";
 
-  static String m105(time) => "Last synced: ${time}";
+  static String m105(count) =>
+      "${Intl.plural(count, one: '${count} запись', few: '${count} записи', many: '${count} записей', other: '${count} записи')}";
 
-  static String m106(hops) => "Достигнуто за хопов: ${hops}";
+  static String m106(time) => "Последняя синхронизация: ${time}";
 
-  static String m107(round, count) => "Раунд ${round} / ${count}";
+  static String m107(hops) => "Достигнуто за хопов: ${hops}";
 
-  static String m108(name) =>
+  static String m108(round, count) => "Раунд ${round} / ${count}";
+
+  static String m109(name) =>
       "На адаптере «${name}» включена пересылка IPv4 (обычно из-за включённого мобильного хот-спота Windows), поэтому в режиме TUN IPv4-подключения, вероятно, не будут работать. Сначала отключите мобильный хот-спот; если не поможет, выполните в PowerShell от имени администратора:";
 
-  static String m109(appName) =>
+  static String m110(appName) =>
       "Пакет новой версии готов. Для корректной работы перед обновлением запущенный ${appName} будет закрыт. Подтвердите, чтобы начать установку.";
 
-  static String m110(label) => "${label} должен быть URL";
+  static String m111(label) => "${label} должен быть URL";
 
-  static String m111(count) =>
+  static String m112(count) =>
       "${Intl.plural(count, one: 'год', few: 'года', many: 'лет', other: 'лет')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -520,7 +523,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Резервное копирование",
     ),
     "backupAndRecoveryDesc": MessageLookupByLibrary.simpleMessage(
-      "Синхронизация данных через WebDAV или локально",
+      "Копирование и восстановление данных локально или через WebDAV",
     ),
     "backupEncryptedTip": MessageLookupByLibrary.simpleMessage(
       "Резервная копия зашифрована AES-256",
@@ -853,9 +856,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "developerModeEnableTip": MessageLookupByLibrary.simpleMessage(
       "Режим разработчика включён.",
     ),
-    "deviceSync": MessageLookupByLibrary.simpleMessage("Device sync"),
+    "deviceSync": MessageLookupByLibrary.simpleMessage(
+      "Синхронизация устройств",
+    ),
     "deviceSyncDesc": MessageLookupByLibrary.simpleMessage(
-      "Review and sync Bettbox settings across your devices",
+      "Проверка изменений и синхронизация настроек Bettbox через WebDAV",
     ),
     "dialerIp4pConvert": MessageLookupByLibrary.simpleMessage(
       "Включить преобразование IP4P",
@@ -2879,28 +2884,41 @@ class MessageLookup extends MessageLookupByLibrary {
     "success": MessageLookupByLibrary.simpleMessage("Успех"),
     "switchLabel": MessageLookupByLibrary.simpleMessage("Переключатель"),
     "sync": MessageLookupByLibrary.simpleMessage("Синхронизировать"),
-    "syncAdded": MessageLookupByLibrary.simpleMessage("Added"),
+    "syncAdded": MessageLookupByLibrary.simpleMessage("Добавлено"),
+    "syncAlias": MessageLookupByLibrary.simpleMessage("Псевдоним устройства"),
+    "syncAliasHint": MessageLookupByLibrary.simpleMessage(
+      "До 32 видимых символов. Оставьте поле пустым для анонимного отображения.",
+    ),
     "syncAll": MessageLookupByLibrary.simpleMessage("Синхронизировать всё"),
     "syncAlternative": MessageLookupByLibrary.simpleMessage("Другой вариант"),
-    "syncApply": MessageLookupByLibrary.simpleMessage("Apply sync"),
+    "syncAppearanceScope": MessageLookupByLibrary.simpleMessage(
+      "Внешний вид и тема",
+    ),
+    "syncApply": MessageLookupByLibrary.simpleMessage("Применить изменения"),
     "syncAuthError": MessageLookupByLibrary.simpleMessage(
       "Проверьте учётные данные и права доступа WebDAV.",
     ),
+    "syncBefore": MessageLookupByLibrary.simpleMessage("Прежнее значение"),
     "syncBootstrapWarning": MessageLookupByLibrary.simpleMessage(
-      "First sync will create the shared copy from this device. This cannot be undone to an empty cloud state.",
+      "При первой синхронизации будет создана общая копия данных с этого устройства. Вернуть облако в исходное пустое состояние будет нельзя.",
     ),
     "syncBusy": MessageLookupByLibrary.simpleMessage(
-      "Sync is already running.",
+      "Синхронизация уже выполняется.",
     ),
-    "syncChanged": MessageLookupByLibrary.simpleMessage("Changed"),
-    "syncCloudUpdated": MessageLookupByLibrary.simpleMessage("Cloud changes"),
-    "syncConflict": MessageLookupByLibrary.simpleMessage("Resolve conflict"),
+    "syncChanged": MessageLookupByLibrary.simpleMessage("Изменено"),
+    "syncCloudUpdated": MessageLookupByLibrary.simpleMessage(
+      "Изменения в облаке",
+    ),
+    "syncConflict": MessageLookupByLibrary.simpleMessage("Разрешить конфликт"),
     "syncConflictError": MessageLookupByLibrary.simpleMessage(
-      "Review every conflict before applying changes.",
+      "Перед применением изменений проверьте все конфликты.",
     ),
-    "syncConflicts": MessageLookupByLibrary.simpleMessage("Conflicts"),
+    "syncConflicts": MessageLookupByLibrary.simpleMessage("Конфликты"),
+    "syncContents": MessageLookupByLibrary.simpleMessage(
+      "Что синхронизировать",
+    ),
     "syncDataError": MessageLookupByLibrary.simpleMessage(
-      "Sync data is damaged or invalid.",
+      "Данные синхронизации повреждены или недействительны.",
     ),
     "syncDelayAnimation": MessageLookupByLibrary.simpleMessage(
       "Синхронизировать анимацию с другими страницами",
@@ -2908,90 +2926,198 @@ class MessageLookup extends MessageLookupByLibrary {
     "syncDeleteWarning": MessageLookupByLibrary.simpleMessage(
       "Данные будут удалены. Проверьте оба списка изменений.",
     ),
-    "syncDevice": MessageLookupByLibrary.simpleMessage("Device"),
-    "syncDisabled": MessageLookupByLibrary.simpleMessage("Device sync is off"),
+    "syncDependency": MessageLookupByLibrary.simpleMessage(
+      "На удаляемый элемент появилась новая ссылка. Сохраните элемент и связи с ним или удалите их вместе.",
+    ),
+    "syncDetails": MessageLookupByLibrary.simpleMessage("Показать подробности"),
+    "syncDevice": MessageLookupByLibrary.simpleMessage("Устройство"),
+    "syncDevices": MessageLookupByLibrary.simpleMessage("Мои устройства"),
+    "syncDisabled": MessageLookupByLibrary.simpleMessage(
+      "Синхронизация устройств отключена",
+    ),
+    "syncDnsScope": MessageLookupByLibrary.simpleMessage("Настройки DNS"),
     "syncDownloadChanges": MessageLookupByLibrary.simpleMessage(
       "Скачать на это устройство",
     ),
-    "syncEnable": MessageLookupByLibrary.simpleMessage("Enable automatic sync"),
+    "syncDraftChanged": MessageLookupByLibrary.simpleMessage(
+      "Пока вы редактировали правила, они изменились на другом устройстве. Перед сохранением проверьте конфликты.",
+    ),
+    "syncDraftDiscard": MessageLookupByLibrary.simpleMessage(
+      "Отбросить правки",
+    ),
+    "syncDraftKeep": MessageLookupByLibrary.simpleMessage(
+      "Использовать мои правки",
+    ),
+    "syncDraftLatest": MessageLookupByLibrary.simpleMessage(
+      "Использовать синхронизированные изменения",
+    ),
+    "syncDraftUnavailable": MessageLookupByLibrary.simpleMessage(
+      "Профиль удалён или режим управления им изменился. Ваши правки не сохранены.",
+    ),
+    "syncEnable": MessageLookupByLibrary.simpleMessage(
+      "Включить автоматическую синхронизацию",
+    ),
+    "syncEntryCount": m105,
     "syncError": MessageLookupByLibrary.simpleMessage(
-      "Sync could not be completed. Check the WebDAV connection and try again.",
+      "Не удалось завершить синхронизацию. Проверьте подключение к WebDAV и повторите попытку.",
     ),
     "syncFailed": MessageLookupByLibrary.simpleMessage("Ошибка синхронизации"),
-    "syncFieldChanged": MessageLookupByLibrary.simpleMessage("Setting changed"),
-    "syncFirstSync": MessageLookupByLibrary.simpleMessage("First sync"),
-    "syncHistory": MessageLookupByLibrary.simpleMessage("Sync history"),
-    "syncHistoryDetail": MessageLookupByLibrary.simpleMessage("Change details"),
+    "syncFieldChanged": MessageLookupByLibrary.simpleMessage(
+      "Настройка изменена",
+    ),
+    "syncFirstSync": MessageLookupByLibrary.simpleMessage(
+      "Первая синхронизация",
+    ),
+    "syncHideDetails": MessageLookupByLibrary.simpleMessage(
+      "Скрыть подробности",
+    ),
+    "syncHistory": MessageLookupByLibrary.simpleMessage(
+      "История синхронизации",
+    ),
+    "syncHistoryDetail": MessageLookupByLibrary.simpleMessage(
+      "Подробности изменения",
+    ),
     "syncJoinHint": MessageLookupByLibrary.simpleMessage(
       "После первой синхронизации включится автоматическая. Используйте одинаковые имя файла WebDAV и пароль резервной копии на всех устройствах.",
     ),
-    "syncLastSuccess": m105,
-    "syncLocal": MessageLookupByLibrary.simpleMessage("Keep this device"),
-    "syncMerge": MessageLookupByLibrary.simpleMessage("Merge changes"),
+    "syncKeepCurrent": MessageLookupByLibrary.simpleMessage(
+      "Сохранить текущее значение",
+    ),
+    "syncKeepLinked": MessageLookupByLibrary.simpleMessage(
+      "Сохранить элемент и связи",
+    ),
+    "syncLastSuccess": m106,
+    "syncLocal": MessageLookupByLibrary.simpleMessage(
+      "Оставить с этого устройства",
+    ),
+    "syncMerge": MessageLookupByLibrary.simpleMessage("Объединить изменения"),
     "syncMissingRemote": MessageLookupByLibrary.simpleMessage(
       "Общие данные не найдены. Проверьте путь WebDAV.",
     ),
     "syncNeedsAttention": MessageLookupByLibrary.simpleMessage(
-      "Review required before automatic sync can continue",
+      "Для продолжения автоматической синхронизации проверьте изменения",
     ),
-    "syncNoChanges": MessageLookupByLibrary.simpleMessage("No changes to sync"),
-    "syncNoHistory": MessageLookupByLibrary.simpleMessage("No sync history"),
+    "syncNoChanges": MessageLookupByLibrary.simpleMessage(
+      "Нет изменений для синхронизации",
+    ),
+    "syncNoHistory": MessageLookupByLibrary.simpleMessage(
+      "История синхронизации пуста",
+    ),
     "syncNoRemote": MessageLookupByLibrary.simpleMessage(
-      "No shared data exists yet.",
+      "Общих данных пока нет.",
+    ),
+    "syncNodesScope": MessageLookupByLibrary.simpleMessage(
+      "Узлы, добавленные вручную",
     ),
     "syncNotConfigured": MessageLookupByLibrary.simpleMessage(
-      "Configure WebDAV and a non-empty local backup password to use device sync.",
+      "Для синхронизации устройств настройте WebDAV и задайте непустой пароль локальной резервной копии.",
     ),
-    "syncOrderChanged": MessageLookupByLibrary.simpleMessage("Order changed"),
-    "syncOther": MessageLookupByLibrary.simpleMessage("Other settings"),
-    "syncOutcome": MessageLookupByLibrary.simpleMessage("Result"),
+    "syncNow": MessageLookupByLibrary.simpleMessage("Синхронизировать сейчас"),
+    "syncOrderChanged": MessageLookupByLibrary.simpleMessage("Порядок изменён"),
+    "syncOther": MessageLookupByLibrary.simpleMessage("Другие настройки"),
+    "syncOutcome": MessageLookupByLibrary.simpleMessage("Результат"),
     "syncPasswordError": MessageLookupByLibrary.simpleMessage(
-      "The local backup password does not match the sync data.",
+      "Пароль локальной резервной копии не подходит к данным синхронизации.",
+    ),
+    "syncPausedUndo": MessageLookupByLibrary.simpleMessage(
+      "Сначала включите нужные категории и выполните синхронизацию.",
     ),
     "syncPendingError": MessageLookupByLibrary.simpleMessage(
       "Сначала синхронизируйте изменения и разрешите конфликты.",
     ),
-    "syncPreview": MessageLookupByLibrary.simpleMessage("Preview changes"),
-    "syncProfiles": MessageLookupByLibrary.simpleMessage("Profiles"),
-    "syncReady": MessageLookupByLibrary.simpleMessage("Ready to sync"),
-    "syncRemote": MessageLookupByLibrary.simpleMessage("Use other device"),
-    "syncRemoved": MessageLookupByLibrary.simpleMessage("Removed"),
+    "syncPreview": MessageLookupByLibrary.simpleMessage(
+      "Просмотреть изменения",
+    ),
+    "syncProfiles": MessageLookupByLibrary.simpleMessage("Профили"),
+    "syncProfilesScope": MessageLookupByLibrary.simpleMessage("Подписки"),
+    "syncReady": MessageLookupByLibrary.simpleMessage(
+      "Всё готово к синхронизации",
+    ),
+    "syncRecentDevices": MessageLookupByLibrary.simpleMessage(
+      "Устройства из общей истории",
+    ),
+    "syncRefresh": MessageLookupByLibrary.simpleMessage(
+      "Обновить список устройств",
+    ),
+    "syncRemote": MessageLookupByLibrary.simpleMessage(
+      "Взять с другого устройства",
+    ),
+    "syncRemoveLinks": MessageLookupByLibrary.simpleMessage(
+      "Удалить элемент и связи",
+    ),
+    "syncRemoved": MessageLookupByLibrary.simpleMessage("Удалено"),
+    "syncResolve": MessageLookupByLibrary.simpleMessage("Проверить конфликты"),
     "syncReturn": MessageLookupByLibrary.simpleMessage(
-      "Return to backup settings",
+      "Вернуться к настройкам резервного копирования",
     ),
     "syncReviewWarning": MessageLookupByLibrary.simpleMessage(
-      "This change includes scripts or other sensitive configuration. Review carefully before applying.",
+      "Изменения содержат скрипты или другие конфиденциальные настройки. Внимательно проверьте их перед применением.",
     ),
-    "syncRollback": MessageLookupByLibrary.simpleMessage("Preview rollback"),
+    "syncRollback": MessageLookupByLibrary.simpleMessage("Просмотреть откат"),
     "syncRollbackConfirm": MessageLookupByLibrary.simpleMessage(
-      "Apply rollback",
+      "Выполнить откат",
     ),
     "syncRollbackWarning": MessageLookupByLibrary.simpleMessage(
-      "Rollback creates a new sync change. It does not erase history or rewind the shared version.",
+      "Выбранное и все последующие изменения будут отменены. Будет создана новая запись синхронизации, а прежняя история сохранится.",
     ),
-    "syncScripts": MessageLookupByLibrary.simpleMessage("Scripts"),
+    "syncRulesScope": MessageLookupByLibrary.simpleMessage(
+      "Правила маршрутизации",
+    ),
+    "syncScopeDependency": MessageLookupByLibrary.simpleMessage(
+      "Для синхронизации связанных правил, узлов и выбора узлов включите синхронизацию подписок.",
+    ),
+    "syncScopeHint": MessageLookupByLibrary.simpleMessage(
+      "При отключении категории данные сохраняются на устройстве и в облаке. При повторном включении проверьте различия.",
+    ),
+    "syncScopeReview": MessageLookupByLibrary.simpleMessage(
+      "Перед применением проверьте изменения в составе синхронизируемых данных.",
+    ),
+    "syncScripts": MessageLookupByLibrary.simpleMessage("Скрипты"),
+    "syncScriptsScope": MessageLookupByLibrary.simpleMessage(
+      "Скрипты переопределения",
+    ),
+    "syncSelectionScope": MessageLookupByLibrary.simpleMessage(
+      "Выбранные узлы",
+    ),
     "syncSensitive": MessageLookupByLibrary.simpleMessage(
-      "Sensitive configuration",
+      "Конфиденциальные настройки",
     ),
     "syncServerError": MessageLookupByLibrary.simpleMessage(
-      "The WebDAV server cannot safely store sync data.",
+      "Сервер WebDAV не может обеспечить безопасное хранение данных синхронизации.",
     ),
+    "syncSettingsScope": MessageLookupByLibrary.simpleMessage(
+      "Общие настройки",
+    ),
+    "syncSetup": MessageLookupByLibrary.simpleMessage("Настроить WebDAV"),
     "syncSizeError": MessageLookupByLibrary.simpleMessage(
       "Превышен размер данных синхронизации.",
     ),
     "syncStaleError": MessageLookupByLibrary.simpleMessage(
       "Данные изменились. Обновите предпросмотр.",
     ),
-    "syncTime": MessageLookupByLibrary.simpleMessage("Time"),
+    "syncThisDevice": MessageLookupByLibrary.simpleMessage("Это устройство"),
+    "syncTime": MessageLookupByLibrary.simpleMessage("Время"),
+    "syncUndo": MessageLookupByLibrary.simpleMessage("Отменить это изменение"),
+    "syncUndoConfirm": MessageLookupByLibrary.simpleMessage(
+      "Подтвердить отмену",
+    ),
+    "syncUndoTarget": MessageLookupByLibrary.simpleMessage(
+      "Вернуть прежнее значение",
+    ),
+    "syncUndoWarning": MessageLookupByLibrary.simpleMessage(
+      "Будет отменено только выбранное изменение. Возможно, потребуется проверить последующие изменения.",
+    ),
     "syncUploadChanges": MessageLookupByLibrary.simpleMessage(
       "Загрузить в облако",
     ),
-    "syncUseCloud": MessageLookupByLibrary.simpleMessage("Use cloud copy"),
+    "syncUseCloud": MessageLookupByLibrary.simpleMessage(
+      "Использовать облачную копию",
+    ),
     "syncUseCloudWarning": MessageLookupByLibrary.simpleMessage(
-      "This replaces local settings with the cloud copy.",
+      "Локальные настройки будут заменены облачной копией.",
     ),
     "syncVersionError": MessageLookupByLibrary.simpleMessage(
-      "This sync data was written by an unsupported version.",
+      "Данные синхронизации записаны неподдерживаемой версией.",
     ),
     "system": MessageLookupByLibrary.simpleMessage("Система"),
     "systemApp": MessageLookupByLibrary.simpleMessage("Системные приложения"),
@@ -3087,14 +3213,14 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "traceroutePrivate": MessageLookupByLibrary.simpleMessage("Частный адрес"),
     "tracerouteQuick": MessageLookupByLibrary.simpleMessage("Быстро"),
-    "tracerouteReached": m106,
+    "tracerouteReached": m107,
     "tracerouteReady": MessageLookupByLibrary.simpleMessage(
       "Введите цель, чтобы начать трассировку",
     ),
     "tracerouteResult": MessageLookupByLibrary.simpleMessage(
       "Результат трассировки",
     ),
-    "tracerouteRound": m107,
+    "tracerouteRound": m108,
     "tracerouteRounds": MessageLookupByLibrary.simpleMessage("Раундов"),
     "tracerouteRunning": MessageLookupByLibrary.simpleMessage(
       "Идёт трассировка",
@@ -3161,7 +3287,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tunEnableRequireAdmin": MessageLookupByLibrary.simpleMessage(
       "Для включения режима TUN требуются права администратора или ROOT.",
     ),
-    "tunForwardingConflict": m108,
+    "tunForwardingConflict": m109,
     "tunVirtualAddress": MessageLookupByLibrary.simpleMessage(
       "Адрес виртуального сетевого адаптера TUN",
     ),
@@ -3247,7 +3373,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "updateInstallFailed": MessageLookupByLibrary.simpleMessage(
       "Не удалось установить обновление",
     ),
-    "updateReadyAppTip": m109,
+    "updateReadyAppTip": m110,
     "updateTime": MessageLookupByLibrary.simpleMessage("Время обновления"),
     "updateTip": MessageLookupByLibrary.simpleMessage("Обновление"),
     "upload": MessageLookupByLibrary.simpleMessage("Отправка"),
@@ -3256,7 +3382,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlDesc": MessageLookupByLibrary.simpleMessage("Получить профиль по URL"),
-    "urlTip": m110,
+    "urlTip": m111,
     "usageStyle": MessageLookupByLibrary.simpleMessage("Стиль трафика"),
     "usageStyleBar": MessageLookupByLibrary.simpleMessage("Полосы"),
     "usageStyleConcentric": MessageLookupByLibrary.simpleMessage(
@@ -3417,7 +3543,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "xattrUnsupportedFallback": MessageLookupByLibrary.simpleMessage(
       "Файловая система не поддерживает file capabilities (xattr), выполнен откат на setuid",
     ),
-    "years": m111,
+    "years": m112,
     "zerotierDesc": MessageLookupByLibrary.simpleMessage(
       "Подключиться к сети ZeroTier по ID сети",
     ),

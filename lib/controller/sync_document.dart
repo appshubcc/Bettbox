@@ -6,41 +6,31 @@ extension AppControllerSyncDocument on AppController {
   );
 
   Future<Map<String, dynamic>> captureSyncDocument(
-    Map<String, dynamic> baseline,
-  ) async {
+    Map<String, dynamic> baseline, {
+    Config? snapshot,
+  }) async {
+    snapshot ??= globalState.config;
     final store = SyncAssetStore(await appPath.homeDirPath);
-    final snapshot = globalState.config;
     final config = syncJsonMap(snapshot.toJson());
     final profiles = <String, String>{};
-    for (final row in (config['profiles'] as List? ?? const [])) {
-      if (row is! Map) continue;
-      final profile = Map<String, dynamic>.from(row);
-      final id = profile['id'];
-      if (id is! String ||
-          profile['bundle'] != null ||
-          (profile['url'] is String &&
-              (profile['url'] as String).isNotEmpty &&
-              !isLocalSyncUrl(profile['url']))) {
+    for (final profile in snapshot.profiles) {
+      if (profile.bundle != null ||
+          (profile.url.isNotEmpty && !isLocalSyncUrl(profile.url))) {
         continue;
       }
-      final content = store.read(SyncAssetStore.profile(id));
-      if (content == null) {
-        throw const FormatException('Local profile file is missing');
-      }
+      final content = store.readRequired(SyncAssetStore.profile(profile.id));
       validateSyncProfileFile(content);
-      profiles[id] = content;
+      profiles[profile.id] = content;
     }
     final bodies = <String, String>{};
-    final scriptRows =
-        (config['scriptProps'] as Map?)?['scripts'] as List? ?? const [];
-    for (final row in scriptRows) {
-      if (row is! Map || row['id'] is! String) continue;
-      final id = row['id'] as String;
-      final content = store.read(SyncAssetStore.script(id));
-      if (content != null) bodies[id] = content;
+    for (final script in snapshot.scriptProps.scripts) {
+      final content = store.read(SyncAssetStore.script(script.id));
+      if (content != null) bodies[script.id] = content;
     }
+    // The runtime may fall back to its bundled script; never publish that
+    // fallback as a user edit when the custom file is missing.
     final managed = ManagedScript.isCustom(snapshot.managedProps)
-        ? await ManagedScript.read(snapshot.managedProps)
+        ? store.readRequired(SyncAssetStore.script(managedScriptId))
         : null;
     final document = projectSyncDocument(
       config,
@@ -90,18 +80,6 @@ extension AppControllerSyncDocument on AppController {
     var next = Config.fromJson(nextJson);
     final store = SyncAssetStore(await appPath.homeDirPath);
     final changes = <String, String?>{};
-    final selected = {
-      for (final row in (document['profiles'] as List? ?? const []))
-        if (row is Map && row['id'] is String) row['id'] as String: row,
-    };
-    for (final profile in next.profiles) {
-      if (profile.bundle != null) continue;
-      final row = selected[profile.id];
-      if (row == null || row['file'] is! String) continue;
-      final path = SyncAssetStore.profile(profile.id);
-      final content = row['file'] as String;
-      if (store.read(path) != content) changes[path] = content;
-    }
     final nextScripts = {
       for (final row
           in ((document['scriptProps'] as Map?)?['scripts'] as List? ??
@@ -124,16 +102,15 @@ extension AppControllerSyncDocument on AppController {
     }
     final managedBody = document['managedScript'];
     final hadCustomManaged = ManagedScript.isCustom(before.managedProps);
-    final oldManagedBody = hadCustomManaged
-        ? await ManagedScript.read(before.managedProps)
-        : null;
+    final managedPath = SyncAssetStore.script(managedScriptId);
+    final oldManagedBody = hadCustomManaged ? store.read(managedPath) : null;
     final managedChanged = managedBody is String
         ? !hadCustomManaged || oldManagedBody != managedBody
         : hadCustomManaged;
     if (managedBody is String) {
-      changes[SyncAssetStore.script(managedScriptId)] = managedBody;
+      if (managedChanged) changes[managedPath] = managedBody;
     } else if (hadCustomManaged) {
-      changes[SyncAssetStore.script(managedScriptId)] = null;
+      changes[managedPath] = null;
       next = next.copyWith(
         managedProps: next.managedProps.copyWith(syncedVersion: null),
       );
@@ -168,15 +145,10 @@ extension AppControllerSyncDocument on AppController {
     next = next.copyWith(
       scriptProps: next.scriptProps.copyWith(scripts: updatedScripts),
     );
-    for (final old in before.profiles) {
-      final row = selected[old.id];
-      if (row == null || (row['file'] == null && row['url'] != old.url)) {
-        final path = SyncAssetStore.profile(old.id);
-        if (store.exists(path)) changes[path] = null;
-      }
-    }
-    if (!identical(globalState.config, before) &&
-        globalState.config != before) {
+    if (_updatingProfileIds.isNotEmpty ||
+        _refreshingBundleIds.isNotEmpty ||
+        (!identical(globalState.config, before) &&
+            globalState.config != before)) {
       throw const FileSystemException('Configuration changed during sync');
     }
     var configChanged = false;
@@ -204,7 +176,17 @@ extension AppControllerSyncDocument on AppController {
       }
     }
 
-    await store.replace(changes, commit: commit, restore: restore);
+    await store.replace(
+      changes,
+      before: beforeJson,
+      document: document,
+      commit: commit,
+      restore: restore,
+      onCleanupError: (error) => commonPrint.warn(
+        'Sync cleanup deferred: ${error.runtimeType}',
+        module: 'Sync',
+      ),
+    );
     if (managedChanged) await ManagedScript.loadBundledDigest();
     if (next.currentProfileId != null) {
       applyProfileDebounce(silence: true);

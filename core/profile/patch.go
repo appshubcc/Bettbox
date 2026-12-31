@@ -779,17 +779,24 @@ func ruleTargets(raw *config.RawConfig) map[string]bool {
 	return targets
 }
 
+var nestedRuleSet = regexp.MustCompile(`(?i)\(\s*RULE-SET\s*,\s*([^,)]+)`)
+
 func hasRuleSource(raw *config.RawConfig, rule parsedRule) bool {
 	switch rule.action {
 	case "SUB-RULE":
-		_, ok := raw.SubRules[rule.subRule]
-		return ok
+		if _, ok := raw.SubRules[rule.subRule]; !ok {
+			return false
+		}
 	case "RULE-SET":
 		_, ok := raw.RuleProvider[rule.content]
 		return ok
-	default:
-		return true
 	}
+	for _, match := range nestedRuleSet.FindAllStringSubmatch(rule.content, -1) {
+		if _, ok := raw.RuleProvider[strings.TrimSpace(match[1])]; !ok {
+			return false
+		}
+	}
+	return true
 }
 
 func patchRules(raw *config.RawConfig, params *PatchParams) {

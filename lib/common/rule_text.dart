@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/models/models.dart';
 import 'package:yaml/yaml.dart';
@@ -16,8 +18,9 @@ const _src = 'src';
 
 final _keyRegex = RegExp(r'''^(?:-\s+)?["']?([\w.+-]+)["']?\s*:(?:\s|$)''');
 final _itemRegex = RegExp(r'^-\s+');
-final _quotedRegex = RegExp(r'''^(?:"(?:[^"\\]|\\.)*"|'[^']*')''');
+final _quotedRegex = RegExp(r'''^(?:"(?:[^"\\]|\\.)*"|'(?:[^']|'')*')''');
 final _tailRegex = RegExp(r'(?:\s+#.*|\s*,)$');
+final _bracketRegex = RegExp(r'[()\[\]{}]');
 final _typeRegex = RegExp(r'^[A-Z][A-Z\d-]+$');
 final _removedRegex = RegExp('delete|remove');
 final _nestedRuleSetRegex = RegExp(
@@ -79,7 +82,8 @@ String _unwrap(String line) {
       return quoted.substring(1, quoted.length - 1);
     }
   }
-  return quoted.substring(1, quoted.length - 1);
+  final value = quoted.substring(1, quoted.length - 1);
+  return quoted.startsWith("'") ? value.replaceAll("''", "'") : value;
 }
 
 List<String> _splitRule(String value) {
@@ -88,11 +92,13 @@ List<String> _splitRule(String value) {
   var start = 0;
   for (var index = 0; index < value.length; index++) {
     switch (value[index]) {
+      case r'\' when value.startsWith(_bracketRegex, index + 1):
+        index++;
       case '(' || '[' || '{':
         depth++;
       case ')' || ']' || '}':
-        depth--;
-      case ',' when depth <= 0:
+        depth = max(0, depth - 1);
+      case ',' when depth == 0:
         parts.add(value.substring(start, index).trim());
         start = index + 1;
     }

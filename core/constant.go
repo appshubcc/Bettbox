@@ -203,6 +203,7 @@ const (
 	RequestMessage       MessageType = "request"
 	TunForwardingMessage MessageType = "tunForwarding"
 	TunFailedMessage     MessageType = "tunFailed"
+	MixedPortMessage     MessageType = "mixedPort"
 )
 
 func (message *Message) Json() (string, error) {

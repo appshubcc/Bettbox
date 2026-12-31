@@ -232,6 +232,7 @@ const _$AppMessageTypeEnumMap = {
   AppMessageType.traceroute: 'traceroute',
   AppMessageType.tunForwarding: 'tunForwarding',
   AppMessageType.tunFailed: 'tunFailed',
+  AppMessageType.mixedPort: 'mixedPort',
 };
 
 _InvokeMessage _$InvokeMessageFromJson(Map<String, dynamic> json) =>

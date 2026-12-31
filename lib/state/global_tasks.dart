@@ -212,7 +212,7 @@ extension GlobalStateTasks on GlobalState {
     await system.releaseCodePages();
   }
 
-  void _setBlockedMixedPort(int? port) {
+  void setBlockedMixedPort(int? port) {
     appController.ref.read(blockedMixedPortProvider.notifier).value = port;
     _pendingBlockedPort = null;
     if (port == null) return;
@@ -230,6 +230,7 @@ extension GlobalStateTasks on GlobalState {
     } else {
       showNotifier(appLocalizations.tunStartFailed(reason));
     }
+    appController.stopIfUnreachable();
   }
 
   Future<void> handleStart([
@@ -237,8 +238,11 @@ extension GlobalStateTasks on GlobalState {
     bool includeVpnService = true,
   ]) async {
     final started = await clashCore.startListener();
-    _setBlockedMixedPort(started ? null : config.patchClashConfig.mixedPort);
-    if (!started && system.isDesktop && !config.patchClashConfig.tun.enable) {
+    setBlockedMixedPort(started ? null : config.patchClashConfig.mixedPort);
+    final expectsTun =
+        config.patchClashConfig.tun.enable &&
+        (system.isWindows || appState.realTunEnable);
+    if (!started && system.isDesktop && !expectsTun) {
       await handleStop(includeVpnService);
       appController.ref.read(runTimeProvider.notifier).value = null;
       return;

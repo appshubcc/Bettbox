@@ -50,6 +50,7 @@ var (
 	currentRawConfig *config.RawConfig
 	version          = 0
 	isRunning        = false
+	blockedMixedPort int
 	runLock          sync.Mutex
 	asyncDelaySlots  = make(chan struct{}, 50)
 )
@@ -166,6 +167,25 @@ func updateListeners() {
 
 func mixedPortReady() bool {
 	return currentConfig == nil || currentConfig.General.MixedPort == 0 || listener.GetPorts().MixedPort != 0
+}
+
+func blockedPort() int {
+	if mixedPortReady() {
+		return 0
+	}
+	return currentConfig.General.MixedPort
+}
+
+func notifyMixedPort() {
+	if !isRunning {
+		return
+	}
+	port := blockedPort()
+	if port == blockedMixedPort {
+		return
+	}
+	blockedMixedPort = port
+	sendMessage(Message{Type: MixedPortMessage, Data: port})
 }
 
 func syncRunningTunInet6() {
@@ -378,6 +398,7 @@ func updateConfig(params *UpdateParams) {
 	}
 
 	updateListeners()
+	notifyMixedPort()
 }
 
 var geoDataLock sync.Mutex
@@ -643,6 +664,7 @@ func setupConfig(params *profile.SetupParams) (global string, err error) {
 	patchSelectGroup(currentConfig.Proxies, selectedMap)
 	go rebuildSmartPick()
 	updateListeners()
+	notifyMixedPort()
 	var autoOverlays []string
 	if params.Patch != nil {
 		for _, node := range params.Patch.Nodes {

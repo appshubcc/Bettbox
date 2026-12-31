@@ -29,6 +29,8 @@ abstract mixin class AppMessageListener {
   void onTunForwarding(String interfaceName) {}
 
   void onTunFailed(String reason) {}
+
+  void onMixedPort(int blockedPort) {}
 }
 
 @freezed

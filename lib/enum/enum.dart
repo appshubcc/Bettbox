@@ -149,6 +149,7 @@ enum AppMessageType {
   traceroute,
   tunForwarding,
   tunFailed,
+  mixedPort,
 }
 
 enum InvokeMessageType { protect, process }

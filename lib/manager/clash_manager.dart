@@ -158,30 +158,24 @@ class _ClashContainerState extends ConsumerState<ClashManager>
     globalState.appController.updateGroupsDebounce();
   }
 
-  void _notifyError(String text, VoidCallback notify) {
+  void _notifyError(String text) {
     final now = DateTime.now();
     _errorNotified.removeWhere(
       (_, time) => now.difference(time) >= _errorInterval,
     );
     if (_errorNotified.containsKey(text)) return;
     _errorNotified[text] = now;
-    notify();
+    globalState.showNotifier(text);
   }
 
   @override
   void onLog(Log log) {
     if (globalState.backgroundMode.value) return;
     globalState.appController.addLog(log);
-    if (log.logLevel == LogLevel.error) {
-      if (log.payload.startsWith(_mixedPortError)) {
-        final port = ref.read(patchClashConfigProvider).mixedPort;
-        _notifyError(
-          '$_mixedPortError $port',
-          () => globalState.showPortInUse(port),
-        );
-      } else if (!log.payload.startsWith(_tunError)) {
-        _notifyError(log.payload, () => globalState.showNotifier(log.payload));
-      }
+    if (log.logLevel == LogLevel.error &&
+        !log.payload.startsWith(_mixedPortError) &&
+        !log.payload.startsWith(_tunError)) {
+      _notifyError(log.payload);
     }
     super.onLog(log);
   }
@@ -207,6 +201,13 @@ class _ClashContainerState extends ConsumerState<ClashManager>
   void onTunFailed(String reason) {
     globalState.handleTunFailed(reason);
     super.onTunFailed(reason);
+  }
+
+  @override
+  void onMixedPort(int blockedPort) {
+    globalState.setBlockedMixedPort(blockedPort == 0 ? null : blockedPort);
+    globalState.appController.stopIfUnreachable();
+    super.onMixedPort(blockedPort);
   }
 
   @override

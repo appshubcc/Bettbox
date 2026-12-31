@@ -49,6 +49,8 @@ class ClashMessage {
             listener.onTunForwarding(m.data as String);
           case AppMessageType.tunFailed:
             listener.onTunFailed(m.data as String);
+          case AppMessageType.mixedPort:
+            listener.onMixedPort(m.data as int);
         }
       }
     });

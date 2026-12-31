@@ -8,7 +8,6 @@ import 'package:bett_box/models/models.dart';
 import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/state.dart';
 import 'package:bett_box/widgets/widgets.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -99,19 +98,15 @@ String localPingReport(LocalPingState state, List<LocalPingReply> replies) {
   return lines.join('\n');
 }
 
-class LocalPingPage extends ConsumerStatefulWidget with WallpaperToolsTarget {
-  const LocalPingPage({super.key});
+class LocalPingPanel extends ConsumerStatefulWidget {
+  const LocalPingPanel({super.key});
 
   @override
-  ConsumerState<LocalPingPage> createState() => _LocalPingPageState();
+  ConsumerState<LocalPingPanel> createState() => _LocalPingPanelState();
 }
 
-class _LocalPingPageState extends ConsumerState<LocalPingPage>
-    with AppMessageListener, ToolHistoryMixin<LocalPingPage> {
-  @override
-  ToolHistoryKey get historyKey => ToolHistoryKey.localPing;
-
-  final _target = TextEditingController();
+class _LocalPingPanelState extends ToolProbeState<LocalPingPanel>
+    with AppMessageListener {
   LocalPingState? _state;
   final _replies = <LocalPingReply>[];
   int _sent = 0;
@@ -119,19 +114,24 @@ class _LocalPingPageState extends ConsumerState<LocalPingPage>
   bool _running = false;
 
   @override
+  bool get finished => _state?.isDone ?? false;
+
+  @override
+  bool get hasResult => _replies.isNotEmpty;
+
+  @override
+  String buildReport() =>
+      localPingReport(_state ?? const LocalPingState(), _replies);
+
+  @override
   void initState() {
     super.initState();
     clashMessage.addListener(this);
-    loadHistory();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      globalState.appController.updateLocalNetwork(silent: true);
-    });
   }
 
   @override
   void dispose() {
     clashMessage.removeListener(this);
-    _target.dispose();
     if (_running) {
       clashCore.cancelLocalPing();
       globalState.appController.holdWakelock(false);
@@ -174,49 +174,8 @@ class _LocalPingPageState extends ConsumerState<LocalPingPage>
         );
   }
 
-  void _pick(String address, {required bool dns}) {
-    if (_running) return;
-    _target.text = address;
-    _updateOptions(
-      (options) => switch (options.protocol) {
-        LocalPingProtocol.icmp => options,
-        LocalPingProtocol.tcp => options.copyWith(tcpPort: dns ? 53 : 80),
-        LocalPingProtocol.udp => options.copyWith(udpPort: 53),
-      },
-    );
-  }
-
-  Future<void> _editPort(LocalPingOptions options) async {
-    final value = await globalState.showCommonDialog<String>(
-      child: InputDialog(
-        title: appLocalizations.port,
-        value: '${options.port}',
-        keyboardType: TextInputType.number,
-        validator: (value) {
-          final port = int.tryParse(value?.trim() ?? '');
-          return port == null || port < 1 || port > 65535
-              ? appLocalizations.iperfPortInvalid
-              : null;
-        },
-      ),
-    );
-    final port = int.tryParse(value?.trim() ?? '');
-    if (port == null || !mounted) return;
-    _updateOptions(
-      (options) => options.protocol == LocalPingProtocol.tcp
-          ? options.copyWith(tcpPort: port)
-          : options.copyWith(udpPort: port),
-    );
-  }
-
-  Future<void> _start() async {
-    if (_running) return;
-    final target = _target.text.trim();
-    if (target.isEmpty || target.contains(' ')) {
-      unawaited(context.showNotifier(appLocalizations.ipLookupInvalid));
-      return;
-    }
-    FocusScope.of(context).unfocus();
+  @override
+  Future<bool> start(String target) async {
     final options = ref.read(
       appSettingProvider.select((state) => state.localPingOptions),
     );
@@ -242,15 +201,10 @@ class _LocalPingPageState extends ConsumerState<LocalPingPage>
       result = null;
     }
     unawaited(globalState.appController.holdWakelock(false));
-    if (!mounted) return;
-    final finished =
+    if (!mounted) return false;
+    final last =
         result ??
         _state?.copyWith(phase: LocalPingPhase.done, error: 'network');
-    if (result != null &&
-        result.error != 'invalid' &&
-        result.error != 'resolve') {
-      addHistory(target);
-    }
     setState(() {
       _running = false;
       if (result != null && result.error.isEmpty) {
@@ -259,18 +213,16 @@ class _LocalPingPageState extends ConsumerState<LocalPingPage>
           ..addAll(result.replies);
         _sent = result.sent;
       }
-      _state = finished?.copyWith(reply: null, replies: const []);
+      _state = last?.copyWith(reply: null, replies: const []);
     });
+    return result != null &&
+        result.error != 'invalid' &&
+        result.error != 'resolve';
   }
 
-  Future<void> _stop() async {
+  @override
+  Future<void> stop() async {
     await clashCore.cancelLocalPing();
-  }
-
-  Future<void> _copy(String text) async {
-    await Clipboard.setData(ClipboardData(text: text));
-    if (!mounted) return;
-    unawaited(context.showNotifier(appLocalizations.copySuccess));
   }
 
   @override
@@ -278,96 +230,36 @@ class _LocalPingPageState extends ConsumerState<LocalPingPage>
     final options = ref.watch(
       appSettingProvider.select((state) => state.localPingOptions),
     );
-    final network = ref.watch(localNetworkProvider);
     final state = _state;
     final stats = LocalPingStats.of(_sent, _replies);
-    return CommonScaffold(
-      title: appLocalizations.localPing,
-      actions: [
-        if (state != null && !_running && _replies.isNotEmpty)
-          IconButton(
-            tooltip: appLocalizations.natCopyResult,
-            onPressed: () => _copy(localPingReport(state, _replies)),
-            icon: const AppIcon(Icons.copy_rounded),
-          ),
-      ],
-      body: ToolPageBody(
-        bottom: SizedBox(
-          height: 52,
-          child: _running
-              ? FilledButton.tonal(
-                  onPressed: _stop,
-                  child: Text(appLocalizations.stop),
-                )
-              : FilledButton(
-                  onPressed: _start,
-                  child: Text(
-                    state?.isDone ?? false
-                        ? appLocalizations.iperfRetest
-                        : appLocalizations.localPingStart,
-                  ),
-                ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _OptionsCard(
+          options: options,
+          enabled: !_running,
+          onChanged: _updateOptions,
         ),
-        children: [
-          SegmentButtonGroup<LocalPingProtocol>(
-            options: [
-              for (final value in LocalPingProtocol.values)
-                SegmentOption(value: value, label: value.name.toUpperCase()),
-            ],
-            selected: options.protocol,
-            enabled: !_running,
-            onSelected: (value) =>
-                _updateOptions((options) => options.copyWith(protocol: value)),
-          ),
+        const SizedBox(height: 12),
+        _LiveCard(state: state, sent: _sent, replies: _replies),
+        if (_replies.isNotEmpty && state != null) ...[
           const SizedBox(height: 12),
-          LocalPingTargetField(
-            controller: _target,
-            enabled: !_running,
-            port: options.protocol == LocalPingProtocol.icmp
-                ? null
-                : options.port,
-            onEditPort: () => _editPort(options),
-            onSubmitted: _start,
-          ),
-          _QuickTargets(
-            network: network,
-            onSelected: (address, dns) => _pick(address, dns: dns),
-          ),
-          ToolHistoryBar(
-            items: history,
-            onSelected: (value) {
-              if (_running) return;
-              _target.text = value;
-            },
-            onClear: clearHistory,
-          ),
+          _ResultRings(stats: stats),
           const SizedBox(height: 12),
-          _OptionsCard(
-            options: options,
-            enabled: !_running,
-            onChanged: _updateOptions,
-          ),
+          _StatsGrid(state: state, stats: stats),
           const SizedBox(height: 12),
-          _LiveCard(state: state, sent: _sent, replies: _replies),
-          if (_replies.isNotEmpty && state != null) ...[
-            const SizedBox(height: 12),
-            _ResultRings(stats: stats),
-            const SizedBox(height: 12),
-            _StatsGrid(state: state, stats: stats),
-            const SizedBox(height: 12),
-            _ReplyList(replies: _replies),
-          ],
-          if (options.protocol != LocalPingProtocol.icmp) ...[
-            const SizedBox(height: 12),
-            ToolNote(
-              icon: Icons.info_outline_rounded,
-              text: options.protocol == LocalPingProtocol.tcp
-                  ? appLocalizations.localPingTcpTip
-                  : appLocalizations.localPingUdpTip,
-            ),
-          ],
+          _ReplyList(replies: _replies),
         ],
-      ),
+        if (options.protocol != LocalPingProtocol.icmp) ...[
+          const SizedBox(height: 12),
+          ToolNote(
+            icon: Icons.info_outline_rounded,
+            text: options.protocol == LocalPingProtocol.tcp
+                ? appLocalizations.localPingTcpTip
+                : appLocalizations.localPingUdpTip,
+          ),
+        ],
+      ],
     );
   }
 }
@@ -451,11 +343,15 @@ class LocalPingTargetField extends StatelessWidget {
   }
 }
 
-class _QuickTargets extends StatelessWidget {
+class LocalPingQuickTargets extends StatelessWidget {
   final NetworkInfo? network;
   final void Function(String address, bool dns) onSelected;
 
-  const _QuickTargets({required this.network, required this.onSelected});
+  const LocalPingQuickTargets({
+    super.key,
+    required this.network,
+    required this.onSelected,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1041,7 +937,7 @@ Widget buildLocalPingPreviewForTesting({
         onEditPort: () {},
         onSubmitted: () {},
       ),
-      _QuickTargets(network: network, onSelected: (_, _) {}),
+      LocalPingQuickTargets(network: network, onSelected: (_, _) {}),
       const SizedBox(height: 12),
       _OptionsCard(options: options, enabled: true, onChanged: (_) {}),
       const SizedBox(height: 12),

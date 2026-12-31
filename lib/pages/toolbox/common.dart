@@ -6,6 +6,7 @@ import 'package:bett_box/models/models.dart';
 import 'package:bett_box/state.dart';
 import 'package:bett_box/widgets/widgets.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 String toolEffectiveProxy(List<Group> groups, String proxy) {
@@ -771,6 +772,24 @@ class ToolNumberSegmented extends StatelessWidget {
       onChanged: (item) => item == _custom ? _input() : onChanged(item),
     );
   }
+}
+
+abstract class ToolLookupState<T extends ConsumerStatefulWidget>
+    extends ConsumerState<T> {
+  Future<bool> lookup(String target);
+}
+
+abstract class ToolProbeState<T extends ConsumerStatefulWidget>
+    extends ConsumerState<T> {
+  bool get finished;
+
+  bool get hasResult;
+
+  String buildReport();
+
+  Future<bool> start(String target);
+
+  Future<void> stop();
 }
 
 mixin ToolHistoryMixin<T extends StatefulWidget> on State<T> {

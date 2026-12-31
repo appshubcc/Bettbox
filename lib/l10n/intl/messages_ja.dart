@@ -783,12 +783,10 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "dnsOutbound": MessageLookupByLibrary.simpleMessage("アウトバウンド"),
     "dnsPolicyHit": m30,
-    "dnsQuery": MessageLookupByLibrary.simpleMessage("DNS 検索"),
     "dnsQueryCompare": MessageLookupByLibrary.simpleMessage("比較"),
     "dnsQueryCompareDesc": MessageLookupByLibrary.simpleMessage(
       "ルール・システム DNS・指定サーバーで同時に解決し、汚染や分流の差を確認",
     ),
-    "dnsQueryDesc": MessageLookupByLibrary.simpleMessage("ルール・システム・指定サーバーで解決"),
     "dnsQueryFakeIpOff": m31,
     "dnsQueryFakeIpOn": m32,
     "dnsQueryFilterBlackHit": MessageLookupByLibrary.simpleMessage("ブラックリスト該当"),
@@ -1106,10 +1104,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "ip": MessageLookupByLibrary.simpleMessage("IP"),
     "ipAddress": MessageLookupByLibrary.simpleMessage("IP アドレス"),
     "ipClickBehavior": MessageLookupByLibrary.simpleMessage("表示切替"),
-    "ipLookup": MessageLookupByLibrary.simpleMessage("IP 検索"),
-    "ipLookupDesc": MessageLookupByLibrary.simpleMessage(
-      "自分の出口 IP、任意の IP・ドメインを検索",
-    ),
     "ipLookupDomesticExit": MessageLookupByLibrary.simpleMessage("国内ローカル IP"),
     "ipLookupHint": MessageLookupByLibrary.simpleMessage("IP またはドメイン"),
     "ipLookupInvalid": MessageLookupByLibrary.simpleMessage(
@@ -1323,14 +1317,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "localNetworkPermissionTip": MessageLookupByLibrary.simpleMessage(
       "LAN 共有には「ローカルネットワーク」権限が必要です。システム設定で Bettbox に許可してください。",
     ),
-    "localPing": MessageLookupByLibrary.simpleMessage("ローカル Ping"),
     "localPingAverage": MessageLookupByLibrary.simpleMessage("平均遅延"),
     "localPingBytes": m54,
     "localPingClosed": MessageLookupByLibrary.simpleMessage("ポート閉鎖"),
     "localPingCount": MessageLookupByLibrary.simpleMessage("回数"),
-    "localPingDesc": MessageLookupByLibrary.simpleMessage(
-      "ICMP・TCP・UDP の遅延とパケットロスを直接測定",
-    ),
     "localPingDone": MessageLookupByLibrary.simpleMessage("Ping 完了"),
     "localPingErrorDenied": MessageLookupByLibrary.simpleMessage(
       "このシステムでは ICMP を送信できません。TCP または UDP Ping を使用してください",
@@ -1475,11 +1465,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "more": MessageLookupByLibrary.simpleMessage("詳細"),
     "moreIpInfo": MessageLookupByLibrary.simpleMessage("詳細 IP 情報"),
     "mrsCopyUrl": MessageLookupByLibrary.simpleMessage("URL をコピー"),
-    "mrsLookup": MessageLookupByLibrary.simpleMessage("MRS 検索"),
-    "mrsLookupDesc": MessageLookupByLibrary.simpleMessage(
-      "ドメインや IP が属する GEO / RULE-SET を検索",
-    ),
-    "mrsLookupHint": MessageLookupByLibrary.simpleMessage("ドメインまたは IP"),
     "mrsMissing": MessageLookupByLibrary.simpleMessage("内蔵 BundleMRS が見つかりません"),
     "mrsNoMatch": MessageLookupByLibrary.simpleMessage("一致するルールセットはありません"),
     "mrsPrepareFailed": MessageLookupByLibrary.simpleMessage(
@@ -1597,6 +1582,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "システムネットワーク検出アイコンの問題を修復",
     ),
     "networkInterface": MessageLookupByLibrary.simpleMessage("ネットワークインターフェース"),
+    "networkLookup": MessageLookupByLibrary.simpleMessage("ネットワーク検索"),
+    "networkLookupDesc": MessageLookupByLibrary.simpleMessage(
+      "ドメインや IP のルール・DNS・ルールセット・所在を確認",
+    ),
     "networkMatch": MessageLookupByLibrary.simpleMessage("ネットワークマッチ"),
     "networkMatchHint": MessageLookupByLibrary.simpleMessage(
       "IP、CIDR または Gateway:IP/CIDR",
@@ -1860,6 +1849,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "pianoWave": MessageLookupByLibrary.simpleMessage("ピアノウェーブ"),
     "pick": MessageLookupByLibrary.simpleMessage("選択"),
     "pin": MessageLookupByLibrary.simpleMessage("固定"),
+    "pingTrace": MessageLookupByLibrary.simpleMessage("Ping と経路"),
+    "pingTraceDesc": MessageLookupByLibrary.simpleMessage("遅延・パケットロス・経路を直接測定"),
     "pleaseBindWebDAV": MessageLookupByLibrary.simpleMessage("WebDAVを連携してください"),
     "pleaseCloseSystemProxyFirst": MessageLookupByLibrary.simpleMessage(
       "最初にシステムプロキシをオフにしてください",
@@ -2067,12 +2058,8 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "routeRemoveCount": m88,
     "routeTarget": MessageLookupByLibrary.simpleMessage("デフォルトの出口"),
-    "routeTrace": MessageLookupByLibrary.simpleMessage("ルール照合"),
     "routeTraceChain": MessageLookupByLibrary.simpleMessage("プロキシチェーン"),
     "routeTraceCheckedRules": MessageLookupByLibrary.simpleMessage("確認したルール"),
-    "routeTraceDesc": MessageLookupByLibrary.simpleMessage(
-      "ドメインや IP のコア内 DNS・ルール照合を確認",
-    ),
     "routeTraceDns": MessageLookupByLibrary.simpleMessage("DNS 解決"),
     "routeTraceDnsBy": m89,
     "routeTraceDnsIp": MessageLookupByLibrary.simpleMessage(
@@ -2082,7 +2069,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "照合中に IP 解決は不要でした",
     ),
     "routeTraceFinal": MessageLookupByLibrary.simpleMessage("最終アウトバウンド"),
-    "routeTraceHint": MessageLookupByLibrary.simpleMessage("ドメイン、IP または URL"),
     "routeTraceHostsHit": m90,
     "routeTraceInput": MessageLookupByLibrary.simpleMessage("ターゲット"),
     "routeTraceModeDirect": MessageLookupByLibrary.simpleMessage(
@@ -2458,9 +2444,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "tproxyPort": MessageLookupByLibrary.simpleMessage("Tproxyポート"),
     "traceroute": MessageLookupByLibrary.simpleMessage("トレースルート"),
     "tracerouteContinuous": MessageLookupByLibrary.simpleMessage("継続"),
-    "tracerouteDesc": MessageLookupByLibrary.simpleMessage(
-      "対象までの経路・遅延・パケットロスをホップごとに調査",
-    ),
     "tracerouteDone": MessageLookupByLibrary.simpleMessage("トレース完了"),
     "tracerouteHops": MessageLookupByLibrary.simpleMessage("ホップ数"),
     "tracerouteNoReply": MessageLookupByLibrary.simpleMessage("応答なし"),
@@ -2475,6 +2458,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tracerouteRound": m111,
     "tracerouteRounds": MessageLookupByLibrary.simpleMessage("ラウンド数"),
     "tracerouteRunning": MessageLookupByLibrary.simpleMessage("トレース中"),
+    "tracerouteShort": MessageLookupByLibrary.simpleMessage("経路追跡"),
     "tracerouteStandard": MessageLookupByLibrary.simpleMessage("標準"),
     "tracerouteStart": MessageLookupByLibrary.simpleMessage("トレース開始"),
     "tracerouteTip": MessageLookupByLibrary.simpleMessage(

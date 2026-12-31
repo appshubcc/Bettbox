@@ -8495,26 +8495,21 @@ class AppLocalizations {
     );
   }
 
-  /// `Rule Match`
-  String get routeTrace {
-    return Intl.message('Rule Match', name: 'routeTrace', desc: '', args: []);
-  }
-
-  /// `See how the core resolves and matches a domain or IP`
-  String get routeTraceDesc {
+  /// `Network Lookup`
+  String get networkLookup {
     return Intl.message(
-      'See how the core resolves and matches a domain or IP',
-      name: 'routeTraceDesc',
+      'Network Lookup',
+      name: 'networkLookup',
       desc: '',
       args: [],
     );
   }
 
-  /// `Domain, IP or URL`
-  String get routeTraceHint {
+  /// `Rules, DNS, rule sets and IP info for a domain or IP`
+  String get networkLookupDesc {
     return Intl.message(
-      'Domain, IP or URL',
-      name: 'routeTraceHint',
+      'Rules, DNS, rule sets and IP info for a domain or IP',
+      name: 'networkLookupDesc',
       desc: '',
       args: [],
     );
@@ -8745,21 +8740,6 @@ class AppLocalizations {
     );
   }
 
-  /// `IP Lookup`
-  String get ipLookup {
-    return Intl.message('IP Lookup', name: 'ipLookup', desc: '', args: []);
-  }
-
-  /// `Your exit IPs, or look up any IP or domain`
-  String get ipLookupDesc {
-    return Intl.message(
-      'Your exit IPs, or look up any IP or domain',
-      name: 'ipLookupDesc',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `IP or domain`
   String get ipLookupHint {
     return Intl.message(
@@ -8828,31 +8808,6 @@ class AppLocalizations {
   /// `Results`
   String get ipLookupResult {
     return Intl.message('Results', name: 'ipLookupResult', desc: '', args: []);
-  }
-
-  /// `MRS Lookup`
-  String get mrsLookup {
-    return Intl.message('MRS Lookup', name: 'mrsLookup', desc: '', args: []);
-  }
-
-  /// `Find the GEO / RULE-SET rule sets for a domain or IP`
-  String get mrsLookupDesc {
-    return Intl.message(
-      'Find the GEO / RULE-SET rule sets for a domain or IP',
-      name: 'mrsLookupDesc',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Domain or IP`
-  String get mrsLookupHint {
-    return Intl.message(
-      'Domain or IP',
-      name: 'mrsLookupHint',
-      desc: '',
-      args: [],
-    );
   }
 
   /// `Failed to load rule sets`
@@ -8935,21 +8890,6 @@ class AppLocalizations {
     return Intl.message(
       'When on, domains are resolved to IPs with the current DNS config and the IPs are matched too',
       name: 'mrsResolveDnsDesc',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `DNS Lookup`
-  String get dnsQuery {
-    return Intl.message('DNS Lookup', name: 'dnsQuery', desc: '', args: []);
-  }
-
-  /// `Resolve with rules, system or a chosen server`
-  String get dnsQueryDesc {
-    return Intl.message(
-      'Resolve with rules, system or a chosen server',
-      name: 'dnsQueryDesc',
       desc: '',
       args: [],
     );
@@ -9845,21 +9785,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Local Ping`
-  String get localPing {
-    return Intl.message('Local Ping', name: 'localPing', desc: '', args: []);
-  }
-
-  /// `Direct ICMP, TCP and UDP latency and loss test`
-  String get localPingDesc {
-    return Intl.message(
-      'Direct ICMP, TCP and UDP latency and loss test',
-      name: 'localPingDesc',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Domain or IP address`
   String get localPingTargetHint {
     return Intl.message(
@@ -10150,19 +10075,29 @@ class AppLocalizations {
     );
   }
 
+  /// `Ping & Trace`
+  String get pingTrace {
+    return Intl.message('Ping & Trace', name: 'pingTrace', desc: '', args: []);
+  }
+
+  /// `Direct latency, loss and hop-by-hop path`
+  String get pingTraceDesc {
+    return Intl.message(
+      'Direct latency, loss and hop-by-hop path',
+      name: 'pingTraceDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Traceroute`
   String get traceroute {
     return Intl.message('Traceroute', name: 'traceroute', desc: '', args: []);
   }
 
-  /// `Probe the path, latency and loss to a target hop by hop`
-  String get tracerouteDesc {
-    return Intl.message(
-      'Probe the path, latency and loss to a target hop by hop',
-      name: 'tracerouteDesc',
-      desc: '',
-      args: [],
-    );
+  /// `Trace`
+  String get tracerouteShort {
+    return Intl.message('Trace', name: 'tracerouteShort', desc: '', args: []);
   }
 
   /// `Enter a target to start tracing`

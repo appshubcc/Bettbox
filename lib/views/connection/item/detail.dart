@@ -86,35 +86,16 @@ class TrackerInfoDetailView extends ConsumerWidget
     return null;
   }
 
-  Widget _buildChains(TrackerInfo info) {
-    return ListItem(
-      title: _LeadingWrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: Text(appLocalizations.proxyChains),
-          ),
-          for (final chain in info.chains)
-            CommonChip(label: chain, onPressed: () {}),
-        ],
-      ),
-    );
-  }
-
   Widget? _buildToolbox(BuildContext context, TrackerInfo info) {
     final metadata = info.metadata;
     final host = metadata.host.trim();
     final target = host.isNotEmpty ? host : metadata.destinationIP.trim();
     if (target.isEmpty) return null;
-    final isDomain = !_isIpAddress(target);
-    void open(Widget page) => BaseNavigator.push(context, page);
-    Widget chip(IconData icon, String label, Widget Function() page) =>
+    Widget chip(IconData icon, String label, VoidCallback onPressed) =>
         CommonChip(
           avatar: AppIcon(icon, size: 16, color: context.colorScheme.primary),
           label: label,
-          onPressed: () => open(page()),
+          onPressed: onPressed,
         );
     return ListItem(
       title: _LeadingWrap(
@@ -125,42 +106,23 @@ class TrackerInfoDetailView extends ConsumerWidget
             padding: const EdgeInsets.only(right: 8),
             child: Text(appLocalizations.toolbox),
           ),
-          CommonChip(
-            avatar: AppIcon(
-              Icons.rule_rounded,
-              size: 16,
-              color: context.colorScheme.primary,
-            ),
-            label: appLocalizations.addRule,
-            onPressed: () =>
-                globalState.appController.handleQuickAddRule(metadata),
+          chip(
+            Icons.add,
+            appLocalizations.addRule,
+            () => globalState.appController.handleQuickAddRule(metadata),
           ),
           chip(
-            Icons.route_rounded,
-            appLocalizations.routeTrace,
-            () => RouteTracePage(
-              initialTarget: target,
-              initialNetwork: metadata.network,
-              initialPort: int.tryParse(metadata.destinationPort),
+            Icons.travel_explore_rounded,
+            appLocalizations.networkLookup,
+            () => BaseNavigator.push(
+              context,
+              NetworkLookupPage(
+                initialTarget: target,
+                initialNetwork: metadata.network,
+                initialPort: int.tryParse(metadata.destinationPort),
+              ),
             ),
           ),
-          if (isDomain)
-            chip(
-              Icons.dns_rounded,
-              appLocalizations.dnsQuery,
-              () => DnsQueryPage(initialDomain: target),
-            ),
-          chip(
-            Icons.manage_search_rounded,
-            appLocalizations.mrsLookup,
-            () => MrsLookupPage(initialQuery: target),
-          ),
-          if (!isDomain)
-            chip(
-              Icons.travel_explore_rounded,
-              appLocalizations.ipLookup,
-              () => IpLookupPage(initialQuery: target),
-            ),
         ],
       ),
     );
@@ -426,7 +388,11 @@ class TrackerInfoDetailView extends ConsumerWidget
                 title: appLocalizations.remoteDestination,
                 desc: info.metadata.remoteDestination,
               ),
-      if (info.chains.isNotEmpty) _buildChains(info),
+      if (info.chains.isNotEmpty)
+        _buildItem(
+          title: appLocalizations.proxyChains,
+          desc: info.chains.reversed.join(' › '),
+        ),
       ?_buildToolbox(context, info),
     ];
     return SelectionArea(

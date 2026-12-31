@@ -149,46 +149,6 @@ class _HostDetailState extends State<_HostDetail> {
     setState(() => _result = result);
   }
 
-  Widget _buildTools(BuildContext context) {
-    final host = widget.host;
-    final isAddress = _isAddress(host);
-    void open(Widget page) => BaseNavigator.push(context, page);
-    Widget chip(IconData icon, String label, Widget Function() page) =>
-        CommonChip(
-          avatar: AppIcon(icon, size: 16, color: context.colorScheme.primary),
-          label: label,
-          onPressed: () => open(page()),
-        );
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        chip(
-          Icons.route_rounded,
-          appLocalizations.routeTrace,
-          () => RouteTracePage(initialTarget: host),
-        ),
-        if (!isAddress)
-          chip(
-            Icons.dns_rounded,
-            appLocalizations.dnsQuery,
-            () => DnsQueryPage(initialDomain: host),
-          ),
-        chip(
-          Icons.manage_search_rounded,
-          appLocalizations.mrsLookup,
-          () => MrsLookupPage(initialQuery: host),
-        ),
-        if (isAddress)
-          chip(
-            Icons.travel_explore_rounded,
-            appLocalizations.ipLookup,
-            () => IpLookupPage(initialQuery: host),
-          ),
-      ],
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final result = _result;
@@ -231,7 +191,21 @@ class _HostDetailState extends State<_HostDetail> {
         ),
         const SizedBox(height: 12),
         ToolSectionHeader(appLocalizations.toolbox),
-        _buildTools(context),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: CommonChip(
+            avatar: AppIcon(
+              Icons.travel_explore_rounded,
+              size: 16,
+              color: colorScheme.primary,
+            ),
+            label: appLocalizations.networkLookup,
+            onPressed: () => BaseNavigator.push(
+              context,
+              NetworkLookupPage(initialTarget: widget.host),
+            ),
+          ),
+        ),
         if (!widget.hourly && (result?.series.isNotEmpty ?? false)) ...[
           ToolSectionHeader(appLocalizations.trafficTrend),
           ToolSurface(

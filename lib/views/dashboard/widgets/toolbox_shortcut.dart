@@ -35,7 +35,7 @@ class ToolboxShortcut extends ConsumerWidget {
           spacing: 6,
           children: [
             for (final item in items.take(3))
-              Expanded(child: _ToolEntry(item: item, showLabel: true)),
+              Expanded(child: ToolboxEntryTile(item: item, showLabel: true)),
           ],
         ),
       ),
@@ -47,7 +47,7 @@ class ToolboxShortcut extends ConsumerWidget {
             spacing: 6,
             children: [
               for (final item in items.take(size.cross * 3))
-                Expanded(child: _ToolEntry(item: item)),
+                Expanded(child: ToolboxEntryTile(item: item)),
             ],
           ),
         ),
@@ -66,93 +66,5 @@ class ToolboxShortcut extends ConsumerWidget {
       onPressed: () => _openToolbox(context),
       child: child,
     );
-  }
-}
-
-class _ToolEntry extends StatefulWidget {
-  final ToolboxEntry item;
-  final bool showLabel;
-
-  const _ToolEntry({required this.item, this.showLabel = false});
-
-  @override
-  State<_ToolEntry> createState() => _ToolEntryState();
-}
-
-class _ToolEntryState extends State<_ToolEntry> {
-  static const _duration = Duration(milliseconds: 180);
-
-  bool _hovered = false;
-  bool _pressed = false;
-  bool _focused = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = context.colorScheme;
-    final item = widget.item;
-    final active = _hovered || _pressed || _focused;
-    final icon = TweenAnimationBuilder<Color?>(
-      duration: _duration,
-      tween: ColorTween(
-        end: active ? item.color : colorScheme.onSurfaceVariant,
-      ),
-      builder: (_, color, _) => AppIcon(item.icon, size: 18, color: color),
-    );
-    final child = AnimatedContainer(
-      duration: _duration,
-      curve: Curves.easeOut,
-      height: widget.showLabel ? null : 30,
-      padding: widget.showLabel
-          ? const EdgeInsets.symmetric(horizontal: 10)
-          : EdgeInsets.zero,
-      decoration: ShapeDecoration(
-        color: active
-            ? item.color.withValues(alpha: 0.14)
-            : dashboardBlockColor(colorScheme),
-        shape: dashboardBlockShape,
-      ),
-      child: widget.showLabel
-          ? Row(
-              children: [
-                icon,
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    item.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.w500,
-                      color: active
-                          ? colorScheme.onSurface
-                          : colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-              ],
-            )
-          : icon,
-    );
-    final entry = MouseRegion(
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: Listener(
-        onPointerDown: (_) => setState(() => _pressed = true),
-        onPointerUp: (_) => setState(() => _pressed = false),
-        onPointerCancel: (_) => setState(() => _pressed = false),
-        child: InkWell(
-          customBorder: dashboardBlockShape,
-          splashColor: Colors.transparent,
-          highlightColor: Colors.transparent,
-          hoverColor: Colors.transparent,
-          focusColor: Colors.transparent,
-          onTap: () => item.open(context),
-          onFocusChange: (value) => setState(() => _focused = value),
-          child: child,
-        ),
-      ),
-    );
-    if (widget.showLabel) return entry;
-    return Tooltip(message: item.title, child: entry);
   }
 }

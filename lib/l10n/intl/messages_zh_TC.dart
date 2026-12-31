@@ -720,12 +720,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "dnsNotEnabled": MessageLookupByLibrary.simpleMessage("目前設定檔未啟用 DNS"),
     "dnsOutbound": MessageLookupByLibrary.simpleMessage("出站"),
     "dnsPolicyHit": m30,
-    "dnsQuery": MessageLookupByLibrary.simpleMessage("DNS 查詢"),
     "dnsQueryCompare": MessageLookupByLibrary.simpleMessage("對比解析"),
     "dnsQueryCompareDesc": MessageLookupByLibrary.simpleMessage(
       "同時以跟隨規則、系統 DNS 與指定伺服器解析，便於發現污染與分流差異",
     ),
-    "dnsQueryDesc": MessageLookupByLibrary.simpleMessage("依規則、系統或指定伺服器解析網域"),
     "dnsQueryFakeIpOff": m31,
     "dnsQueryFakeIpOn": m32,
     "dnsQueryFilterBlackHit": MessageLookupByLibrary.simpleMessage("黑名單已命中"),
@@ -1011,10 +1009,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "ip": MessageLookupByLibrary.simpleMessage("IP"),
     "ipAddress": MessageLookupByLibrary.simpleMessage("IP 位址"),
     "ipClickBehavior": MessageLookupByLibrary.simpleMessage("顯示切換"),
-    "ipLookup": MessageLookupByLibrary.simpleMessage("IP 全能查"),
-    "ipLookupDesc": MessageLookupByLibrary.simpleMessage(
-      "檢視本機出口 IP，或查詢任意 IP 與網域",
-    ),
     "ipLookupDomesticExit": MessageLookupByLibrary.simpleMessage("國內本地 IP"),
     "ipLookupHint": MessageLookupByLibrary.simpleMessage("輸入 IP 或網域"),
     "ipLookupInvalid": MessageLookupByLibrary.simpleMessage("請輸入有效的 IP 或網域"),
@@ -1200,14 +1194,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "localNetworkPermissionTip": MessageLookupByLibrary.simpleMessage(
       "區域網路代理需要「本機網路」權限，請在系統設定中為 Bettbox 開啟。",
     ),
-    "localPing": MessageLookupByLibrary.simpleMessage("本機 Ping"),
     "localPingAverage": MessageLookupByLibrary.simpleMessage("平均延遲"),
     "localPingBytes": m54,
     "localPingClosed": MessageLookupByLibrary.simpleMessage("連接埠關閉"),
     "localPingCount": MessageLookupByLibrary.simpleMessage("次數"),
-    "localPingDesc": MessageLookupByLibrary.simpleMessage(
-      "直連測試 ICMP、TCP、UDP 延遲與丟包",
-    ),
     "localPingDone": MessageLookupByLibrary.simpleMessage("Ping 完成"),
     "localPingErrorDenied": MessageLookupByLibrary.simpleMessage(
       "系統不允許傳送 ICMP，請改用 TCP 或 UDP Ping",
@@ -1342,11 +1332,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "more": MessageLookupByLibrary.simpleMessage("查看"),
     "moreIpInfo": MessageLookupByLibrary.simpleMessage("更多 IP 資訊"),
     "mrsCopyUrl": MessageLookupByLibrary.simpleMessage("複製連結 URL"),
-    "mrsLookup": MessageLookupByLibrary.simpleMessage("MRS 速查"),
-    "mrsLookupDesc": MessageLookupByLibrary.simpleMessage(
-      "快速查詢網域或 IP 所屬的 GEO / RULE-SET 規則集",
-    ),
-    "mrsLookupHint": MessageLookupByLibrary.simpleMessage("輸入網域或 IP"),
     "mrsMissing": MessageLookupByLibrary.simpleMessage("未找到內建的 BundleMRS"),
     "mrsNoMatch": MessageLookupByLibrary.simpleMessage("未比對到任何規則集"),
     "mrsPrepareFailed": MessageLookupByLibrary.simpleMessage("規則集資料載入失敗"),
@@ -1452,6 +1437,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "networkFix": MessageLookupByLibrary.simpleMessage("網路修復"),
     "networkFixDesc": MessageLookupByLibrary.simpleMessage("修復系統網路檢測地球圖示問題"),
     "networkInterface": MessageLookupByLibrary.simpleMessage("網卡選擇"),
+    "networkLookup": MessageLookupByLibrary.simpleMessage("網路查詢"),
+    "networkLookupDesc": MessageLookupByLibrary.simpleMessage(
+      "查詢網域或 IP 的規則、DNS、規則集與歸屬",
+    ),
     "networkMatch": MessageLookupByLibrary.simpleMessage("網路匹配"),
     "networkMatchHint": MessageLookupByLibrary.simpleMessage(
       "輸入 IP、CIDR 或 Gateway:IP/CIDR",
@@ -1691,6 +1680,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "pianoWave": MessageLookupByLibrary.simpleMessage("琴鍵律動"),
     "pick": MessageLookupByLibrary.simpleMessage("選擇"),
     "pin": MessageLookupByLibrary.simpleMessage("置頂"),
+    "pingTrace": MessageLookupByLibrary.simpleMessage("Ping 與追蹤"),
+    "pingTraceDesc": MessageLookupByLibrary.simpleMessage("直連測試延遲、丟包與逐跳路徑"),
     "pleaseBindWebDAV": MessageLookupByLibrary.simpleMessage("請綁定 WebDAV"),
     "pleaseCloseSystemProxyFirst": MessageLookupByLibrary.simpleMessage(
       "請先關閉系統代理",
@@ -1874,12 +1865,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "routeNameInvalid": MessageLookupByLibrary.simpleMessage("名稱不能包含逗號或換行"),
     "routeRemoveCount": m88,
     "routeTarget": MessageLookupByLibrary.simpleMessage("預設出口"),
-    "routeTrace": MessageLookupByLibrary.simpleMessage("規則比對"),
     "routeTraceChain": MessageLookupByLibrary.simpleMessage("代理鏈"),
     "routeTraceCheckedRules": MessageLookupByLibrary.simpleMessage("已檢查的規則"),
-    "routeTraceDesc": MessageLookupByLibrary.simpleMessage(
-      "檢視網域或 IP 在核心中的 DNS 與規則比對過程",
-    ),
     "routeTraceDns": MessageLookupByLibrary.simpleMessage("DNS 解析"),
     "routeTraceDnsBy": m89,
     "routeTraceDnsIp": MessageLookupByLibrary.simpleMessage("目標本身是 IP，無需解析"),
@@ -1887,7 +1874,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "比對過程中無需解析 IP",
     ),
     "routeTraceFinal": MessageLookupByLibrary.simpleMessage("最終出站"),
-    "routeTraceHint": MessageLookupByLibrary.simpleMessage("輸入網域、IP 或網址"),
     "routeTraceHostsHit": m90,
     "routeTraceInput": MessageLookupByLibrary.simpleMessage("目標"),
     "routeTraceModeDirect": MessageLookupByLibrary.simpleMessage("直連模式：所有流量直連"),
@@ -2213,9 +2199,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "tproxyPort": MessageLookupByLibrary.simpleMessage("Tproxy 連接埠"),
     "traceroute": MessageLookupByLibrary.simpleMessage("路由追蹤"),
     "tracerouteContinuous": MessageLookupByLibrary.simpleMessage("持續"),
-    "tracerouteDesc": MessageLookupByLibrary.simpleMessage(
-      "逐跳探測本機到目標的網路路徑、延遲與封包遺失",
-    ),
     "tracerouteDone": MessageLookupByLibrary.simpleMessage("追蹤完成"),
     "tracerouteHops": MessageLookupByLibrary.simpleMessage("跳數"),
     "tracerouteNoReply": MessageLookupByLibrary.simpleMessage("無回應"),
@@ -2228,6 +2211,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tracerouteRound": m111,
     "tracerouteRounds": MessageLookupByLibrary.simpleMessage("輪數"),
     "tracerouteRunning": MessageLookupByLibrary.simpleMessage("正在追蹤"),
+    "tracerouteShort": MessageLookupByLibrary.simpleMessage("路由追蹤"),
     "tracerouteStandard": MessageLookupByLibrary.simpleMessage("標準"),
     "tracerouteStart": MessageLookupByLibrary.simpleMessage("開始追蹤"),
     "tracerouteTip": MessageLookupByLibrary.simpleMessage(

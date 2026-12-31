@@ -785,13 +785,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "dnsOutbound": MessageLookupByLibrary.simpleMessage("아웃바운드"),
     "dnsPolicyHit": m30,
-    "dnsQuery": MessageLookupByLibrary.simpleMessage("DNS 조회"),
     "dnsQueryCompare": MessageLookupByLibrary.simpleMessage("비교"),
     "dnsQueryCompareDesc": MessageLookupByLibrary.simpleMessage(
       "규칙, 시스템 DNS, 지정 서버로 동시에 확인해 오염과 분류 차이를 찾습니다",
-    ),
-    "dnsQueryDesc": MessageLookupByLibrary.simpleMessage(
-      "규칙, 시스템 또는 지정 서버로 확인",
     ),
     "dnsQueryFakeIpOff": m31,
     "dnsQueryFakeIpOn": m32,
@@ -1112,10 +1108,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "ip": MessageLookupByLibrary.simpleMessage("IP"),
     "ipAddress": MessageLookupByLibrary.simpleMessage("IP 주소"),
     "ipClickBehavior": MessageLookupByLibrary.simpleMessage("표시 전환"),
-    "ipLookup": MessageLookupByLibrary.simpleMessage("IP 조회"),
-    "ipLookupDesc": MessageLookupByLibrary.simpleMessage(
-      "내 출구 IP 확인 및 IP·도메인 조회",
-    ),
     "ipLookupDomesticExit": MessageLookupByLibrary.simpleMessage("국내 로컬 IP"),
     "ipLookupHint": MessageLookupByLibrary.simpleMessage("IP 또는 도메인"),
     "ipLookupInvalid": MessageLookupByLibrary.simpleMessage(
@@ -1323,14 +1315,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "localNetworkPermissionTip": MessageLookupByLibrary.simpleMessage(
       "LAN 허용에는 \'로컬 네트워크\' 권한이 필요합니다. 시스템 설정에서 Bettbox에 허용해 주세요.",
     ),
-    "localPing": MessageLookupByLibrary.simpleMessage("로컬 Ping"),
     "localPingAverage": MessageLookupByLibrary.simpleMessage("평균 지연"),
     "localPingBytes": m54,
     "localPingClosed": MessageLookupByLibrary.simpleMessage("포트 닫힘"),
     "localPingCount": MessageLookupByLibrary.simpleMessage("횟수"),
-    "localPingDesc": MessageLookupByLibrary.simpleMessage(
-      "ICMP·TCP·UDP 지연과 손실을 직접 측정",
-    ),
     "localPingDone": MessageLookupByLibrary.simpleMessage("Ping 완료"),
     "localPingErrorDenied": MessageLookupByLibrary.simpleMessage(
       "이 시스템에서는 ICMP를 보낼 수 없습니다. TCP 또는 UDP Ping을 사용하세요",
@@ -1475,11 +1463,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "more": MessageLookupByLibrary.simpleMessage("더보기"),
     "moreIpInfo": MessageLookupByLibrary.simpleMessage("상세 IP 정보"),
     "mrsCopyUrl": MessageLookupByLibrary.simpleMessage("URL 복사"),
-    "mrsLookup": MessageLookupByLibrary.simpleMessage("MRS 조회"),
-    "mrsLookupDesc": MessageLookupByLibrary.simpleMessage(
-      "도메인·IP가 속한 GEO / RULE-SET 규칙 집합 조회",
-    ),
-    "mrsLookupHint": MessageLookupByLibrary.simpleMessage("도메인 또는 IP"),
     "mrsMissing": MessageLookupByLibrary.simpleMessage(
       "내장 BundleMRS를 찾을 수 없습니다",
     ),
@@ -1597,6 +1580,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "시스템 네트워크 상태 아이콘 문제 복구",
     ),
     "networkInterface": MessageLookupByLibrary.simpleMessage("네트워크 인터페이스"),
+    "networkLookup": MessageLookupByLibrary.simpleMessage("네트워크 조회"),
+    "networkLookupDesc": MessageLookupByLibrary.simpleMessage(
+      "도메인·IP의 규칙, DNS, 규칙 세트, 위치 조회",
+    ),
     "networkMatch": MessageLookupByLibrary.simpleMessage("네트워크 일치"),
     "networkMatchHint": MessageLookupByLibrary.simpleMessage(
       "IP, CIDR 또는 Gateway:IP/CIDR 입력",
@@ -1862,6 +1849,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "pianoWave": MessageLookupByLibrary.simpleMessage("피아노 웨이브"),
     "pick": MessageLookupByLibrary.simpleMessage("선택"),
     "pin": MessageLookupByLibrary.simpleMessage("고정"),
+    "pingTrace": MessageLookupByLibrary.simpleMessage("Ping 및 추적"),
+    "pingTraceDesc": MessageLookupByLibrary.simpleMessage(
+      "지연, 손실, 홉별 경로를 직접 측정",
+    ),
     "pleaseBindWebDAV": MessageLookupByLibrary.simpleMessage("WebDAV를 연결해 주세요"),
     "pleaseCloseSystemProxyFirst": MessageLookupByLibrary.simpleMessage(
       "먼저 시스템 프록시를 꺼주세요",
@@ -2065,12 +2056,8 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "routeRemoveCount": m88,
     "routeTarget": MessageLookupByLibrary.simpleMessage("기본 출구"),
-    "routeTrace": MessageLookupByLibrary.simpleMessage("규칙 매칭"),
     "routeTraceChain": MessageLookupByLibrary.simpleMessage("프록시 체인"),
     "routeTraceCheckedRules": MessageLookupByLibrary.simpleMessage("확인한 규칙"),
-    "routeTraceDesc": MessageLookupByLibrary.simpleMessage(
-      "도메인/IP의 코어 내 DNS 및 규칙 매칭 확인",
-    ),
     "routeTraceDns": MessageLookupByLibrary.simpleMessage("DNS 확인"),
     "routeTraceDnsBy": m89,
     "routeTraceDnsIp": MessageLookupByLibrary.simpleMessage("대상이 IP이므로 확인 불필요"),
@@ -2078,7 +2065,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "매칭 중 IP 확인이 필요하지 않았습니다",
     ),
     "routeTraceFinal": MessageLookupByLibrary.simpleMessage("최종 아웃바운드"),
-    "routeTraceHint": MessageLookupByLibrary.simpleMessage("도메인, IP 또는 URL"),
     "routeTraceHostsHit": m90,
     "routeTraceInput": MessageLookupByLibrary.simpleMessage("대상"),
     "routeTraceModeDirect": MessageLookupByLibrary.simpleMessage(
@@ -2444,9 +2430,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "tproxyPort": MessageLookupByLibrary.simpleMessage("Tproxy 포트"),
     "traceroute": MessageLookupByLibrary.simpleMessage("경로 추적"),
     "tracerouteContinuous": MessageLookupByLibrary.simpleMessage("지속"),
-    "tracerouteDesc": MessageLookupByLibrary.simpleMessage(
-      "대상까지의 경로, 지연, 손실을 홉별로 측정",
-    ),
     "tracerouteDone": MessageLookupByLibrary.simpleMessage("추적 완료"),
     "tracerouteHops": MessageLookupByLibrary.simpleMessage("홉 수"),
     "tracerouteNoReply": MessageLookupByLibrary.simpleMessage("응답 없음"),
@@ -2459,6 +2442,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tracerouteRound": m111,
     "tracerouteRounds": MessageLookupByLibrary.simpleMessage("라운드 수"),
     "tracerouteRunning": MessageLookupByLibrary.simpleMessage("추적 중"),
+    "tracerouteShort": MessageLookupByLibrary.simpleMessage("경로 추적"),
     "tracerouteStandard": MessageLookupByLibrary.simpleMessage("표준"),
     "tracerouteStart": MessageLookupByLibrary.simpleMessage("추적 시작"),
     "tracerouteTip": MessageLookupByLibrary.simpleMessage(

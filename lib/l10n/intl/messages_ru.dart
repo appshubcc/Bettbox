@@ -953,13 +953,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "dnsOutbound": MessageLookupByLibrary.simpleMessage("Исходящий"),
     "dnsPolicyHit": m30,
-    "dnsQuery": MessageLookupByLibrary.simpleMessage("DNS-запрос"),
     "dnsQueryCompare": MessageLookupByLibrary.simpleMessage("Сравнение"),
     "dnsQueryCompareDesc": MessageLookupByLibrary.simpleMessage(
       "Параллельно через правила, системный DNS и сервер — для выявления подмены и различий маршрутизации",
-    ),
-    "dnsQueryDesc": MessageLookupByLibrary.simpleMessage(
-      "Через правила, систему или выбранный сервер",
     ),
     "dnsQueryFakeIpOff": m31,
     "dnsQueryFakeIpOn": m32,
@@ -1356,10 +1352,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "ipClickBehavior": MessageLookupByLibrary.simpleMessage(
       "Режим отображения",
     ),
-    "ipLookup": MessageLookupByLibrary.simpleMessage("Поиск IP"),
-    "ipLookupDesc": MessageLookupByLibrary.simpleMessage(
-      "Ваши внешние IP и поиск любого IP или домена",
-    ),
     "ipLookupDomesticExit": MessageLookupByLibrary.simpleMessage(
       "Прямой локальный IP",
     ),
@@ -1623,14 +1615,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "localNetworkPermissionTip": MessageLookupByLibrary.simpleMessage(
       "Для доступа из LAN нужно разрешение «Локальная сеть». Включите его для Bettbox в настройках системы.",
     ),
-    "localPing": MessageLookupByLibrary.simpleMessage("Локальный Ping"),
     "localPingAverage": MessageLookupByLibrary.simpleMessage("Средняя"),
     "localPingBytes": m54,
     "localPingClosed": MessageLookupByLibrary.simpleMessage("Порт закрыт"),
     "localPingCount": MessageLookupByLibrary.simpleMessage("Количество"),
-    "localPingDesc": MessageLookupByLibrary.simpleMessage(
-      "Прямая проверка задержки и потерь ICMP, TCP и UDP",
-    ),
     "localPingDone": MessageLookupByLibrary.simpleMessage("Ping завершён"),
     "localPingErrorDenied": MessageLookupByLibrary.simpleMessage(
       "Система запрещает ICMP. Используйте TCP или UDP Ping",
@@ -1811,11 +1799,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Подробная информация об IP",
     ),
     "mrsCopyUrl": MessageLookupByLibrary.simpleMessage("Копировать URL"),
-    "mrsLookup": MessageLookupByLibrary.simpleMessage("Поиск MRS"),
-    "mrsLookupDesc": MessageLookupByLibrary.simpleMessage(
-      "Наборы GEO / RULE-SET для домена или IP",
-    ),
-    "mrsLookupHint": MessageLookupByLibrary.simpleMessage("Домен или IP"),
     "mrsMissing": MessageLookupByLibrary.simpleMessage(
       "Встроенный BundleMRS не найден",
     ),
@@ -1958,6 +1941,10 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "networkInterface": MessageLookupByLibrary.simpleMessage(
       "Сетевой интерфейс",
+    ),
+    "networkLookup": MessageLookupByLibrary.simpleMessage("Проверка адреса"),
+    "networkLookupDesc": MessageLookupByLibrary.simpleMessage(
+      "Правила, DNS, наборы правил и сведения об IP",
     ),
     "networkMatch": MessageLookupByLibrary.simpleMessage("Сопоставление сети"),
     "networkMatchHint": MessageLookupByLibrary.simpleMessage(
@@ -2274,6 +2261,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "pianoWave": MessageLookupByLibrary.simpleMessage("Фортепианная волна"),
     "pick": MessageLookupByLibrary.simpleMessage("Выбрать"),
     "pin": MessageLookupByLibrary.simpleMessage("Закрепить"),
+    "pingTrace": MessageLookupByLibrary.simpleMessage("Ping и путь"),
+    "pingTraceDesc": MessageLookupByLibrary.simpleMessage(
+      "Прямая проверка задержки, потерь и маршрута",
+    ),
     "pleaseBindWebDAV": MessageLookupByLibrary.simpleMessage(
       "Привяжите WebDAV",
     ),
@@ -2537,13 +2528,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "routeRemoveCount": m88,
     "routeTarget": MessageLookupByLibrary.simpleMessage("Выход по умолчанию"),
-    "routeTrace": MessageLookupByLibrary.simpleMessage("Сопоставление правил"),
     "routeTraceChain": MessageLookupByLibrary.simpleMessage("Цепочка прокси"),
     "routeTraceCheckedRules": MessageLookupByLibrary.simpleMessage(
       "Проверенные правила",
-    ),
-    "routeTraceDesc": MessageLookupByLibrary.simpleMessage(
-      "DNS и сопоставление правил в ядре для домена или IP",
     ),
     "routeTraceDns": MessageLookupByLibrary.simpleMessage("Разрешение DNS"),
     "routeTraceDnsBy": m89,
@@ -2554,7 +2541,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "При сопоставлении разрешение IP не понадобилось",
     ),
     "routeTraceFinal": MessageLookupByLibrary.simpleMessage("Итоговый выход"),
-    "routeTraceHint": MessageLookupByLibrary.simpleMessage("Домен, IP или URL"),
     "routeTraceHostsHit": m90,
     "routeTraceInput": MessageLookupByLibrary.simpleMessage("Цель"),
     "routeTraceModeDirect": MessageLookupByLibrary.simpleMessage(
@@ -3014,9 +3000,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "tproxyPort": MessageLookupByLibrary.simpleMessage("Порт Tproxy"),
     "traceroute": MessageLookupByLibrary.simpleMessage("Трассировка"),
     "tracerouteContinuous": MessageLookupByLibrary.simpleMessage("Непрерывно"),
-    "tracerouteDesc": MessageLookupByLibrary.simpleMessage(
-      "Пошаговая проверка пути, задержки и потерь до цели",
-    ),
     "tracerouteDone": MessageLookupByLibrary.simpleMessage(
       "Трассировка завершена",
     ),
@@ -3039,6 +3022,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tracerouteRunning": MessageLookupByLibrary.simpleMessage(
       "Идёт трассировка",
     ),
+    "tracerouteShort": MessageLookupByLibrary.simpleMessage("Маршрут"),
     "tracerouteStandard": MessageLookupByLibrary.simpleMessage("Стандарт"),
     "tracerouteStart": MessageLookupByLibrary.simpleMessage(
       "Начать трассировку",

@@ -2,6 +2,7 @@ import 'package:bett_box/common/common.dart';
 import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/pages/pages.dart';
 import 'package:bett_box/providers/providers.dart';
+import 'package:bett_box/views/dashboard/widgets/tile.dart';
 import 'package:bett_box/widgets/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -76,6 +77,7 @@ class _ToolItem {
   final String description;
   final _TileSize size;
   final void Function(BuildContext context) open;
+  final List<ToolboxEntry> parts;
 
   const _ToolItem({
     required this.id,
@@ -85,6 +87,7 @@ class _ToolItem {
     required this.description,
     required this.open,
     this.size = _TileSize.small,
+    this.parts = const [],
   });
 }
 
@@ -103,36 +106,61 @@ List<_ToolItem> _buildTools() {
     ),
     _ToolItem(
       id: 'routeTrace',
-      icon: Icons.route_rounded,
-      color: const Color(0xFF7B61FF),
-      title: appLocalizations.routeTrace,
-      description: appLocalizations.routeTraceDesc,
-      size: _TileSize.tall,
-      open: (context) => push(context, const RouteTracePage()),
-    ),
-    _ToolItem(
-      id: 'ipLookup',
       icon: Icons.travel_explore_rounded,
-      color: const Color(0xFF00A3A3),
-      title: appLocalizations.ipLookup,
-      description: appLocalizations.ipLookupDesc,
-      open: (context) => push(context, const IpLookupPage()),
+      color: const Color(0xFF7B61FF),
+      title: appLocalizations.networkLookup,
+      description: appLocalizations.networkLookupDesc,
+      size: _TileSize.wide,
+      open: (context) => push(context, const NetworkLookupPage()),
+      parts: [
+        for (final (tab, icon) in const [
+          (LookupTab.rule, Icons.route_rounded),
+          (LookupTab.dns, Icons.dns_rounded),
+          (LookupTab.mrs, Icons.manage_search_rounded),
+          (LookupTab.ip, Icons.public_rounded),
+        ])
+          (
+            icon: icon,
+            color: const Color(0xFF7B61FF),
+            title: lookupTabLabel(tab),
+            open: (context) =>
+                push(context, NetworkLookupPage(initialTab: tab)),
+          ),
+      ],
     ),
     _ToolItem(
-      id: 'mrsLookup',
-      icon: Icons.manage_search_rounded,
-      color: const Color(0xFFE58A00),
-      title: appLocalizations.mrsLookup,
-      description: appLocalizations.mrsLookupDesc,
-      open: (context) => push(context, const MrsLookupPage()),
+      id: 'localPing',
+      icon: Icons.network_ping_rounded,
+      color: const Color(0xFF2E7DD7),
+      title: appLocalizations.pingTrace,
+      description: appLocalizations.pingTraceDesc,
+      size: _TileSize.tall,
+      open: (context) => push(context, const PingTracePage()),
+      parts: [
+        (
+          icon: Icons.network_ping_rounded,
+          color: const Color(0xFF2E7DD7),
+          title: 'Ping',
+          open: (context) => push(context, const PingTracePage(trace: false)),
+        ),
+        (
+          icon: Icons.alt_route_rounded,
+          color: const Color(0xFF2E7DD7),
+          title: appLocalizations.traceroute,
+          open: (context) => push(context, const PingTracePage(trace: true)),
+        ),
+      ],
     ),
     _ToolItem(
-      id: 'dnsQuery',
-      icon: Icons.dns_rounded,
-      color: const Color(0xFF3B9C4A),
-      title: appLocalizations.dnsQuery,
-      description: appLocalizations.dnsQueryDesc,
-      open: (context) => push(context, const DnsQueryPage()),
+      id: 'connectivity',
+      icon: Icons.wifi_tethering_rounded,
+      color: const Color(0xFF0097D6),
+      title: appLocalizations.mediaUnlock,
+      description: appLocalizations.toolConnectivityDesc,
+      open: (context) => showExtend(
+        context,
+        builder: (_, type) => MediaUnlockPage(type: type),
+      ),
     ),
     _ToolItem(
       id: 'natTest',
@@ -143,20 +171,13 @@ List<_ToolItem> _buildTools() {
       open: (context) => push(context, const NatTestPage()),
     ),
     _ToolItem(
-      id: 'localPing',
-      icon: Icons.network_ping_rounded,
-      color: const Color(0xFF2E7DD7),
-      title: appLocalizations.localPing,
-      description: appLocalizations.localPingDesc,
-      open: (context) => push(context, const LocalPingPage()),
-    ),
-    _ToolItem(
-      id: 'traceroute',
-      icon: Icons.alt_route_rounded,
-      color: const Color(0xFF8E5BD0),
-      title: appLocalizations.traceroute,
-      description: appLocalizations.tracerouteDesc,
-      open: (context) => push(context, const TraceroutePage()),
+      id: 'trafficStats',
+      icon: Icons.data_usage_rounded,
+      color: const Color(0xFFAA47BC),
+      title: appLocalizations.trafficUsage,
+      description: appLocalizations.trafficStatsDesc,
+      size: _TileSize.wide,
+      open: (context) => push(context, const TrafficStatsPage()),
     ),
     _ToolItem(
       id: 'iperf',
@@ -173,25 +194,6 @@ List<_ToolItem> _buildTools() {
       title: appLocalizations.ageTool,
       description: appLocalizations.ageToolDesc,
       open: (context) => push(context, const AgeToolPage()),
-    ),
-    _ToolItem(
-      id: 'connectivity',
-      icon: Icons.wifi_tethering_rounded,
-      color: const Color(0xFF0097D6),
-      title: appLocalizations.mediaUnlock,
-      description: appLocalizations.toolConnectivityDesc,
-      open: (context) => showExtend(
-        context,
-        builder: (_, type) => MediaUnlockPage(type: type),
-      ),
-    ),
-    _ToolItem(
-      id: 'trafficStats',
-      icon: Icons.data_usage_rounded,
-      color: const Color(0xFFAA47BC),
-      title: appLocalizations.trafficUsage,
-      description: appLocalizations.trafficStatsDesc,
-      open: (context) => push(context, const TrafficStatsPage()),
     ),
   ];
 }
@@ -396,7 +398,15 @@ class _ToolCardState extends State<_ToolCard> {
       color: colorScheme.onSurfaceVariant,
       height: 1.3,
     );
+    final grouped = item.parts.isNotEmpty;
     final content = switch (size) {
+      _TileSize.wide || _TileSize.tall when grouped => _PartsContent(
+        item: item,
+        tall: size == _TileSize.tall,
+        icon: iconBox(30, 18),
+        title: title,
+        description: description,
+      ),
       _TileSize.small => Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -568,5 +578,193 @@ class _ToolCardState extends State<_ToolCard> {
         ),
       ),
     );
+  }
+}
+
+class _PartsContent extends StatelessWidget {
+  final _ToolItem item;
+  final bool tall;
+  final Widget icon;
+  final TextStyle? title;
+  final TextStyle? description;
+
+  const _PartsContent({
+    required this.item,
+    required this.tall,
+    required this.icon,
+    required this.title,
+    required this.description,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final parts = item.parts;
+    final roomy = parts.length < 3;
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              icon,
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  item.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: title,
+                ),
+              ),
+              if (!tall)
+                AppIcon(
+                  Icons.chevron_right_rounded,
+                  size: 18,
+                  color: context.colorScheme.onSurfaceVariant.opacity60,
+                ),
+            ],
+          ),
+          if (!tall) ...[
+            const Spacer(),
+            Row(
+              spacing: 6,
+              children: [
+                for (final part in parts)
+                  Expanded(
+                    child: ToolboxEntryTile(
+                      item: part,
+                      showLabel: true,
+                      centered: true,
+                    ),
+                  ),
+              ],
+            ),
+          ] else ...[
+            const SizedBox(height: 8),
+            if (roomy)
+              Expanded(
+                child: Text(
+                  item.description,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: description,
+                ),
+              ),
+            for (final (index, part) in parts.indexed) ...[
+              if (index > 0) const SizedBox(height: 6),
+              roomy
+                  ? SizedBox(
+                      height: 36,
+                      child: ToolboxEntryTile(item: part, showLabel: true),
+                    )
+                  : Expanded(
+                      child: ToolboxEntryTile(item: part, showLabel: true),
+                    ),
+            ],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class ToolboxEntryTile extends StatefulWidget {
+  final ToolboxEntry item;
+  final bool showLabel;
+  final bool centered;
+
+  const ToolboxEntryTile({
+    super.key,
+    required this.item,
+    this.showLabel = false,
+    this.centered = false,
+  });
+
+  @override
+  State<ToolboxEntryTile> createState() => _ToolboxEntryTileState();
+}
+
+class _ToolboxEntryTileState extends State<ToolboxEntryTile> {
+  static const _duration = Duration(milliseconds: 180);
+
+  bool _hovered = false;
+  bool _pressed = false;
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final item = widget.item;
+    final centered = widget.centered;
+    final active = _hovered || _pressed || _focused;
+    final icon = TweenAnimationBuilder<Color?>(
+      duration: _duration,
+      tween: ColorTween(
+        end: active ? item.color : colorScheme.onSurfaceVariant,
+      ),
+      builder: (_, color, _) =>
+          AppIcon(item.icon, size: centered ? 15 : 18, color: color),
+    );
+    final label = Text(
+      item.title,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: context.textTheme.labelMedium?.copyWith(
+        fontWeight: FontWeight.w500,
+        color: active ? colorScheme.onSurface : colorScheme.onSurfaceVariant,
+      ),
+    );
+    final child = AnimatedContainer(
+      duration: _duration,
+      curve: Curves.easeOut,
+      height: widget.showLabel && !centered ? null : 30,
+      padding: centered
+          ? const EdgeInsets.symmetric(horizontal: 6)
+          : widget.showLabel
+          ? const EdgeInsets.symmetric(horizontal: 10)
+          : EdgeInsets.zero,
+      decoration: ShapeDecoration(
+        color: active
+            ? item.color.withValues(alpha: 0.14)
+            : dashboardBlockColor(colorScheme),
+        shape: dashboardBlockShape,
+      ),
+      child: centered
+          ? FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(children: [icon, const SizedBox(width: 5), label]),
+            )
+          : widget.showLabel
+          ? Row(
+              children: [
+                icon,
+                const SizedBox(width: 10),
+                Expanded(child: label),
+              ],
+            )
+          : icon,
+    );
+    final entry = MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: Listener(
+        onPointerDown: (_) => setState(() => _pressed = true),
+        onPointerUp: (_) => setState(() => _pressed = false),
+        onPointerCancel: (_) => setState(() => _pressed = false),
+        child: InkWell(
+          customBorder: dashboardBlockShape,
+          splashColor: Colors.transparent,
+          highlightColor: Colors.transparent,
+          hoverColor: Colors.transparent,
+          focusColor: Colors.transparent,
+          onTap: () => item.open(context),
+          onFocusChange: (value) => setState(() => _focused = value),
+          child: child,
+        ),
+      ),
+    );
+    if (widget.showLabel) return entry;
+    return Tooltip(message: item.title, child: entry);
   }
 }

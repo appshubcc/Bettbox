@@ -930,13 +930,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "dnsOutbound": MessageLookupByLibrary.simpleMessage("Outbound"),
     "dnsPolicyHit": m30,
-    "dnsQuery": MessageLookupByLibrary.simpleMessage("DNS Lookup"),
     "dnsQueryCompare": MessageLookupByLibrary.simpleMessage("Compare"),
     "dnsQueryCompareDesc": MessageLookupByLibrary.simpleMessage(
       "Resolve with rules, system DNS and the chosen server side by side to spot pollution or routing differences",
-    ),
-    "dnsQueryDesc": MessageLookupByLibrary.simpleMessage(
-      "Resolve with rules, system or a chosen server",
     ),
     "dnsQueryFakeIpOff": m31,
     "dnsQueryFakeIpOn": m32,
@@ -1315,10 +1311,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "ip": MessageLookupByLibrary.simpleMessage("IP"),
     "ipAddress": MessageLookupByLibrary.simpleMessage("IP Address"),
     "ipClickBehavior": MessageLookupByLibrary.simpleMessage("Toggle Display"),
-    "ipLookup": MessageLookupByLibrary.simpleMessage("IP Lookup"),
-    "ipLookupDesc": MessageLookupByLibrary.simpleMessage(
-      "Your exit IPs, or look up any IP or domain",
-    ),
     "ipLookupDomesticExit": MessageLookupByLibrary.simpleMessage(
       "Domestic Local IP",
     ),
@@ -1566,14 +1558,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "localNetworkPermissionTip": MessageLookupByLibrary.simpleMessage(
       "LAN proxy requires the Local network permission. Allow it for Bettbox in system settings.",
     ),
-    "localPing": MessageLookupByLibrary.simpleMessage("Local Ping"),
     "localPingAverage": MessageLookupByLibrary.simpleMessage("Average"),
     "localPingBytes": m54,
     "localPingClosed": MessageLookupByLibrary.simpleMessage("Port closed"),
     "localPingCount": MessageLookupByLibrary.simpleMessage("Count"),
-    "localPingDesc": MessageLookupByLibrary.simpleMessage(
-      "Direct ICMP, TCP and UDP latency and loss test",
-    ),
     "localPingDone": MessageLookupByLibrary.simpleMessage("Ping finished"),
     "localPingErrorDenied": MessageLookupByLibrary.simpleMessage(
       "ICMP is not permitted on this system. Try TCP or UDP ping",
@@ -1746,11 +1734,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "more": MessageLookupByLibrary.simpleMessage("More"),
     "moreIpInfo": MessageLookupByLibrary.simpleMessage("More IP Information"),
     "mrsCopyUrl": MessageLookupByLibrary.simpleMessage("Copy URL"),
-    "mrsLookup": MessageLookupByLibrary.simpleMessage("MRS Lookup"),
-    "mrsLookupDesc": MessageLookupByLibrary.simpleMessage(
-      "Find the GEO / RULE-SET rule sets for a domain or IP",
-    ),
-    "mrsLookupHint": MessageLookupByLibrary.simpleMessage("Domain or IP"),
     "mrsMissing": MessageLookupByLibrary.simpleMessage(
       "Bundled BundleMRS not found",
     ),
@@ -1893,6 +1876,10 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "networkInterface": MessageLookupByLibrary.simpleMessage(
       "Network Interface",
+    ),
+    "networkLookup": MessageLookupByLibrary.simpleMessage("Network Lookup"),
+    "networkLookupDesc": MessageLookupByLibrary.simpleMessage(
+      "Rules, DNS, rule sets and IP info for a domain or IP",
     ),
     "networkMatch": MessageLookupByLibrary.simpleMessage("Network Match"),
     "networkMatchHint": MessageLookupByLibrary.simpleMessage(
@@ -2195,6 +2182,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "pianoWave": MessageLookupByLibrary.simpleMessage("Piano Wave"),
     "pick": MessageLookupByLibrary.simpleMessage("Select"),
     "pin": MessageLookupByLibrary.simpleMessage("Pin"),
+    "pingTrace": MessageLookupByLibrary.simpleMessage("Ping & Trace"),
+    "pingTraceDesc": MessageLookupByLibrary.simpleMessage(
+      "Direct latency, loss and hop-by-hop path",
+    ),
     "pleaseBindWebDAV": MessageLookupByLibrary.simpleMessage(
       "Please bind WebDAV",
     ),
@@ -2452,13 +2443,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "routeRemoveCount": m88,
     "routeTarget": MessageLookupByLibrary.simpleMessage("Default target"),
-    "routeTrace": MessageLookupByLibrary.simpleMessage("Rule Match"),
     "routeTraceChain": MessageLookupByLibrary.simpleMessage("Proxy Chain"),
     "routeTraceCheckedRules": MessageLookupByLibrary.simpleMessage(
       "Checked Rules",
-    ),
-    "routeTraceDesc": MessageLookupByLibrary.simpleMessage(
-      "See how the core resolves and matches a domain or IP",
     ),
     "routeTraceDns": MessageLookupByLibrary.simpleMessage("DNS Resolution"),
     "routeTraceDnsBy": m89,
@@ -2469,7 +2456,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "No IP resolution was needed while matching",
     ),
     "routeTraceFinal": MessageLookupByLibrary.simpleMessage("Final Outbound"),
-    "routeTraceHint": MessageLookupByLibrary.simpleMessage("Domain, IP or URL"),
     "routeTraceHostsHit": m90,
     "routeTraceInput": MessageLookupByLibrary.simpleMessage("Target"),
     "routeTraceModeDirect": MessageLookupByLibrary.simpleMessage(
@@ -2905,9 +2891,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "tproxyPort": MessageLookupByLibrary.simpleMessage("Tproxy Port"),
     "traceroute": MessageLookupByLibrary.simpleMessage("Traceroute"),
     "tracerouteContinuous": MessageLookupByLibrary.simpleMessage("Continuous"),
-    "tracerouteDesc": MessageLookupByLibrary.simpleMessage(
-      "Probe the path, latency and loss to a target hop by hop",
-    ),
     "tracerouteDone": MessageLookupByLibrary.simpleMessage("Trace Complete"),
     "tracerouteHops": MessageLookupByLibrary.simpleMessage("Hops"),
     "tracerouteNoReply": MessageLookupByLibrary.simpleMessage("No reply"),
@@ -2926,6 +2909,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tracerouteRound": m111,
     "tracerouteRounds": MessageLookupByLibrary.simpleMessage("Rounds"),
     "tracerouteRunning": MessageLookupByLibrary.simpleMessage("Tracing"),
+    "tracerouteShort": MessageLookupByLibrary.simpleMessage("Trace"),
     "tracerouteStandard": MessageLookupByLibrary.simpleMessage("Standard"),
     "tracerouteStart": MessageLookupByLibrary.simpleMessage("Start Trace"),
     "tracerouteTip": MessageLookupByLibrary.simpleMessage(

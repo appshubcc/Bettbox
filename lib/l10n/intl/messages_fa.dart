@@ -922,13 +922,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "dnsOutbound": MessageLookupByLibrary.simpleMessage("خروجی"),
     "dnsPolicyHit": m30,
-    "dnsQuery": MessageLookupByLibrary.simpleMessage("جستجوی DNS"),
     "dnsQueryCompare": MessageLookupByLibrary.simpleMessage("مقایسه"),
     "dnsQueryCompareDesc": MessageLookupByLibrary.simpleMessage(
       "تفکیک هم‌زمان با قوانین، DNS سیستم و سرور منتخب برای یافتن آلودگی یا تفاوت مسیریابی",
-    ),
-    "dnsQueryDesc": MessageLookupByLibrary.simpleMessage(
-      "تفکیک با قوانین، سیستم یا سرور دلخواه",
     ),
     "dnsQueryFakeIpOff": m31,
     "dnsQueryFakeIpOn": m32,
@@ -1315,10 +1311,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "ip": MessageLookupByLibrary.simpleMessage("IP"),
     "ipAddress": MessageLookupByLibrary.simpleMessage("آدرس IP"),
     "ipClickBehavior": MessageLookupByLibrary.simpleMessage("تغییر نمایش"),
-    "ipLookup": MessageLookupByLibrary.simpleMessage("جستجوی IP"),
-    "ipLookupDesc": MessageLookupByLibrary.simpleMessage(
-      "IP خروجی شما یا جستجوی هر IP یا دامنه",
-    ),
     "ipLookupDomesticExit": MessageLookupByLibrary.simpleMessage(
       "IP محلی داخلی",
     ),
@@ -1570,14 +1562,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "localNetworkPermissionTip": MessageLookupByLibrary.simpleMessage(
       "دسترسی شبکهٔ محلی به مجوز «شبکهٔ محلی» نیاز دارد. آن را در تنظیمات سیستم برای Bettbox فعال کنید.",
     ),
-    "localPing": MessageLookupByLibrary.simpleMessage("Ping محلی"),
     "localPingAverage": MessageLookupByLibrary.simpleMessage("میانگین"),
     "localPingBytes": m54,
     "localPingClosed": MessageLookupByLibrary.simpleMessage("درگاه بسته است"),
     "localPingCount": MessageLookupByLibrary.simpleMessage("تعداد"),
-    "localPingDesc": MessageLookupByLibrary.simpleMessage(
-      "آزمون مستقیم تأخیر و افت بسته با ICMP، TCP و UDP",
-    ),
     "localPingDone": MessageLookupByLibrary.simpleMessage("Ping تمام شد"),
     "localPingErrorDenied": MessageLookupByLibrary.simpleMessage(
       "این سیستم اجازه ارسال ICMP نمی‌دهد. از Ping با TCP یا UDP استفاده کنید",
@@ -1758,11 +1746,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "more": MessageLookupByLibrary.simpleMessage("بیشتر"),
     "moreIpInfo": MessageLookupByLibrary.simpleMessage("اطلاعات بیشتر IP"),
     "mrsCopyUrl": MessageLookupByLibrary.simpleMessage("کپی URL"),
-    "mrsLookup": MessageLookupByLibrary.simpleMessage("جستجوی MRS"),
-    "mrsLookupDesc": MessageLookupByLibrary.simpleMessage(
-      "یافتن مجموعه‌های GEO / RULE-SET برای دامنه یا IP",
-    ),
-    "mrsLookupHint": MessageLookupByLibrary.simpleMessage("دامنه یا IP"),
     "mrsMissing": MessageLookupByLibrary.simpleMessage(
       "BundleMRS داخلی پیدا نشد",
     ),
@@ -1896,6 +1879,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "رفع مشکل آیکون کره زمین شبکه سیستم",
     ),
     "networkInterface": MessageLookupByLibrary.simpleMessage("رابط شبکه"),
+    "networkLookup": MessageLookupByLibrary.simpleMessage("جستجوی شبکه"),
+    "networkLookupDesc": MessageLookupByLibrary.simpleMessage(
+      "قوانین، DNS، مجموعه‌های قوانین و اطلاعات دامنه یا IP",
+    ),
     "networkMatch": MessageLookupByLibrary.simpleMessage("تطبیق شبکه"),
     "networkMatchHint": MessageLookupByLibrary.simpleMessage(
       "IP یا CIDR یا Gateway:IP/CIDR",
@@ -2211,6 +2198,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "pianoWave": MessageLookupByLibrary.simpleMessage("موج پیانو"),
     "pick": MessageLookupByLibrary.simpleMessage("انتخاب"),
     "pin": MessageLookupByLibrary.simpleMessage("پین"),
+    "pingTrace": MessageLookupByLibrary.simpleMessage("Ping و ردیابی"),
+    "pingTraceDesc": MessageLookupByLibrary.simpleMessage(
+      "آزمون مستقیم تأخیر، افت بسته و مسیر گام‌به‌گام",
+    ),
     "pleaseBindWebDAV": MessageLookupByLibrary.simpleMessage(
       "لطفاً به WebDAV متصل شوید",
     ),
@@ -2486,13 +2477,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "routeRemoveCount": m88,
     "routeTarget": MessageLookupByLibrary.simpleMessage("خروجی پیش‌فرض"),
-    "routeTrace": MessageLookupByLibrary.simpleMessage("تطبیق قوانین"),
     "routeTraceChain": MessageLookupByLibrary.simpleMessage("زنجیره پروکسی"),
     "routeTraceCheckedRules": MessageLookupByLibrary.simpleMessage(
       "قوانین بررسی‌شده",
-    ),
-    "routeTraceDesc": MessageLookupByLibrary.simpleMessage(
-      "روند DNS و تطبیق قوانین دامنه یا IP در هسته",
     ),
     "routeTraceDns": MessageLookupByLibrary.simpleMessage("تفکیک DNS"),
     "routeTraceDnsBy": m89,
@@ -2503,7 +2490,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "در حین تطبیق نیازی به تفکیک IP نبود",
     ),
     "routeTraceFinal": MessageLookupByLibrary.simpleMessage("خروجی نهایی"),
-    "routeTraceHint": MessageLookupByLibrary.simpleMessage("دامنه، IP یا آدرس"),
     "routeTraceHostsHit": m90,
     "routeTraceInput": MessageLookupByLibrary.simpleMessage("هدف"),
     "routeTraceModeDirect": MessageLookupByLibrary.simpleMessage(
@@ -2939,9 +2925,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "tproxyPort": MessageLookupByLibrary.simpleMessage("پورت Tproxy"),
     "traceroute": MessageLookupByLibrary.simpleMessage("ردیابی مسیر"),
     "tracerouteContinuous": MessageLookupByLibrary.simpleMessage("پیوسته"),
-    "tracerouteDesc": MessageLookupByLibrary.simpleMessage(
-      "بررسی گام‌به‌گام مسیر، تأخیر و افت بسته تا مقصد",
-    ),
     "tracerouteDone": MessageLookupByLibrary.simpleMessage("ردیابی کامل شد"),
     "tracerouteHops": MessageLookupByLibrary.simpleMessage("گام‌ها"),
     "tracerouteNoReply": MessageLookupByLibrary.simpleMessage("بدون پاسخ"),
@@ -2958,6 +2941,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tracerouteRound": m111,
     "tracerouteRounds": MessageLookupByLibrary.simpleMessage("تعداد دور"),
     "tracerouteRunning": MessageLookupByLibrary.simpleMessage("در حال ردیابی"),
+    "tracerouteShort": MessageLookupByLibrary.simpleMessage("ردیابی"),
     "tracerouteStandard": MessageLookupByLibrary.simpleMessage("استاندارد"),
     "tracerouteStart": MessageLookupByLibrary.simpleMessage("شروع ردیابی"),
     "tracerouteTip": MessageLookupByLibrary.simpleMessage(

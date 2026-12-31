@@ -865,7 +865,7 @@ enum IpRiskLevel { low, medium, high, veryHigh }
 
 enum IpRiskGroup { datacenter, blacklist, proxy }
 
-enum ToolHistoryKey { route, dns, traceroute, iperf, mrs, localPing, ip }
+enum ToolHistoryKey { route, iperf, localPing }
 
 enum IpRiskAmount { low, medium, high }
 

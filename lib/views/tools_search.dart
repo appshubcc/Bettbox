@@ -59,6 +59,18 @@ extension _ToolsSearchItems on _ToolViewState {
           const BackupAndRecovery(),
         ),
       ),
+      _SearchItem(
+        title: appLocalizations.deviceSync,
+        subtitle: appLocalizations.deviceSyncDesc,
+        category: settingsCategory,
+        leading: const AppIcon(Icons.devices_outlined),
+        onTap: (context, _) => _pushPage(
+          context,
+          appLocalizations.deviceSync,
+          WebDavSyncPage(sync: globalState.appController.deviceSync),
+          forceFull: true,
+        ),
+      ),
       if (system.isDesktop)
         _SearchItem(
           title: appLocalizations.hotkeyManagement,

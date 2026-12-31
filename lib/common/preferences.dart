@@ -6,6 +6,7 @@ import 'dart:isolate';
 import 'package:bett_box/clash/clash.dart';
 import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/models/models.dart';
+import 'package:bett_box/sync/document.dart' show SyncAssetStore;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 import 'package:shared_preferences_platform_interface/types.dart';
@@ -134,6 +135,7 @@ class Preferences {
   Future<Config?> getConfig({bool deferBackup = false}) async {
     final preferences = await sharedPreferencesCompleter.future;
     final path = await appPath.appConfigPath;
+    SyncAssetStore(await appPath.homeDirPath).recover();
 
     final content = await _readText(path);
     final fileConfig = _parseConfig(content, 'file');

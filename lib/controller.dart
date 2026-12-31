@@ -42,6 +42,8 @@ import 'common/dav_client.dart';
 import 'common/network_matcher.dart';
 import 'common/profile_recovery.dart';
 import 'models/models.dart';
+import 'sync/device_sync.dart';
+import 'sync/document.dart';
 import 'views/config/network.dart' show showVpnRestartTip;
 import 'views/profiles/add_rule_dialog.dart';
 import 'views/profiles/override_profile.dart' show OverrideProfileView;
@@ -58,6 +60,7 @@ part 'controller/settings.dart';
 part 'controller/rules.dart';
 part 'controller/backup.dart';
 part 'controller/recovery.dart';
+part 'controller/sync_document.dart';
 
 const _autoBackupFingerprintKey = 'auto_backup_fingerprint';
 const List<Duration> _kGroupRetryDelays = [
@@ -80,6 +83,8 @@ const _profileBackupKeys = {
 };
 
 class AppController {
+  DeviceSync get deviceSync => DeviceSync.instance;
+
   int? lastProfileModified;
 
   final BuildContext context;

@@ -15,6 +15,7 @@ import 'package:bett_box/widgets/list.dart';
 import 'package:bett_box/widgets/text.dart';
 import 'package:bett_box/widgets/tv_text_field.dart';
 import 'package:bett_box/widgets/delay_animation_dialog.dart';
+import 'package:bett_box/views/webdav_sync.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -400,6 +401,23 @@ class _BackupAndRecoveryState extends ConsumerState<BackupAndRecovery> {
             },
             title: Text(appLocalizations.recovery),
             subtitle: Text(appLocalizations.localRecoveryDesc),
+          ),
+        ],
+      ),
+      ...generateSection(
+        title: appLocalizations.deviceSync,
+        items: [
+          ListItem.open(
+            delegate: OpenDelegate(
+              title: appLocalizations.deviceSync,
+              widget: WebDavSyncPage(
+                sync: globalState.appController.deviceSync,
+              ),
+            ),
+            leading: const AppIcon(Icons.devices_outlined),
+            title: Text(appLocalizations.deviceSync),
+            subtitle: Text(appLocalizations.deviceSyncDesc),
+            trailing: const AppIcon(Icons.chevron_right),
           ),
         ],
       ),

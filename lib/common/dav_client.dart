@@ -41,6 +41,14 @@ final class DAVFile {
   const DAVFile({required this.name, required this.size, this.mTime});
 }
 
+final class DAVResource {
+  const DAVResource(this.bytes, this.strongETag, {this.weakETag = false});
+
+  final Uint8List bytes;
+  final String? strongETag;
+  final bool weakETag;
+}
+
 class DAVTransport {
   DAVTransport({
     required String uri,
@@ -136,6 +144,108 @@ class DAVTransport {
       );
     }
     return bytes;
+  }
+
+  // Sync must address the same resource for reads and writes. A redirect can
+  // invalidate that invariant, even on the same origin. Keep legacy backup's
+  // redirect behavior separate from the exact-resource operations below.
+  Future<void> makeSyncCollection(String path) async {
+    await _send(
+      'MKCOL',
+      path,
+      collection: true,
+      exact: true,
+      accept: const {200, 201, 204, 405},
+    );
+  }
+
+  Future<DAVResource?> getSyncResource(
+    String path, {
+    required int maxBytes,
+  }) async {
+    final response = await _send(
+      'GET',
+      path,
+      exact: true,
+      headers: const {
+        'accept-encoding': 'identity',
+        'cache-control': 'no-cache, no-store',
+      },
+      accept: const {200, 404},
+    );
+    if (response.statusCode == 404) {
+      _discardResponse(response);
+      return null;
+    }
+    final body = response.data as ResponseBody;
+    final length = response.headers[Headers.contentLengthHeader];
+    final size = length?.length == 1 ? int.tryParse(length!.single) : null;
+    final encoding = response.headers[HttpHeaders.contentEncodingHeader];
+    if (response.headers['content-range'] != null ||
+        (encoding != null &&
+            (encoding.length != 1 ||
+                encoding.single.toLowerCase() != 'identity')) ||
+        (length != null && (size == null || size < 0 || size > maxBytes))) {
+      _discardResponse(response);
+      throw const FormatException(
+        'Invalid WebDAV sync response length or encoding',
+      );
+    }
+    final bytes = BytesBuilder(copy: false);
+    await for (final chunk in body.stream) {
+      if (chunk.length > maxBytes - bytes.length) {
+        _discardResponse(response);
+        throw const FormatException('WebDAV sync response is too large');
+      }
+      bytes.add(chunk);
+    }
+    if (size != null && size != bytes.length) {
+      throw const FormatException('Incomplete WebDAV sync response');
+    }
+    final tags = response.headers[HttpHeaders.etagHeader];
+    final tag = tags?.length == 1 ? tags!.single.trim() : null;
+    return DAVResource(
+      bytes.takeBytes(),
+      tag != null && _isStrongETag(tag) ? tag : null,
+      weakETag:
+          tag != null &&
+          tag.startsWith('W/') &&
+          _isStrongETag(tag.substring(2)),
+    );
+  }
+
+  static final _strongETag = RegExp(r'^"[\x21\x23-\x7e]*"$');
+
+  static bool _isStrongETag(String tag) =>
+      tag.length <= 512 && _strongETag.firstMatch(tag)?.end == tag.length;
+
+  // Omitting ifMatch means creation only, never an unconditional PUT.
+  Future<void> putSyncResource(
+    String path,
+    Uint8List bytes, {
+    String? ifMatch,
+  }) async {
+    if (ifMatch != null && !_isStrongETag(ifMatch)) {
+      throw ArgumentError('A strong entity tag is required');
+    }
+    await _send(
+      'PUT',
+      path,
+      body: bytes,
+      exact: true,
+      headers: {
+        Headers.contentTypeHeader: 'application/octet-stream',
+        if (ifMatch == null)
+          HttpHeaders.ifNoneMatchHeader: '*'
+        else
+          HttpHeaders.ifMatchHeader: ifMatch,
+      },
+      accept: const {200, 201, 204},
+    );
+  }
+
+  Future<void> deleteSyncResource(String path) async {
+    await _send('DELETE', path, exact: true, accept: const {200, 204, 404});
   }
 
   Future<List<DAVFile>> list(String path, {int depth = 1}) async {
@@ -251,6 +361,7 @@ class DAVTransport {
     Uint8List? body,
     Map<String, dynamic> headers = const {},
     ResponseType responseType = ResponseType.plain,
+    bool exact = false,
     required Set<int> accept,
   }) async {
     var uri = resolve(path, collection: collection);
@@ -260,10 +371,11 @@ class DAVTransport {
       final response = await _dio.requestUri<dynamic>(
         uri,
         data: body,
+        cancelToken: exact ? CancelToken() : null,
         options: Options(
           method: method,
           headers: {...headers, ..._authorization(method, uri)},
-          responseType: responseType,
+          responseType: exact ? ResponseType.stream : responseType,
           followRedirects: false,
           maxRedirects: 0,
           validateStatus: (_) => true,
@@ -271,8 +383,10 @@ class DAVTransport {
       );
       final status = response.statusCode;
       if (status != null && accept.contains(status)) {
+        if (exact && method != 'GET') _discardResponse(response);
         return response;
       }
+      if (exact) _discardResponse(response);
       if (status == 401 &&
           !retriedAuth &&
           _sameOrigin(uri, _base) &&
@@ -280,7 +394,7 @@ class DAVTransport {
         retriedAuth = true;
         continue;
       }
-      final location = _redirectTarget(response);
+      final location = exact ? null : _redirectTarget(response);
       if (location != null && redirects < _maxRedirects) {
         redirects++;
         uri = uri.resolveUri(location);
@@ -290,9 +404,13 @@ class DAVTransport {
         method: method,
         path: path,
         statusCode: status,
-        reasonPhrase: response.statusMessage,
+        reasonPhrase: exact ? null : response.statusMessage,
       );
     }
+  }
+
+  static void _discardResponse(Response<dynamic> response) {
+    response.requestOptions.cancelToken?.cancel();
   }
 
   Uri? _redirectTarget(Response<dynamic> response) {

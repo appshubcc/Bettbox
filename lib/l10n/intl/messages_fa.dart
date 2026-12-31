@@ -259,19 +259,23 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m104(kind) =>
       "${Intl.select(kind, {'steady': 'یکنواخت', 'jittery': 'پرنوسان', 'other': 'کُند'})}";
 
-  static String m105(hops) => "رسیدن در ${hops} گام";
+  static String m105(count) => "${count} مورد";
 
-  static String m106(round, count) => "دور ${round} از ${count}";
+  static String m106(time) => "آخرین همگام‌سازی: ${time}";
 
-  static String m107(name) =>
+  static String m107(hops) => "رسیدن در ${hops} گام";
+
+  static String m108(round, count) => "دور ${round} از ${count}";
+
+  static String m109(name) =>
       "هدایت IPv4 روی آداپتور «${name}» فعال است (معمولاً به‌دلیل روشن بودن هات‌اسپات موبایل ویندوز)، بنابراین انتظار می‌رود در حالت TUN اتصال‌های IPv4 برقرار نشوند. ابتدا هات‌اسپات موبایل را خاموش کنید؛ اگر مشکل حل نشد، این دستور را در PowerShell با دسترسی مدیریت (Admin) اجرا کنید:";
 
-  static String m108(appName) =>
+  static String m110(appName) =>
       "بسته نسخه جدید آماده است. برای حفظ عملکرد سرویس، پیش از ارتقا ${appName} در حال اجرا بسته می‌شود. برای شروع نصب تأیید کنید.";
 
-  static String m109(label) => "${label} باید یک URL معتبر باشد";
+  static String m111(label) => "${label} باید یک URL معتبر باشد";
 
-  static String m110(count) => "${Intl.plural(count, other: 'سال')}";
+  static String m112(count) => "${Intl.plural(count, other: 'سال')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -501,7 +505,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "پشتیبان‌گیری و بازیابی",
     ),
     "backupAndRecoveryDesc": MessageLookupByLibrary.simpleMessage(
-      "همگام‌سازی داده‌ها از طریق WebDAV یا محلی",
+      "پشتیبان‌گیری و بازیابی داده‌ها به‌صورت محلی یا از طریق WebDAV",
     ),
     "backupEncryptedTip": MessageLookupByLibrary.simpleMessage(
       "پشتیبان با AES-256 رمزگذاری شد",
@@ -823,6 +827,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "developerMode": MessageLookupByLibrary.simpleMessage("حالت توسعه‌دهنده"),
     "developerModeEnableTip": MessageLookupByLibrary.simpleMessage(
       "حالت توسعه‌دهنده فعال شد.",
+    ),
+    "deviceSync": MessageLookupByLibrary.simpleMessage("همگام‌سازی دستگاه‌ها"),
+    "deviceSyncDesc": MessageLookupByLibrary.simpleMessage(
+      "بررسی تغییرات و همگام‌سازی تنظیمات Bettbox بین دستگاه‌ها از طریق WebDAV",
     ),
     "dialerIp4pConvert": MessageLookupByLibrary.simpleMessage(
       "فعالسازی تبدیل IP4P",
@@ -2800,11 +2808,213 @@ class MessageLookup extends MessageLookupByLibrary {
     "success": MessageLookupByLibrary.simpleMessage("موفقیت‌آمیز"),
     "switchLabel": MessageLookupByLibrary.simpleMessage("کلید"),
     "sync": MessageLookupByLibrary.simpleMessage("همگام‌سازی"),
+    "syncAdded": MessageLookupByLibrary.simpleMessage("افزوده شد"),
+    "syncAlias": MessageLookupByLibrary.simpleMessage("نام مستعار دستگاه"),
+    "syncAliasHint": MessageLookupByLibrary.simpleMessage(
+      "حداکثر ۳۲ نویسهٔ قابل مشاهده وارد کنید. برای نمایش ناشناس، این قسمت را خالی بگذارید.",
+    ),
     "syncAll": MessageLookupByLibrary.simpleMessage("همگام‌سازی همه"),
+    "syncAlternative": MessageLookupByLibrary.simpleMessage("نسخه دیگر"),
+    "syncAppearanceScope": MessageLookupByLibrary.simpleMessage("ظاهر و پوسته"),
+    "syncApply": MessageLookupByLibrary.simpleMessage("اعمال همگام‌سازی"),
+    "syncAuthError": MessageLookupByLibrary.simpleMessage(
+      "اطلاعات ورود و مجوزهای WebDAV را بررسی کنید.",
+    ),
+    "syncBefore": MessageLookupByLibrary.simpleMessage("مقدار قبلی"),
+    "syncBootstrapWarning": MessageLookupByLibrary.simpleMessage(
+      "در اولین همگام‌سازی، نسخهٔ مشترکی از داده‌های این دستگاه ساخته می‌شود. پس از آن نمی‌توان فضای ابری را به حالت خالی اولیه بازگرداند.",
+    ),
+    "syncBusy": MessageLookupByLibrary.simpleMessage(
+      "همگام‌سازی در حال انجام است.",
+    ),
+    "syncChanged": MessageLookupByLibrary.simpleMessage("تغییر کرد"),
+    "syncCloudUpdated": MessageLookupByLibrary.simpleMessage(
+      "تغییرات فضای ابری",
+    ),
+    "syncConflict": MessageLookupByLibrary.simpleMessage("رفع تداخل"),
+    "syncConflictError": MessageLookupByLibrary.simpleMessage(
+      "پیش از اعمال تغییرات، همهٔ تداخل‌ها را بررسی کنید.",
+    ),
+    "syncConflicts": MessageLookupByLibrary.simpleMessage("تداخل‌ها"),
+    "syncContents": MessageLookupByLibrary.simpleMessage("محتوای همگام‌سازی"),
+    "syncDataError": MessageLookupByLibrary.simpleMessage(
+      "داده‌های همگام‌سازی خراب یا نامعتبر هستند.",
+    ),
     "syncDelayAnimation": MessageLookupByLibrary.simpleMessage(
       "همگام‌سازی انیمیشن با صفحات دیگر",
     ),
+    "syncDeleteWarning": MessageLookupByLibrary.simpleMessage(
+      "این عملیات شامل حذف است. هر دو فهرست را بررسی کنید.",
+    ),
+    "syncDependency": MessageLookupByLibrary.simpleMessage(
+      "ارجاع تازه‌ای به موردی که قرار است حذف شود ایجاد شده است. آن مورد و پیوندهایش را نگه دارید یا همه را با هم حذف کنید.",
+    ),
+    "syncDetails": MessageLookupByLibrary.simpleMessage("نمایش جزئیات"),
+    "syncDevice": MessageLookupByLibrary.simpleMessage("دستگاه"),
+    "syncDevices": MessageLookupByLibrary.simpleMessage("دستگاه‌های من"),
+    "syncDisabled": MessageLookupByLibrary.simpleMessage(
+      "همگام‌سازی دستگاه‌ها غیرفعال است",
+    ),
+    "syncDnsScope": MessageLookupByLibrary.simpleMessage("تنظیمات DNS"),
+    "syncDownloadChanges": MessageLookupByLibrary.simpleMessage(
+      "دریافت روی این دستگاه",
+    ),
+    "syncDraftChanged": MessageLookupByLibrary.simpleMessage(
+      "هنگام ویرایش شما، این قوانین در دستگاه دیگری تغییر کردند. پیش از ذخیره، تداخل‌ها را بررسی کنید.",
+    ),
+    "syncDraftDiscard": MessageLookupByLibrary.simpleMessage(
+      "کنار گذاشتن ویرایش‌ها",
+    ),
+    "syncDraftKeep": MessageLookupByLibrary.simpleMessage(
+      "استفاده از ویرایش‌های من",
+    ),
+    "syncDraftLatest": MessageLookupByLibrary.simpleMessage(
+      "استفاده از تغییرات همگام‌شده",
+    ),
+    "syncDraftUnavailable": MessageLookupByLibrary.simpleMessage(
+      "این پروفایل حذف شده یا حالت مدیریت‌شدهٔ آن تغییر کرده است. ویرایش‌های شما ذخیره نشده‌اند.",
+    ),
+    "syncEnable": MessageLookupByLibrary.simpleMessage(
+      "فعال کردن همگام‌سازی خودکار",
+    ),
+    "syncEntryCount": m105,
+    "syncError": MessageLookupByLibrary.simpleMessage(
+      "همگام‌سازی کامل نشد. اتصال WebDAV را بررسی کنید و دوباره تلاش کنید.",
+    ),
     "syncFailed": MessageLookupByLibrary.simpleMessage("همگام‌سازی ناموفق بود"),
+    "syncFieldChanged": MessageLookupByLibrary.simpleMessage("تنظیم تغییر کرد"),
+    "syncFirstSync": MessageLookupByLibrary.simpleMessage("اولین همگام‌سازی"),
+    "syncHideDetails": MessageLookupByLibrary.simpleMessage(
+      "پنهان کردن جزئیات",
+    ),
+    "syncHistory": MessageLookupByLibrary.simpleMessage("تاریخچهٔ همگام‌سازی"),
+    "syncHistoryDetail": MessageLookupByLibrary.simpleMessage("جزئیات تغییر"),
+    "syncJoinHint": MessageLookupByLibrary.simpleMessage(
+      "با اولین همگام‌سازی، همگام‌سازی خودکار فعال می‌شود. نام فایل WebDAV و رمز پشتیبان در همه دستگاه‌ها یکسان باشد.",
+    ),
+    "syncKeepCurrent": MessageLookupByLibrary.simpleMessage("حفظ مقدار فعلی"),
+    "syncKeepLinked": MessageLookupByLibrary.simpleMessage(
+      "حفظ مورد و پیوندها",
+    ),
+    "syncLastSuccess": m106,
+    "syncLocal": MessageLookupByLibrary.simpleMessage("حفظ مقدار این دستگاه"),
+    "syncMerge": MessageLookupByLibrary.simpleMessage("ادغام تغییرات"),
+    "syncMissingRemote": MessageLookupByLibrary.simpleMessage(
+      "داده‌های مشترک یافت نشد. مسیر WebDAV را بررسی کنید.",
+    ),
+    "syncNeedsAttention": MessageLookupByLibrary.simpleMessage(
+      "برای ادامهٔ همگام‌سازی خودکار، تغییرات را بررسی کنید",
+    ),
+    "syncNoChanges": MessageLookupByLibrary.simpleMessage(
+      "تغییری برای همگام‌سازی وجود ندارد",
+    ),
+    "syncNoHistory": MessageLookupByLibrary.simpleMessage(
+      "تاریخچهٔ همگام‌سازی خالی است",
+    ),
+    "syncNoRemote": MessageLookupByLibrary.simpleMessage(
+      "هنوز دادهٔ مشترکی وجود ندارد.",
+    ),
+    "syncNodesScope": MessageLookupByLibrary.simpleMessage(
+      "گره‌های افزوده‌شده به‌صورت دستی",
+    ),
+    "syncNotConfigured": MessageLookupByLibrary.simpleMessage(
+      "برای همگام‌سازی دستگاه‌ها، WebDAV را پیکربندی کنید و برای نسخهٔ پشتیبان محلی گذرواژه تعیین کنید.",
+    ),
+    "syncNow": MessageLookupByLibrary.simpleMessage("همگام‌سازی اکنون"),
+    "syncOrderChanged": MessageLookupByLibrary.simpleMessage("ترتیب تغییر کرد"),
+    "syncOther": MessageLookupByLibrary.simpleMessage("سایر تنظیمات"),
+    "syncOutcome": MessageLookupByLibrary.simpleMessage("نتیجه"),
+    "syncPasswordError": MessageLookupByLibrary.simpleMessage(
+      "گذرواژهٔ نسخهٔ پشتیبان محلی با گذرواژهٔ داده‌های همگام‌سازی مطابقت ندارد.",
+    ),
+    "syncPausedUndo": MessageLookupByLibrary.simpleMessage(
+      "ابتدا دسته‌های مربوط را فعال کنید و همگام‌سازی را انجام دهید.",
+    ),
+    "syncPendingError": MessageLookupByLibrary.simpleMessage(
+      "ابتدا تغییرات را همگام و تعارض‌ها را برطرف کنید.",
+    ),
+    "syncPreview": MessageLookupByLibrary.simpleMessage("پیش‌نمایش تغییرات"),
+    "syncProfiles": MessageLookupByLibrary.simpleMessage("پروفایل‌ها"),
+    "syncProfilesScope": MessageLookupByLibrary.simpleMessage("اشتراک‌ها"),
+    "syncReady": MessageLookupByLibrary.simpleMessage("آمادهٔ همگام‌سازی"),
+    "syncRecentDevices": MessageLookupByLibrary.simpleMessage(
+      "دستگاه‌های ثبت‌شده در تاریخچهٔ مشترک",
+    ),
+    "syncRefresh": MessageLookupByLibrary.simpleMessage(
+      "تازه‌سازی فهرست دستگاه‌ها",
+    ),
+    "syncRemote": MessageLookupByLibrary.simpleMessage(
+      "استفاده از مقدار دستگاه دیگر",
+    ),
+    "syncRemoveLinks": MessageLookupByLibrary.simpleMessage(
+      "حذف مورد و پیوندها",
+    ),
+    "syncRemoved": MessageLookupByLibrary.simpleMessage("حذف شد"),
+    "syncResolve": MessageLookupByLibrary.simpleMessage("بررسی تداخل‌ها"),
+    "syncReturn": MessageLookupByLibrary.simpleMessage(
+      "بازگشت به تنظیمات پشتیبان‌گیری",
+    ),
+    "syncReviewWarning": MessageLookupByLibrary.simpleMessage(
+      "این تغییر شامل اسکریپت یا تنظیمات حساس دیگری است. پیش از اعمال، آن را به‌دقت بررسی کنید.",
+    ),
+    "syncRollback": MessageLookupByLibrary.simpleMessage("پیش‌نمایش بازگردانی"),
+    "syncRollbackConfirm": MessageLookupByLibrary.simpleMessage(
+      "اعمال بازگردانی",
+    ),
+    "syncRollbackWarning": MessageLookupByLibrary.simpleMessage(
+      "تغییر انتخاب‌شده و همهٔ تغییرات بعد از آن لغو می‌شوند. یک رکورد همگام‌سازی جدید ایجاد می‌شود و تاریخچهٔ قبلی باقی می‌ماند.",
+    ),
+    "syncRulesScope": MessageLookupByLibrary.simpleMessage("قوانین مسیریابی"),
+    "syncScopeDependency": MessageLookupByLibrary.simpleMessage(
+      "برای همگام‌سازی قوانین، گره‌ها و انتخاب‌های مرتبط، همگام‌سازی اشتراک‌ها را فعال کنید.",
+    ),
+    "syncScopeHint": MessageLookupByLibrary.simpleMessage(
+      "با غیرفعال کردن یک دسته، داده‌های آن در دستگاه و فضای ابری حفظ می‌شوند. هنگام فعال‌سازی مجدد، تفاوت‌ها را بررسی کنید.",
+    ),
+    "syncScopeReview": MessageLookupByLibrary.simpleMessage(
+      "پیش از اعمال، تغییرات محتوای همگام‌سازی را بررسی کنید.",
+    ),
+    "syncScripts": MessageLookupByLibrary.simpleMessage("اسکریپت‌ها"),
+    "syncScriptsScope": MessageLookupByLibrary.simpleMessage(
+      "اسکریپت‌های اورراید",
+    ),
+    "syncSelectionScope": MessageLookupByLibrary.simpleMessage(
+      "گره‌های انتخاب‌شده",
+    ),
+    "syncSensitive": MessageLookupByLibrary.simpleMessage("تنظیمات حساس"),
+    "syncServerError": MessageLookupByLibrary.simpleMessage(
+      "سرور WebDAV نمی‌تواند داده‌های همگام‌سازی را به‌طور ایمن ذخیره کند.",
+    ),
+    "syncSettingsScope": MessageLookupByLibrary.simpleMessage("تنظیمات عمومی"),
+    "syncSetup": MessageLookupByLibrary.simpleMessage("پیکربندی WebDAV"),
+    "syncSizeError": MessageLookupByLibrary.simpleMessage(
+      "حجم داده‌ها از حد مجاز بیشتر است.",
+    ),
+    "syncStaleError": MessageLookupByLibrary.simpleMessage(
+      "داده‌ها تغییر کرده‌اند. پیش‌نمایش را تازه کنید.",
+    ),
+    "syncThisDevice": MessageLookupByLibrary.simpleMessage("این دستگاه"),
+    "syncTime": MessageLookupByLibrary.simpleMessage("زمان"),
+    "syncUndo": MessageLookupByLibrary.simpleMessage("لغو این تغییر"),
+    "syncUndoConfirm": MessageLookupByLibrary.simpleMessage("تأیید لغو تغییر"),
+    "syncUndoTarget": MessageLookupByLibrary.simpleMessage(
+      "بازیابی مقدار قبلی",
+    ),
+    "syncUndoWarning": MessageLookupByLibrary.simpleMessage(
+      "فقط تغییر انتخاب‌شده لغو می‌شود. ممکن است لازم باشد تغییرات بعدی را بررسی کنید.",
+    ),
+    "syncUploadChanges": MessageLookupByLibrary.simpleMessage(
+      "بارگذاری در فضای ابری",
+    ),
+    "syncUseCloud": MessageLookupByLibrary.simpleMessage(
+      "استفاده از نسخهٔ ابری",
+    ),
+    "syncUseCloudWarning": MessageLookupByLibrary.simpleMessage(
+      "نسخهٔ ابری جایگزین تنظیمات این دستگاه می‌شود.",
+    ),
+    "syncVersionError": MessageLookupByLibrary.simpleMessage(
+      "داده‌های همگام‌سازی با نسخه‌ای ایجاد شده‌اند که پشتیبانی نمی‌شود.",
+    ),
     "system": MessageLookupByLibrary.simpleMessage("سیستم"),
     "systemApp": MessageLookupByLibrary.simpleMessage("برنامه‌های سیستم"),
     "systemDns": MessageLookupByLibrary.simpleMessage("DNS"),
@@ -2895,12 +3105,12 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "traceroutePrivate": MessageLookupByLibrary.simpleMessage("آدرس خصوصی"),
     "tracerouteQuick": MessageLookupByLibrary.simpleMessage("سریع"),
-    "tracerouteReached": m105,
+    "tracerouteReached": m107,
     "tracerouteReady": MessageLookupByLibrary.simpleMessage(
       "برای شروع ردیابی، مقصد را وارد کنید",
     ),
     "tracerouteResult": MessageLookupByLibrary.simpleMessage("نتیجه ردیابی"),
-    "tracerouteRound": m106,
+    "tracerouteRound": m108,
     "tracerouteRounds": MessageLookupByLibrary.simpleMessage("تعداد دور"),
     "tracerouteRunning": MessageLookupByLibrary.simpleMessage("در حال ردیابی"),
     "tracerouteStandard": MessageLookupByLibrary.simpleMessage("استاندارد"),
@@ -2961,7 +3171,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tunEnableRequireAdmin": MessageLookupByLibrary.simpleMessage(
       "استفاده از حالت TUN نیازمند دسترسی Admin یا ROOT است",
     ),
-    "tunForwardingConflict": m107,
+    "tunForwardingConflict": m109,
     "tunVirtualAddress": MessageLookupByLibrary.simpleMessage(
       "آدرس کارت شبکه مجازی TUN",
     ),
@@ -3039,7 +3249,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "updateInstallFailed": MessageLookupByLibrary.simpleMessage(
       "نصب به‌روزرسانی ناموفق بود",
     ),
-    "updateReadyAppTip": m108,
+    "updateReadyAppTip": m110,
     "updateTime": MessageLookupByLibrary.simpleMessage("زمان به‌روزرسانی"),
     "updateTip": MessageLookupByLibrary.simpleMessage("اعلان ارتقا"),
     "upload": MessageLookupByLibrary.simpleMessage("آپلود"),
@@ -3050,7 +3260,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "urlDesc": MessageLookupByLibrary.simpleMessage(
       "دریافت پروفایل از طریق آدرس URL",
     ),
-    "urlTip": m109,
+    "urlTip": m111,
     "usageStyle": MessageLookupByLibrary.simpleMessage("سبک نمایش مصرف"),
     "usageStyleBar": MessageLookupByLibrary.simpleMessage("نواری"),
     "usageStyleConcentric": MessageLookupByLibrary.simpleMessage(
@@ -3195,7 +3405,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "xattrUnsupportedFallback": MessageLookupByLibrary.simpleMessage(
       "سیستم فایل از قابلیت‌های فایل (xattr) پشتیبانی نمی‌کند؛ به setuid بازگشت داده شد",
     ),
-    "years": m110,
+    "years": m112,
     "zerotierDesc": MessageLookupByLibrary.simpleMessage(
       "با شناسه شبکه به شبکه ZeroTier بپیوندید",
     ),

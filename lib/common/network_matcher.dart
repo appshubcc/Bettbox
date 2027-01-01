@@ -2,7 +2,7 @@ import 'dart:io';
 
 class NetworkMatcher {
   static const _gatewayPrefix = 'gateway:';
-  static const _cellular = 'cellular';
+  static const _cellularRules = {'cellular', 'cellular:1', 'cellular:2'};
   static final _octetRegExp = RegExp(r'^\d{1,3}$');
   static final _prefixRegExp = RegExp(r'^\d{1,2}$');
 
@@ -136,7 +136,7 @@ class NetworkMatcher {
   static bool isValidRule(String rule) {
     final trimmed = rule.trim();
     if (trimmed.isEmpty) return false;
-    if (trimmed.toLowerCase() == _cellular) return true;
+    if (_cellularRules.contains(trimmed.toLowerCase())) return true;
     return _isValidAddressRule(_gatewayTarget(trimmed) ?? trimmed);
   }
 

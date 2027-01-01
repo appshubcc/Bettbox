@@ -112,7 +112,7 @@ class _MrsLookupPanelState extends ToolLookupState<MrsLookupPanel> {
             ],
           ),
         ToolLoadingSwitcher(
-          loading: _searching || prepare == null,
+          loading: _searching || (prepare == null && _serial > 0),
           child: result == null
               ? const SizedBox(width: double.infinity)
               : result.error.isNotEmpty

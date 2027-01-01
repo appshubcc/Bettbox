@@ -8557,6 +8557,346 @@ class AppLocalizations {
     );
   }
 
+  /// `About {name}`
+  String helpAbout(Object name) {
+    return Intl.message(
+      'About $name',
+      name: 'helpAbout',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `About rules`
+  String get helpAboutRules {
+    return Intl.message(
+      'About rules',
+      name: 'helpAboutRules',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Check routing`
+  String get lookupRuleGuideTitle {
+    return Intl.message(
+      'Check routing',
+      name: 'lookupRuleGuideTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Simulates a connection and checks the rules in your current config one by one, showing which node the site would use and which rule decided it. This is only a simulation, and the site is not actually visited`
+  String get lookupRuleGuide {
+    return Intl.message(
+      'Simulates a connection and checks the rules in your current config one by one, showing which node the site would use and which rule decided it. This is only a simulation, and the site is not actually visited',
+      name: 'lookupRuleGuide',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Look up DNS records`
+  String get lookupDnsGuideTitle {
+    return Intl.message(
+      'Look up DNS records',
+      name: 'lookupDnsGuideTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `DNS translates domain names into IP addresses. Pick a resolver and a record type, then search. Turn on "Compare" to see the results of several DNS servers side by side`
+  String get lookupDnsGuide {
+    return Intl.message(
+      'DNS translates domain names into IP addresses. Pick a resolver and a record type, then search. Turn on "Compare" to see the results of several DNS servers side by side',
+      name: 'lookupDnsGuide',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Find matching rule sets`
+  String get lookupMrsGuideTitle {
+    return Intl.message(
+      'Find matching rule sets',
+      name: 'lookupMrsGuideTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `MRS stands for Mihomo Rule Set, a collection of websites or IPs of the same kind. Enter a domain or IP to see which rule sets include it, then reference them directly in your routing rules`
+  String get lookupMrsGuide {
+    return Intl.message(
+      'MRS stands for Mihomo Rule Set, a collection of websites or IPs of the same kind. Enter a domain or IP to see which rule sets include it, then reference them directly in your routing rules',
+      name: 'lookupMrsGuide',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Simulates a connection and checks the rules in your current config one by one, without actually visiting the site`
+  String get lookupRuleHelp {
+    return Intl.message(
+      'Simulates a connection and checks the rules in your current config one by one, without actually visiting the site',
+      name: 'lookupRuleHelp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The node this site ends up using. "Direct" means it does not go through a proxy`
+  String get lookupHelpOutbound {
+    return Intl.message(
+      'The node this site ends up using. "Direct" means it does not go through a proxy',
+      name: 'lookupHelpOutbound',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Rules are checked from top to bottom, and checking stops at the first match`
+  String get lookupHelpMatch {
+    return Intl.message(
+      'Rules are checked from top to bottom, and checking stops at the first match',
+      name: 'lookupHelpMatch',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The domain is resolved to an IP only when a rule needs the IP to decide`
+  String get lookupHelpResolve {
+    return Intl.message(
+      'The domain is resolved to an IP only when a rule needs the IP to decide',
+      name: 'lookupHelpResolve',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Every step from the proxy group down to the actual node`
+  String get lookupHelpChain {
+    return Intl.message(
+      'Every step from the proxy group down to the actual node',
+      name: 'lookupHelpChain',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Some rules depend on the protocol and port. For ordinary websites, use TCP 443`
+  String get lookupHelpPort {
+    return Intl.message(
+      'Some rules depend on the protocol and port. For ordinary websites, use TCP 443',
+      name: 'lookupHelpPort',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `DNS translates domain names into IP addresses, and different DNS servers may give different answers`
+  String get lookupDnsHelp {
+    return Intl.message(
+      'DNS translates domain names into IP addresses, and different DNS servers may give different answers',
+      name: 'lookupDnsHelp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Uses the DNS settings in your current config. The proxy must be running`
+  String get lookupHelpFollow {
+    return Intl.message(
+      'Uses the DNS settings in your current config. The proxy must be running',
+      name: 'lookupHelpFollow',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Uses the DNS configured on this device`
+  String get lookupHelpSystem {
+    return Intl.message(
+      'Uses the DNS configured on this device',
+      name: 'lookupHelpSystem',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Uses the DNS server you specify`
+  String get lookupHelpCustom {
+    return Intl.message(
+      'Uses the DNS server you specify',
+      name: 'lookupHelpCustom',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The IPv4 / IPv6 address of the domain`
+  String get lookupHelpAddress {
+    return Intl.message(
+      'The IPv4 / IPv6 address of the domain',
+      name: 'lookupHelpAddress',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `An alias, meaning the domain points to another domain`
+  String get lookupHelpCname {
+    return Intl.message(
+      'An alias, meaning the domain points to another domain',
+      name: 'lookupHelpCname',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `How long the result may be cached, in seconds`
+  String get lookupHelpTtl {
+    return Intl.message(
+      'How long the result may be cached, in seconds',
+      name: 'lookupHelpTtl',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `MRS stands for Mihomo Rule Set. It packs websites or IPs of the same kind into one file, so a single rule can match the whole group`
+  String get lookupMrsHelp {
+    return Intl.message(
+      'MRS stands for Mihomo Rule Set. It packs websites or IPs of the same kind into one file, so a single rule can match the whole group',
+      name: 'lookupMrsHelp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Rule sets made of domains. For example, youtube contains the domains used by YouTube`
+  String get lookupHelpGeosite {
+    return Intl.message(
+      'Rule sets made of domains. For example, youtube contains the domains used by YouTube',
+      name: 'lookupHelpGeosite',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Rule sets made of IP ranges. For example, telegram contains the IPs of Telegram servers`
+  String get lookupHelpGeoip {
+    return Intl.message(
+      'Rule sets made of IP ranges. For example, telegram contains the IPs of Telegram servers',
+      name: 'lookupHelpGeoip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The path of the rule set inside the built-in bundle. You can use it as is in your config`
+  String get lookupHelpBundle {
+    return Intl.message(
+      'The path of the rule set inside the built-in bundle. You can use it as is in your config',
+      name: 'lookupHelpBundle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your current config already references this rule set`
+  String get lookupHelpReferenced {
+    return Intl.message(
+      'Your current config already references this rule set',
+      name: 'lookupHelpReferenced',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tap a result`
+  String get lookupHelpTap {
+    return Intl.message(
+      'Tap a result',
+      name: 'lookupHelpTap',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Opens the rule list by default. You can switch it to copying the link in the settings at the top of the page`
+  String get lookupHelpTapDesc {
+    return Intl.message(
+      'Opens the rule list by default. You can switch it to copying the link in the settings at the top of the page',
+      name: 'lookupHelpTapDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Shows the location and ISP of an IP. Domains are resolved first, and leaving the field empty shows your own IP`
+  String get lookupIpHelp {
+    return Intl.message(
+      'Shows the location and ISP of an IP. Domains are resolved first, and leaving the field empty shows your own IP',
+      name: 'lookupIpHelp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The IP that websites see when you connect through the proxy`
+  String get lookupHelpNodeIp {
+    return Intl.message(
+      'The IP that websites see when you connect through the proxy',
+      name: 'lookupHelpNodeIp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The IP that websites in mainland China see`
+  String get lookupHelpDomesticIp {
+    return Intl.message(
+      'The IP that websites in mainland China see',
+      name: 'lookupHelpDomesticIp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The IP of this device on the local network`
+  String get lookupHelpLocal {
+    return Intl.message(
+      'The IP of this device on the local network',
+      name: 'lookupHelpLocal',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The number of a network, which tells you which organization the IP belongs to`
+  String get lookupHelpAsn {
+    return Intl.message(
+      'The number of a network, which tells you which organization the IP belongs to',
+      name: 'lookupHelpAsn',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tap the shield icon to see whether the IP is flagged as a proxy or as risky`
+  String get lookupHelpRisk {
+    return Intl.message(
+      'Tap the shield icon to see whether the IP is flagged as a proxy or as risky',
+      name: 'lookupHelpRisk',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Proxy is not running, route trace is unavailable`
   String get routeTraceStopped {
     return Intl.message(

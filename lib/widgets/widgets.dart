@@ -12,6 +12,7 @@ export 'fade_box.dart';
 export 'float_layout.dart';
 export 'editable_grid.dart';
 export 'grid.dart';
+export 'help.dart';
 export 'icon.dart';
 export 'input.dart';
 export 'user_agent_dialog.dart';

@@ -22,6 +22,113 @@ String lookupTabLabel(LookupTab tab) => switch (tab) {
   LookupTab.ip => 'IP',
 };
 
+NullStatus? _lookupGuide(LookupTab tab) => switch (tab) {
+  LookupTab.rule => NullStatus(
+    icon: Icons.route_rounded,
+    label: appLocalizations.lookupRuleGuideTitle,
+    description: appLocalizations.lookupRuleGuide,
+  ),
+  LookupTab.dns => NullStatus(
+    icon: Icons.dns_rounded,
+    label: appLocalizations.lookupDnsGuideTitle,
+    description: appLocalizations.lookupDnsGuide,
+  ),
+  LookupTab.mrs => NullStatus(
+    icon: Icons.manage_search_rounded,
+    label: appLocalizations.lookupMrsGuideTitle,
+    description: appLocalizations.lookupMrsGuide,
+  ),
+  LookupTab.ip => null,
+};
+
+HelpButton _lookupHelp(LookupTab tab) => switch (tab) {
+  LookupTab.rule => HelpButton(
+    title: appLocalizations.helpAboutRules,
+    intro: appLocalizations.lookupRuleHelp,
+    items: [
+      (
+        label: appLocalizations.routeTraceFinal,
+        text: appLocalizations.lookupHelpOutbound,
+      ),
+      (
+        label: appLocalizations.routeTraceRules,
+        text: appLocalizations.lookupHelpMatch,
+      ),
+      (
+        label: appLocalizations.routeTraceDns,
+        text: appLocalizations.lookupHelpResolve,
+      ),
+      (
+        label: appLocalizations.routeTraceChain,
+        text: appLocalizations.lookupHelpChain,
+      ),
+      (
+        label: 'TCP / UDP / ${appLocalizations.port}',
+        text: appLocalizations.lookupHelpPort,
+      ),
+    ],
+  ),
+  LookupTab.dns => HelpButton(
+    title: appLocalizations.helpAbout('DNS'),
+    intro: appLocalizations.lookupDnsHelp,
+    items: [
+      (
+        label: appLocalizations.speedTestFollowRules,
+        text: appLocalizations.lookupHelpFollow,
+      ),
+      (
+        label: appLocalizations.dnsQuerySystem,
+        text: appLocalizations.lookupHelpSystem,
+      ),
+      (label: appLocalizations.custom, text: appLocalizations.lookupHelpCustom),
+      (label: 'A / AAAA', text: appLocalizations.lookupHelpAddress),
+      (label: 'CNAME', text: appLocalizations.lookupHelpCname),
+      (label: 'TTL', text: appLocalizations.lookupHelpTtl),
+    ],
+  ),
+  LookupTab.mrs => HelpButton(
+    title: appLocalizations.helpAbout('MRS'),
+    intro: appLocalizations.lookupMrsHelp,
+    items: [
+      (label: 'GEOSITE', text: appLocalizations.lookupHelpGeosite),
+      (label: 'GEOIP', text: appLocalizations.lookupHelpGeoip),
+      (label: 'path-in-bundle', text: appLocalizations.lookupHelpBundle),
+      (
+        label: appLocalizations.mrsReferenced,
+        text: appLocalizations.lookupHelpReferenced,
+      ),
+      (
+        label: appLocalizations.lookupHelpTap,
+        text: appLocalizations.lookupHelpTapDesc,
+      ),
+    ],
+  ),
+  LookupTab.ip => HelpButton(
+    title: appLocalizations.helpAbout('IP'),
+    intro: appLocalizations.lookupIpHelp,
+    items: [
+      (
+        label: appLocalizations.ipLookupProxyExit,
+        text: appLocalizations.lookupHelpNodeIp,
+      ),
+      if (toolShowsDomesticIp)
+        (
+          label: appLocalizations.ipLookupDomesticExit,
+          text: appLocalizations.lookupHelpDomesticIp,
+        ),
+      (
+        label: appLocalizations.ipLookupLocal,
+        text: appLocalizations.lookupHelpLocal,
+      ),
+      (label: 'ASN', text: appLocalizations.lookupHelpAsn),
+      (
+        label: appLocalizations.ipRiskCheck,
+        text: appLocalizations.lookupHelpRisk,
+      ),
+    ],
+  ),
+};
+
 class NetworkLookupPage extends ConsumerStatefulWidget
     with WallpaperToolsTarget {
   final LookupTab? initialTab;
@@ -67,6 +174,7 @@ class _NetworkLookupPageState extends ConsumerState<NetworkLookupPage>
     final initial = widget.initialTarget?.trim() ?? '';
     if (initial.isNotEmpty) {
       _controller.text = initial;
+      _target = initial;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _submit(initial);
       });
@@ -149,9 +257,13 @@ class _NetworkLookupPageState extends ConsumerState<NetworkLookupPage>
 
   @override
   Widget build(BuildContext context) {
+    final guide = _target.isEmpty && !_handled.containsKey(_tab)
+        ? _lookupGuide(_tab)
+        : null;
     return CommonScaffold(
       title: appLocalizations.networkLookup,
       actions: [
+        _lookupHelp(_tab),
         if (_tab == LookupTab.dns) const DnsCacheButton(),
         if (_tab == LookupTab.mrs) const MrsSettingsButton(),
       ],
@@ -200,6 +312,13 @@ class _NetworkLookupPageState extends ConsumerState<NetworkLookupPage>
                 maintainState: true,
                 child: _buildPanel(tab),
               ),
+          if (guide != null)
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: guide,
+              ),
+            ),
         ],
       ),
     );

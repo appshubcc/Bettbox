@@ -104,175 +104,177 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m40(name) => "前置 ${name} 不存在，已直連";
 
-  static String m41(count) => "${Intl.plural(count, other: '${count} 次')}";
+  static String m41(name) => "關於 ${name}";
 
-  static String m42(count) => "${Intl.plural(count, other: '小時')}";
+  static String m42(count) => "${Intl.plural(count, other: '${count} 次')}";
 
-  static String m43(count) => "${count} 個圖示";
+  static String m43(count) => "${Intl.plural(count, other: '小時')}";
 
-  static String m44(inbound, user) => "${inbound}（使用者 ${user}）";
+  static String m44(count) => "${count} 個圖示";
 
-  static String m45(value) => "不是有效的 IP 或網段：${value}";
+  static String m45(inbound, user) => "${inbound}（使用者 ${user}）";
 
-  static String m46(score) =>
+  static String m46(value) => "不是有效的 IP 或網段：${value}";
+
+  static String m47(score) =>
       "Scamalytics 能直接觀測到該 IP 的網頁流量，欺詐值 ${score} 代表其中疑似欺詐流量所佔的比例。";
 
-  static String m47(score, isp) =>
+  static String m48(score, isp) =>
       "Scamalytics 無法直接觀測該 IP 的網頁流量，欺詐值 ${score} 是依據 ${isp} 旗下 IP 的整體風險估算的。";
 
-  static String m48(code) => "伺服器拒絕了本次測試（錯誤碼 ${code}）";
+  static String m49(code) => "伺服器拒絕了本次測試（錯誤碼 ${code}）";
 
-  static String m49(lost, total) => "${lost}/${total} 個封包";
+  static String m50(lost, total) => "${lost}/${total} 個封包";
 
-  static String m50(name) => "已掃碼：${name}";
+  static String m51(name) => "已掃碼：${name}";
 
-  static String m51(value) => "${value} 秒";
+  static String m52(value) => "${value} 秒";
 
-  static String m52(port) => "正在監聽連接埠 ${port}";
+  static String m53(port) => "正在監聽連接埠 ${port}";
 
-  static String m53(count) => "${count} 條串流";
+  static String m54(count) => "${count} 條串流";
 
-  static String m54(count) => "${count}";
+  static String m55(count) => "${count}";
 
-  static String m55(count) => "${count} 位元組";
+  static String m56(count) => "${count} 位元組";
 
-  static String m56(address) => "來自 ${address}";
+  static String m57(address) => "來自 ${address}";
 
-  static String m57(count) => "僅顯示最近 ${count} 筆，複製結果可查看全部";
+  static String m58(count) => "僅顯示最近 ${count} 筆，複製結果可查看全部";
 
-  static String m58(min, avg, max, jitter) =>
+  static String m59(min, avg, max, jitter) =>
       "往返時間：最短 ${min} / 平均 ${avg} / 最長 ${max} / 抖動 ${jitter} ms";
 
-  static String m59(target) => "${target} 的 Ping 統計";
+  static String m60(target) => "${target} 的 Ping 統計";
 
-  static String m60(sent, received, lost, loss) =>
+  static String m61(sent, received, lost, loss) =>
       "已傳送 ${sent}，已接收 ${received}，遺失 ${lost}（${loss}% 遺失）";
 
-  static String m61(level) => "${level}模式適合網路偵錯，日常使用建議關閉";
+  static String m62(level) => "${level}模式適合網路偵錯，日常使用建議關閉";
 
-  static String m62(enabled, total) => "已開啟 ${enabled} / ${total} 項";
+  static String m63(enabled, total) => "已開啟 ${enabled} / ${total} 項";
 
-  static String m63(done, total, unlocked) =>
+  static String m64(done, total, unlocked) =>
       "已檢測 ${done}/${total} · 可用 ${unlocked}";
 
-  static String m64(value) => "中位 ${value}ms";
+  static String m65(value) => "中位 ${value}ms";
 
-  static String m65(size) => "已釋放 ${size}";
+  static String m66(size) => "已釋放 ${size}";
 
-  static String m66(index) => "合併訂閱${index}";
+  static String m67(index) => "合併訂閱${index}";
 
-  static String m67(count) => "${Intl.plural(count, other: '分鐘')}";
+  static String m68(count) => "${Intl.plural(count, other: '分鐘')}";
 
-  static String m68(count) => "${Intl.plural(count, other: '月')}";
+  static String m69(count) => "${Intl.plural(count, other: '月')}";
 
-  static String m69(count) => "${count} 條";
+  static String m70(count) => "${count} 條";
 
-  static String m70(ip) => "經 ${ip} 比對";
+  static String m71(ip) => "經 ${ip} 比對";
 
-  static String m71(count) => "${count} 則新日誌";
+  static String m72(count) => "${count} 則新日誌";
 
-  static String m72(count) => "已略過 ${count} 個無效節點";
+  static String m73(count) => "已略過 ${count} 個無效節點";
 
-  static String m73(scheme) => "暫不支援 ${scheme}:// 連結";
+  static String m74(scheme) => "暫不支援 ${scheme}:// 連結";
 
-  static String m74(name) => "目前核心不支援 ${name}";
+  static String m75(name) => "目前核心不支援 ${name}";
 
-  static String m75(prefix) => "節點前綴：${prefix}";
+  static String m76(prefix) => "節點前綴：${prefix}";
 
-  static String m76(count, label) => "已新增 ${count} 個節點到「${label}」";
+  static String m77(count, label) => "已新增 ${count} 個節點到「${label}」";
 
-  static String m77(label) => "暫無 ${label}";
+  static String m78(label) => "暫無 ${label}";
 
-  static String m78(min, max) => "請輸入 ${min}–${max} 之間的整數";
+  static String m79(min, max) => "請輸入 ${min}–${max} 之間的整數";
 
-  static String m79(label) => "${label}必須為數字";
+  static String m80(label) => "${label}必須為數字";
 
-  static String m80(label) => "只看 ${label}";
+  static String m81(label) => "只看 ${label}";
 
-  static String m81(name) => "打開 ${name}";
+  static String m82(name) => "打開 ${name}";
 
-  static String m82(name) => "${name} 使用說明";
+  static String m83(name) => "${name} 使用說明";
 
-  static String m83(port) => "連接埠 ${port} 已被佔用，請更換連接埠或關閉佔用它的應用程式";
+  static String m84(port) => "連接埠 ${port} 已被佔用，請更換連接埠或關閉佔用它的應用程式";
 
-  static String m84(label) => "${label} 必須在 1024 到 49151 之間，0 為關閉";
+  static String m85(label) => "${label} 必須在 1024 到 49151 之間，0 為關閉";
 
-  static String m85(statusCode) =>
+  static String m86(statusCode) =>
       "配置導入失敗，請檢查網路狀況或嘗試重置訂閱連結( HTTP錯誤代碼: ${statusCode} )";
 
-  static String m86(count) => "${count} 個提供者";
+  static String m87(count) => "${count} 個提供者";
 
-  static String m87(count) => "已還原 ${count} 個設定檔";
+  static String m88(count) => "已還原 ${count} 個設定檔";
 
-  static String m88(terms) => "將向 Cloudflare 註冊一個新的 WARP 裝置，繼續即表示你同意${terms}。";
+  static String m89(terms) => "將向 Cloudflare 註冊一個新的 WARP 裝置，繼續即表示你同意${terms}。";
 
-  static String m89(count) => "新增 ${count} 項";
+  static String m90(count) => "新增 ${count} 項";
 
-  static String m90(count) => "移除 ${count} 項";
+  static String m91(count) => "移除 ${count} 項";
 
-  static String m91(index, time) => "第 ${index} 條規則觸發解析 · ${time} ms";
+  static String m92(index, time) => "第 ${index} 條規則觸發解析 · ${time} ms";
 
-  static String m92(ips) => "命中 Hosts：${ips}";
+  static String m93(ips) => "命中 Hosts：${ips}";
 
-  static String m93(total, index) => "共 ${total} 條規則，命中第 ${index} 條";
+  static String m94(total, index) => "共 ${total} 條規則，命中第 ${index} 條";
 
-  static String m94(total) => "共 ${total} 條規則";
+  static String m95(total) => "共 ${total} 條規則";
 
-  static String m95(count) => "${count} 條規則";
+  static String m96(count) => "${count} 條規則";
 
-  static String m96(count, group) => "${count} 條規則，已包含在 ${group} 策略組";
+  static String m97(count, group) => "${count} 條規則，已包含在 ${group} 策略組";
 
-  static String m97(count) => "忽略 ${count} 行：類型不支援或規則集不存在";
-
-  static String m98(type) =>
-      "${Intl.select(type, {'DOMAIN_SUFFIX': '比對該網域及其所有子網域，如 google.com 也比對 www.google.com', 'DOMAIN': '僅比對完全相同的網域，如 google.com 不比對 www.google.com', 'DOMAIN_KEYWORD': '網域中包含該關鍵字即比對，如 google', 'DOMAIN_WILDCARD': '用萬用字元比對網域，* 比對任意字元，? 比對單一字元，如 *.google.com', 'DOMAIN_REGEX': '用正規表示式比對網域', 'GEOSITE': '比對 GeoSite 資料庫中的網域分類，如 google、cn', 'IP_CIDR': '比對目標 IP 所在網段，如 192.168.1.0/24；單一 IP 用 /32，IPv6 用 /128', 'IP_SUFFIX': '比對末尾若干位元相同的 IP，如 8.8.8.8/24 比較末尾 24 位元', 'IP_ASN': '比對目標 IP 所屬的自治系統編號，如 13335', 'GEOIP': '比對目標 IP 所屬的國家或地區代碼，如 CN', 'SRC_IP_CIDR': '比對連線來源 IP 所在網段，如 192.168.1.0/24', 'SRC_IP_SUFFIX': '比對末尾若干位元相同的來源 IP', 'SRC_IP_ASN': '比對來源 IP 所屬的自治系統編號', 'SRC_GEOIP': '比對來源 IP 所屬的國家或地區代碼', 'PROCESS_NAME': '依處理程序名稱比對，Android 上為應用程式套件名稱', 'PROCESS_NAME_WILDCARD': '用萬用字元比對處理程序名稱，* 比對任意字元，? 比對單一字元', 'PROCESS_NAME_REGEX': '用正規表示式比對處理程序名稱', 'PROCESS_PATH': '依處理程序執行檔的完整路徑比對', 'PROCESS_PATH_WILDCARD': '用萬用字元比對處理程序路徑，* 比對任意字元，? 比對單一字元', 'PROCESS_PATH_REGEX': '用正規表示式比對處理程序路徑', 'UID': '依處理程序的 Linux 使用者 ID 比對，可填範圍，如 1000-1999', 'DST_PORT': '比對目標連接埠，多個用 / 分隔，範圍用 -，如 80/443/8000-9000', 'SRC_PORT': '比對來源連接埠，多個用 / 分隔，範圍用 -', 'NETWORK': '比對傳輸協定，填 tcp 或 udp', 'IN_PORT': '比對本機入站監聽連接埠', 'IN_TYPE': '比對入站類型，如 HTTP、SOCKS5、TUN，多個用 / 分隔', 'IN_NAME': '比對入站監聽器名稱，多個用 / 分隔', 'IN_USER': '比對入站驗證使用的使用者名稱，多個用 / 分隔', 'DSCP': '比對 IP 封包標頭中的 DSCP 標記，範圍 0 到 63', 'RULE_SET': '比對規則提供者中的內容', 'AND': '所有子規則都符合時比對，如 ((DOMAIN,baidu.com),(NETWORK,UDP))', 'OR': '任一子規則符合時比對，如 ((NETWORK,UDP),(DST-PORT,443))', 'NOT': '子規則不符合時比對，如 ((DOMAIN,baidu.com))', 'SUB_RULE': '條件符合時轉入所選子規則繼續比對，如 (NETWORK,TCP)', 'MATCH': '比對所有流量，其後的規則將不再生效', 'other': '${type}'})}";
+  static String m98(count) => "忽略 ${count} 行：類型不支援或規則集不存在";
 
   static String m99(type) =>
+      "${Intl.select(type, {'DOMAIN_SUFFIX': '比對該網域及其所有子網域，如 google.com 也比對 www.google.com', 'DOMAIN': '僅比對完全相同的網域，如 google.com 不比對 www.google.com', 'DOMAIN_KEYWORD': '網域中包含該關鍵字即比對，如 google', 'DOMAIN_WILDCARD': '用萬用字元比對網域，* 比對任意字元，? 比對單一字元，如 *.google.com', 'DOMAIN_REGEX': '用正規表示式比對網域', 'GEOSITE': '比對 GeoSite 資料庫中的網域分類，如 google、cn', 'IP_CIDR': '比對目標 IP 所在網段，如 192.168.1.0/24；單一 IP 用 /32，IPv6 用 /128', 'IP_SUFFIX': '比對末尾若干位元相同的 IP，如 8.8.8.8/24 比較末尾 24 位元', 'IP_ASN': '比對目標 IP 所屬的自治系統編號，如 13335', 'GEOIP': '比對目標 IP 所屬的國家或地區代碼，如 CN', 'SRC_IP_CIDR': '比對連線來源 IP 所在網段，如 192.168.1.0/24', 'SRC_IP_SUFFIX': '比對末尾若干位元相同的來源 IP', 'SRC_IP_ASN': '比對來源 IP 所屬的自治系統編號', 'SRC_GEOIP': '比對來源 IP 所屬的國家或地區代碼', 'PROCESS_NAME': '依處理程序名稱比對，Android 上為應用程式套件名稱', 'PROCESS_NAME_WILDCARD': '用萬用字元比對處理程序名稱，* 比對任意字元，? 比對單一字元', 'PROCESS_NAME_REGEX': '用正規表示式比對處理程序名稱', 'PROCESS_PATH': '依處理程序執行檔的完整路徑比對', 'PROCESS_PATH_WILDCARD': '用萬用字元比對處理程序路徑，* 比對任意字元，? 比對單一字元', 'PROCESS_PATH_REGEX': '用正規表示式比對處理程序路徑', 'UID': '依處理程序的 Linux 使用者 ID 比對，可填範圍，如 1000-1999', 'DST_PORT': '比對目標連接埠，多個用 / 分隔，範圍用 -，如 80/443/8000-9000', 'SRC_PORT': '比對來源連接埠，多個用 / 分隔，範圍用 -', 'NETWORK': '比對傳輸協定，填 tcp 或 udp', 'IN_PORT': '比對本機入站監聽連接埠', 'IN_TYPE': '比對入站類型，如 HTTP、SOCKS5、TUN，多個用 / 分隔', 'IN_NAME': '比對入站監聽器名稱，多個用 / 分隔', 'IN_USER': '比對入站驗證使用的使用者名稱，多個用 / 分隔', 'DSCP': '比對 IP 封包標頭中的 DSCP 標記，範圍 0 到 63', 'RULE_SET': '比對規則提供者中的內容', 'AND': '所有子規則都符合時比對，如 ((DOMAIN,baidu.com),(NETWORK,UDP))', 'OR': '任一子規則符合時比對，如 ((NETWORK,UDP),(DST-PORT,443))', 'NOT': '子規則不符合時比對，如 ((DOMAIN,baidu.com))', 'SUB_RULE': '條件符合時轉入所選子規則繼續比對，如 (NETWORK,TCP)', 'MATCH': '比對所有流量，其後的規則將不再生效', 'other': '${type}'})}";
+
+  static String m100(type) =>
       "${Intl.select(type, {'DOMAIN_SUFFIX': '網域後綴', 'DOMAIN': '完整網域', 'DOMAIN_KEYWORD': '網域關鍵字', 'DOMAIN_WILDCARD': '網域萬用字元', 'DOMAIN_REGEX': '網域正規表示式', 'GEOSITE': 'GeoSite', 'IP_CIDR': 'IP 網段', 'IP_SUFFIX': 'IP 後綴', 'IP_ASN': 'IP ASN', 'GEOIP': 'GeoIP', 'SRC_IP_CIDR': '來源 IP 網段', 'SRC_IP_SUFFIX': '來源 IP 後綴', 'SRC_IP_ASN': '來源 IP ASN', 'SRC_GEOIP': '來源 GeoIP', 'PROCESS_NAME': '處理程序名稱', 'PROCESS_NAME_WILDCARD': '處理程序名稱萬用字元', 'PROCESS_NAME_REGEX': '處理程序名稱正規表示式', 'PROCESS_PATH': '處理程序路徑', 'PROCESS_PATH_WILDCARD': '處理程序路徑萬用字元', 'PROCESS_PATH_REGEX': '處理程序路徑正規表示式', 'UID': '使用者 ID', 'DST_PORT': '目標連接埠', 'SRC_PORT': '來源連接埠', 'NETWORK': '網路類型', 'IN_PORT': '入站連接埠', 'IN_TYPE': '入站類型', 'IN_NAME': '入站名稱', 'IN_USER': '入站使用者', 'DSCP': 'DSCP', 'RULE_SET': '規則集', 'AND': '邏輯與', 'OR': '邏輯或', 'NOT': '邏輯非', 'SUB_RULE': '子規則', 'MATCH': '全部比對', 'other': '${type}'})}";
 
-  static String m100(count, total) => "已評分 ${count} / ${total}";
+  static String m101(count, total) => "已評分 ${count} / ${total}";
 
-  static String m101(count) => "已選擇 ${count} 項";
+  static String m102(count) => "已選擇 ${count} 項";
 
-  static String m102(count) => "多執行緒會並行 ${count} 條連線以跑滿頻寬";
+  static String m103(count) => "多執行緒會並行 ${count} 條連線以跑滿頻寬";
 
-  static String m103(provider) => "出站節點可能封鎖了 ${provider} 測速，可切換測速源或更換出站";
+  static String m104(provider) => "出站節點可能封鎖了 ${provider} 測速，可切換測速源或更換出站";
 
-  static String m104(protocol, fallback) => "${protocol} 不可用，已回退到 ${fallback}";
+  static String m105(protocol, fallback) => "${protocol} 不可用，已回退到 ${fallback}";
 
-  static String m105(count) => "${count} 條連線";
+  static String m106(count) => "${count} 條連線";
 
-  static String m106(provider) => "切換到 ${provider}";
+  static String m107(provider) => "切換到 ${provider}";
 
-  static String m107(kind) =>
+  static String m108(kind) =>
       "${Intl.select(kind, {'high': '可用率高', 'low': '偶發失敗', 'other': '頻繁失敗'})}";
 
-  static String m108(grade) =>
+  static String m109(grade) =>
       "${Intl.select(grade, {'excellent': '優秀', 'good': '良好', 'fair': '一般', 'poor': '較差', 'other': '樣本不足'})}";
 
-  static String m109(count) =>
+  static String m110(count) =>
       "${Intl.plural(count, other: '再測 ${count} 次後評分')}";
 
-  static String m110(rank, total) => "組內排名 ${rank} / ${total}";
+  static String m111(rank, total) => "組內排名 ${rank} / ${total}";
 
-  static String m111(kind) =>
+  static String m112(kind) =>
       "${Intl.select(kind, {'steady': '波動小', 'jittery': '波動偏大', 'other': '高延遲偏多'})}";
 
-  static String m112(hops) => "${hops} 跳到達目標";
+  static String m113(hops) => "${hops} 跳到達目標";
 
-  static String m113(round, count) => "第 ${round} / ${count} 輪";
+  static String m114(round, count) => "第 ${round} / ${count} 輪";
 
-  static String m114(name) =>
+  static String m115(name) =>
       "網卡「${name}」已開啟 IPv4 轉發（通常為開啟 Windows 行動熱點），TUN 模式下 IPv4 連線預期失敗。請先關閉行動熱點，如無法生效，請在管理員 PowerShell 中執行：";
 
-  static String m115(reason) => "虛擬網卡啟動失敗：${reason}";
+  static String m116(reason) => "虛擬網卡啟動失敗：${reason}";
 
-  static String m116(appName) =>
+  static String m117(appName) =>
       "新版本安裝包已下載就緒，為保障服務正常，升級前將會主動關閉正在執行中的 ${appName}，點擊確認後開始安裝";
 
-  static String m117(label) => "${label}必須為 URL";
+  static String m118(label) => "${label}必須為 URL";
 
-  static String m118(count) => "${Intl.plural(count, other: '年')}";
+  static String m119(count) => "${Intl.plural(count, other: '年')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -936,13 +938,15 @@ class MessageLookup extends MessageLookupByLibrary {
       "節點健康檢查超時時間",
     ),
     "heapObjects": MessageLookupByLibrary.simpleMessage("堆積物件"),
+    "helpAbout": m41,
+    "helpAboutRules": MessageLookupByLibrary.simpleMessage("關於規則"),
     "hideTimeoutProxies": MessageLookupByLibrary.simpleMessage("隱藏失效節點"),
     "highPriority": MessageLookupByLibrary.simpleMessage("高優先級"),
     "highPriorityDesc": MessageLookupByLibrary.simpleMessage(
       "提升主程式和核心處理程序的優先級",
     ),
     "historyHealth": MessageLookupByLibrary.simpleMessage("歷史健康度"),
-    "hitCount": m41,
+    "hitCount": m42,
     "host": MessageLookupByLibrary.simpleMessage("主機"),
     "hostsDesc": MessageLookupByLibrary.simpleMessage("追加目前設定 Hosts"),
     "hotReload": MessageLookupByLibrary.simpleMessage("熱重載"),
@@ -951,7 +955,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "hotkeyManagement": MessageLookupByLibrary.simpleMessage("快捷鍵管理"),
     "hotkeyManagementDesc": MessageLookupByLibrary.simpleMessage("使用鍵盤控制應用程式"),
     "hourGlass": MessageLookupByLibrary.simpleMessage("沙漏翻轉"),
-    "hours": m42,
+    "hours": m43,
     "httpPortSniffer": MessageLookupByLibrary.simpleMessage("HTTP 連接埠嗅探"),
     "icmpForwarding": MessageLookupByLibrary.simpleMessage("ICMP 轉發"),
     "icmpForwardingDesc": MessageLookupByLibrary.simpleMessage(
@@ -962,7 +966,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "iconConfigurationDesc": MessageLookupByLibrary.simpleMessage(
       "自訂代理組 ICON 圖示",
     ),
-    "iconCount": m43,
+    "iconCount": m44,
     "iconSets": MessageLookupByLibrary.simpleMessage("圖示集"),
     "iconStyle": MessageLookupByLibrary.simpleMessage("圖示樣式"),
     "iconStyleCupertino": MessageLookupByLibrary.simpleMessage("Cupertino"),
@@ -984,7 +988,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "importUrl": MessageLookupByLibrary.simpleMessage("透過 URL 匯入"),
     "inUse": MessageLookupByLibrary.simpleMessage("當前使用"),
     "inbound": MessageLookupByLibrary.simpleMessage("入站"),
-    "inboundWithUser": m44,
+    "inboundWithUser": m45,
     "infiniteTime": MessageLookupByLibrary.simpleMessage("長期有效"),
     "infoGroups": MessageLookupByLibrary.simpleMessage("代理組"),
     "infoNodes": MessageLookupByLibrary.simpleMessage("節點"),
@@ -1008,7 +1012,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "interval": MessageLookupByLibrary.simpleMessage("間隔"),
     "intranetAndGateway": MessageLookupByLibrary.simpleMessage("內網與閘道"),
     "intranetIP": MessageLookupByLibrary.simpleMessage("內網 IP"),
-    "invalidCidrTip": m45,
+    "invalidCidrTip": m46,
     "invalidIconSet": MessageLookupByLibrary.simpleMessage("不是有效的圖示集"),
     "invalidIpFormat": MessageLookupByLibrary.simpleMessage("無效的 IP 或 CIDR 格式"),
     "ip": MessageLookupByLibrary.simpleMessage("IP"),
@@ -1043,14 +1047,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "ipRiskNoteAmount": MessageLookupByLibrary.simpleMessage("觀測流量"),
     "ipRiskNoteAmountIsp": MessageLookupByLibrary.simpleMessage("營運商流量"),
     "ipRiskNoteConnection": MessageLookupByLibrary.simpleMessage("連線類型"),
-    "ipRiskNoteDirect": m46,
+    "ipRiskNoteDirect": m47,
     "ipRiskNoteFootnote": MessageLookupByLibrary.simpleMessage(
       "以上評估僅針對網頁流量，其他類型流量的風險可能不同。",
     ),
     "ipRiskNoteGeneric": MessageLookupByLibrary.simpleMessage(
       "欺詐值代表 Scamalytics 認為來自該 IP 的網頁流量中疑似欺詐流量所佔的比例，範圍為 0–100。",
     ),
-    "ipRiskNoteIndirect": m47,
+    "ipRiskNoteIndirect": m48,
     "ipRiskNoteOwner": MessageLookupByLibrary.simpleMessage("擁有者"),
     "ipRiskNoteProxying": MessageLookupByLibrary.simpleMessage(
       "可能在代理來自其他地區的流量，實際使用者可能位於任何地方",
@@ -1104,14 +1108,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "iperfErrorRefused": MessageLookupByLibrary.simpleMessage(
       "連線被拒絕，請確認對方已啟動 iPerf3 伺服端",
     ),
-    "iperfErrorServer": m48,
+    "iperfErrorServer": m49,
     "iperfErrorTimeout": MessageLookupByLibrary.simpleMessage("連線逾時，請檢查位址和網路"),
     "iperfErrorUdp": MessageLookupByLibrary.simpleMessage("UDP 交握失敗，可能被防火牆攔截"),
     "iperfErrorUnreachable": MessageLookupByLibrary.simpleMessage("無法連線到伺服器"),
     "iperfFirewallTip": MessageLookupByLibrary.simpleMessage(
       "如果其他裝置無法連線，請在系統防火牆中允許 Bettbox 核心的傳入連線。",
     ),
-    "iperfLostPackets": m49,
+    "iperfLostPackets": m50,
     "iperfNoAddress": MessageLookupByLibrary.simpleMessage(
       "未偵測到區域網路位址，請確認已連線 Wi-Fi 或有線網路",
     ),
@@ -1136,11 +1140,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "iperfScanInvalid": MessageLookupByLibrary.simpleMessage(
       "這不是 iPerf3 連線 QR 碼",
     ),
-    "iperfScanned": m50,
-    "iperfSeconds": m51,
+    "iperfScanned": m51,
+    "iperfSeconds": m52,
     "iperfSend": MessageLookupByLibrary.simpleMessage("傳送"),
     "iperfServer": MessageLookupByLibrary.simpleMessage("伺服端"),
-    "iperfServerListening": m52,
+    "iperfServerListening": m53,
     "iperfServerOff": MessageLookupByLibrary.simpleMessage("伺服端未啟動"),
     "iperfServerOffHint": MessageLookupByLibrary.simpleMessage(
       "啟動後，其他裝置掃碼或輸入本機位址即可連線",
@@ -1151,7 +1155,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "伺服端只在本頁面開啟時執行，離開頁面後會自動停止；執行期間螢幕保持常亮。",
     ),
     "iperfStart": MessageLookupByLibrary.simpleMessage("開始測試"),
-    "iperfStreams": m53,
+    "iperfStreams": m54,
     "iperfTest": MessageLookupByLibrary.simpleMessage("iPerf3 工具"),
     "iperfTestDesc": MessageLookupByLibrary.simpleMessage(
       "測試區域網路內裝置之間的頻寬，相容官方 iperf3",
@@ -1167,7 +1171,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "isp": MessageLookupByLibrary.simpleMessage("電信業者"),
     "itemPerLineCommaTip": MessageLookupByLibrary.simpleMessage("每行一條，也可用逗號分隔"),
     "itemPerLineTip": MessageLookupByLibrary.simpleMessage("每行一條"),
-    "itemsCount": m54,
+    "itemsCount": m55,
     "joinGroups": MessageLookupByLibrary.simpleMessage("加入代理群組"),
     "just": MessageLookupByLibrary.simpleMessage("剛剛"),
     "keepAliveIntervalDesc": MessageLookupByLibrary.simpleMessage("TCP 保持活動間隔"),
@@ -1202,7 +1206,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "localNodeDesc": MessageLookupByLibrary.simpleMessage("直接連線，自動加入此配置的代理組"),
     "localPingAverage": MessageLookupByLibrary.simpleMessage("平均延遲"),
-    "localPingBytes": m55,
+    "localPingBytes": m56,
     "localPingClosed": MessageLookupByLibrary.simpleMessage("連接埠關閉"),
     "localPingCount": MessageLookupByLibrary.simpleMessage("次數"),
     "localPingDone": MessageLookupByLibrary.simpleMessage("Ping 完成"),
@@ -1214,22 +1218,22 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "localPingErrorResolve": MessageLookupByLibrary.simpleMessage("無法解析該網域"),
     "localPingFailed": MessageLookupByLibrary.simpleMessage("傳送失敗"),
-    "localPingFrom": m56,
+    "localPingFrom": m57,
     "localPingGateway": MessageLookupByLibrary.simpleMessage("閘道"),
-    "localPingListLimit": m57,
+    "localPingListLimit": m58,
     "localPingMax": MessageLookupByLibrary.simpleMessage("最長"),
     "localPingMin": MessageLookupByLibrary.simpleMessage("最短"),
     "localPingReady": MessageLookupByLibrary.simpleMessage("選擇目標後開始 Ping"),
     "localPingReceived": MessageLookupByLibrary.simpleMessage("已接收"),
     "localPingResolving": MessageLookupByLibrary.simpleMessage("正在解析"),
     "localPingResult": MessageLookupByLibrary.simpleMessage("Ping 結果"),
-    "localPingRttSummary": m58,
+    "localPingRttSummary": m59,
     "localPingRunning": MessageLookupByLibrary.simpleMessage("正在 Ping"),
     "localPingSent": MessageLookupByLibrary.simpleMessage("已傳送"),
     "localPingSize": MessageLookupByLibrary.simpleMessage("封包大小"),
     "localPingStart": MessageLookupByLibrary.simpleMessage("開始 Ping"),
-    "localPingStats": m59,
-    "localPingSummary": m60,
+    "localPingStats": m60,
+    "localPingSummary": m61,
     "localPingTargetHint": MessageLookupByLibrary.simpleMessage("網域或 IP 位址"),
     "localPingTcpTip": MessageLookupByLibrary.simpleMessage(
       "TCP Ping 測量建立連線的耗時；連接埠關閉時對方會立即拒絕，同樣代表主機可達",
@@ -1247,12 +1251,94 @@ class MessageLookup extends MessageLookupByLibrary {
     "log": MessageLookupByLibrary.simpleMessage("日誌"),
     "logAiSearch": MessageLookupByLibrary.simpleMessage("AI 搜尋"),
     "logLevel": MessageLookupByLibrary.simpleMessage("日誌等級"),
-    "logLevelDebugHint": m61,
+    "logLevelDebugHint": m62,
     "logcat": MessageLookupByLibrary.simpleMessage("日誌捕獲"),
     "logcatDesc": MessageLookupByLibrary.simpleMessage("開啟後將會顯示日誌入口"),
     "logs": MessageLookupByLibrary.simpleMessage("日誌"),
     "logsDesc": MessageLookupByLibrary.simpleMessage("查看日誌擷取記錄"),
     "logsTest": MessageLookupByLibrary.simpleMessage("日誌測試"),
+    "lookupDnsGuide": MessageLookupByLibrary.simpleMessage(
+      "DNS 負責把網域翻譯成 IP 位址。選好解析方式和記錄類型後即可查詢，開啟「對比解析」可以同時查看多個 DNS 的結果",
+    ),
+    "lookupDnsGuideTitle": MessageLookupByLibrary.simpleMessage("查詢網域解析"),
+    "lookupDnsHelp": MessageLookupByLibrary.simpleMessage(
+      "DNS 負責把網域翻譯成 IP 位址，不同 DNS 給出的結果可能不同",
+    ),
+    "lookupHelpAddress": MessageLookupByLibrary.simpleMessage(
+      "網域對應的 IPv4 / IPv6 位址",
+    ),
+    "lookupHelpAsn": MessageLookupByLibrary.simpleMessage(
+      "網路的編號，可以看出這個 IP 屬於哪家機構",
+    ),
+    "lookupHelpBundle": MessageLookupByLibrary.simpleMessage(
+      "規則集在內建規則包裡的路徑，寫設定時可以直接填寫",
+    ),
+    "lookupHelpChain": MessageLookupByLibrary.simpleMessage(
+      "從策略組到具體節點，依序經過的每一層",
+    ),
+    "lookupHelpCname": MessageLookupByLibrary.simpleMessage("網域的別名，表示它指向另一個網域"),
+    "lookupHelpCustom": MessageLookupByLibrary.simpleMessage(
+      "使用你指定的 DNS 伺服器解析",
+    ),
+    "lookupHelpDomesticIp": MessageLookupByLibrary.simpleMessage(
+      "造訪國內網站時，網站看到的 IP",
+    ),
+    "lookupHelpFollow": MessageLookupByLibrary.simpleMessage(
+      "依目前設定中的 DNS 設定解析，需要先啟動代理",
+    ),
+    "lookupHelpGeoip": MessageLookupByLibrary.simpleMessage(
+      "依 IP 段整理的規則集，例如 telegram 收錄了 Telegram 的伺服器 IP",
+    ),
+    "lookupHelpGeosite": MessageLookupByLibrary.simpleMessage(
+      "依網域整理的規則集，例如 youtube 收錄了 YouTube 的相關網域",
+    ),
+    "lookupHelpLocal": MessageLookupByLibrary.simpleMessage("這台裝置在區域網路裡的 IP"),
+    "lookupHelpMatch": MessageLookupByLibrary.simpleMessage(
+      "規則由上到下逐條檢查，命中後就不再往下比對",
+    ),
+    "lookupHelpNodeIp": MessageLookupByLibrary.simpleMessage(
+      "經過代理造訪時，網站看到的 IP",
+    ),
+    "lookupHelpOutbound": MessageLookupByLibrary.simpleMessage(
+      "這個網站最終使用的節點，顯示「直連」表示不經過代理",
+    ),
+    "lookupHelpPort": MessageLookupByLibrary.simpleMessage(
+      "部分規則區分協定和連接埠，一般網頁用 TCP 443 即可",
+    ),
+    "lookupHelpReferenced": MessageLookupByLibrary.simpleMessage(
+      "目前設定已經引用了這個規則集",
+    ),
+    "lookupHelpResolve": MessageLookupByLibrary.simpleMessage(
+      "遇到需要按 IP 判斷的規則時，才會先把網域解析成 IP",
+    ),
+    "lookupHelpRisk": MessageLookupByLibrary.simpleMessage(
+      "點按盾牌圖示，查看這個 IP 是否被標記為代理或存在風險",
+    ),
+    "lookupHelpSystem": MessageLookupByLibrary.simpleMessage(
+      "使用這台裝置本身的 DNS 解析",
+    ),
+    "lookupHelpTap": MessageLookupByLibrary.simpleMessage("點按結果"),
+    "lookupHelpTapDesc": MessageLookupByLibrary.simpleMessage(
+      "預設檢視規則清單，可在右上角設定中改為複製連結",
+    ),
+    "lookupHelpTtl": MessageLookupByLibrary.simpleMessage("解析結果可以快取的時間，單位為秒"),
+    "lookupIpHelp": MessageLookupByLibrary.simpleMessage(
+      "查詢 IP 的歸屬地和電信業者，輸入網域時會先解析再查詢，留空則顯示你自己的 IP",
+    ),
+    "lookupMrsGuide": MessageLookupByLibrary.simpleMessage(
+      "MRS 全稱 Mihomo Rule Set，即規則集，把同一類網站或 IP 整理在一起。輸入網域或 IP，查看它被哪些規則集收錄，寫分流規則時可以直接引用",
+    ),
+    "lookupMrsGuideTitle": MessageLookupByLibrary.simpleMessage("查詢所屬規則集"),
+    "lookupMrsHelp": MessageLookupByLibrary.simpleMessage(
+      "MRS 全稱 Mihomo Rule Set，即規則集。它把同一類網站或 IP 打包成一個檔案，寫一條規則就能比對整組位址",
+    ),
+    "lookupRuleGuide": MessageLookupByLibrary.simpleMessage(
+      "模擬一次連線，依目前設定逐條比對規則，查看這個網站最終走哪個節點、由哪條規則決定。只做模擬，不會真的造訪該網站",
+    ),
+    "lookupRuleGuideTitle": MessageLookupByLibrary.simpleMessage("查詢分流結果"),
+    "lookupRuleHelp": MessageLookupByLibrary.simpleMessage(
+      "模擬一次連線，依目前設定逐條比對規則，不會真的造訪目標網站",
+    ),
     "loopback": MessageLookupByLibrary.simpleMessage("迴環解鎖工具"),
     "loopbackDesc": MessageLookupByLibrary.simpleMessage("用於 UWP 迴環解鎖"),
     "loose": MessageLookupByLibrary.simpleMessage("寬鬆"),
@@ -1260,7 +1346,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "managedModeDesc": MessageLookupByLibrary.simpleMessage("使用內建腳本產生代理組與規則"),
     "managedNodeTip": MessageLookupByLibrary.simpleMessage("前置代理不存在時按一般節點使用"),
     "managedOptions": MessageLookupByLibrary.simpleMessage("預設選項"),
-    "managedOptionsDesc": m62,
+    "managedOptionsDesc": m63,
     "manualInput": MessageLookupByLibrary.simpleMessage("手動輸入"),
     "manualRefreshIp": MessageLookupByLibrary.simpleMessage("重新取得 IP"),
     "matchRuleTip": MessageLookupByLibrary.simpleMessage(
@@ -1274,7 +1360,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "mediaBatchGroup": MessageLookupByLibrary.simpleMessage("檢測"),
     "mediaBatchNoNodes": MessageLookupByLibrary.simpleMessage("沒有可檢測的節點"),
     "mediaBatchScope": MessageLookupByLibrary.simpleMessage("選擇檢測範圍"),
-    "mediaBatchSummary": m63,
+    "mediaBatchSummary": m64,
     "mediaBatchTest": MessageLookupByLibrary.simpleMessage("節點批次檢測"),
     "mediaUnlock": MessageLookupByLibrary.simpleMessage("連通性測試"),
     "mediaUnlockColorfulIcons": MessageLookupByLibrary.simpleMessage(
@@ -1303,10 +1389,10 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "mediaUnlocked": MessageLookupByLibrary.simpleMessage("已解鎖"),
     "medianDelay": MessageLookupByLibrary.simpleMessage("中位延遲"),
-    "medianValue": m64,
+    "medianValue": m65,
     "memoryAlreadyOptimal": MessageLookupByLibrary.simpleMessage("記憶體已處於最佳狀態"),
     "memoryAndRuntime": MessageLookupByLibrary.simpleMessage("記憶體與執行時"),
-    "memoryFreed": m65,
+    "memoryFreed": m66,
     "memoryInfo": MessageLookupByLibrary.simpleMessage("記憶體資訊"),
     "memoryInfoDesc": MessageLookupByLibrary.simpleMessage(
       "目前記憶體資訊數值顯示為核心運作時的動態堆疊記憶體佔用，非完整 App 記憶體統計，僅供參考。",
@@ -1319,14 +1405,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "至少需要兩個配置才能合併",
     ),
     "merged": MessageLookupByLibrary.simpleMessage("已合併"),
-    "mergedSubscriptionName": m66,
+    "mergedSubscriptionName": m67,
     "messageTest": MessageLookupByLibrary.simpleMessage("訊息測試"),
     "messageTestTip": MessageLookupByLibrary.simpleMessage("這是一條訊息。"),
     "min": MessageLookupByLibrary.simpleMessage("最小"),
     "minimize": MessageLookupByLibrary.simpleMessage("最小化"),
     "minimizeOnExit": MessageLookupByLibrary.simpleMessage("退出最小化"),
     "minimizeOnExitDesc": MessageLookupByLibrary.simpleMessage("修改系統預設退出事件"),
-    "minutes": m67,
+    "minutes": m68,
     "mixedPort": MessageLookupByLibrary.simpleMessage("混合連接埠"),
     "mixedRuleSetTip": MessageLookupByLibrary.simpleMessage(
       "每行一條規則，應用、網域、IP、連接埠等可混用",
@@ -1337,7 +1423,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "mixedRules": MessageLookupByLibrary.simpleMessage("混合規則"),
     "mode": MessageLookupByLibrary.simpleMessage("模式"),
     "monochromeScheme": MessageLookupByLibrary.simpleMessage("單色"),
-    "months": m68,
+    "months": m69,
     "more": MessageLookupByLibrary.simpleMessage("查看"),
     "moreIpInfo": MessageLookupByLibrary.simpleMessage("更多 IP 資訊"),
     "mrsCopyUrl": MessageLookupByLibrary.simpleMessage("複製連結 URL"),
@@ -1349,9 +1435,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "mrsResolveDnsDesc": MessageLookupByLibrary.simpleMessage(
       "開啟後，針對網域依目前 DNS 設定解析出 IP 並進行比對",
     ),
-    "mrsRules": m69,
+    "mrsRules": m70,
     "mrsTapAction": MessageLookupByLibrary.simpleMessage("自訂點擊行為"),
-    "mrsVia": m70,
+    "mrsVia": m71,
     "mrsViewRules": MessageLookupByLibrary.simpleMessage("檢視規則清單"),
     "name": MessageLookupByLibrary.simpleMessage("名稱"),
     "nameSort": MessageLookupByLibrary.simpleMessage("按名稱排序"),
@@ -1464,7 +1550,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "networkType": MessageLookupByLibrary.simpleMessage("網路類型"),
     "neutralScheme": MessageLookupByLibrary.simpleMessage("中性"),
-    "newLogsCount": m71,
+    "newLogsCount": m72,
     "noAnimation": MessageLookupByLibrary.simpleMessage("預設"),
     "noBackupFileFound": MessageLookupByLibrary.simpleMessage("未找到備份檔案"),
     "noData": MessageLookupByLibrary.simpleMessage("暫無資料"),
@@ -1500,22 +1586,22 @@ class MessageLookup extends MessageLookupByLibrary {
     "nodeImportInnerFormat": MessageLookupByLibrary.simpleMessage(
       "請使用標準 URI 分享連結匯入",
     ),
-    "nodeImportSkipped": m72,
+    "nodeImportSkipped": m73,
     "nodeImportSubscriptionUrl": MessageLookupByLibrary.simpleMessage(
       "常規訂閱連結請在配置頁匯入",
     ),
-    "nodeImportUnsupportedScheme": m73,
-    "nodeImportUnsupportedTransport": m74,
+    "nodeImportUnsupportedScheme": m74,
+    "nodeImportUnsupportedTransport": m75,
     "nodeManualDesc": MessageLookupByLibrary.simpleMessage(
       "支援分享連結、Base64 與 YAML",
     ),
     "nodePrefix": MessageLookupByLibrary.simpleMessage("節點前綴"),
-    "nodePrefixValue": m75,
+    "nodePrefixValue": m76,
     "nodeQrcodeDesc": MessageLookupByLibrary.simpleMessage("掃描節點分享 QR Code"),
     "nodeRole": MessageLookupByLibrary.simpleMessage("節點用途"),
     "nodeShareUri": MessageLookupByLibrary.simpleMessage("節點分享(URI)"),
     "nodeTestFailed": MessageLookupByLibrary.simpleMessage("不可用"),
-    "nodesAdded": m76,
+    "nodesAdded": m77,
     "nodesSort": MessageLookupByLibrary.simpleMessage("節點排序"),
     "nonManagedRuleTip": MessageLookupByLibrary.simpleMessage("規則已新增，僅目前配置生效"),
     "none": MessageLookupByLibrary.simpleMessage("無"),
@@ -1540,21 +1626,21 @@ class MessageLookup extends MessageLookupByLibrary {
     "ntpStatusDesc": MessageLookupByLibrary.simpleMessage("開啟 NTP 時間服務"),
     "nullNodeDesc": MessageLookupByLibrary.simpleMessage("沒有節點，請先新增節點"),
     "nullProfileDesc": MessageLookupByLibrary.simpleMessage("沒有設定檔，請先新增設定檔"),
-    "nullTip": m77,
+    "nullTip": m78,
     "nullUdpConnections": MessageLookupByLibrary.simpleMessage("暫無 UDP 連線"),
-    "numberRangeInvalid": m78,
-    "numberTip": m79,
+    "numberRangeInvalid": m79,
+    "numberTip": m80,
     "oneColumn": MessageLookupByLibrary.simpleMessage("一列"),
     "onePerLineTip": MessageLookupByLibrary.simpleMessage("每行一條，也可貼上整條規則"),
     "onlinePanel": MessageLookupByLibrary.simpleMessage("線上面板"),
     "onlyIcon": MessageLookupByLibrary.simpleMessage("僅圖示"),
     "onlyOtherApps": MessageLookupByLibrary.simpleMessage("僅第三方應用程式"),
-    "onlyShow": m80,
+    "onlyShow": m81,
     "onlyStatisticsProxy": MessageLookupByLibrary.simpleMessage("代理流量統計"),
     "onlyStatisticsProxyDesc": MessageLookupByLibrary.simpleMessage(
       "開啟後將只統計代理流量",
     ),
-    "openDashboard": m81,
+    "openDashboard": m82,
     "openRouterAdmin": MessageLookupByLibrary.simpleMessage("開啟後台閘道"),
     "openSettings": MessageLookupByLibrary.simpleMessage("打開設定"),
     "operatorOrAsn": MessageLookupByLibrary.simpleMessage("歸屬 / ASN"),
@@ -1613,7 +1699,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "overlayHelpTailscale3": MessageLookupByLibrary.simpleMessage(
       "連線成功後點選「新增分流規則」，將 Tailnet 網段指向此節點",
     ),
-    "overlayHelpTitle": m82,
+    "overlayHelpTitle": m83,
     "overlayHelpZerotier1": MessageLookupByLibrary.simpleMessage(
       "填入 16 位網路 ID 儲存後，在「組網狀態」點選「連線」",
     ),
@@ -1707,8 +1793,8 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "port": MessageLookupByLibrary.simpleMessage("連接埠"),
     "portConflictTip": MessageLookupByLibrary.simpleMessage("請輸入不同的連接埠"),
-    "portInUse": m83,
-    "portTip": m84,
+    "portInUse": m84,
+    "portTip": m85,
     "pouringHourGlass": MessageLookupByLibrary.simpleMessage("流沙傾注"),
     "pouringHourGlassRefined": MessageLookupByLibrary.simpleMessage("玉漏凝光"),
     "powerSwitch": MessageLookupByLibrary.simpleMessage("啟動開關"),
@@ -1727,7 +1813,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "profileHasUpdate": MessageLookupByLibrary.simpleMessage(
       "設定檔已經修改，是否關閉自動更新？",
     ),
-    "profileImportFailed": m85,
+    "profileImportFailed": m86,
     "profileNameNullValidationDesc": MessageLookupByLibrary.simpleMessage(
       "請輸入配置名稱",
     ),
@@ -1744,7 +1830,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "progress": MessageLookupByLibrary.simpleMessage("處理程序"),
     "project": MessageLookupByLibrary.simpleMessage("專案"),
     "providers": MessageLookupByLibrary.simpleMessage("提供者"),
-    "providersCount": m86,
+    "providersCount": m87,
     "provinceAndCity": MessageLookupByLibrary.simpleMessage("省份 / 城市"),
     "proxies": MessageLookupByLibrary.simpleMessage("代理"),
     "proxiesCount": MessageLookupByLibrary.simpleMessage("代理節點"),
@@ -1784,7 +1870,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "recordDelayHistoryDesc": MessageLookupByLibrary.simpleMessage(
       "在本機保存測速結果用於計算健康度，最多保留 7 天，關閉後刪除全部記錄",
     ),
-    "recoveredProfiles": m87,
+    "recoveredProfiles": m88,
     "recoveredProfilesNoUrl": MessageLookupByLibrary.simpleMessage(
       "備份中不含設定檔連結，如需自動更新，請編輯設定檔補上連結",
     ),
@@ -1825,7 +1911,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "產生 Cloudflare WireGuard 落地節點",
     ),
     "registerWarpFailed": MessageLookupByLibrary.simpleMessage("WARP 註冊失敗"),
-    "registerWarpTip": m88,
+    "registerWarpTip": m89,
     "regularNode": MessageLookupByLibrary.simpleMessage("常規節點"),
     "regularNodeDesc": MessageLookupByLibrary.simpleMessage("直接連線，加入所選代理群組即可"),
     "reject": MessageLookupByLibrary.simpleMessage("攔截"),
@@ -1864,7 +1950,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "ripple": MessageLookupByLibrary.simpleMessage("水波蕩漾"),
     "rotatingCircle": MessageLookupByLibrary.simpleMessage("單圓自轉"),
     "rotatingPlain": MessageLookupByLibrary.simpleMessage("靈板翻轉"),
-    "routeAddCount": m89,
+    "routeAddCount": m90,
     "routeCategoryAi": MessageLookupByLibrary.simpleMessage("AI"),
     "routeCategoryDeveloper": MessageLookupByLibrary.simpleMessage("開發工具"),
     "routeCategoryFinance": MessageLookupByLibrary.simpleMessage("金融支付"),
@@ -1873,18 +1959,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "routeCategoryStreaming": MessageLookupByLibrary.simpleMessage("串流媒體"),
     "routeCategoryTech": MessageLookupByLibrary.simpleMessage("科技平台"),
     "routeNameInvalid": MessageLookupByLibrary.simpleMessage("名稱不能包含逗號或換行"),
-    "routeRemoveCount": m90,
+    "routeRemoveCount": m91,
     "routeTarget": MessageLookupByLibrary.simpleMessage("預設出口"),
     "routeTraceChain": MessageLookupByLibrary.simpleMessage("代理鏈"),
     "routeTraceCheckedRules": MessageLookupByLibrary.simpleMessage("已檢查的規則"),
     "routeTraceDns": MessageLookupByLibrary.simpleMessage("DNS 解析"),
-    "routeTraceDnsBy": m91,
+    "routeTraceDnsBy": m92,
     "routeTraceDnsIp": MessageLookupByLibrary.simpleMessage("目標本身是 IP，無需解析"),
     "routeTraceDnsSkipped": MessageLookupByLibrary.simpleMessage(
       "比對過程中無需解析 IP",
     ),
     "routeTraceFinal": MessageLookupByLibrary.simpleMessage("最終出站"),
-    "routeTraceHostsHit": m92,
+    "routeTraceHostsHit": m93,
     "routeTraceInput": MessageLookupByLibrary.simpleMessage("目標"),
     "routeTraceModeDirect": MessageLookupByLibrary.simpleMessage("直連模式：所有流量直連"),
     "routeTraceModeGlobal": MessageLookupByLibrary.simpleMessage(
@@ -1892,8 +1978,8 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "routeTraceNoMatch": MessageLookupByLibrary.simpleMessage("沒有規則命中，以直連處理"),
     "routeTraceRules": MessageLookupByLibrary.simpleMessage("規則比對"),
-    "routeTraceRulesSummary": m93,
-    "routeTraceRulesTotal": m94,
+    "routeTraceRulesSummary": m94,
+    "routeTraceRulesTotal": m95,
     "routeTraceSkipMissing": MessageLookupByLibrary.simpleMessage("目標不存在，略過"),
     "routeTraceSkipPass": MessageLookupByLibrary.simpleMessage("PASS 略過"),
     "routeTraceSkipUdp": MessageLookupByLibrary.simpleMessage("不支援 UDP，略過"),
@@ -1906,18 +1992,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "routeTraceViewRules": MessageLookupByLibrary.simpleMessage("檢視已檢查的規則"),
     "rule": MessageLookupByLibrary.simpleMessage("規則"),
     "ruleAdded": MessageLookupByLibrary.simpleMessage("規則已新增"),
-    "ruleCount": m95,
-    "ruleCountIncluded": m96,
+    "ruleCount": m96,
+    "ruleCountIncluded": m97,
     "ruleHits": MessageLookupByLibrary.simpleMessage("規則命中"),
-    "ruleLinesIgnored": m97,
+    "ruleLinesIgnored": m98,
     "ruleProviders": MessageLookupByLibrary.simpleMessage("規則提供者"),
     "ruleProvidersCount": MessageLookupByLibrary.simpleMessage("規則集"),
     "ruleScope": MessageLookupByLibrary.simpleMessage("生效範圍"),
     "ruleSets": MessageLookupByLibrary.simpleMessage("規則集"),
     "ruleSort": MessageLookupByLibrary.simpleMessage("分組排序"),
     "ruleTarget": MessageLookupByLibrary.simpleMessage("規則目標"),
-    "ruleTypeDesc": m98,
-    "ruleTypeName": m99,
+    "ruleTypeDesc": m99,
+    "ruleTypeName": m100,
     "rulesCount": MessageLookupByLibrary.simpleMessage("路由規則"),
     "runTime": MessageLookupByLibrary.simpleMessage("啟動時間"),
     "runningMode": MessageLookupByLibrary.simpleMessage("運行模式"),
@@ -1935,7 +2021,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "scopeProfileDesc": MessageLookupByLibrary.simpleMessage(
       "只在目前配置生效，需要開啟「啟用覆寫」",
     ),
-    "scoredCount": m100,
+    "scoredCount": m101,
     "script": MessageLookupByLibrary.simpleMessage("覆寫腳本"),
     "scriptDesc": MessageLookupByLibrary.simpleMessage("配置 JavaScript 覆寫腳本"),
     "scriptOtherOptions": MessageLookupByLibrary.simpleMessage("其他設定"),
@@ -1949,7 +2035,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "selectBackupVersion": MessageLookupByLibrary.simpleMessage("選擇備份版本"),
     "selectIcon": MessageLookupByLibrary.simpleMessage("選擇圖示"),
     "selected": MessageLookupByLibrary.simpleMessage("已選擇"),
-    "selectedCountTitle": m101,
+    "selectedCountTitle": m102,
     "sendDeviceHeaders": MessageLookupByLibrary.simpleMessage("傳送 HWID"),
     "serviceReady": MessageLookupByLibrary.simpleMessage("服務已就緒"),
     "serviceRunning": MessageLookupByLibrary.simpleMessage("服務正在執行中"),
@@ -2042,7 +2128,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "speedTestConnecting": MessageLookupByLibrary.simpleMessage("連線中"),
     "speedTestConnections": MessageLookupByLibrary.simpleMessage("連線方式"),
-    "speedTestConnectionsDesc": m102,
+    "speedTestConnectionsDesc": m103,
     "speedTestCoreStopped": MessageLookupByLibrary.simpleMessage("未啟動 · 直連測速"),
     "speedTestCredit": MessageLookupByLibrary.simpleMessage(
       "測速伺服器由網路上公開的第三方提供，特別感謝 Apple、Cloudflare 以及 Speedtest by Ookla。",
@@ -2050,7 +2136,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "speedTestDataUsed": MessageLookupByLibrary.simpleMessage("已用流量"),
     "speedTestDuration": MessageLookupByLibrary.simpleMessage("測試時長"),
     "speedTestErrorBlocked": MessageLookupByLibrary.simpleMessage("測速服務不可用"),
-    "speedTestErrorBlockedDesc": m103,
+    "speedTestErrorBlockedDesc": m104,
     "speedTestErrorNetworkDesc": MessageLookupByLibrary.simpleMessage(
       "請檢查出站是否可用後重試",
     ),
@@ -2085,7 +2171,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "speedTestProtocolDesc": MessageLookupByLibrary.simpleMessage(
       "HTTP/3 基於 QUIC (UDP)，不可用時依次回退到 HTTP/2、（HTTP/2 不可用時）HTTP/1.1",
     ),
-    "speedTestProtocolFallback": m104,
+    "speedTestProtocolFallback": m105,
     "speedTestQuality": MessageLookupByLibrary.simpleMessage("網路品質"),
     "speedTestReady": MessageLookupByLibrary.simpleMessage("準備就緒"),
     "speedTestRealtime": MessageLookupByLibrary.simpleMessage("即時速率"),
@@ -2098,8 +2184,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "speedTestSettings": MessageLookupByLibrary.simpleMessage("測速設定"),
     "speedTestSingleThread": MessageLookupByLibrary.simpleMessage("單執行緒"),
     "speedTestStart": MessageLookupByLibrary.simpleMessage("開始測速"),
-    "speedTestStreams": m105,
-    "speedTestSwitchProvider": m106,
+    "speedTestStreams": m106,
+    "speedTestSwitchProvider": m107,
     "speedTestUseSystemDns": MessageLookupByLibrary.simpleMessage(
       "使用系統 DNS 解析",
     ),
@@ -2111,15 +2197,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "spinningLines": MessageLookupByLibrary.simpleMessage("流光旋繞"),
     "squareCircle": MessageLookupByLibrary.simpleMessage("方圓化境"),
     "stability": MessageLookupByLibrary.simpleMessage("健康度"),
-    "stabilityAvailabilityNote": m107,
-    "stabilityGrade": m108,
+    "stabilityAvailabilityNote": m108,
+    "stabilityGrade": m109,
     "stabilityNoRankHint": MessageLookupByLibrary.simpleMessage(
       "繼續測速後顯示評分與組內排名",
     ),
-    "stabilityPendingHint": m109,
-    "stabilityRank": m110,
+    "stabilityPendingHint": m110,
+    "stabilityRank": m111,
     "stabilityScore": MessageLookupByLibrary.simpleMessage("穩定性評分"),
-    "stabilityVariationNote": m111,
+    "stabilityVariationNote": m112,
     "stackMode": MessageLookupByLibrary.simpleMessage("堆疊模式"),
     "standard": MessageLookupByLibrary.simpleMessage("標準"),
     "start": MessageLookupByLibrary.simpleMessage("啟動"),
@@ -2216,10 +2302,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "tracerouteNotReached": MessageLookupByLibrary.simpleMessage("未到達目標"),
     "traceroutePrivate": MessageLookupByLibrary.simpleMessage("私有位址"),
     "tracerouteQuick": MessageLookupByLibrary.simpleMessage("快速"),
-    "tracerouteReached": m112,
+    "tracerouteReached": m113,
     "tracerouteReady": MessageLookupByLibrary.simpleMessage("輸入目標後開始追蹤"),
     "tracerouteResult": MessageLookupByLibrary.simpleMessage("追蹤結果"),
-    "tracerouteRound": m113,
+    "tracerouteRound": m114,
     "tracerouteRounds": MessageLookupByLibrary.simpleMessage("輪數"),
     "tracerouteRunning": MessageLookupByLibrary.simpleMessage("正在追蹤"),
     "tracerouteShort": MessageLookupByLibrary.simpleMessage("路由追蹤"),
@@ -2265,8 +2351,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "tunEnableRequireAdmin": MessageLookupByLibrary.simpleMessage(
       "啟用 TUN 虛擬網卡功能需要管理員或 Root 權限",
     ),
-    "tunForwardingConflict": m114,
-    "tunStartFailed": m115,
+    "tunForwardingConflict": m115,
+    "tunStartFailed": m116,
     "tunVirtualAddress": MessageLookupByLibrary.simpleMessage("TUN 虛擬網卡位址"),
     "tunnel": MessageLookupByLibrary.simpleMessage("Tunnel"),
     "tunnelAddress": MessageLookupByLibrary.simpleMessage("監聽地址"),
@@ -2316,7 +2402,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "updateDownloaded": MessageLookupByLibrary.simpleMessage("新版本已下載完成"),
     "updateDownloading": MessageLookupByLibrary.simpleMessage("新版本正在下載中"),
     "updateInstallFailed": MessageLookupByLibrary.simpleMessage("更新安裝失敗"),
-    "updateReadyAppTip": m116,
+    "updateReadyAppTip": m117,
     "updateTime": MessageLookupByLibrary.simpleMessage("更新時間"),
     "updateTip": MessageLookupByLibrary.simpleMessage("升級提示"),
     "upload": MessageLookupByLibrary.simpleMessage("上傳"),
@@ -2325,7 +2411,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlDesc": MessageLookupByLibrary.simpleMessage("透過 URL 獲取設定檔"),
-    "urlTip": m117,
+    "urlTip": m118,
     "usageStyle": MessageLookupByLibrary.simpleMessage("用量樣式"),
     "usageStyleBar": MessageLookupByLibrary.simpleMessage("條形"),
     "usageStyleConcentric": MessageLookupByLibrary.simpleMessage("同心環"),
@@ -2423,7 +2509,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "xattrUnsupportedFallback": MessageLookupByLibrary.simpleMessage(
       "檔案系統不支援檔案能力（xattr），已回退到 setuid",
     ),
-    "years": m118,
+    "years": m119,
     "zerotierDesc": MessageLookupByLibrary.simpleMessage(
       "填寫網路 ID 加入 ZeroTier 網路",
     ),

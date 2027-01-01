@@ -88,6 +88,9 @@ String? _parseTarget(String value) {
 bool toolIsAddress(String value) =>
     InternetAddress.tryParse(_parseTarget(value) ?? '') != null;
 
+bool get toolShowsDomesticIp =>
+    Intl.getCurrentLocale().toLowerCase().startsWith('zh');
+
 class IpLookupPanel extends ConsumerStatefulWidget {
   final VoidCallback onReset;
 
@@ -103,7 +106,7 @@ class _IpLookupPanelState extends ToolLookupState<IpLookupPanel> {
     label: appLocalizations.ipLookupDomesticExit,
   );
   bool _mineLoading = true;
-  final _showDomestic = Intl.getCurrentLocale().toLowerCase().startsWith('zh');
+  final _showDomestic = toolShowsDomesticIp;
   List<_IpEntry>? _results;
   String _query = '';
   String _error = '';

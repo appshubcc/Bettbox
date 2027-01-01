@@ -1010,10 +1010,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Check updates on app launch`
+  /// `Check for updates after the service starts`
   String get autoCheckUpdateDesc {
     return Intl.message(
-      'Check updates on app launch',
+      'Check for updates after the service starts',
       name: 'autoCheckUpdateDesc',
       desc: '',
       args: [],
@@ -4967,16 +4967,76 @@ class AppLocalizations {
     return Intl.message('TUN', name: 'action_tun', desc: '', args: []);
   }
 
-  /// `Disclaimer`
+  /// `Disclaimer & Privacy`
   String get disclaimer {
-    return Intl.message('Disclaimer', name: 'disclaimer', desc: '', args: []);
+    return Intl.message(
+      'Disclaimer & Privacy',
+      name: 'disclaimer',
+      desc: '',
+      args: [],
+    );
   }
 
-  /// `This free open-source software is for non-commercial learning and personal use only. Proxy services are independent of this software. By agreeing, you acknowledge this; otherwise, please exit.`
+  /// `Disclaimer`
+  String get disclaimerTitle {
+    return Intl.message(
+      'Disclaimer',
+      name: 'disclaimerTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This is free, open-source software for personal use only, such as learning, testing and network debugging. It is not affiliated with or responsible for any proxy provider or node server`
   String get disclaimerDesc {
     return Intl.message(
-      'This free open-source software is for non-commercial learning and personal use only. Proxy services are independent of this software. By agreeing, you acknowledge this; otherwise, please exit.',
+      'This is free, open-source software for personal use only, such as learning, testing and network debugging. It is not affiliated with or responsible for any proxy provider or node server',
       name: 'disclaimerDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `By tapping "Agree", you confirm that you have read the above`
+  String get disclaimerAgree {
+    return Intl.message(
+      'By tapping "Agree", you confirm that you have read the above',
+      name: 'disclaimerAgree',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Privacy`
+  String get privacyTitle {
+    return Intl.message('Privacy', name: 'privacyTitle', desc: '', args: []);
+  }
+
+  /// `Bettbox does not collect any personal data, and all your data stays on this device. It may access the third-party services below`
+  String get privacyDesc {
+    return Intl.message(
+      'Bettbox does not collect any personal data, and all your data stays on this device. It may access the third-party services below',
+      name: 'privacyDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Uses free public third-party APIs to look up the location and details of your current IP (the services may change, and the actual requests prevail)\nTo turn off: Home menu → Edit, then remove "Network"`
+  String get privacyNetworkDesc {
+    return Intl.message(
+      'Uses free public third-party APIs to look up the location and details of your current IP (the services may change, and the actual requests prevail)\nTo turn off: Home menu → Edit, then remove "Network"',
+      name: 'privacyNetworkDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Uses the official open-source GitHub repository and checks only after the service has started. Updates are never forced`
+  String get privacyUpdateDesc {
+    return Intl.message(
+      'Uses the official open-source GitHub repository and checks only after the service has started. Updates are never forced',
+      name: 'privacyUpdateDesc',
       desc: '',
       args: [],
     );

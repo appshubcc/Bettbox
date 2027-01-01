@@ -401,7 +401,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "autoBackupFailed": m3,
     "autoBackupSuccess": MessageLookupByLibrary.simpleMessage("已自動備份到 WebDAV"),
     "autoCheckUpdate": MessageLookupByLibrary.simpleMessage("自動檢查更新"),
-    "autoCheckUpdateDesc": MessageLookupByLibrary.simpleMessage("應用啟動時自動檢查更新"),
+    "autoCheckUpdateDesc": MessageLookupByLibrary.simpleMessage(
+      "服務啟動成功後自動檢查更新",
+    ),
     "autoCloseConnections": MessageLookupByLibrary.simpleMessage("自動關閉連線"),
     "autoCloseConnectionsDesc": MessageLookupByLibrary.simpleMessage(
       "切換節點後自動關閉連線",
@@ -692,10 +694,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "啟用腳本時停用 QUIC 功能不生效",
     ),
     "disabled": MessageLookupByLibrary.simpleMessage("已關閉"),
-    "disclaimer": MessageLookupByLibrary.simpleMessage("免責聲明"),
-    "disclaimerDesc": MessageLookupByLibrary.simpleMessage(
-      "本軟體為開源免費軟體，僅供學習交流等非商業性質的個人測試使用，代理服務商的行為均與本軟體無關，同意聲明代表您已完全知曉並確認了這一點，如不同意，請選擇退出！",
+    "disclaimer": MessageLookupByLibrary.simpleMessage("免責與隱私聲明"),
+    "disclaimerAgree": MessageLookupByLibrary.simpleMessage(
+      "點擊「同意」即表示你已知曉以上內容",
     ),
+    "disclaimerDesc": MessageLookupByLibrary.simpleMessage(
+      "本軟體為開源免費軟體，僅供學習測試和網路除錯等個人用途，代理服務商或節點伺服器的行為均與本軟體無關",
+    ),
+    "disclaimerTitle": MessageLookupByLibrary.simpleMessage("免責聲明"),
     "discoverNewVersion": MessageLookupByLibrary.simpleMessage("發現新版本"),
     "discovery": MessageLookupByLibrary.simpleMessage("發現新版本"),
     "display": MessageLookupByLibrary.simpleMessage("顯示"),
@@ -1801,6 +1807,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "preferH3Desc": MessageLookupByLibrary.simpleMessage("優先使用 DoH 的 HTTP/3"),
     "pressKeyboard": MessageLookupByLibrary.simpleMessage("請按下按鍵"),
     "preview": MessageLookupByLibrary.simpleMessage("預覽"),
+    "privacyDesc": MessageLookupByLibrary.simpleMessage(
+      "Bettbox 不收集任何個人資料，你的所有資料均保存在本機。可能會存取的第三方服務如下",
+    ),
+    "privacyNetworkDesc": MessageLookupByLibrary.simpleMessage(
+      "透過公開的第三方免費介面，查詢目前 IP 的歸屬地和詳細資訊（服務可能變動，以實際請求為準）\n關閉方法：首頁選單 → 編輯，移除「網路檢測」即可",
+    ),
+    "privacyTitle": MessageLookupByLibrary.simpleMessage("隱私說明"),
+    "privacyUpdateDesc": MessageLookupByLibrary.simpleMessage(
+      "使用官方 GitHub 開源儲存庫，且僅在服務啟動成功後進行檢查，無強制更新",
+    ),
     "privateIp": MessageLookupByLibrary.simpleMessage("私有 / 區域網路 IP 位址"),
     "process": MessageLookupByLibrary.simpleMessage("進程"),
     "processPath": MessageLookupByLibrary.simpleMessage("處理程序路徑"),

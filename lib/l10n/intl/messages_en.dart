@@ -481,7 +481,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Auto Check Updates",
     ),
     "autoCheckUpdateDesc": MessageLookupByLibrary.simpleMessage(
-      "Check updates on app launch",
+      "Check for updates after the service starts",
     ),
     "autoCloseConnections": MessageLookupByLibrary.simpleMessage(
       "Auto-Close Connections",
@@ -889,10 +889,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "Disable QUIC has no effect with scripts enabled",
     ),
     "disabled": MessageLookupByLibrary.simpleMessage("Disabled"),
-    "disclaimer": MessageLookupByLibrary.simpleMessage("Disclaimer"),
-    "disclaimerDesc": MessageLookupByLibrary.simpleMessage(
-      "This free open-source software is for non-commercial learning and personal use only. Proxy services are independent of this software. By agreeing, you acknowledge this; otherwise, please exit.",
+    "disclaimer": MessageLookupByLibrary.simpleMessage("Disclaimer & Privacy"),
+    "disclaimerAgree": MessageLookupByLibrary.simpleMessage(
+      "By tapping \"Agree\", you confirm that you have read the above",
     ),
+    "disclaimerDesc": MessageLookupByLibrary.simpleMessage(
+      "This is free, open-source software for personal use only, such as learning, testing and network debugging. It is not affiliated with or responsible for any proxy provider or node server",
+    ),
+    "disclaimerTitle": MessageLookupByLibrary.simpleMessage("Disclaimer"),
     "discoverNewVersion": MessageLookupByLibrary.simpleMessage(
       "New Version Available",
     ),
@@ -2336,6 +2340,16 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "pressKeyboard": MessageLookupByLibrary.simpleMessage("Press a key"),
     "preview": MessageLookupByLibrary.simpleMessage("Preview"),
+    "privacyDesc": MessageLookupByLibrary.simpleMessage(
+      "Bettbox does not collect any personal data, and all your data stays on this device. It may access the third-party services below",
+    ),
+    "privacyNetworkDesc": MessageLookupByLibrary.simpleMessage(
+      "Uses free public third-party APIs to look up the location and details of your current IP (the services may change, and the actual requests prevail)\nTo turn off: Home menu → Edit, then remove \"Network\"",
+    ),
+    "privacyTitle": MessageLookupByLibrary.simpleMessage("Privacy"),
+    "privacyUpdateDesc": MessageLookupByLibrary.simpleMessage(
+      "Uses the official open-source GitHub repository and checks only after the service has started. Updates are never forced",
+    ),
     "privateIp": MessageLookupByLibrary.simpleMessage(
       "Private / LAN IP Address",
     ),

@@ -493,7 +493,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "autoCheckUpdate": MessageLookupByLibrary.simpleMessage("Автообновление"),
     "autoCheckUpdateDesc": MessageLookupByLibrary.simpleMessage(
-      "Проверка обновлений при запуске",
+      "Проверка обновлений после запуска сервиса",
     ),
     "autoCloseConnections": MessageLookupByLibrary.simpleMessage(
       "Автозакрытие соединений",
@@ -912,10 +912,16 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "disabled": MessageLookupByLibrary.simpleMessage("Отключено"),
     "disclaimer": MessageLookupByLibrary.simpleMessage(
-      "Отказ от ответственности",
+      "Ответственность и конфиденциальность",
+    ),
+    "disclaimerAgree": MessageLookupByLibrary.simpleMessage(
+      "Нажимая «Согласен», вы подтверждаете, что ознакомились с изложенным выше",
     ),
     "disclaimerDesc": MessageLookupByLibrary.simpleMessage(
-      "Это бесплатное ПО с открытым исходным кодом, предназначенное только для обучения и личного тестирования. Действия прокси-провайдеров не связаны с этим ПО. Соглашаясь, вы подтверждаете, что полностью осведомлены об этом. Если не согласны, пожалуйста, выйдите!",
+      "Это бесплатное ПО с открытым исходным кодом только для личного использования: обучения, тестирования и отладки сети. Действия прокси-провайдеров и серверов-узлов никак не связаны с этим ПО",
+    ),
+    "disclaimerTitle": MessageLookupByLibrary.simpleMessage(
+      "Отказ от ответственности",
     ),
     "discoverNewVersion": MessageLookupByLibrary.simpleMessage(
       "Доступна новая версия",
@@ -2410,6 +2416,16 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "pressKeyboard": MessageLookupByLibrary.simpleMessage("Нажмите клавиши"),
     "preview": MessageLookupByLibrary.simpleMessage("Предпросмотр"),
+    "privacyDesc": MessageLookupByLibrary.simpleMessage(
+      "Bettbox не собирает личные данные, все ваши данные хранятся на этом устройстве. Приложение может обращаться к следующим сторонним сервисам",
+    ),
+    "privacyNetworkDesc": MessageLookupByLibrary.simpleMessage(
+      "Определяет местоположение и сведения о текущем IP через бесплатные общедоступные сторонние API (сервисы могут меняться, актуальны фактические запросы)\nКак отключить: меню на экране «Главная» → «Редактировать», затем удалите «IP сети»",
+    ),
+    "privacyTitle": MessageLookupByLibrary.simpleMessage("Конфиденциальность"),
+    "privacyUpdateDesc": MessageLookupByLibrary.simpleMessage(
+      "Используется официальный открытый репозиторий GitHub, проверка выполняется только после запуска сервиса. Принудительных обновлений нет",
+    ),
     "privateIp": MessageLookupByLibrary.simpleMessage(
       "Частный / локальный IP-адрес",
     ),

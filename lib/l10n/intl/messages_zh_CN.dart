@@ -399,7 +399,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "autoBackupFailed": m3,
     "autoBackupSuccess": MessageLookupByLibrary.simpleMessage("已自动备份到 WebDAV"),
     "autoCheckUpdate": MessageLookupByLibrary.simpleMessage("自动检查更新"),
-    "autoCheckUpdateDesc": MessageLookupByLibrary.simpleMessage("应用启动时自动检查更新"),
+    "autoCheckUpdateDesc": MessageLookupByLibrary.simpleMessage(
+      "服务启动成功后自动检查更新",
+    ),
     "autoCloseConnections": MessageLookupByLibrary.simpleMessage("自动关闭连接"),
     "autoCloseConnectionsDesc": MessageLookupByLibrary.simpleMessage(
       "切换节点后自动关闭连接",
@@ -690,10 +692,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "启用脚本时禁用 QUIC 功能不生效",
     ),
     "disabled": MessageLookupByLibrary.simpleMessage("已关闭"),
-    "disclaimer": MessageLookupByLibrary.simpleMessage("免责声明"),
-    "disclaimerDesc": MessageLookupByLibrary.simpleMessage(
-      "本软件为开源免费软件，仅供学习交流等非商业性质的个人测试使用，代理服务商的行为均与本软件无关，同意声明代表您已完全知晓并确认了这一点，如不同意，请选择退出！",
+    "disclaimer": MessageLookupByLibrary.simpleMessage("免责与隐私声明"),
+    "disclaimerAgree": MessageLookupByLibrary.simpleMessage(
+      "点击「同意」即表示你已知晓以上内容",
     ),
+    "disclaimerDesc": MessageLookupByLibrary.simpleMessage(
+      "本软件为开源免费软件，仅供学习测试和网络调试等个人用途，代理服务商或节点服务器的行为均与本软件无关",
+    ),
+    "disclaimerTitle": MessageLookupByLibrary.simpleMessage("免责声明"),
     "discoverNewVersion": MessageLookupByLibrary.simpleMessage("发现新版本"),
     "discovery": MessageLookupByLibrary.simpleMessage("发现新版本"),
     "display": MessageLookupByLibrary.simpleMessage("显示"),
@@ -1793,6 +1799,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "preferH3Desc": MessageLookupByLibrary.simpleMessage("优先使用 DoH 的 HTTP/3"),
     "pressKeyboard": MessageLookupByLibrary.simpleMessage("请按下按键"),
     "preview": MessageLookupByLibrary.simpleMessage("预览"),
+    "privacyDesc": MessageLookupByLibrary.simpleMessage(
+      "Bettbox 不收集任何个人数据，你的所有数据均保存在本地。可能会访问的第三方服务如下",
+    ),
+    "privacyNetworkDesc": MessageLookupByLibrary.simpleMessage(
+      "通过公开的第三方免费接口，查询当前 IP 的归属地和详细信息（服务可能变动，以实际请求为准）\n关闭方法：首页菜单 → 编辑，移除「网络检测」即可",
+    ),
+    "privacyTitle": MessageLookupByLibrary.simpleMessage("隐私说明"),
+    "privacyUpdateDesc": MessageLookupByLibrary.simpleMessage(
+      "使用官方 GitHub 开源仓库，且仅在服务启动成功后进行检查，无强制更新",
+    ),
     "privateIp": MessageLookupByLibrary.simpleMessage("私有 / 局域网 IP 地址"),
     "process": MessageLookupByLibrary.simpleMessage("进程"),
     "processPath": MessageLookupByLibrary.simpleMessage("进程路径"),

@@ -423,7 +423,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "autoCheckUpdate": MessageLookupByLibrary.simpleMessage("自動更新確認"),
     "autoCheckUpdateDesc": MessageLookupByLibrary.simpleMessage(
-      "起動時にアップデートを自動確認",
+      "サービスの起動後にアップデートを自動確認",
     ),
     "autoCloseConnections": MessageLookupByLibrary.simpleMessage("接続の自動切断"),
     "autoCloseConnectionsDesc": MessageLookupByLibrary.simpleMessage(
@@ -753,10 +753,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "スクリプト有効時は QUIC 無効化は適用されません",
     ),
     "disabled": MessageLookupByLibrary.simpleMessage("無効"),
-    "disclaimer": MessageLookupByLibrary.simpleMessage("免責事項"),
-    "disclaimerDesc": MessageLookupByLibrary.simpleMessage(
-      "本アプリはオープンソースの無料ソフトウェアであり、個人的な学習・研究目的でのみ提供されています。プロキシ事業者の行為は本アプリと一切関係ありません。",
+    "disclaimer": MessageLookupByLibrary.simpleMessage("免責事項とプライバシー"),
+    "disclaimerAgree": MessageLookupByLibrary.simpleMessage(
+      "「同意する」を押すと、上記の内容を確認したものとみなされます",
     ),
+    "disclaimerDesc": MessageLookupByLibrary.simpleMessage(
+      "本アプリは無料のオープンソースソフトウェアで、学習、テスト、ネットワークのデバッグなど個人的な用途にのみ提供されています。プロキシ事業者やノードサーバーの行為は本アプリと一切関係ありません",
+    ),
+    "disclaimerTitle": MessageLookupByLibrary.simpleMessage("免責事項"),
     "discoverNewVersion": MessageLookupByLibrary.simpleMessage(
       "新しいバージョンが見つかりました",
     ),
@@ -1994,6 +1998,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "preferH3Desc": MessageLookupByLibrary.simpleMessage("DoHでHTTP/3を優先使用"),
     "pressKeyboard": MessageLookupByLibrary.simpleMessage("キーを入力してください"),
     "preview": MessageLookupByLibrary.simpleMessage("プレビュー"),
+    "privacyDesc": MessageLookupByLibrary.simpleMessage(
+      "Bettbox は個人データを一切収集せず、すべてのデータはこの端末に保存されます。アクセスする可能性のある外部サービスは次のとおりです",
+    ),
+    "privacyNetworkDesc": MessageLookupByLibrary.simpleMessage(
+      "公開されている無料の外部 API を使い、現在の IP の所在地と詳細情報を調べます（サービスは変わることがあり、実際のリクエストが優先されます）\nオフにする方法：ホームのメニュー → 編集で「ネットワーク検出」を削除します",
+    ),
+    "privacyTitle": MessageLookupByLibrary.simpleMessage("プライバシー"),
+    "privacyUpdateDesc": MessageLookupByLibrary.simpleMessage(
+      "公式の GitHub オープンソースリポジトリを使用し、サービスの起動後にのみ確認します。強制的な更新はありません",
+    ),
     "privateIp": MessageLookupByLibrary.simpleMessage("プライベート / LAN IP アドレス"),
     "process": MessageLookupByLibrary.simpleMessage("プロセス"),
     "processPath": MessageLookupByLibrary.simpleMessage("プロセスパス"),

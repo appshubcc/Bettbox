@@ -1,12 +1,16 @@
 part of '../controller.dart';
 
 extension AppControllerUpdate on AppController {
-  void _scheduleUpdateCheck() {
+  void scheduleUpdateCheck(bool isStart) {
     _updateCheckTimer?.cancel();
-    final delay = Duration(seconds: globalState.isStart ? 10 : 30);
-    _updateCheckTimer = Zone.root.run(
-      () => Timer(delay, () => unawaited(autoCheckUpdate())),
-    );
+    _updateCheckTimer = isStart
+        ? Zone.root.run(
+            () => Timer(
+              const Duration(seconds: 10),
+              () => unawaited(autoCheckUpdate()),
+            ),
+          )
+        : null;
   }
 
   Future<void> autoCheckUpdate() async {

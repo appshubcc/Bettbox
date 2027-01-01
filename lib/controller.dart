@@ -15,6 +15,7 @@ import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/state.dart';
 import 'package:bett_box/widgets/app_update_dialog.dart';
 import 'package:bett_box/widgets/dialog.dart';
+import 'package:bett_box/widgets/disclaimer.dart';
 import 'package:bett_box/widgets/input.dart';
 import 'package:collection/collection.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -284,7 +285,6 @@ class AppController {
       if (globalState.isStart && !_ref.read(runTimeProvider.notifier).isStart) {
         _ref.read(runTimeProvider.notifier).value = 0;
       }
-      if (globalState.isStart) _scheduleUpdateCheck();
       unawaited(_autoDownloadAppUpdate());
     } else {
       await globalState.handleStop();

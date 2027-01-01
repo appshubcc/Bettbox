@@ -425,7 +425,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "autoCheckUpdate": MessageLookupByLibrary.simpleMessage("자동 업데이트 확인"),
     "autoCheckUpdateDesc": MessageLookupByLibrary.simpleMessage(
-      "앱 실행 시 업데이트 자동 확인",
+      "서비스 시작 후 업데이트 자동 확인",
     ),
     "autoCloseConnections": MessageLookupByLibrary.simpleMessage("연결 자동 종료"),
     "autoCloseConnectionsDesc": MessageLookupByLibrary.simpleMessage(
@@ -751,10 +751,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "스크립트 사용 시 QUIC 비활성화가 적용되지 않습니다",
     ),
     "disabled": MessageLookupByLibrary.simpleMessage("사용 안 함"),
-    "disclaimer": MessageLookupByLibrary.simpleMessage("면책 조항"),
-    "disclaimerDesc": MessageLookupByLibrary.simpleMessage(
-      "본 소프트웨어는 오픈 소스 무료 소프트웨어이며, 학습 및 테스트 목적으로만 제공됩니다. 프록시 제공업체의 행위는 본 소프트웨어와 무관합니다.",
+    "disclaimer": MessageLookupByLibrary.simpleMessage("면책 및 개인정보 안내"),
+    "disclaimerAgree": MessageLookupByLibrary.simpleMessage(
+      "\"동의함\"을 누르면 위 내용을 확인한 것으로 간주됩니다",
     ),
+    "disclaimerDesc": MessageLookupByLibrary.simpleMessage(
+      "본 소프트웨어는 무료 오픈 소스 소프트웨어이며, 학습, 테스트, 네트워크 디버깅 등 개인적인 용도로만 제공됩니다. 프록시 제공업체나 노드 서버의 행위는 본 소프트웨어와 무관합니다",
+    ),
+    "disclaimerTitle": MessageLookupByLibrary.simpleMessage("면책 조항"),
     "discoverNewVersion": MessageLookupByLibrary.simpleMessage(
       "새로운 버전을 발견했습니다",
     ),
@@ -1986,6 +1990,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "preferH3Desc": MessageLookupByLibrary.simpleMessage("DoH에서 HTTP/3 우선 사용"),
     "pressKeyboard": MessageLookupByLibrary.simpleMessage("키를 누르세요"),
     "preview": MessageLookupByLibrary.simpleMessage("미리보기"),
+    "privacyDesc": MessageLookupByLibrary.simpleMessage(
+      "Bettbox는 개인 데이터를 수집하지 않으며, 모든 데이터는 기기에 저장됩니다. 접속할 수 있는 타사 서비스는 다음과 같습니다",
+    ),
+    "privacyNetworkDesc": MessageLookupByLibrary.simpleMessage(
+      "공개된 무료 타사 API로 현재 IP의 위치와 상세 정보를 조회합니다(서비스는 바뀔 수 있으며 실제 요청을 기준으로 합니다)\n끄는 방법: 홈 메뉴 → 편집에서 \"네트워크 진단\"을 제거하세요",
+    ),
+    "privacyTitle": MessageLookupByLibrary.simpleMessage("개인정보 안내"),
+    "privacyUpdateDesc": MessageLookupByLibrary.simpleMessage(
+      "공식 GitHub 오픈 소스 저장소를 사용하며, 서비스가 시작된 후에만 확인합니다. 강제 업데이트는 없습니다",
+    ),
     "privateIp": MessageLookupByLibrary.simpleMessage("사설 / LAN IP 주소"),
     "process": MessageLookupByLibrary.simpleMessage("프로세스"),
     "processPath": MessageLookupByLibrary.simpleMessage("프로세스 경로"),

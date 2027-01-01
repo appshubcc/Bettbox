@@ -476,7 +476,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "بررسی خودکار بروزرسانی",
     ),
     "autoCheckUpdateDesc": MessageLookupByLibrary.simpleMessage(
-      "بررسی خودکار بروزرسانی هنگام اجرای برنامه",
+      "بررسی خودکار بروزرسانی پس از اجرای سرویس",
     ),
     "autoCloseConnections": MessageLookupByLibrary.simpleMessage(
       "بستن خودکار اتصالات",
@@ -882,10 +882,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "با فعال بودن اسکریپت، غیرفعال‌سازی QUIC اعمال نمی‌شود",
     ),
     "disabled": MessageLookupByLibrary.simpleMessage("غیرفعال"),
-    "disclaimer": MessageLookupByLibrary.simpleMessage("سلب مسئولیت"),
-    "disclaimerDesc": MessageLookupByLibrary.simpleMessage(
-      "این نرم‌افزار رایگان و متن‌باز است و صرفاً برای استفاده شخصی و آموزشی ارائه شده است.",
+    "disclaimer": MessageLookupByLibrary.simpleMessage("مسئولیت و حریم خصوصی"),
+    "disclaimerAgree": MessageLookupByLibrary.simpleMessage(
+      "با زدن «موافقم» تأیید می‌کنید که از موارد بالا آگاه هستید",
     ),
+    "disclaimerDesc": MessageLookupByLibrary.simpleMessage(
+      "این نرم‌افزار رایگان و متن‌باز است و فقط برای استفاده شخصی مانند یادگیری، آزمایش و عیب‌یابی شبکه ارائه می‌شود. عملکرد ارائه‌دهندگان پروکسی یا سرورهای گره هیچ ارتباطی با این نرم‌افزار ندارد",
+    ),
+    "disclaimerTitle": MessageLookupByLibrary.simpleMessage("سلب مسئولیت"),
     "discoverNewVersion": MessageLookupByLibrary.simpleMessage(
       "نسخه جدیدی پیدا شد",
     ),
@@ -2351,6 +2355,16 @@ class MessageLookup extends MessageLookupByLibrary {
       "لطفاً کلید را فشار دهید",
     ),
     "preview": MessageLookupByLibrary.simpleMessage("پیش‌نمایش"),
+    "privacyDesc": MessageLookupByLibrary.simpleMessage(
+      "Bettbox هیچ داده شخصی‌ای جمع‌آوری نمی‌کند و همه داده‌های شما روی همین دستگاه می‌ماند. سرویس‌های شخص ثالثی که ممکن است به آن‌ها دسترسی داشته باشد در ادامه آمده‌اند",
+    ),
+    "privacyNetworkDesc": MessageLookupByLibrary.simpleMessage(
+      "موقعیت و جزئیات IP فعلی را با APIهای عمومی و رایگان شخص ثالث بررسی می‌کند (سرویس‌ها ممکن است تغییر کنند و درخواست‌های واقعی ملاک است)\nروش غیرفعال‌سازی: در منوی داشبورد «ویرایش» را بزنید و «تست شبکه» را حذف کنید",
+    ),
+    "privacyTitle": MessageLookupByLibrary.simpleMessage("حریم خصوصی"),
+    "privacyUpdateDesc": MessageLookupByLibrary.simpleMessage(
+      "از مخزن متن‌باز رسمی GitHub استفاده می‌کند و فقط پس از اجرای موفق سرویس بررسی انجام می‌شود. هیچ بروزرسانی اجباری وجود ندارد",
+    ),
     "privateIp": MessageLookupByLibrary.simpleMessage(
       "آدرس IP خصوصی / شبکه محلی",
     ),

@@ -35,6 +35,7 @@ class _MergeProfileViewState extends ConsumerState<MergeProfileView> {
   late ProfileUsageStyle _usageStyle =
       widget.profile?.usageStyle ?? ProfileUsageStyle.ring;
   Map<String, bool>? _defaults;
+  Map<String, dynamic>? _scriptData;
   late String? _scriptId = widget.profile?.scriptId;
 
   String? get _id => widget.profile?.id;
@@ -82,11 +83,20 @@ class _MergeProfileViewState extends ConsumerState<MergeProfileView> {
   Future<void> _loadOptions() async {
     if (!mounted) return;
     final props = ref.read(managedSettingProvider);
+    final members = _members;
+    final scriptContext = ManagedScript.scriptContext(
+      props,
+      ref.read(profilesProvider),
+      members,
+    );
     final data = await globalState.appController.safeRun(() async {
       final script = await ManagedScript.optionsScript(props);
-      return JavaScriptRuntimeManager.extractScriptOptions(script);
+      return JavaScriptRuntimeManager.extractScriptOptions(
+        script,
+        scriptContext: scriptContext,
+      );
     });
-    if (!mounted) return;
+    if (!mounted || !identical(members, _members)) return;
     setState(() {
       _defaults = _parseDefaults(data?['options']);
     });
@@ -94,16 +104,26 @@ class _MergeProfileViewState extends ConsumerState<MergeProfileView> {
 
   Future<void> _loadScriptOptions() async {
     final script = ref.read(scriptStateProvider).findScript(_scriptId);
-    if (script == null ||
-        !script.compatible ||
-        JavaScriptRuntimeManager.hasCachedOptions(script)) {
+    if (script == null || !script.compatible) return;
+    final members = _members;
+    final scriptContext = ref.read(profilesProvider).scriptContext(members);
+    final data = await globalState.appController.safeRun(
+      () => JavaScriptRuntimeManager.extractScriptOptions(
+        script,
+        scriptContext: scriptContext,
+      ),
+    );
+    if (!mounted || _scriptId != script.id || !identical(members, _members)) {
       return;
     }
-    await globalState.appController.safeRun(
-      () => JavaScriptRuntimeManager.extractScriptOptions(script),
-    );
-    if (!mounted) return;
-    setState(() {});
+    setState(() => _scriptData = data);
+  }
+
+  void _reloadOptions() {
+    _loadScriptOptions();
+    if (ManagedScript.isCustom(ref.read(managedSettingProvider))) {
+      _loadOptions();
+    }
   }
 
   String _labelOf(List<Profile> profiles, String id) =>
@@ -125,6 +145,7 @@ class _MergeProfileViewState extends ConsumerState<MergeProfileView> {
         (id, _) => !members.any((member) => member.id == id),
       );
     });
+    _reloadOptions();
   }
 
   bool _reachedLimit() {
@@ -587,7 +608,13 @@ class _MergeProfileViewState extends ConsumerState<MergeProfileView> {
     final custom = script != null && script.compatible ? script : null;
     final customData = custom == null
         ? null
-        : JavaScriptRuntimeManager.getCachedOptions(custom);
+        : JavaScriptRuntimeManager.getCachedOptions(
+                custom,
+                scriptContext: ref
+                    .watch(profilesProvider)
+                    .scriptContext(_members),
+              ) ??
+              _scriptData;
     final customOptions = custom == null || customData == null
         ? null
         : processScriptOptions(customData, custom).options;
@@ -619,9 +646,10 @@ class _MergeProfileViewState extends ConsumerState<MergeProfileView> {
               textBuilder: labelOf,
               onChanged: (value) {
                 if (value == null) return;
-                setState(
-                  () => _scriptId = value == managedScriptId ? null : value,
-                );
+                setState(() {
+                  _scriptId = value == managedScriptId ? null : value;
+                  _scriptData = null;
+                });
                 _loadScriptOptions();
               },
             ),
@@ -638,7 +666,7 @@ class _MergeProfileViewState extends ConsumerState<MergeProfileView> {
                       ),
                     ),
               trailing: const AppIcon(Icons.chevron_right),
-              onTap: () => showManagedOptions(context),
+              onTap: () => showManagedOptions(context, members: _members),
             ),
           if (custom != null)
             ListItem(
@@ -652,7 +680,11 @@ class _MergeProfileViewState extends ConsumerState<MergeProfileView> {
                       ),
                     ),
               trailing: const AppIcon(Icons.chevron_right),
-              onTap: () => showScriptCustomOptions(context, script: custom),
+              onTap: () => showScriptCustomOptions(
+                context,
+                script: custom,
+                members: _members,
+              ),
             ),
         ]),
       ],

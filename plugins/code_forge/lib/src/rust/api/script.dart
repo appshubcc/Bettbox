@@ -16,6 +16,7 @@ Future<ScriptOutput> evaluateScriptFile({
   required String outputPath,
   String? customOptions,
   String? profileName,
+  String? scriptContext,
   required int token,
 }) => RustLib.instance.api.crateApiScriptEvaluateScriptFile(
   script: script,
@@ -23,14 +24,20 @@ Future<ScriptOutput> evaluateScriptFile({
   outputPath: outputPath,
   customOptions: customOptions,
   profileName: profileName,
+  scriptContext: scriptContext,
   token: token,
 );
 
 Future<void> cancelScript({required int token}) =>
     RustLib.instance.api.crateApiScriptCancelScript(token: token);
 
-Future<String> extractScriptOptions({required String script}) =>
-    RustLib.instance.api.crateApiScriptExtractScriptOptions(script: script);
+Future<String> extractScriptOptions({
+  required String script,
+  String? scriptContext,
+}) => RustLib.instance.api.crateApiScriptExtractScriptOptions(
+  script: script,
+  scriptContext: scriptContext,
+);
 
 class ScriptError implements FrbException {
   final ScriptErrorKind kind;

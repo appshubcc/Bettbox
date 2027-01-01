@@ -108,6 +108,8 @@ class _ScriptOptionsCache {
 }
 
 class JavaScriptRuntimeManager {
+  static const emptyContext = '{"isAggregation":false,"members":[]}';
+
   static final Lock _engineLock = Lock();
   static final Random _random = Random();
 
@@ -116,6 +118,7 @@ class JavaScriptRuntimeManager {
     required String inputPath,
     required String outputPath,
     required String profileName,
+    required String scriptContext,
     Map<String, bool>? customOptions,
   }) async {
     if (!await ensureRustLib()) {
@@ -130,6 +133,7 @@ class JavaScriptRuntimeManager {
             ? json.encode(customOptions)
             : null,
         profileName: profileName,
+        scriptContext: scriptContext,
         token: _random.nextInt(1 << 31),
       );
       _printScriptLogs(output.logs);
@@ -157,6 +161,7 @@ class JavaScriptRuntimeManager {
 
   static Future<Map<String, dynamic>> _extractScriptOptions(
     Script script, {
+    required String scriptContext,
     required bool cache,
   }) async {
     final result = <String, dynamic>{};
@@ -165,7 +170,10 @@ class JavaScriptRuntimeManager {
     }
     try {
       final decoded = json.decode(
-        await rust.extractScriptOptions(script: await script.readContent()),
+        await rust.extractScriptOptions(
+          script: await script.readContent(),
+          scriptContext: scriptContext,
+        ),
       );
       if (decoded is Map) {
         result.addAll(_deepCastMap(decoded));
@@ -178,43 +186,58 @@ class JavaScriptRuntimeManager {
       return <String, dynamic>{};
     }
     if (cache) {
-      unawaited(_ScriptOptionsCache.put(_cacheKey(script), result));
+      unawaited(
+        _ScriptOptionsCache.put(_cacheKey(script, scriptContext), result),
+      );
     }
     return result;
   }
 
-  static String _cacheKey(Script script) => script.digest ?? script.id;
+  static String _cacheKey(Script script, String scriptContext) {
+    final key = script.digest ?? script.id;
+    return scriptContext == emptyContext
+        ? key
+        : '$key:${scriptContext.toMd5()}';
+  }
 
   static Future<void> preloadOptionsCache() =>
       _ScriptOptionsCache.ensureLoaded();
 
   static Future<Map<String, dynamic>> extractScriptOptions(
     Script script, {
+    String scriptContext = emptyContext,
     bool cache = true,
   }) async {
     if (!cache) {
       return _engineLock.synchronized(
-        () => _extractScriptOptions(script, cache: false),
+        () => _extractScriptOptions(
+          script,
+          scriptContext: scriptContext,
+          cache: false,
+        ),
       );
     }
     await _ScriptOptionsCache.ensureLoaded();
-    final key = _cacheKey(script);
+    final key = _cacheKey(script, scriptContext);
     final cached = _ScriptOptionsCache.get(key);
     if (cached != null) return cached;
 
     return _engineLock.synchronized(() async {
       final recached = _ScriptOptionsCache.get(key);
       if (recached != null) return recached;
-      return _extractScriptOptions(script, cache: true);
+      return _extractScriptOptions(
+        script,
+        scriptContext: scriptContext,
+        cache: true,
+      );
     });
   }
 
-  static bool hasCachedOptions(Script script) {
-    return _ScriptOptionsCache.get(_cacheKey(script)) != null;
-  }
-
-  static Map<String, dynamic>? getCachedOptions(Script script) {
-    return _ScriptOptionsCache.get(_cacheKey(script));
+  static Map<String, dynamic>? getCachedOptions(
+    Script script, {
+    String scriptContext = emptyContext,
+  }) {
+    return _ScriptOptionsCache.get(_cacheKey(script, scriptContext));
   }
 
   @visibleForTesting
@@ -223,7 +246,7 @@ class JavaScriptRuntimeManager {
     Map<String, dynamic> value,
   ) async {
     await _ScriptOptionsCache.ensureLoaded();
-    await _ScriptOptionsCache.put(_cacheKey(script), value);
+    await _ScriptOptionsCache.put(_cacheKey(script, emptyContext), value);
   }
 
   @visibleForTesting

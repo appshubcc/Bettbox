@@ -92,6 +92,7 @@ processScriptOptions(Map<String, dynamic> data, Script script) {
 Future<void> showScriptCustomOptions(
   BuildContext context, {
   required Script script,
+  List<BundleMember>? members,
   Future<void> Function(Map<String, bool> options)? onSave,
 }) async {
   await showSheet(
@@ -101,6 +102,7 @@ Future<void> showScriptCustomOptions(
       return _ScriptCustomOptionsSheet(
         type: type,
         script: script,
+        members: members,
         onSave: onSave,
       );
     },
@@ -130,11 +132,13 @@ class _ScriptCustomOptionsSheet extends ConsumerStatefulWidget
     with WallpaperProfilesTarget {
   final SheetType type;
   final Script script;
+  final List<BundleMember>? members;
   final Future<void> Function(Map<String, bool> options)? onSave;
 
   const _ScriptCustomOptionsSheet({
     required this.type,
     required this.script,
+    this.members,
     this.onSave,
   });
 
@@ -155,14 +159,27 @@ class __ScriptCustomOptionsSheetState
   @override
   void initState() {
     super.initState();
-    final cached = JavaScriptRuntimeManager.getCachedOptions(widget.script);
+    final profiles = ref.read(profilesProvider);
+    final scriptContext = profiles.scriptContext(
+      widget.members ??
+          profiles.bundleMembersWhere(
+            (bundle) => bundle.scriptId == widget.script.id,
+          ),
+    );
+    final cached = JavaScriptRuntimeManager.getCachedOptions(
+      widget.script,
+      scriptContext: scriptContext,
+    );
     if (cached != null) {
       _applyData(cached);
       return;
     }
     final options = globalState.appController.safeRun(
       silence: false,
-      () => JavaScriptRuntimeManager.extractScriptOptions(widget.script),
+      () => JavaScriptRuntimeManager.extractScriptOptions(
+        widget.script,
+        scriptContext: scriptContext,
+      ),
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -205,7 +222,7 @@ class __ScriptCustomOptionsSheetState
         return;
       }
       final updatedScript = scripts[index].copyWith(
-        customOptions: Map<String, bool>.from(_options),
+        customOptions: {...?scripts[index].customOptions, ..._options},
       );
       ref.read(scriptStateProvider.notifier).setScript(updatedScript);
     }

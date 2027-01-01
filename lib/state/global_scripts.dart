@@ -197,6 +197,7 @@ extension GlobalStateScripts on GlobalState {
           inputPath: input.path,
           outputPath: output.path,
           profileName: '',
+          scriptContext: JavaScriptRuntimeManager.emptyContext,
           customOptions: script.customOptions,
         );
       } finally {
@@ -256,10 +257,14 @@ extension GlobalStateScripts on GlobalState {
     bool cache = true,
     List<Map<String, dynamic>> nodes = const [],
     String? name,
+    List<BundleMember>? members,
   }) async {
     final profileName = name != null && name.isNotEmpty
         ? name
         : profile.label ?? profile.id;
+    final scriptContext = config.profiles.scriptContext(
+      members ?? profile.bundle?.members ?? const [],
+    );
     final expand = managed || expandProviders;
     final stamp = _nextRelayStamp;
     final relayPath = await appPath.relayPath;
@@ -290,6 +295,7 @@ extension GlobalStateScripts on GlobalState {
               script,
               digest,
               name: profileName,
+              scriptContext: scriptContext,
               managed: expand,
               nodes: nodes,
             );
@@ -316,6 +322,7 @@ extension GlobalStateScripts on GlobalState {
           inputPath: exported.path,
           outputPath: file.path,
           profileName: profileName,
+          scriptContext: scriptContext,
           customOptions: script.customOptions,
         );
         if (key != null || (managed && cache)) {
@@ -386,6 +393,7 @@ extension GlobalStateScripts on GlobalState {
     Script script,
     String digest, {
     required String name,
+    required String scriptContext,
     required bool managed,
     required List<Map<String, dynamic>> nodes,
   }) async {
@@ -409,6 +417,7 @@ extension GlobalStateScripts on GlobalState {
       profile.ageSecretKey ?? '',
       digest,
       name,
+      scriptContext,
       json.encode(script.customOptions ?? const <String, bool>{}),
       json.encode(nodes),
     ].join('\n').toMd5();

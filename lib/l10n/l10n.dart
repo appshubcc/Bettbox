@@ -400,11 +400,76 @@ class AppLocalizations {
     );
   }
 
-  /// `Stops the proxy when you connect to a matching network and resumes it automatically after you leave. Suited to networks that already have a proxy, such as on the router\n\nSupported formats, separated by commas:\n• 192.168.0.100: LAN IP\n• 192.168.10.0/24: LAN IP range\n• Gateway:192.168.60.1: gateway IP\n• Cellular: mobile data (Android only)\n\nGateway and Cellular are case-insensitive`
+  /// `Stops the proxy when you connect to a matching network and resumes it automatically after you leave. Suited to networks that already have a proxy, such as on the router`
   String get networkMatchTip {
     return Intl.message(
-      'Stops the proxy when you connect to a matching network and resumes it automatically after you leave. Suited to networks that already have a proxy, such as on the router\n\nSupported formats, separated by commas:\n• 192.168.0.100: LAN IP\n• 192.168.10.0/24: LAN IP range\n• Gateway:192.168.60.1: gateway IP\n• Cellular: mobile data (Android only)\n\nGateway and Cellular are case-insensitive',
+      'Stops the proxy when you connect to a matching network and resumes it automatically after you leave. Suited to networks that already have a proxy, such as on the router',
       name: 'networkMatchTip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Device LAN IP`
+  String get networkMatchIp {
+    return Intl.message(
+      'Device LAN IP',
+      name: 'networkMatchIp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Device LAN IP range`
+  String get networkMatchCidr {
+    return Intl.message(
+      'Device LAN IP range',
+      name: 'networkMatchCidr',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Gateway IP`
+  String get networkMatchGateway {
+    return Intl.message(
+      'Gateway IP',
+      name: 'networkMatchGateway',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Mobile data (Android only)`
+  String get networkMatchCellular {
+    return Intl.message(
+      'Mobile data (Android only)',
+      name: 'networkMatchCellular',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Example`
+  String get example {
+    return Intl.message('Example', name: 'example', desc: '', args: []);
+  }
+
+  /// `Stops the proxy when the device IP is within 192.168.10.0/24 or the gateway is 192.168.60.1`
+  String get networkMatchExampleDesc {
+    return Intl.message(
+      'Stops the proxy when the device IP is within 192.168.10.0/24 or the gateway is 192.168.60.1',
+      name: 'networkMatchExampleDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Separate entries with commas, up to 5. Matching any one of them stops the proxy. Gateway and Cellular are case-insensitive`
+  String get networkMatchRule {
+    return Intl.message(
+      'Separate entries with commas, up to 5. Matching any one of them stops the proxy. Gateway and Cellular are case-insensitive',
+      name: 'networkMatchRule',
       desc: '',
       args: [],
     );
@@ -1445,6 +1510,26 @@ class AppLocalizations {
     );
   }
 
+  /// `The subscription is checked and updated automatically when you open the app or bring it back to the foreground`
+  String get autoUpdateIntervalTip {
+    return Intl.message(
+      'The subscription is checked and updated automatically when you open the app or bring it back to the foreground',
+      name: 'autoUpdateIntervalTip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The interval cannot be shorter than {minutes} minutes`
+  String autoUpdateIntervalMin(Object minutes) {
+    return Intl.message(
+      'The interval cannot be shorter than $minutes minutes',
+      name: 'autoUpdateIntervalMin',
+      desc: '',
+      args: [minutes],
+    );
+  }
+
   /// `Please enter a valid interval`
   String get profileAutoUpdateIntervalInvalidValidationDesc {
     return Intl.message(
@@ -2265,16 +2350,6 @@ class AppLocalizations {
     return Intl.message('Address', name: 'address', desc: '', args: []);
   }
 
-  /// `WebDAV server address`
-  String get addressHelp {
-    return Intl.message(
-      'WebDAV server address',
-      name: 'addressHelp',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Please enter a valid WebDAV address`
   String get addressTip {
     return Intl.message(
@@ -2282,6 +2357,16 @@ class AppLocalizations {
       name: 'addressTip',
       desc: '',
       args: [],
+    );
+  }
+
+  /// `Enter the WebDAV details from your storage provider. Backups are saved in its {name} folder, and turning on AES encryption for backups is recommended`
+  String webDAVTip(Object name) {
+    return Intl.message(
+      'Enter the WebDAV details from your storage provider. Backups are saved in its $name folder, and turning on AES encryption for backups is recommended',
+      name: 'webDAVTip',
+      desc: '',
+      args: [name],
     );
   }
 
@@ -3597,6 +3682,46 @@ class AppLocalizations {
     return Intl.message(
       'HK|Hong Kong|🇭🇰',
       name: 'nodeExclusionPlaceholder',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Hides nodes whose names contain a keyword, in every profile`
+  String get nodeExclusionTip {
+    return Intl.message(
+      'Hides nodes whose names contain a keyword, in every profile',
+      name: 'nodeExclusionTip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Traffic|Expire|剩余|到期`
+  String get nodeExclusionExample {
+    return Intl.message(
+      'Traffic|Expire|剩余|到期',
+      name: 'nodeExclusionExample',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Removes the entries a subscription uses to show its traffic and expiry date`
+  String get nodeExclusionExampleDesc {
+    return Intl.message(
+      'Removes the entries a subscription uses to show its traffic and expiry date',
+      name: 'nodeExclusionExampleDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Separate keywords with |, not commas. Regular expressions also work. Case matters: HK does not match hk`
+  String get nodeExclusionRule {
+    return Intl.message(
+      'Separate keywords with |, not commas. Regular expressions also work. Case matters: HK does not match hk',
+      name: 'nodeExclusionRule',
       desc: '',
       args: [],
     );
@@ -12206,11 +12331,66 @@ class AppLocalizations {
     return Intl.message('Region Name', name: 'regionName', desc: '', args: []);
   }
 
-  /// `Matching Regex`
-  String get regionRegex {
+  /// `Keywords`
+  String get keywords {
+    return Intl.message('Keywords', name: 'keywords', desc: '', args: []);
+  }
+
+  /// `One keyword`
+  String get keywordSingle {
     return Intl.message(
-      'Matching Regex',
-      name: 'regionRegex',
+      'One keyword',
+      name: 'keywordSingle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Several keywords`
+  String get keywordMultiple {
+    return Intl.message(
+      'Several keywords',
+      name: 'keywordMultiple',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Nodes whose names contain any of the keywords are placed in this region`
+  String get regionTip {
+    return Intl.message(
+      'Nodes whose names contain any of the keywords are placed in this region',
+      name: 'regionTip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Turkey|Türkiye|🇹🇷`
+  String get regionExample {
+    return Intl.message(
+      'Turkey|Türkiye|🇹🇷',
+      name: 'regionExample',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `"Turkey 01" and "Türkiye 02" both go into Turkey`
+  String get regionExampleDesc {
+    return Intl.message(
+      '"Turkey 01" and "Türkiye 02" both go into Turkey',
+      name: 'regionExampleDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Separate keywords with |, not commas. Regular expressions also work. Case is ignored`
+  String get regionRule {
+    return Intl.message(
+      'Separate keywords with |, not commas. Regular expressions also work. Case is ignored',
+      name: 'regionRule',
       desc: '',
       args: [],
     );

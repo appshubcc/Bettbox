@@ -5,6 +5,7 @@ import 'package:bett_box/state.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'dialog.dart';
+import 'text.dart';
 
 typedef HelpItem = ({String label, String text});
 
@@ -130,6 +131,83 @@ class HelpCard extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+class InputGuide extends StatelessWidget {
+  final String intro;
+  final List<(String, String)> formats;
+  final String example;
+  final String exampleDesc;
+  final String? rule;
+
+  const InputGuide({
+    super.key,
+    required this.intro,
+    this.formats = const [],
+    required this.example,
+    required this.exampleDesc,
+    this.rule,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final textStyle = context.textTheme.bodySmall?.copyWith(
+      color: colorScheme.onSurfaceVariant,
+      height: 1.5,
+    );
+    Widget code(String value) => Directionality(
+      textDirection: TextDirection.ltr,
+      child: EmojiText(
+        value,
+        style: textStyle?.copyWith(
+          color: colorScheme.onSurface,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(intro, style: textStyle),
+        const SizedBox(height: 12),
+        HelpCard(
+          children: [
+            if (formats.isNotEmpty)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 6,
+                children: [
+                  for (final (label, value) in formats)
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      spacing: 12,
+                      children: [
+                        Text(label, style: textStyle),
+                        code(value),
+                      ],
+                    ),
+                ],
+              ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 2,
+              children: [
+                Text(appLocalizations.example, style: textStyle),
+                code(example),
+                Text(exampleDesc, style: textStyle),
+              ],
+            ),
+          ],
+        ),
+        if (rule case final rule?) ...[
+          const SizedBox(height: 12),
+          Text(rule, style: textStyle),
+        ],
+      ],
     );
   }
 }

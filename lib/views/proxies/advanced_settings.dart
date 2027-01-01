@@ -127,6 +127,7 @@ class _NodeExclusionDialogState extends ConsumerState<_NodeExclusionDialog>
 
   @override
   Widget build(BuildContext context) {
+    final keywords = appLocalizations.nodeExclusionPlaceholder.split('|');
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
@@ -158,12 +159,26 @@ class _NodeExclusionDialogState extends ConsumerState<_NodeExclusionDialog>
                   controller: _controller,
                   decoration: InputDecoration(
                     border: const OutlineInputBorder(),
-                    labelText: appLocalizations.nodeExclusion,
+                    labelText: appLocalizations.keywords,
                     hintText: appLocalizations.nodeExclusionPlaceholder,
                   ),
                   validator: widget.validator,
                   onFieldSubmitted: (_) => _handleSubmit(),
                 ),
+              ),
+              const SizedBox(height: 16),
+              InputGuide(
+                intro: appLocalizations.nodeExclusionTip,
+                formats: [
+                  (appLocalizations.keywordSingle, keywords.first),
+                  (
+                    appLocalizations.keywordMultiple,
+                    keywords.take(2).join('|'),
+                  ),
+                ],
+                example: appLocalizations.nodeExclusionExample,
+                exampleDesc: appLocalizations.nodeExclusionExampleDesc,
+                rule: appLocalizations.nodeExclusionRule,
               ),
             ],
           ),

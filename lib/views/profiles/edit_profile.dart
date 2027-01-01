@@ -513,20 +513,27 @@ class EditProfileViewState extends State<EditProfileView> {
                 readOnly: tv.readOnly,
                 showCursor: tv.showCursor,
                 textInputAction: TextInputAction.next,
+                keyboardType: TextInputType.number,
                 controller: autoUpdateDurationController,
                 decoration: InputDecoration(
                   labelText: appLocalizations.autoUpdateInterval,
+                  helperText: appLocalizations.autoUpdateIntervalTip,
+                  helperMaxLines: 3,
                 ),
                 validator: (String? value) {
                   if (value == null || value.isEmpty) {
                     return appLocalizations
                         .profileAutoUpdateIntervalNullValidationDesc;
                   }
-                  try {
-                    int.parse(value);
-                  } catch (_) {
+                  final minutes = int.tryParse(value);
+                  if (minutes == null) {
                     return appLocalizations
                         .profileAutoUpdateIntervalInvalidValidationDesc;
+                  }
+                  if (minutes < minAutoUpdateMinutes) {
+                    return appLocalizations.autoUpdateIntervalMin(
+                      minAutoUpdateMinutes,
+                    );
                   }
                   return null;
                 },

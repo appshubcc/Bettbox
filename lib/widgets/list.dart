@@ -119,7 +119,7 @@ class InputDelegate extends Delegate {
   final String value;
   final String? suffixText;
   final String? hintText;
-  final String? tip;
+  final Widget? description;
   final Function(String? value)? onChanged;
   final FormFieldValidator<String>? validator;
 
@@ -130,7 +130,7 @@ class InputDelegate extends Delegate {
     required this.value,
     this.suffixText,
     this.hintText,
-    this.tip,
+    this.description,
     required this.onChanged,
     this.resetValue,
     this.validator,
@@ -492,7 +492,7 @@ class ListItem<T> extends StatelessWidget implements HasLeadingWidget {
                 final value = await globalState.showCommonDialog<String>(
                   child: InputDialog(
                     title: inputDelegate.title,
-                    tip: inputDelegate.tip,
+                    description: inputDelegate.description,
                     value: inputDelegate.value,
                     suffixText: inputDelegate.suffixText,
                     hintText: inputDelegate.hintText,

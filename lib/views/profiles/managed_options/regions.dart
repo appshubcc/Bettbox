@@ -35,6 +35,7 @@ class _CustomRegionDialogState extends State<_CustomRegionDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final keywords = appLocalizations.regionExample.split('|');
     return CommonDialog(
       title: widget.region == null
           ? appLocalizations.addRegion
@@ -90,14 +91,12 @@ class _CustomRegionDialogState extends State<_CustomRegionDialog> {
                 controller: _regexController,
                 decoration: InputDecoration(
                   border: const OutlineInputBorder(),
-                  labelText: appLocalizations.regionRegex,
+                  labelText: appLocalizations.keywords,
                 ),
                 validator: (value) {
                   final trimmed = value?.trim() ?? '';
                   if (trimmed.isEmpty) {
-                    return appLocalizations.emptyTip(
-                      appLocalizations.regionRegex,
-                    );
+                    return appLocalizations.emptyTip(appLocalizations.keywords);
                   }
                   try {
                     RegExp(trimmed);
@@ -107,6 +106,16 @@ class _CustomRegionDialogState extends State<_CustomRegionDialog> {
                   return null;
                 },
               ),
+            ),
+            InputGuide(
+              intro: appLocalizations.regionTip,
+              formats: [
+                (appLocalizations.keywordSingle, keywords.first),
+                (appLocalizations.keywordMultiple, keywords.take(2).join('|')),
+              ],
+              example: appLocalizations.regionExample,
+              exampleDesc: appLocalizations.regionExampleDesc,
+              rule: appLocalizations.regionRule,
             ),
           ],
         ),

@@ -1262,7 +1262,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "highPriorityDesc": MessageLookupByLibrary.simpleMessage(
       "Повысить приоритет приложения и ядра",
     ),
-    "historyHealth": MessageLookupByLibrary.simpleMessage("История здоровья"),
+    "historyHealth": MessageLookupByLibrary.simpleMessage("Здоровье узлов"),
     "hitCount": m42,
     "host": MessageLookupByLibrary.simpleMessage("Хост"),
     "hostsDesc": MessageLookupByLibrary.simpleMessage(

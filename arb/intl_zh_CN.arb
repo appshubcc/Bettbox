@@ -1603,7 +1603,7 @@
   "recoverySkipInvalidProfiles": "以下配置未通过校验，确定后将跳过它们并恢复其余数据：",
   "delayStability": "延迟稳定性",
   "stability": "健康度",
-  "historyHealth": "历史健康度",
+  "historyHealth": "节点健康度",
   "scoredCount": "已评分 {count} / {total}",
   "quickScore": "快速评分",
   "stabilityScore": "稳定性评分",

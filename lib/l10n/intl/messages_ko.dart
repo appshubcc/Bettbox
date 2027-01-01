@@ -1034,7 +1034,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "highPriorityDesc": MessageLookupByLibrary.simpleMessage(
       "메인 프로세스 및 코어 프로세스 우선순위 상향",
     ),
-    "historyHealth": MessageLookupByLibrary.simpleMessage("건강도 기록"),
+    "historyHealth": MessageLookupByLibrary.simpleMessage("노드 건강도"),
     "hitCount": m42,
     "host": MessageLookupByLibrary.simpleMessage("호스트"),
     "hostsDesc": MessageLookupByLibrary.simpleMessage("현재 프로필 Hosts 추가"),

@@ -13889,10 +13889,10 @@ class AppLocalizations {
     return Intl.message('Health', name: 'stability', desc: '', args: []);
   }
 
-  /// `Health History`
+  /// `Node Health`
   String get historyHealth {
     return Intl.message(
-      'Health History',
+      'Node Health',
       name: 'historyHealth',
       desc: '',
       args: [],

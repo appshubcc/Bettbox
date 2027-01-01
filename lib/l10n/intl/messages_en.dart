@@ -1228,7 +1228,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "highPriorityDesc": MessageLookupByLibrary.simpleMessage(
       "Elevate app & core process priority",
     ),
-    "historyHealth": MessageLookupByLibrary.simpleMessage("Health History"),
+    "historyHealth": MessageLookupByLibrary.simpleMessage("Node Health"),
     "hitCount": m42,
     "host": MessageLookupByLibrary.simpleMessage("Host"),
     "hostsDesc": MessageLookupByLibrary.simpleMessage(

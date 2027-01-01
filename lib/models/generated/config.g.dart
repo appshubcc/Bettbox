@@ -535,8 +535,8 @@ _ProxiesStyle _$ProxiesStyleFromJson(Map<String, dynamic> json) =>
             json['delayChartMode'],
           ) ??
           DelayChartMode.scatter,
-      delayStability: json['delayStability'] as bool? ?? false,
-      smartTakeover: json['smartTakeover'] as bool? ?? false,
+      delayStability: json['delayStability'] as bool? ?? true,
+      smartTakeover: json['smartTakeover'] as bool? ?? true,
       smartNetwork: json['smartNetwork'] as bool? ?? true,
       smartSensitivity:
           $enumDecodeNullable(

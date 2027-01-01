@@ -1602,7 +1602,7 @@
   "recoverySkipInvalidProfiles": "These profiles failed validation. Confirm to skip them and restore the rest:",
   "delayStability": "Stability",
   "stability": "Health",
-  "historyHealth": "Health History",
+  "historyHealth": "Node Health",
   "scoredCount": "Scored {count} / {total}",
   "quickScore": "Quick score",
   "stabilityScore": "Score",

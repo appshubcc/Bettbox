@@ -1603,7 +1603,7 @@
   "recoverySkipInvalidProfiles": "پروفایل‌های زیر اعتبارسنجی نشدند. با تأیید، از آن‌ها صرف‌نظر شده و بقیه بازیابی می‌شوند:",
   "delayStability": "پایداری تأخیر",
   "stability": "سلامت",
-  "historyHealth": "سابقه سلامت",
+  "historyHealth": "سلامت گره‌ها",
   "scoredCount": "امتیازدار {count} / {total}",
   "quickScore": "امتیازدهی سریع",
   "stabilityScore": "امتیاز",

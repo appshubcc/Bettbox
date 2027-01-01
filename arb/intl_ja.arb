@@ -1603,7 +1603,7 @@
   "recoverySkipInvalidProfiles": "以下のプロファイルは検証に失敗しました。確認するとこれらをスキップし、残りを復元します：",
   "delayStability": "遅延安定性",
   "stability": "健全度",
-  "historyHealth": "健全度履歴",
+  "historyHealth": "ノードの健全度",
   "scoredCount": "評価済み {count} / {total}",
   "quickScore": "クイック評価",
   "stabilityScore": "スコア",

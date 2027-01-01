@@ -1603,7 +1603,7 @@
   "recoverySkipInvalidProfiles": "以下設定檔未通過校驗，確定後將略過它們並還原其餘資料：",
   "delayStability": "延遲穩定性",
   "stability": "健康度",
-  "historyHealth": "歷史健康度",
+  "historyHealth": "節點健康度",
   "scoredCount": "已評分 {count} / {total}",
   "quickScore": "快速評分",
   "stabilityScore": "穩定性評分",

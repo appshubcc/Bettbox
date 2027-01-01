@@ -1034,7 +1034,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "highPriorityDesc": MessageLookupByLibrary.simpleMessage(
       "アプリとコアのプロセス優先度を向上",
     ),
-    "historyHealth": MessageLookupByLibrary.simpleMessage("健全度履歴"),
+    "historyHealth": MessageLookupByLibrary.simpleMessage("ノードの健全度"),
     "hitCount": m42,
     "host": MessageLookupByLibrary.simpleMessage("ホスト"),
     "hostsDesc": MessageLookupByLibrary.simpleMessage("プロファイルのHostsを追記"),

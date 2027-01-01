@@ -1607,7 +1607,7 @@
   "recoverySkipInvalidProfiles": "Следующие профили не прошли проверку. Подтвердите, чтобы пропустить их и восстановить остальное:",
   "delayStability": "Стабильность",
   "stability": "Здоровье",
-  "historyHealth": "История здоровья",
+  "historyHealth": "Здоровье узлов",
   "scoredCount": "Оценено {count} / {total}",
   "quickScore": "Быстрая оценка",
   "stabilityScore": "Оценка",

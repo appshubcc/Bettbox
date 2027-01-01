@@ -951,7 +951,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "highPriorityDesc": MessageLookupByLibrary.simpleMessage(
       "提升主程式和核心處理程序的優先級",
     ),
-    "historyHealth": MessageLookupByLibrary.simpleMessage("歷史健康度"),
+    "historyHealth": MessageLookupByLibrary.simpleMessage("節點健康度"),
     "hitCount": m42,
     "host": MessageLookupByLibrary.simpleMessage("主機"),
     "hostsDesc": MessageLookupByLibrary.simpleMessage("追加目前設定 Hosts"),

@@ -13,6 +13,7 @@ fn run_with(script: &str, config: Json, custom: Option<&str>) -> Result<Json, Fa
         config.to_string().as_bytes(),
         custom,
         None,
+        None,
         EVALUATE_LIMITS,
         token(),
     )
@@ -24,7 +25,7 @@ fn run(script: &str, config: Json) -> Result<Json, Failure> {
 }
 
 fn limited(script: &str, limits: Limits) -> Failure {
-    evaluate(script, b"{}", None, None, limits, token())
+    evaluate(script, b"{}", None, None, None, limits, token())
         .err()
         .expect("script should fail")
 }
@@ -101,15 +102,12 @@ fn keeps_script_declarations_out_of_the_global_scope() {
 }
 
 #[test]
-fn applies_custom_options_before_main_runs() {
+fn applies_declared_custom_options_before_main_runs() {
     let script = "const ruleOptionsEnable = { ai: true, ads: true }; function main(config) { config.flags = ruleOptionsEnable; return config }";
 
     let result = run_with(script, json!({}), Some(r#"{"ads":false,"extra":true}"#)).unwrap();
 
-    assert_eq!(
-        result["flags"],
-        json!({ "ai": true, "ads": false, "extra": true })
-    );
+    assert_eq!(result["flags"], json!({ "ai": true, "ads": false }));
 }
 
 #[test]
@@ -209,6 +207,7 @@ fn rejects_malformed_json_inputs() {
         b"{invalid",
         None,
         None,
+        None,
         EVALUATE_LIMITS,
         token(),
     )
@@ -218,6 +217,7 @@ fn rejects_malformed_json_inputs() {
         "function main(config) { return config }",
         b"{}",
         Some("{invalid"),
+        None,
         None,
         EVALUATE_LIMITS,
         token(),
@@ -298,6 +298,7 @@ fn cancels_a_running_script() {
         b"{}",
         None,
         None,
+        None,
         EVALUATE_LIMITS,
         token,
     )
@@ -317,6 +318,7 @@ fn ignores_a_cancellation_for_a_finished_script() {
         b"{}",
         None,
         None,
+        None,
         EVALUATE_LIMITS,
         token,
     )
@@ -327,6 +329,7 @@ fn ignores_a_cancellation_for_a_finished_script() {
     assert!(evaluate(
         "function main(config) { return config }",
         b"{}",
+        None,
         None,
         None,
         EVALUATE_LIMITS,
@@ -340,6 +343,7 @@ fn captures_console_output() {
     let evaluation = evaluate(
         "function main(config) { console.log('a', 1, { b: 2 }); console.warn('careful'); return config }",
         b"{}",
+        None,
         None,
         None,
         EVALUATE_LIMITS,
@@ -381,6 +385,7 @@ fn bounds_console_output() {
         b"{}",
         None,
         None,
+        None,
         EVALUATE_LIMITS,
         token(),
     )
@@ -397,6 +402,7 @@ fn preserves_key_order_numbers_and_text() {
     let evaluation = evaluate(
         "function main(config) { config.port = config.port + 1.0; config.big = 2 ** 40; return config }",
         config.as_bytes(),
+        None,
         None,
         None,
         EVALUATE_LIMITS,
@@ -428,6 +434,7 @@ fn fixture() -> (Json, Vec<LogLine>) {
         script,
         config.as_bytes(),
         Some(r#"{"streaming":false}"#),
+        None,
         None,
         EVALUATE_LIMITS,
         token(),
@@ -476,7 +483,7 @@ fn runs_a_profile_override_end_to_end() {
 fn extracts_script_options() {
     let script = include_str!("../../tests/fixtures/profile_script.js");
 
-    let options: Json = serde_json::from_str(&extract_options(script).unwrap()).unwrap();
+    let options: Json = serde_json::from_str(&extract_options(script, None).unwrap()).unwrap();
 
     assert_eq!(
         options,
@@ -492,16 +499,17 @@ fn extracts_script_options() {
 fn extracts_node_regions() {
     let script = "const Compatible_With_Bettbox = { nodeRegions: { 'US Home': ['美国'] } };";
 
-    let options: Json = serde_json::from_str(&extract_options(script).unwrap()).unwrap();
+    let options: Json = serde_json::from_str(&extract_options(script, None).unwrap()).unwrap();
 
     assert_eq!(options["nodeRegions"], json!({ "US Home": ["美国"] }));
 }
 
 #[test]
 fn extracts_empty_options_from_a_plain_script() {
-    let options: Json =
-        serde_json::from_str(&extract_options("function main(config) { return config }").unwrap())
-            .unwrap();
+    let options: Json = serde_json::from_str(
+        &extract_options("function main(config) { return config }", None).unwrap(),
+    )
+    .unwrap();
 
     assert_eq!(
         options,
@@ -511,8 +519,8 @@ fn extracts_empty_options_from_a_plain_script() {
 
 #[test]
 fn reports_a_script_whose_options_cannot_be_read() {
-    assert!(extract_options("function main( {").is_err());
-    assert!(extract_options("while (true) {}").is_err());
+    assert!(extract_options("function main( {", None).is_err());
+    assert!(extract_options("while (true) {}", None).is_err());
 }
 
 #[test]
@@ -570,14 +578,32 @@ fn bench_managed_script() {
         }))
         .unwrap();
         for _ in 0..3 {
-            let _ = evaluate(script, &config, custom, None, EVALUATE_LIMITS, token()).unwrap();
+            let _ = evaluate(
+                script,
+                &config,
+                custom,
+                None,
+                None,
+                EVALUATE_LIMITS,
+                token(),
+            )
+            .unwrap();
         }
         let rounds = 15;
         let mut samples = Vec::with_capacity(rounds);
         let mut out_len = 0;
         for _ in 0..rounds {
             let started = Instant::now();
-            let res = evaluate(script, &config, custom, None, EVALUATE_LIMITS, token()).unwrap();
+            let res = evaluate(
+                script,
+                &config,
+                custom,
+                None,
+                None,
+                EVALUATE_LIMITS,
+                token(),
+            )
+            .unwrap();
             out_len = res.config.len();
             samples.push(started.elapsed());
         }

@@ -205,6 +205,31 @@ const Compatible_With_Bettbox = {
 };
 ```
 
+For merged subscriptions, the script runs once per member. Use the following to tell them apart:
+
+- `main(config, profileName)`: the second argument is the name of the current subscription, or its node prefix if you customized one
+- `BettboxContext`: a global variable listing every member of the merged subscription, available both when toggles are read and when the script runs. The list is empty for regular subscriptions, and older versions do not define the variable, so check for it first
+
+This example creates one toggle per member and updates as members are added or removed:
+
+```js
+const ruleOptionsEnable = { 'Hong Kong': true };
+
+if (typeof BettboxContext !== 'undefined') {
+  // prefix is set only if you customized the node prefix; prefix || name equals profileName
+  for (const { prefix, name } of BettboxContext.members) {
+    ruleOptionsEnable[`Airport ${prefix || name}`] = true;
+  }
+}
+
+function main(config, profileName) {
+  if (ruleOptionsEnable[`Airport ${profileName}`]) {
+    // Build the policy groups for this member here
+  }
+  return config;
+}
+```
+
 </details>
 
 <br />

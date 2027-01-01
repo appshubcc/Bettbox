@@ -205,6 +205,31 @@ const Compatible_With_Bettbox = {
 };
 ```
 
+統合サブスクリプションでは、スクリプトがメンバーごとに 1 回ずつ実行されます。以下の情報でメンバーを区別できます：
+
+- `main(config, profileName)`：第 2 引数は現在のサブスクリプション名です。ノードの接頭辞を変更したメンバーでは、その接頭辞が渡されます
+- `BettboxContext`：統合サブスクリプションの全メンバーを含むグローバル変数で、スイッチの読み取り時とスクリプトの実行時の両方で使えます。通常のサブスクリプションではメンバー一覧が空になり、旧バージョンには存在しないため、使用前に確認してください
+
+次の例ではメンバーごとにスイッチを 1 つ生成し、メンバーの追加や削除に合わせて自動更新します：
+
+```js
+const ruleOptionsEnable = { 香港: true };
+
+if (typeof BettboxContext !== 'undefined') {
+  // prefix はノードの接頭辞を変更した場合のみ値を持ち、prefix || name は profileName と一致します
+  for (const { prefix, name } of BettboxContext.members) {
+    ruleOptionsEnable[`Airport ${prefix || name}`] = true;
+  }
+}
+
+function main(config, profileName) {
+  if (ruleOptionsEnable[`Airport ${profileName}`]) {
+    // ここでこのメンバーのポリシーグループを生成します
+  }
+  return config;
+}
+```
+
 </details>
 
 <br />

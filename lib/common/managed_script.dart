@@ -6,6 +6,7 @@ import 'package:bett_box/models/models.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 
+import 'js_runtime_manager.dart';
 import 'path.dart';
 import 'request.dart';
 import 'route_icon.dart';
@@ -628,6 +629,16 @@ class ManagedScript {
 
   static bool isCustom(ManagedProps props) =>
       props.syncedVersion?.startsWith(_customVersionPrefix) ?? false;
+
+  static String scriptContext(
+    ManagedProps props,
+    List<Profile> profiles,
+    List<BundleMember>? members,
+  ) => isCustom(props)
+      ? profiles.scriptContext(
+          members ?? profiles.bundleMembersWhere((bundle) => bundle.isManaged),
+        )
+      : JavaScriptRuntimeManager.emptyContext;
 
   static String? syncedVersion(ManagedProps props) =>
       isCustom(props) ? props.syncedVersion : null;

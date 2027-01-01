@@ -205,6 +205,31 @@ const Compatible_With_Bettbox = {
 };
 ```
 
+병합 구독에서는 스크립트가 구성원마다 한 번씩 실행됩니다. 다음 정보로 구성원을 구분할 수 있습니다:
+
+- `main(config, profileName)`: 두 번째 인수는 현재 구독의 이름이며, 노드 접두사를 직접 변경한 구성원은 접두사가 전달됩니다
+- `BettboxContext`: 병합 구독의 모든 구성원을 담은 전역 변수로, 스위치를 읽을 때와 스크립트를 실행할 때 모두 사용할 수 있습니다. 일반 구독에서는 구성원 목록이 비어 있고 이전 버전에는 이 변수가 없으므로 먼저 확인하세요
+
+다음 예시는 구성원마다 스위치를 하나씩 만들고 구성원을 추가하거나 삭제하면 자동으로 갱신됩니다:
+
+```js
+const ruleOptionsEnable = { 홍콩: true };
+
+if (typeof BettboxContext !== 'undefined') {
+  // prefix는 노드 접두사를 직접 변경한 경우에만 값이 있으며, prefix || name은 profileName과 같습니다
+  for (const { prefix, name } of BettboxContext.members) {
+    ruleOptionsEnable[`Airport ${prefix || name}`] = true;
+  }
+}
+
+function main(config, profileName) {
+  if (ruleOptionsEnable[`Airport ${profileName}`]) {
+    // 여기에서 이 구성원의 정책 그룹을 생성합니다
+  }
+  return config;
+}
+```
+
 </details>
 
 <br />

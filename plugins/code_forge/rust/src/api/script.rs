@@ -73,6 +73,7 @@ pub fn evaluate_script_file(
     output_path: String,
     custom_options: Option<String>,
     profile_name: Option<String>,
+    script_context: Option<String>,
     token: u32,
 ) -> Result<ScriptOutput, ScriptError> {
     let started = std::time::Instant::now();
@@ -82,6 +83,7 @@ pub fn evaluate_script_file(
         &config,
         custom_options.as_deref(),
         profile_name.as_deref(),
+        script_context.as_deref(),
         EVALUATE_LIMITS,
         token,
     )?;
@@ -100,6 +102,9 @@ pub fn cancel_script(token: u32) {
 }
 
 #[frb]
-pub fn extract_script_options(script: String) -> Result<String, ScriptError> {
-    script::extract_options(&script).map_err(ScriptError::from)
+pub fn extract_script_options(
+    script: String,
+    script_context: Option<String>,
+) -> Result<String, ScriptError> {
+    script::extract_options(&script, script_context.as_deref()).map_err(ScriptError::from)
 }

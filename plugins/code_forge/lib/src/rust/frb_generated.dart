@@ -164,10 +164,14 @@ abstract class RustLibApi extends BaseApi {
     required String outputPath,
     String? customOptions,
     String? profileName,
+    String? scriptContext,
     required int token,
   });
 
-  Future<String> crateApiScriptExtractScriptOptions({required String script});
+  Future<String> crateApiScriptExtractScriptOptions({
+    required String script,
+    String? scriptContext,
+  });
 
   Future<List<RustFoldRange>> crateApiEditorFoldsComputeAll({
     required RopeBridge rope,
@@ -826,6 +830,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     required String outputPath,
     String? customOptions,
     String? profileName,
+    String? scriptContext,
     required int token,
   }) {
     return handler.executeNormal(
@@ -837,6 +842,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_String(outputPath, serializer);
           sse_encode_opt_String(customOptions, serializer);
           sse_encode_opt_String(profileName, serializer);
+          sse_encode_opt_String(scriptContext, serializer);
           sse_encode_u_32(token, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
@@ -856,6 +862,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           outputPath,
           customOptions,
           profileName,
+          scriptContext,
           token,
         ],
         apiImpl: this,
@@ -872,17 +879,22 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           "outputPath",
           "customOptions",
           "profileName",
+          "scriptContext",
           "token",
         ],
       );
 
   @override
-  Future<String> crateApiScriptExtractScriptOptions({required String script}) {
+  Future<String> crateApiScriptExtractScriptOptions({
+    required String script,
+    String? scriptContext,
+  }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(script, serializer);
+          sse_encode_opt_String(scriptContext, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -895,7 +907,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_script_error,
         ),
         constMeta: kCrateApiScriptExtractScriptOptionsConstMeta,
-        argValues: [script],
+        argValues: [script, scriptContext],
         apiImpl: this,
       ),
     );
@@ -904,7 +916,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiScriptExtractScriptOptionsConstMeta =>
       const TaskConstMeta(
         debugName: "extract_script_options",
-        argNames: ["script"],
+        argNames: ["script", "scriptContext"],
       );
 
   @override

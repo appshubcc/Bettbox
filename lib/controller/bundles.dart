@@ -470,6 +470,7 @@ extension AppControllerBundles on AppController {
                   expandProviders: true,
                   refresh: refresh,
                   name: member.prefix,
+                  members: members,
                 );
           files.add(File(path));
           inputs.add((

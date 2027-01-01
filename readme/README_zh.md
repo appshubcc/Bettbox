@@ -201,6 +201,31 @@ const Compatible_With_Bettbox = {
 };
 ```
 
+合并订阅时，脚本会对每个成员分别执行一次，可通过以下信息区分机场：
+
+- `main(config, profileName)`：第二个参数为当前订阅的名称；成员自定义过节点前缀时，传入的是前缀
+- `BettboxContext`：全局变量，包含合并订阅的全部成员，读取开关与执行脚本时均可使用；普通订阅的成员列表为空，旧版本没有此变量，使用前请先判断
+
+以下示例为每个机场生成一个开关，增删成员后自动更新：
+
+```js
+const ruleOptionsEnable = { 香港: true };
+
+if (typeof BettboxContext !== 'undefined') {
+  // prefix 仅在自定义过节点前缀时有值，prefix || name 与 profileName 一致
+  for (const { prefix, name } of BettboxContext.members) {
+    ruleOptionsEnable[`机场 ${prefix || name}`] = true;
+  }
+}
+
+function main(config, profileName) {
+  if (ruleOptionsEnable[`机场 ${profileName}`]) {
+    // 在此生成该机场的策略组
+  }
+  return config;
+}
+```
+
 </details>
 
 <br />

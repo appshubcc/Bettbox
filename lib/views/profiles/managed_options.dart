@@ -21,10 +21,13 @@ const _largeRuleSetCount = 10000;
 
 final _searchKeyPattern = RegExp(r'[^\p{L}\p{N}]', unicode: true);
 
-Future<void> showManagedOptions(BuildContext context) async {
+Future<void> showManagedOptions(
+  BuildContext context, {
+  List<BundleMember>? members,
+}) async {
   await showExtend(
     context,
-    builder: (_, type) => ManagedOptionsSheet(type: type),
+    builder: (_, type) => ManagedOptionsSheet(type: type, members: members),
   );
 }
 
@@ -238,8 +241,9 @@ class _SearchField extends StatelessWidget {
 class ManagedOptionsSheet extends ConsumerStatefulWidget
     with WallpaperProfilesTarget {
   final SheetType type;
+  final List<BundleMember>? members;
 
-  const ManagedOptionsSheet({super.key, required this.type});
+  const ManagedOptionsSheet({super.key, required this.type, this.members});
 
   @override
   ConsumerState<ManagedOptionsSheet> createState() =>
@@ -282,6 +286,11 @@ class _ManagedOptionsSheetState extends ConsumerState<ManagedOptionsSheet> {
   Future<void> _load() async {
     if (!mounted) return;
     final props = ref.read(managedSettingProvider);
+    final scriptContext = ManagedScript.scriptContext(
+      props,
+      ref.read(profilesProvider),
+      widget.members,
+    );
     final data = await globalState.appController.safeRun(
       silence: false,
       () async {
@@ -291,6 +300,7 @@ class _ManagedOptionsSheetState extends ConsumerState<ManagedOptionsSheet> {
         ).wait;
         final options = await JavaScriptRuntimeManager.extractScriptOptions(
           script,
+          scriptContext: scriptContext,
         );
         return (catalog: catalog, script: script, options: options);
       },
@@ -449,7 +459,7 @@ class _ManagedOptionsSheetState extends ConsumerState<ManagedOptionsSheet> {
     final order = _reordered || saved.isNotEmpty ? _order : const <String>[];
     globalState.appController.updateManagedSetting(
       (state) => state.copyWith(
-        options: options,
+        options: {...state.options, ...options},
         routes: routes,
         order: order,
         removed: removed,

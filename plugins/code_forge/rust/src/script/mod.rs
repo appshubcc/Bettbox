@@ -13,6 +13,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 const ENTRY: &str = "main";
+const CONTEXT: &str = "BettboxContext";
 const BIGINT_TO_JSON: &str = "var __bigint = Object.getPrototypeOf(0n); if (!Object.prototype.hasOwnProperty.call(__bigint, 'toJSON')) Object.defineProperty(__bigint, 'toJSON', { value: function () { return null; }, configurable: true, writable: true });";
 
 #[derive(Clone, Copy)]
@@ -195,6 +196,13 @@ fn parse_profile<'js>(ctx: &Ctx<'js>, config: &[u8]) -> rquickjs::Result<Option<
     Ok(Some(value))
 }
 
+fn install_context(ctx: &Ctx<'_>, script_context: Option<&str>) -> rquickjs::Result<()> {
+    if let Some(text) = script_context {
+        ctx.globals().set(CONTEXT, ctx.json_parse(text)?)?;
+    }
+    Ok(())
+}
+
 fn sloppy() -> EvalOptions {
     let mut options = EvalOptions::default();
     options.strict = false;
@@ -206,6 +214,7 @@ pub fn evaluate(
     config: &[u8],
     custom_options: Option<&str>,
     profile_name: Option<&str>,
+    script_context: Option<&str>,
     limits: Limits,
     token: u32,
 ) -> Result<Evaluation, Failure> {
@@ -216,6 +225,9 @@ pub fn evaluate(
         console::install(&ctx, Some(logs.clone()))
             .catch(&ctx)
             .map_err(|error| sandbox.classify(error, ErrorKind::Runtime))?;
+        install_context(&ctx, script_context)
+            .catch(&ctx)
+            .map_err(|error| sandbox.classify(error, ErrorKind::InvalidInput))?;
         let config_value = parse_profile(&ctx, config)
             .catch(&ctx)
             .map_err(|error| sandbox.classify(error, ErrorKind::InvalidInput))?
@@ -228,7 +240,7 @@ pub fn evaluate(
             None => Value::new_null(ctx.clone()),
         };
         let source = format!(
-            "(function(__config, __custom, __profileName) {{ {script}\n;if (__custom && typeof ruleOptionsEnable !== 'undefined') Object.assign(ruleOptionsEnable, __custom);\nreturn {ENTRY}(__config, __profileName); }})"
+            "(function(__config, __custom, __profileName) {{ {script}\n;if (__custom && typeof ruleOptionsEnable !== 'undefined') Object.keys(__custom).forEach((__key) => {{ if (Object.prototype.hasOwnProperty.call(ruleOptionsEnable, __key)) ruleOptionsEnable[__key] = __custom[__key]; }});\nreturn {ENTRY}(__config, __profileName); }})"
         );
         let entry: Function = ctx
             .eval_with_options(source, sloppy())
@@ -315,12 +327,15 @@ if (typeof Compatible_With_Bettbox !== 'undefined' && Compatible_With_Bettbox &&
 return JSON.stringify(__result);
 "#;
 
-pub fn extract_options(script: &str) -> Result<String, Failure> {
+pub fn extract_options(script: &str, script_context: Option<&str>) -> Result<String, Failure> {
     let sandbox = Sandbox::new(EXTRACT_LIMITS, Arc::new(AtomicBool::new(false)))?;
     sandbox.context.with(|ctx| {
         console::install(&ctx, None)
             .catch(&ctx)
             .map_err(|error| sandbox.classify(error, ErrorKind::Runtime))?;
+        install_context(&ctx, script_context)
+            .catch(&ctx)
+            .map_err(|error| sandbox.classify(error, ErrorKind::InvalidInput))?;
         let source = format!("(function() {{ {script}\n{EXTRACT_OPTIONS} }})()");
         let result: Value = ctx
             .eval_with_options(source, sloppy())

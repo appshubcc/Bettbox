@@ -1,4 +1,5 @@
 // ignore_for_file: invalid_annotation_target
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -225,6 +226,29 @@ extension ProfilesExt on List<Profile> {
           false)
         profile,
   ];
+
+  List<BundleMember> bundleMembersWhere(bool Function(Profile bundle) test) {
+    final seen = <(String, String)>{};
+    return [
+      for (final profile in this)
+        if (profile.bundle case final bundle? when test(profile))
+          for (final member in bundle.members)
+            if (seen.add((member.id, member.prefix ?? ''))) member,
+    ];
+  }
+
+  String scriptContext(List<BundleMember> members) => json.encode({
+    'isAggregation': members.isNotEmpty,
+    'members': [
+      for (final member in members)
+        if (getProfile(member.id) case final profile?)
+          {
+            'id': profile.id,
+            'name': profile.label ?? profile.id,
+            'prefix': member.prefix ?? '',
+          },
+    ],
+  });
 
   bool hasAddedOrChanged(List<Profile> previous) {
     return any((profile) {

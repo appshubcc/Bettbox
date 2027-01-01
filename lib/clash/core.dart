@@ -536,29 +536,6 @@ class ClashCore {
     }
   }
 
-  Future<Traffic> getTraffic() async {
-    final trafficString = await clashInterface.getTraffic();
-    if (trafficString.isEmpty) {
-      return Traffic();
-    }
-    try {
-      return Traffic.fromMap(
-        json.decode(trafficString) as Map<String, dynamic>,
-      );
-    } catch (e) {
-      commonPrint.warn('Parse traffic failed: $e');
-      return Traffic();
-    }
-  }
-
-  Future<IpInfo?> getCountryCode(String ip) async {
-    final countryCode = await clashInterface.getCountryCode(ip);
-    if (countryCode.isEmpty) {
-      return null;
-    }
-    return IpInfo(ip: ip, countryCode: countryCode);
-  }
-
   Future<({Traffic now, Traffic total})> getTrafficSnapshot() async {
     final value = await clashInterface.getTrafficSnapshot();
     if (value.isNotEmpty) {
@@ -593,22 +570,6 @@ class ClashCore {
       return null;
     }
     return CoreStatus.fromJson(Map<String, dynamic>.from(decoded));
-  }
-
-  Future<List<CoreInterface>> getInterfaces() async {
-    final value = await clashInterface.getInterfaces();
-    if (value.isEmpty) {
-      return [];
-    }
-    final decoded = json.decode(value);
-    if (decoded is! List) {
-      return [];
-    }
-    return [
-      for (final item in decoded)
-        if (item is Map)
-          CoreInterface.fromJson(Map<String, dynamic>.from(item)),
-    ];
   }
 
   SpeedTestState? _decodeSpeedTestState(String value) {

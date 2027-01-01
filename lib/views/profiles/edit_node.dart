@@ -22,6 +22,7 @@ const _udpTransportTypes = {
   'hysteria2',
   'tuic',
   'shadowquic',
+  'tsubasa',
   ...overlayNodeTypes,
 };
 

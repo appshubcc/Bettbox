@@ -214,7 +214,7 @@ func checkUnsupportedProxy(mapping map[string]any) error {
 	case "hysteria2":
 		if obfs, _ := mapping["obfs"].(string); obfs != "" {
 			switch strings.ToLower(obfs) {
-			case "none", "salamander", "gecko":
+			case "none", "salamander", "gecko", "webrtc":
 			default:
 				return &importError{Reason: importReasonUnsupportedTransport, Detail: "hysteria2 obfs " + strings.ToLower(obfs)}
 			}

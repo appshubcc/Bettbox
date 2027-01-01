@@ -27,16 +27,6 @@ func attachMessagePort(mPort C.longlong) {
 	messagePort = int64(mPort)
 }
 
-//export getTraffic
-func getTraffic() *C.char {
-	return C.CString(handleGetTraffic())
-}
-
-//export getTotalTraffic
-func getTotalTraffic() *C.char {
-	return C.CString(handleGetTotalTraffic())
-}
-
 //export freeCString
 func freeCString(s *C.char) {
 	C.free(unsafe.Pointer(s))

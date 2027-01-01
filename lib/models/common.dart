@@ -327,9 +327,6 @@ abstract class CoreInterface with _$CoreInterface {
     required String name,
     @Default([]) List<String> addresses,
   }) = _CoreInterface;
-
-  factory CoreInterface.fromJson(Map<String, Object?> json) =>
-      _$CoreInterfaceFromJson(json);
 }
 
 @freezed

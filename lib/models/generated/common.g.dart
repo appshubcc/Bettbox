@@ -173,19 +173,6 @@ Map<String, dynamic> _$NetworkInfoToJson(_NetworkInfo instance) =>
       'dns': instance.dns,
     };
 
-_CoreInterface _$CoreInterfaceFromJson(Map<String, dynamic> json) =>
-    _CoreInterface(
-      name: json['name'] as String,
-      addresses:
-          (json['addresses'] as List<dynamic>?)
-              ?.map((e) => e as String)
-              .toList() ??
-          const [],
-    );
-
-Map<String, dynamic> _$CoreInterfaceToJson(_CoreInterface instance) =>
-    <String, dynamic>{'name': instance.name, 'addresses': instance.addresses};
-
 _VersionInfo _$VersionInfoFromJson(Map<String, dynamic> json) => _VersionInfo(
   clashName: json['clashName'] as String? ?? '',
   version: json['version'] as String? ?? '',

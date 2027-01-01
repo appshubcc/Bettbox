@@ -57,6 +57,13 @@ func (c *FakeIpStore) DelByIP(ip netip.Addr) {
 	c.batch.delByIP(ip)
 }
 
+func (c *FakeIpStore) PutAllocation(ip netip.Addr, host, offsetKey string) {
+	if c.DB == nil {
+		return
+	}
+	c.batch.putAllocation(ip, host, offsetKey)
+}
+
 func (c *FakeIpStore) FlushFakeIP() error {
 	if c.DB == nil {
 		return nil

@@ -334,7 +334,7 @@ func supportedShareScheme(scheme string) bool {
 	switch scheme {
 	case "hysteria", "hysteria2", "hy2", "hysteria2+realm", "hy2+realm", "hysteria2+realm+http", "hy2+realm+http",
 		"tuic", "trojan", "vless", "vmess", "ss", "ssr", "socks", "socks5", "socks5h", "http", "https",
-		"anytls", "mierus", "wireguard", "wg", "naive+https", "naive+quic", "masque":
+		"anytls", "mierus", "wireguard", "wg", "naive+https", "naive+quic", "masque", "tsubasa":
 		return true
 	}
 	return false

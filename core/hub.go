@@ -33,8 +33,6 @@ import (
 	"github.com/metacubex/mihomo/common/yaml"
 	"github.com/metacubex/mihomo/component/age"
 	"github.com/metacubex/mihomo/component/geodata"
-	"github.com/metacubex/mihomo/component/iface"
-	"github.com/metacubex/mihomo/component/mmdb"
 	"github.com/metacubex/mihomo/component/profile/cachefile"
 	"github.com/metacubex/mihomo/component/resolver"
 	"github.com/metacubex/mihomo/config"
@@ -422,34 +420,6 @@ func handleChangeProxy(data string, fn func(string string)) {
 
 func getTrafficNow() (int64, int64) {
 	return statistic.DefaultManager.NowTraffic(state.CurrentState.OnlyStatisticsProxy)
-}
-
-func handleGetTraffic() string {
-	up, down := getTrafficNow()
-	traffic := map[string]int64{
-		"up":   up,
-		"down": down,
-	}
-	data, err := json.Marshal(traffic)
-	if err != nil {
-		fmt.Println("Error:", err)
-		return ""
-	}
-	return string(data)
-}
-
-func handleGetTotalTraffic() string {
-	up, down := statistic.DefaultManager.TotalTraffic(state.CurrentState.OnlyStatisticsProxy)
-	traffic := map[string]int64{
-		"up":   up,
-		"down": down,
-	}
-	data, err := json.Marshal(traffic)
-	if err != nil {
-		fmt.Println("Error:", err)
-		return ""
-	}
-	return string(data)
 }
 
 type trafficPair struct {
@@ -892,19 +862,6 @@ func handleClearLogs() bool {
 	return true
 }
 
-func handleGetCountryCode(ip string, fn func(value string)) {
-	go func() {
-		runLock.Lock()
-		defer runLock.Unlock()
-		codes := mmdb.LookupCode(net.ParseIP(ip))
-		if len(codes) == 0 {
-			fn("")
-			return
-		}
-		fn(codes[0])
-	}()
-}
-
 func handleGetMemory(fn func(value string)) {
 	go func() {
 		samples := []metrics.Sample{
@@ -922,47 +879,6 @@ func handleGetMemory(fn func(value string)) {
 		}
 		fn(strconv.FormatUint(mem, 10))
 	}()
-}
-
-type interfaceInfo struct {
-	Name      string   `json:"name"`
-	Addresses []string `json:"addresses"`
-}
-
-func handleGetInterfaces() string {
-	iface.FlushCache()
-	ifaces, err := iface.Interfaces()
-	if err != nil {
-		return "[]"
-	}
-	tunDevice := ""
-	if currentConfig != nil {
-		tunDevice = currentConfig.General.Tun.Device
-	}
-	result := make([]interfaceInfo, 0, len(ifaces))
-	for name, item := range ifaces {
-		if name == tunDevice ||
-			item.Flags&net.FlagUp == 0 ||
-			item.Flags&(net.FlagLoopback|net.FlagPointToPoint) != 0 {
-			continue
-		}
-		addresses := make([]string, 0, len(item.Addresses))
-		for _, prefix := range item.Addresses {
-			if addr := prefix.Addr(); addr.IsGlobalUnicast() || addr.IsPrivate() {
-				addresses = append(addresses, addr.String())
-			}
-		}
-		if len(addresses) == 0 {
-			continue
-		}
-		result = append(result, interfaceInfo{Name: name, Addresses: addresses})
-	}
-	sort.Slice(result, func(i, j int) bool { return result[i].Name < result[j].Name })
-	data, err := json.Marshal(result)
-	if err != nil {
-		return "[]"
-	}
-	return string(data)
 }
 
 func handleGetCoreStatus(fn func(value string)) {

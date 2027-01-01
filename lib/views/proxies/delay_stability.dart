@@ -1679,14 +1679,14 @@ class _DelayHistorySettingsState extends ConsumerState<_DelayHistorySettings> {
               appLocalizations.clearDelayHistory,
               style: TextStyle(color: colorScheme.error),
             ),
-            subtitle: usage == null
-                ? null
-                : Text(
-                    appLocalizations.delayHistoryUsage(
+            subtitle: Text(
+              usage == null
+                  ? ''
+                  : appLocalizations.delayHistoryUsage(
                       TrafficValue(value: usage.size).show,
                       usage.points,
                     ),
-                  ),
+            ),
             onTap: _clear,
           ),
       ],

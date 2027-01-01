@@ -151,7 +151,7 @@ Future<String?> showPackagePicker(BuildContext context) async {
   if (!context.mounted) return null;
   return showSheet<String>(
     context: context,
-    props: const SheetProps(isScrollControlled: true),
+    props: const SheetProps(isScrollControlled: true, minFraction: 0.58),
     builder: (_, type) => AdaptiveSheetScaffold(
       type: type,
       title: appLocalizations.appAccessControl,
@@ -176,9 +176,21 @@ class _PackagePickerPanelState extends ConsumerState<PackagePickerPanel> {
   @override
   void initState() {
     super.initState();
+    if (ref.read(packagesProvider).isNotEmpty) {
+      _ready = true;
+      return;
+    }
+    final loaded = _loadPackages();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      context.afterRouteTransition(_load);
+      context.afterRouteTransition(() async {
+        final denied = !await loaded;
+        if (!mounted) return;
+        setState(() {
+          _denied = denied || ref.read(packagesProvider).isEmpty;
+          _ready = true;
+        });
+      });
     });
   }
 
@@ -188,55 +200,41 @@ class _PackagePickerPanelState extends ConsumerState<PackagePickerPanel> {
     super.dispose();
   }
 
-  Future<void> _load() async {
-    var denied = false;
+  Future<bool> _loadPackages() async {
     try {
-      if (await app.hasPackageListPermission()) {
-        await globalState.appController.getPackages();
-      } else {
-        denied = true;
-      }
+      if (!await app.hasPackageListPermission()) return false;
+      await globalState.appController.getPackages();
+      return true;
     } catch (_) {
-      denied = true;
+      return false;
     }
-    if (!mounted) return;
-    setState(() {
-      _denied = denied || ref.read(packagesProvider).isEmpty;
-      _ready = true;
-    });
   }
 
   @override
   Widget build(BuildContext context) {
     if (!_ready) {
-      return const SizedBox(
-        height: 240,
-        child: Center(
-          child: SyncedLoading(size: 40, child: CircularProgressIndicator()),
-        ),
+      return const Center(
+        child: SyncedLoading(size: 40, child: CircularProgressIndicator()),
       );
     }
     if (_denied) {
-      return SizedBox(
-        height: 240,
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 12,
-              children: [
-                Text(
-                  appLocalizations.packageListPermissionRequired,
-                  textAlign: TextAlign.center,
-                ),
-                FilledButton.tonalIcon(
-                  onPressed: app.requestPackageListPermission,
-                  icon: const AppIcon(Icons.settings),
-                  label: Text(appLocalizations.openSettings),
-                ),
-              ],
-            ),
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 12,
+            children: [
+              Text(
+                appLocalizations.packageListPermissionRequired,
+                textAlign: TextAlign.center,
+              ),
+              FilledButton.tonalIcon(
+                onPressed: app.requestPackageListPermission,
+                icon: const AppIcon(Icons.settings),
+                label: Text(appLocalizations.openSettings),
+              ),
+            ],
           ),
         ),
       );

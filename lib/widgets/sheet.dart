@@ -28,6 +28,7 @@ class SheetProps {
   final Color? barrierColor;
   final bool expandable;
   final double initialFraction;
+  final double minFraction;
   final double maxFraction;
 
   const SheetProps({
@@ -39,6 +40,7 @@ class SheetProps {
     this.barrierColor,
     this.expandable = true,
     this.initialFraction = 0.58,
+    this.minFraction = 0.4,
     this.maxFraction = 0.92,
   });
 }
@@ -392,7 +394,6 @@ class _ExpandableBottomSheet extends StatefulWidget {
 class _ExpandableBottomSheetState extends State<_ExpandableBottomSheet>
     with TickerProviderStateMixin {
   static const _duration = Duration(milliseconds: 260);
-  static const _minFraction = 0.4;
 
   late final AnimationController _controller;
   late final AnimationController _offset;
@@ -439,7 +440,7 @@ class _ExpandableBottomSheetState extends State<_ExpandableBottomSheet>
     final content = _headerHeight + _bodyHeight + _overflow;
     final previous = _contentHeight;
     if (previous != null && (content - previous).abs() < 0.5) return;
-    if (previous != null) {
+    if (previous != null && ModalRoute.of(context)?.animation?.value != 0) {
       _from = _sheetHeight;
       _morph.forward(from: 0);
     }
@@ -577,7 +578,7 @@ class _ExpandableBottomSheetState extends State<_ExpandableBottomSheet>
     final initialHeight = screenHeight * initialFraction;
     final maxHeight = scopeProps.maxHeight ?? (screenHeight * maxFraction);
     final lowerHeight = math.min(
-      screenHeight * math.min(_minFraction, initialFraction),
+      screenHeight * math.min(scopeProps.minFraction, initialFraction),
       maxHeight,
     );
     _maxHeight = maxHeight;

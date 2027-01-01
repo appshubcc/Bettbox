@@ -22,6 +22,7 @@ Future<void> showIconPicker(
   required ValueChanged<String?> onSelect,
 }) => showSheet(
   context: context,
+  props: const SheetProps(minFraction: 0.58),
   builder: (_, type) => IconPickerSheet(
     type: type,
     selected: selected,

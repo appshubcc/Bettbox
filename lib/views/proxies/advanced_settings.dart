@@ -523,7 +523,11 @@ class _IconConfigView extends ConsumerWidget with WallpaperProxiesTarget {
       ),
       editor: (item) => showSheet<MapEntry<String, String>>(
         context: context,
-        props: const SheetProps(expandable: false, initialFraction: 0.86),
+        props: const SheetProps(
+          expandable: false,
+          initialFraction: 0.86,
+          minFraction: 0.86,
+        ),
         builder: (_, type) =>
             _IconRuleSheet(type: type, item: item, keys: iconMap.keys.toSet()),
       ),

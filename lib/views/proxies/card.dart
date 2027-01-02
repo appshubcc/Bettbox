@@ -43,7 +43,7 @@ final proxyIconProvider = Provider.autoDispose.family<String, String>((
   }
 
   return ref.watch(
-    groupMapProvider.select((map) => map[proxyName]?.icon ?? ''),
+    groupsProvider.select((groups) => groups.getGroup(proxyName)?.icon ?? ''),
   );
 });
 
@@ -212,7 +212,11 @@ class ProxyCard extends StatelessWidget {
     );
   }
 
-  Widget _buildFooter(BuildContext context, Widget delayText) {
+  Widget _buildFooter(
+    BuildContext context,
+    Widget delayText,
+    String proxyTypeName,
+  ) {
     if (type == ProxyCardType.expand) {
       final labelSmallHeight = measure.labelSmallHeight;
       return SizedBox(
@@ -235,7 +239,7 @@ class ProxyCard extends StatelessWidget {
                   Expanded(
                     child: Align(
                       alignment: Alignment.centerLeft,
-                      child: _ProxyMetaTag(proxy.type),
+                      child: _ProxyMetaTag(proxyTypeName),
                     ),
                   ),
                   delayText,
@@ -257,7 +261,7 @@ class ProxyCard extends StatelessWidget {
             flex: 1,
             child: TooltipText(
               text: Text(
-                proxy.type,
+                proxyTypeName,
                 style: bodySmallStyle?.copyWith(
                   overflow: TextOverflow.ellipsis,
                   color: bodySmallStyle.color?.opacity80,
@@ -325,9 +329,27 @@ class ProxyCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final delayText = ProxyDelayText(proxy: proxy, testUrl: testUrl);
     final nameTextWidget = _buildProxyNameText(context);
-    final footerWidget = _buildFooter(context, delayText);
     return Consumer(
       builder: (context, ref, _) {
+        final proxyGroupType = ref.watch(
+          groupsProvider.select(
+            (groups) => groups.getGroup(proxy.name)?.type,
+          ),
+        );
+        final isSmartHealthMode = ref.watch(
+          proxiesStyleSettingProvider.select(
+            (state) => state.delayStability && state.smartTakeover,
+          ),
+        );
+        final proxyTypeName =
+            isSmartHealthMode && proxyGroupType == GroupType.URLTest
+                ? 'Health'
+                : proxy.type;
+        final footerWidget = _buildFooter(
+          context,
+          delayText,
+          proxyTypeName,
+        );
         final isSelected = _isSelectedProxy(ref);
         final hasActions = _hasActions;
         final isComputedMatch =
@@ -346,41 +368,39 @@ class ProxyCard extends StatelessWidget {
           nameWidget: nameTextWidget,
           showMark: isComputedMatch || isSmartPick,
         );
-        final baseCard = CommonCard(
-          radius: 20.0,
-          subtle: true,
-          elevated: false,
-          clipBehavior: Clip.none,
-          onPressed: () => _changeProxy(ref),
-          onLongPress: hasActions ? () => _openActions(context, ref) : null,
-          isSelected: isSelected,
-          child: Container(
-            alignment: Alignment.centerLeft,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 8,
-              children: [proxyNameWidget, footerWidget],
+        final card = Stack(
+          children: [
+            CommonCard(
+              radius: 20.0,
+              subtle: true,
+              elevated: false,
+              clipBehavior: Clip.none,
+              onPressed: () => _changeProxy(ref),
+              onLongPress: hasActions ? () => _openActions(context, ref) : null,
+              isSelected: isSelected,
+              child: Container(
+                alignment: Alignment.centerLeft,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 8,
+                  children: [proxyNameWidget, footerWidget],
+                ),
+              ),
             ),
-          ),
+            if (isComputedMatch || isSmartPick)
+              Positioned(
+                top: 0,
+                right: 0,
+                child: _ProxyMarkIcon(
+                  isComputedMatch
+                      ? Icons.lock_outline
+                      : Icons.auto_fix_high_outlined,
+                ),
+              ),
+          ],
         );
-        final card = isComputedMatch || isSmartPick
-            ? Stack(
-                children: [
-                  baseCard,
-                  Positioned(
-                    top: 0,
-                    right: 0,
-                    child: _ProxyMarkIcon(
-                      isComputedMatch
-                          ? Icons.lock_outline
-                          : Icons.auto_fix_high_outlined,
-                    ),
-                  ),
-                ],
-              )
-            : baseCard;
         if (!hasActions) return card;
         return GestureDetector(
           onSecondaryTapUp: (details) =>
@@ -400,7 +420,7 @@ class _ProxyDesc extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isGroup = ref.watch(
-      groupMapProvider.select((map) => map.containsKey(proxy.name)),
+      groupsProvider.select((groups) => groups.getGroup(proxy.name) != null),
     );
     if (!isGroup) return const SizedBox.shrink();
     final selectedName = ref.watch(

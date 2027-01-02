@@ -10,6 +10,22 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:synchronized/synchronized.dart';
 
+class SmartAutoStopDebouncer {
+  // A runtime notification can arrive inside the reentrant lifecycle lock.
+  // Schedule in the manager's zone so the check doesn't inherit that lock.
+  final _zone = Zone.current;
+  Timer? _timer;
+
+  void schedule(Future<void> Function() check) {
+    _timer?.cancel();
+    _timer = _zone.run(() => Timer(const Duration(seconds: 1), check));
+  }
+
+  void cancel() {
+    _timer?.cancel();
+  }
+}
+
 /// Smart Auto Stop Manager
 class SmartAutoStopManager extends ConsumerStatefulWidget {
   final Widget child;
@@ -26,7 +42,7 @@ class _SmartAutoStopManagerState extends ConsumerState<SmartAutoStopManager> {
 
   final _checkLock = Lock();
 
-  int _checkSequence = 0;
+  final _debouncer = SmartAutoStopDebouncer();
 
   String? _overrideNetwork;
 
@@ -97,7 +113,7 @@ class _SmartAutoStopManagerState extends ConsumerState<SmartAutoStopManager> {
         _overridePending = true;
       }
       if (prev != true && ref.read(vpnSettingProvider).smartAutoStop) {
-        _debouncedCheckCurrentNetwork();
+        _debouncer.schedule(_checkCurrentNetwork);
       }
     });
   }
@@ -141,19 +157,7 @@ class _SmartAutoStopManagerState extends ConsumerState<SmartAutoStopManager> {
     final vpnProps = ref.read(vpnSettingProvider);
     if (!vpnProps.smartAutoStop) return;
 
-    _debouncedCheckCurrentNetwork();
-  }
-
-  void _debouncedCheckCurrentNetwork() {
-    final currentSequence = ++_checkSequence;
-
-    Future.delayed(const Duration(milliseconds: 1000), () async {
-      if (currentSequence != _checkSequence) {
-        commonPrint.debug('Outdated check skipped', module: 'AutoStop');
-        return;
-      }
-      await _checkCurrentNetwork();
-    });
+    _debouncer.schedule(_checkCurrentNetwork);
   }
 
   Future<void> _checkCurrentNetwork() async {
@@ -244,6 +248,7 @@ class _SmartAutoStopManagerState extends ConsumerState<SmartAutoStopManager> {
 
   @override
   void dispose() {
+    _debouncer.cancel();
     _connectivitySubscription?.cancel();
     service?.removeNativeEventCallback(_nativeEventCallback);
     super.dispose();

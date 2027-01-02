@@ -1673,6 +1673,8 @@
   "infoNodes": "Nodes",
   "infoGroups": "Groups",
   "infoRules": "Rules",
+  "share": "Share",
+  "saveImage": "Save image",
   "batchDelete": "Batch delete",
   "deleteItemsTip": "Delete {count} selected items?",
   "itemPerLineTip": "One per line",

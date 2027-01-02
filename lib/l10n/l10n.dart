@@ -14521,6 +14521,16 @@ class AppLocalizations {
     return Intl.message('Rules', name: 'infoRules', desc: '', args: []);
   }
 
+  /// `Share`
+  String get share {
+    return Intl.message('Share', name: 'share', desc: '', args: []);
+  }
+
+  /// `Save image`
+  String get saveImage {
+    return Intl.message('Save image', name: 'saveImage', desc: '', args: []);
+  }
+
   /// `Batch delete`
   String get batchDelete {
     return Intl.message(

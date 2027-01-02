@@ -1674,6 +1674,8 @@
   "infoNodes": "ノード",
   "infoGroups": "グループ",
   "infoRules": "ルール",
+  "share": "共有",
+  "saveImage": "画像を保存",
   "batchDelete": "一括削除",
   "deleteItemsTip": "選択した {count} 件を削除しますか？",
   "itemPerLineTip": "1行に1件",

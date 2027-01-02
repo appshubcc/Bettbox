@@ -1674,6 +1674,8 @@
   "infoNodes": "گره‌ها",
   "infoGroups": "گروه‌ها",
   "infoRules": "قوانین",
+  "share": "اشتراک‌گذاری",
+  "saveImage": "ذخیره تصویر",
   "batchDelete": "حذف گروهی",
   "deleteItemsTip": "{count} مورد انتخاب‌شده حذف شود؟",
   "itemPerLineTip": "هر مورد در یک خط",

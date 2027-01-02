@@ -1674,6 +1674,8 @@
   "infoNodes": "노드",
   "infoGroups": "그룹",
   "infoRules": "규칙",
+  "share": "공유",
+  "saveImage": "이미지 저장",
   "batchDelete": "일괄 삭제",
   "deleteItemsTip": "선택한 {count}개 항목을 삭제하시겠습니까?",
   "itemPerLineTip": "한 줄에 하나씩",

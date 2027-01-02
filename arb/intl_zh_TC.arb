@@ -1674,6 +1674,8 @@
   "infoNodes": "節點",
   "infoGroups": "代理組",
   "infoRules": "規則",
+  "share": "分享",
+  "saveImage": "儲存圖片",
   "batchDelete": "批次刪除",
   "deleteItemsTip": "確定刪除選取的 {count} 條嗎？",
   "itemPerLineTip": "每行一條",

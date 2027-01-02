@@ -1674,6 +1674,8 @@
   "infoNodes": "节点",
   "infoGroups": "代理组",
   "infoRules": "规则",
+  "share": "分享",
+  "saveImage": "保存图片",
   "batchDelete": "批量删除",
   "deleteItemsTip": "确定删除选中的 {count} 条吗？",
   "itemPerLineTip": "每行一条",

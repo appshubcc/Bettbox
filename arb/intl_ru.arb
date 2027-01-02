@@ -1678,6 +1678,8 @@
   "infoNodes": "Узлы",
   "infoGroups": "Группы",
   "infoRules": "Правила",
+  "share": "Поделиться",
+  "saveImage": "Сохранить изображение",
   "batchDelete": "Массовое удаление",
   "deleteItemsTip": "Удалить выбранные элементы ({count})?",
   "itemPerLineTip": "По одному в строке",

@@ -2288,6 +2288,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "runtimeConfig": MessageLookupByLibrary.simpleMessage("ランタイム設定"),
     "save": MessageLookupByLibrary.simpleMessage("保存"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("変更を保存しますか？"),
+    "saveImage": MessageLookupByLibrary.simpleMessage("画像を保存"),
     "saveTip": MessageLookupByLibrary.simpleMessage("保存してもよろしいですか？"),
     "scopeGlobal": MessageLookupByLibrary.simpleMessage("すべて"),
     "scopeGlobalDesc": MessageLookupByLibrary.simpleMessage(
@@ -2332,6 +2333,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "setcap がインストールされていないため、setuid にフォールバックしました",
     ),
     "settings": MessageLookupByLibrary.simpleMessage("設定"),
+    "share": MessageLookupByLibrary.simpleMessage("共有"),
     "sharedAddress": MessageLookupByLibrary.simpleMessage("共有アドレス"),
     "show": MessageLookupByLibrary.simpleMessage("表示"),
     "showHiddenItems": MessageLookupByLibrary.simpleMessage("非表示のグループを表示"),

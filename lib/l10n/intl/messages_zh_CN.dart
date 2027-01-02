@@ -2059,6 +2059,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "runtimeConfig": MessageLookupByLibrary.simpleMessage("运行时配置"),
     "save": MessageLookupByLibrary.simpleMessage("保存"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("是否保存更改？"),
+    "saveImage": MessageLookupByLibrary.simpleMessage("保存图片"),
     "saveTip": MessageLookupByLibrary.simpleMessage("确定要保存吗？"),
     "scopeGlobal": MessageLookupByLibrary.simpleMessage("所有配置"),
     "scopeGlobalDesc": MessageLookupByLibrary.simpleMessage(
@@ -2095,6 +2096,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "未安装 setcap，已回退到 setuid",
     ),
     "settings": MessageLookupByLibrary.simpleMessage("设置"),
+    "share": MessageLookupByLibrary.simpleMessage("分享"),
     "sharedAddress": MessageLookupByLibrary.simpleMessage("共享地址"),
     "show": MessageLookupByLibrary.simpleMessage("显示"),
     "showHiddenItems": MessageLookupByLibrary.simpleMessage("显示隐藏策略"),

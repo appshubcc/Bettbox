@@ -305,6 +305,18 @@ data object VpnPlugin {
             ?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true
     }.getOrDefault(false)
 
+    internal fun activeDataSlotIndex(): Int? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
+        // The default data SIM may differ from the one carrying traffic.
+        return runCatching {
+            val id = SubscriptionManager.getActiveDataSubscriptionId()
+            if (id == SubscriptionManager.INVALID_SUBSCRIPTION_ID) return null
+            SubscriptionManager.getSlotIndex(id).takeIf { it >= 0 }
+        }.onFailure {
+            android.util.Log.w("VpnPlugin", "Cannot resolve active data SIM slot", it)
+        }.getOrNull()
+    }
+
     private fun resolveOnlineUnderlyingMode(upstream: Network): UnderlyingNetworkMode =
         if (Build.VERSION.SDK_INT == Build.VERSION_CODES.P) {
             UnderlyingNetworkMode.Explicit(upstream)
@@ -492,6 +504,16 @@ data object VpnPlugin {
             onUpdateNetwork()
             syncUnderlyingNetworks(lostNetwork = network)
             SmartAutoStop.check()
+        }
+
+        override fun onCapabilitiesChanged(network: Network, networkCapabilities: NetworkCapabilities) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R ||
+                !networkCapabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
+            ) return
+            val snapshot = ColdStart.snapshot() ?: return
+            if (snapshot.smartAutoStop && snapshot.smartAutoStopNetworks.contains("Cellular:", ignoreCase = true)) {
+                SmartAutoStop.check()
+            }
         }
 
         override fun onLinkPropertiesChanged(network: Network, linkProperties: LinkProperties) {
@@ -1040,11 +1062,14 @@ data object VpnPlugin {
         ServicePlugin.notifyNetworkChanged()
     }
 
-    fun handleSmartResume(options: VpnOptions): Boolean {
+    suspend fun handleSmartResume(options: VpnOptions) {
         registerNetworkCallback()
-        scope.launch {
+        // Keep the smart-stop mutex until resume finishes, so a second SIM switch is re-evaluated.
+        withContext(Dispatchers.Default) {
             val startAllowed = GlobalState.runLock.withLock {
-                if (GlobalState.currentRunState == RunState.START) return@withLock false
+                if (!GlobalState.isSmartStopped || GlobalState.currentRunState != RunState.STOP) {
+                    return@withLock false
+                }
                 GlobalState.isSmartStopped = false
                 this@VpnPlugin.options = options
 
@@ -1057,7 +1082,7 @@ data object VpnPlugin {
                 lastStartForegroundParams = null
                 true
             }
-            if (!startAllowed) return@launch
+            if (!startAllowed) return@withContext
 
             (bettBoxService as? BettboxService)?.resetNotificationBuilder()
             (bettBoxService as? BettboxVpnService)?.resetNotificationBuilder()
@@ -1068,7 +1093,6 @@ data object VpnPlugin {
             }
             ServicePlugin.notifyNetworkChanged()
         }
-        return true
     }
 
     fun resumeCore() {

@@ -27,14 +27,19 @@ object SmartAutoStop {
         }
     }
 
-    private fun evaluate(defaultChanged: Boolean) {
+    private suspend fun evaluate(defaultChanged: Boolean) {
         val snapshot = ColdStart.snapshot()
         val networks = if (snapshot?.smartAutoStop == true) snapshot.smartAutoStopNetworks else ""
         val isSmartStopped = GlobalState.isSmartStopped
-        val ips = VpnPlugin.getLocalIpAddresses()
-        val gateways = VpnPlugin.getLocalGateways()
+        val cellular = NetworkMatcher.matchCellular(
+            networks,
+            VpnPlugin::isCellularUpstream,
+            VpnPlugin::activeDataSlotIndex,
+        )
+        val ips = if (cellular == null) VpnPlugin.getLocalIpAddresses() else emptyList()
+        val gateways = if (cellular == null) VpnPlugin.getLocalGateways() else emptyList()
         if (GlobalState.smartStopOverride) {
-            val network = NetworkMatcher.networkKey(ips)
+            val network = cellular?.networkKey ?: NetworkMatcher.networkKey(ips)
             if (overrideNetwork == null) overrideNetwork = network
             if (networks.isEmpty() || overrideNetwork != network) {
                 overrideNetwork = null
@@ -45,8 +50,8 @@ object SmartAutoStop {
         }
         var shouldStop = false
         if (networks.isNotEmpty()) {
-            if (NetworkMatcher.matchesCellular(networks) && VpnPlugin.isCellularUpstream()) {
-                shouldStop = overrideNetwork == null
+            if (cellular != null) {
+                shouldStop = overrideNetwork == null && cellular.matches
             } else if (ips.isNotEmpty() || gateways.isNotEmpty()) {
                 shouldStop = overrideNetwork == null &&
                     NetworkMatcher.shouldStop(ips, gateways, networks)
@@ -143,8 +148,26 @@ object NetworkMatcher {
     fun shouldStop(ips: List<String>, gateways: List<String>, rules: String): Boolean =
         ips.any { matchAny(it, rules) } || gateways.any { matchAnyGateway(it, rules) }
 
-    fun matchesCellular(rules: String): Boolean =
-        rules.split(',').any { it.trim().equals(CELLULAR, ignoreCase = true) }
+    internal data class CellularMatch(val networkKey: String, val matches: Boolean)
+
+    // A non-matching data SIM is still the upstream. Ignore standby LAN addresses.
+    internal fun matchCellular(
+        rules: String,
+        isCellularUpstream: () -> Boolean,
+        activeSlotIndex: () -> Int?,
+    ): CellularMatch? {
+        if (!rules.contains(CELLULAR, ignoreCase = true)) return null
+        val targets = rules.split(',').map { it.trim().lowercase() }
+        val anySlot = CELLULAR in targets
+        if (!anySlot && "cellular:1" !in targets && "cellular:2" !in targets) return null
+        if (!isCellularUpstream()) return null
+        if (anySlot) return CellularMatch(CELLULAR, true)
+
+        // Android indexes logical SIM slots from zero. The input uses SIM 1 and SIM 2.
+        val index = activeSlotIndex() ?: return CellularMatch(CELLULAR, false)
+        val key = "$CELLULAR:${index + 1}"
+        return CellularMatch(key, key in targets)
+    }
 
     fun networkKey(ips: List<String>): String = ips.toSet().sorted().joinToString(",")
 }

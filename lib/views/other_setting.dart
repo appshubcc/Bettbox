@@ -67,6 +67,11 @@ class SmartAutoStopSection extends ConsumerWidget {
                     'Gateway:192.168.60.1',
                   ),
                   (appLocalizations.networkMatchCellular, 'Cellular'),
+                  if (system.isAndroid &&
+                      globalState.appState.version >= 30) ...[
+                    ('SIM 1', 'Cellular:1'),
+                    ('SIM 2', 'Cellular:2'),
+                  ],
                 ],
                 example: '192.168.10.0/24,\u200BGateway:192.168.60.1',
                 exampleDesc: appLocalizations.networkMatchExampleDesc,

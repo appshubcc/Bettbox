@@ -123,6 +123,26 @@ void main() {
       expect(NetworkMatcher.isValidRule('Gateway: 10.0.0.0/8'), isTrue);
     });
 
+    test('accepts all cellular data or one of the two data SIM slots', () {
+      expect(NetworkMatcher.isValidRule('Cellular'), isTrue);
+      expect(
+        NetworkMatcher.isValidRules('Gateway:192.168.50.1,Cellular:2'),
+        isTrue,
+      );
+      expect(NetworkMatcher.isValidRules(' cellular:1 , CELLULAR:2 '), isTrue);
+      for (final rule in [
+        'Cellular:',
+        'Cellular:0',
+        'Cellular:3',
+        'Cellular:01',
+        'Cellular:SIM2',
+        'Cellular: 2',
+        'Gateway:Cellular:1',
+      ]) {
+        expect(NetworkMatcher.isValidRule(rule), isFalse, reason: rule);
+      }
+    });
+
     test('rejects malformed and nested gateway rules', () {
       expect(NetworkMatcher.isValidRule('gateway:gateway:1.2.3.4'), isFalse);
       expect(NetworkMatcher.isValidRule('gateway:'), isFalse);

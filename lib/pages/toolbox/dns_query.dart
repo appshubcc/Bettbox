@@ -1,6 +1,5 @@
 import 'package:bett_box/clash/clash.dart';
 import 'package:bett_box/common/common.dart';
-import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/models/models.dart';
 import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/state.dart';
@@ -32,23 +31,37 @@ String _modeLabel(_DnsMode mode) => switch (mode) {
   _DnsMode.custom => appLocalizations.custom,
 };
 
-class DnsQueryPage extends ConsumerStatefulWidget with WallpaperToolsTarget {
-  final String? initialDomain;
+class DnsCacheButton extends ConsumerWidget {
+  const DnsCacheButton({super.key});
 
-  const DnsQueryPage({super.key, this.initialDomain});
+  Future<String> _flushCache() async {
+    await globalState.appController.flushDns();
+    return appLocalizations.dnsCacheCleared;
+  }
 
   @override
-  ConsumerState<DnsQueryPage> createState() => _DnsQueryPageState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isStart = ref.watch(runTimeProvider.select((state) => state != null));
+    return CleanButton(
+      tooltip: appLocalizations.clearCacheTitle,
+      onClean: isStart ? _flushCache : null,
+    );
+  }
 }
 
-class _DnsQueryPageState extends ConsumerState<DnsQueryPage>
-    with ToolHistoryMixin<DnsQueryPage> {
+class DnsQueryPanel extends ConsumerStatefulWidget {
+  const DnsQueryPanel({super.key});
+
+  @override
+  ConsumerState<DnsQueryPanel> createState() => _DnsQueryPanelState();
+}
+
+class _DnsQueryPanelState extends ToolLookupState<DnsQueryPanel> {
   static String _server = dnsPresetServers.first;
   static _DnsMode? _lastMode;
   static String _type = 'A';
   static bool _compare = false;
 
-  final _controller = TextEditingController();
   late final _serverController = TextEditingController(text: _server);
   late _DnsMode _mode =
       _lastMode ?? (globalState.isStart ? _DnsMode.follow : _DnsMode.system);
@@ -59,29 +72,13 @@ class _DnsQueryPageState extends ConsumerState<DnsQueryPage>
   int _serial = 0;
 
   @override
-  ToolHistoryKey get historyKey => ToolHistoryKey.dns;
-
-  @override
-  void initState() {
-    super.initState();
-    loadHistory();
-    final initial = widget.initialDomain?.trim() ?? '';
-    if (initial.isNotEmpty) {
-      _controller.text = initial;
-      WidgetsBinding.instance.addPostFrameCallback((_) => _query(initial));
-    }
-  }
-
-  @override
   void dispose() {
-    _controller.dispose();
     _serverController.dispose();
     super.dispose();
   }
 
-  Future<void> _query(String raw) async {
-    final domain = raw.trim();
-    if (domain.isEmpty) return;
+  @override
+  Future<bool> lookup(String target) async {
     final isStart = ref.read(runTimeProvider) != null;
     final server = _serverController.text.trim();
     final modes = _compare
@@ -89,11 +86,10 @@ class _DnsQueryPageState extends ConsumerState<DnsQueryPage>
         : [_mode == _DnsMode.follow && !isStart ? _DnsMode.system : _mode];
     if (modes.contains(_DnsMode.custom) && server.isEmpty) {
       setState(() => _error = appLocalizations.dnsQueryServerInvalid);
-      return;
+      return false;
     }
     _server = server;
     final serial = ++_serial;
-    FocusScope.of(context).unfocus();
     setState(() {
       _querying = true;
       _error = '';
@@ -102,15 +98,14 @@ class _DnsQueryPageState extends ConsumerState<DnsQueryPage>
       for (final mode in modes)
         clashCore
             .dnsQuery(
-              domain: domain,
+              domain: target,
               type: _type,
               mode: mode.name,
               server: server,
             )
             .then((result) => (mode, result)),
     ]);
-    if (!mounted || serial != _serial) return;
-    if (results.any((item) => item.$2.error.isEmpty)) addHistory(domain);
+    if (!mounted || serial != _serial) return false;
     final ips = {
       for (final (_, result) in results)
         for (final record in result.answers)
@@ -131,12 +126,13 @@ class _DnsQueryPageState extends ConsumerState<DnsQueryPage>
               if (res.data case final info? when !res.isError) infos[ip] = info;
             }),
     ]);
-    if (!mounted || serial != _serial) return;
+    if (!mounted || serial != _serial) return false;
     setState(() {
       _querying = false;
       _results = results;
       _ipInfos = infos;
     });
+    return results.any((item) => item.$2.error.isEmpty);
   }
 
   Future<void> _pickServer() async {
@@ -156,140 +152,112 @@ class _DnsQueryPageState extends ConsumerState<DnsQueryPage>
     });
   }
 
-  Future<String> _flushCache() async {
-    await globalState.appController.flushDns();
-    return appLocalizations.dnsCacheCleared;
-  }
-
   @override
   Widget build(BuildContext context) {
     final isStart = ref.watch(runTimeProvider.select((state) => state != null));
     final colorScheme = context.colorScheme;
     final showServer = _compare || _mode == _DnsMode.custom;
-    return CommonScaffold(
-      title: appLocalizations.dnsQuery,
-      actions: [
-        CleanButton(
-          tooltip: appLocalizations.clearCacheTitle,
-          onClean: isStart ? _flushCache : null,
-        ),
-      ],
-      body: ToolPageBody(
-        children: [
-          ToolSearchField(
-            controller: _controller,
-            hintText: appLocalizations.dnsQueryHint,
-            busy: _querying,
-            onSubmitted: _query,
-          ),
-          const SizedBox(height: 12),
-          ToolSurface(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SegmentButtonGroup<_DnsMode>(
-                  options: [
-                    for (final mode in _DnsMode.values)
-                      SegmentOption(
-                        value: mode,
-                        label: _modeLabel(mode),
-                        enabled: mode != _DnsMode.follow || isStart,
-                      ),
-                  ],
-                  selected: _mode == _DnsMode.follow && !isStart
-                      ? _DnsMode.system
-                      : _mode,
-                  enabled: !_compare,
-                  onSelected: (mode) => setState(() {
-                    _mode = mode;
-                    _lastMode = mode;
-                  }),
-                ),
-                if (showServer) ...[
-                  const SizedBox(height: 12),
-                  TvTextField(
-                    builder: (tv) => TextField(
-                      focusNode: tv.focusNode,
-                      readOnly: tv.readOnly,
-                      showCursor: tv.showCursor,
-                      controller: _serverController,
-                      autocorrect: false,
-                      keyboardType: TextInputType.url,
-                      decoration: InputDecoration(
-                        isDense: true,
-                        labelText: appLocalizations.dnsQueryServer,
-                        hintText: appLocalizations.dnsQueryServerHint,
-                        suffixIcon: IconButton(
-                          onPressed: _pickServer,
-                          icon: const AppIcon(Icons.expand_more_rounded),
-                        ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ToolSurface(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SegmentButtonGroup<_DnsMode>(
+                options: [
+                  for (final mode in _DnsMode.values)
+                    SegmentOption(
+                      value: mode,
+                      label: _modeLabel(mode),
+                      enabled: mode != _DnsMode.follow || isStart,
+                    ),
+                ],
+                selected: _mode == _DnsMode.follow && !isStart
+                    ? _DnsMode.system
+                    : _mode,
+                enabled: !_compare,
+                onSelected: (mode) => setState(() {
+                  _mode = mode;
+                  _lastMode = mode;
+                }),
+              ),
+              if (showServer) ...[
+                const SizedBox(height: 12),
+                TvTextField(
+                  builder: (tv) => TextField(
+                    focusNode: tv.focusNode,
+                    readOnly: tv.readOnly,
+                    showCursor: tv.showCursor,
+                    controller: _serverController,
+                    autocorrect: false,
+                    keyboardType: TextInputType.url,
+                    decoration: InputDecoration(
+                      isDense: true,
+                      labelText: appLocalizations.dnsQueryServer,
+                      hintText: appLocalizations.dnsQueryServerHint,
+                      suffixIcon: IconButton(
+                        onPressed: _pickServer,
+                        icon: const AppIcon(Icons.expand_more_rounded),
                       ),
                     ),
                   ),
-                ],
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    for (final type in _dnsTypes)
-                      ChoiceChip(
-                        label: Text(type),
-                        selected: _type == type,
-                        side: toolChipSide(context),
-                        visualDensity: VisualDensity.compact,
-                        onSelected: (_) => setState(() => _type = type),
-                      ),
-                  ],
                 ),
-                const SizedBox(height: 4),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  dense: true,
-                  value: _compare,
-                  title: Text(appLocalizations.dnsQueryCompare),
-                  subtitle: Text(appLocalizations.dnsQueryCompareDesc),
-                  onChanged: (value) => setState(() => _compare = value),
-                ),
-                if (!isStart)
-                  ToolNote(
-                    icon: Icons.info_outline_rounded,
-                    text: appLocalizations.dnsQueryStopped,
-                    color: colorScheme.tertiary,
-                  ),
               ],
-            ),
-          ),
-          ToolHistoryBar(
-            items: history,
-            onSelected: (value) {
-              _controller.text = value;
-              _query(value);
-            },
-            onClear: clearHistory,
-          ),
-          if (_error.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            ToolNote(
-              icon: Icons.error_outline_rounded,
-              text: _error,
-              color: colorScheme.error,
-            ),
-          ],
-          ToolLoadingSwitcher(
-            loading: _querying,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final (mode, result) in _results) ...[
-                  const SizedBox(height: 12),
-                  _DnsResultCard(mode: mode, result: result, infos: _ipInfos),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final type in _dnsTypes)
+                    ChoiceChip(
+                      label: Text(type),
+                      selected: _type == type,
+                      side: toolChipSide(context),
+                      visualDensity: VisualDensity.compact,
+                      onSelected: (_) => setState(() => _type = type),
+                    ),
                 ],
-              ],
-            ),
+              ),
+              const SizedBox(height: 4),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                value: _compare,
+                title: Text(appLocalizations.dnsQueryCompare),
+                subtitle: Text(appLocalizations.dnsQueryCompareDesc),
+                onChanged: (value) => setState(() => _compare = value),
+              ),
+              if (!isStart)
+                ToolNote(
+                  icon: Icons.info_outline_rounded,
+                  text: appLocalizations.dnsQueryStopped,
+                  color: colorScheme.tertiary,
+                ),
+            ],
+          ),
+        ),
+        if (_error.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          ToolNote(
+            icon: Icons.error_outline_rounded,
+            text: _error,
+            color: colorScheme.error,
           ),
         ],
-      ),
+        ToolLoadingSwitcher(
+          loading: _querying,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (mode, result) in _results) ...[
+                const SizedBox(height: 12),
+                _DnsResultCard(mode: mode, result: result, infos: _ipInfos),
+              ],
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -338,7 +306,7 @@ class _DnsResultCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: textTheme.labelSmall?.copyWith(
-                          color: colorScheme.outline,
+                          color: colorScheme.onSurfaceVariant.opacity80,
                         ),
                       ),
                   ],
@@ -503,7 +471,9 @@ class _DnsRecordRow extends StatelessWidget {
             const SizedBox(width: 8),
             Text(
               'TTL ${record.ttl}',
-              style: textTheme.labelSmall?.copyWith(color: colorScheme.outline),
+              style: textTheme.labelSmall?.copyWith(
+                color: colorScheme.onSurfaceVariant.opacity80,
+              ),
             ),
           ],
         ),

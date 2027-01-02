@@ -2514,28 +2514,6 @@ class ClashFFI {
   late final _attachMessagePort = _attachMessagePortPtr
       .asFunction<void Function(int)>();
 
-  ffi.Pointer<ffi.Char> getTraffic() {
-    return _getTraffic();
-  }
-
-  late final _getTrafficPtr =
-      _lookup<ffi.NativeFunction<ffi.Pointer<ffi.Char> Function()>>(
-        'getTraffic',
-      );
-  late final _getTraffic = _getTrafficPtr
-      .asFunction<ffi.Pointer<ffi.Char> Function()>();
-
-  ffi.Pointer<ffi.Char> getTotalTraffic() {
-    return _getTotalTraffic();
-  }
-
-  late final _getTotalTrafficPtr =
-      _lookup<ffi.NativeFunction<ffi.Pointer<ffi.Char> Function()>>(
-        'getTotalTraffic',
-      );
-  late final _getTotalTraffic = _getTotalTrafficPtr
-      .asFunction<ffi.Pointer<ffi.Char> Function()>();
-
   void freeCString(ffi.Pointer<ffi.Char> s) {
     return _freeCString(s);
   }

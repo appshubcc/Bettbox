@@ -142,9 +142,12 @@ class ProfileInfo extends ConsumerWidget {
     );
   }
 
-  List<Widget> _buildActions(Profile profile) => [
-    if (profile.canRefresh) _RefreshButton(profile: profile),
-  ];
+  Widget? _buildCorner(Profile profile) => profile.canRefresh
+      ? _RefreshButton(
+          profile: profile,
+          margin: EdgeInsets.fromLTRB(8, 16.ap, 16.ap, 0),
+        )
+      : null;
 
   Widget _buildName(BuildContext context, Profile profile, TextStyle? style) {
     return _TapArea(
@@ -164,38 +167,56 @@ class ProfileInfo extends ConsumerWidget {
         padding: EdgeInsets.zero,
         child: Column(
           children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(16.ap, 11.ap, 10.ap, 0),
-              child: Row(
-                children: [
-                  AppIcon(
-                    Icons.description_outlined,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: _buildName(
-                        context,
-                        profile,
-                        context.textTheme.titleSmall?.copyWith(
+            Row(
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      16.ap,
+                      11.ap,
+                      profile.canRefresh ? 0 : 10.ap,
+                      0,
+                    ),
+                    child: Row(
+                      children: [
+                        AppIcon(
+                          Icons.description_outlined,
                           color: colorScheme.onSurfaceVariant,
                         ),
-                      ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: _buildName(
+                              context,
+                              profile,
+                              context.textTheme.titleSmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        if (expireText != null)
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 140),
+                            child: _buildExpireText(context, profile, usage),
+                          ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  if (expireText != null)
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 140),
-                      child: _buildExpireText(context, profile, usage),
+                ),
+                if (profile.canRefresh)
+                  _RefreshButton(
+                    profile: profile,
+                    margin: EdgeInsets.fromLTRB(
+                      expireText == null ? 0 : 4,
+                      11.ap,
+                      10.ap,
+                      0,
                     ),
-                  if (expireText != null && profile.canRefresh)
-                    const SizedBox(width: 4),
-                  ..._buildActions(profile),
-                ],
-              ),
+                  ),
+              ],
             ),
             Expanded(
               child: Padding(
@@ -266,7 +287,7 @@ class ProfileInfo extends ConsumerWidget {
       ),
       mark: DashboardDecor.icon(context, Icons.description_outlined, 80),
       markAngle: -0.2,
-      actions: _buildActions(profile),
+      corner: _buildCorner(profile),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
         child: Column(
@@ -361,7 +382,7 @@ class ProfileInfo extends ConsumerWidget {
       ),
       mark: DashboardDecor.icon(context, Icons.description_outlined, 80),
       markAngle: -0.2,
-      actions: _buildActions(profile),
+      corner: _buildCorner(profile),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 6, 14, 12),
         child: Column(
@@ -508,8 +529,9 @@ class _ProfileName extends StatelessWidget {
 
 class _RefreshButton extends ConsumerWidget {
   final Profile profile;
+  final EdgeInsets margin;
 
-  const _RefreshButton({required this.profile});
+  const _RefreshButton({required this.profile, required this.margin});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -520,30 +542,35 @@ class _RefreshButton extends ConsumerWidget {
             providers.any((item) => item.type == 'Proxy' && item.isUpdating),
       ),
     );
-    return SizedBox.square(
-      dimension: 24,
-      child: profile.isUpdating || isProviderUpdating
-          ? Padding(
-              padding: const EdgeInsets.all(4),
-              child: SyncedLoading(
-                size: 16,
-                child: SpinKitFadingCircle(
-                  color: colorScheme.primary,
+    final isUpdating = profile.isUpdating || isProviderUpdating;
+    void refresh() => refreshProfileSubscription(context, ref, profile);
+    return TapMargin(
+      margin: margin,
+      onTap: isUpdating ? null : refresh,
+      child: SizedBox.square(
+        dimension: 24,
+        child: isUpdating
+            ? Padding(
+                padding: const EdgeInsets.all(4),
+                child: SyncedLoading(
                   size: 16,
+                  child: SpinKitFadingCircle(
+                    color: colorScheme.primary,
+                    size: 16,
+                  ),
+                ),
+              )
+            : IconButton(
+                padding: EdgeInsets.zero,
+                tooltip: appLocalizations.update,
+                onPressed: refresh,
+                icon: AppIcon(
+                  Icons.sync,
+                  size: 16.ap,
+                  color: colorScheme.onSurfaceVariant,
                 ),
               ),
-            )
-          : IconButton(
-              padding: EdgeInsets.zero,
-              tooltip: appLocalizations.update,
-              onPressed: () =>
-                  refreshProfileSubscription(context, ref, profile),
-              icon: AppIcon(
-                Icons.sync,
-                size: 16.ap,
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
+      ),
     );
   }
 }
@@ -642,7 +669,7 @@ class _NodeLabel extends StatelessWidget {
           Text(
             delay > 0 ? '$delay ms' : 'Timeout',
             style: context.textTheme.labelSmall?.copyWith(
-              color: utils.getDelayColor(delay),
+              color: utils.getDelayColor(delay, colorScheme),
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),

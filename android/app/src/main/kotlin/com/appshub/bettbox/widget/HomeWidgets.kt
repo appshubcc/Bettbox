@@ -150,15 +150,10 @@ object HomeWidgets {
         return plugin.invokeHomeWidget(method, argument)
     }
 
-    fun dispatch(action: String) {
-        if (notifyDart("homeWidgetAction", action)) return
-        pendingAction = action
-    }
-
     fun handleIntent(intent: Intent?) {
         val action = intent?.getStringExtra(EXTRA_ACTION) ?: return
         intent.removeExtra(EXTRA_ACTION)
-        dispatch(action)
+        pendingAction = action
     }
 
     fun refresh(context: Context) {

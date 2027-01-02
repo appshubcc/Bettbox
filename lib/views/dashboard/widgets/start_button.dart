@@ -27,8 +27,8 @@ class StartButton extends ConsumerStatefulWidget {
 class _StartButtonState extends ConsumerState<StartButton>
     with StartToggleMixin {
   void _handleShowAddProfile() {
-    showExtend(
-      context,
+    showSheet(
+      context: context,
       builder: (_, type) {
         return AdaptiveSheetScaffold(
           type: type,
@@ -141,6 +141,9 @@ class _StartButtonState extends ConsumerState<StartButton>
       isSmartStopped,
     );
     final icon = displayStart ? Icons.pause_rounded : Icons.play_arrow_rounded;
+    final actionLabel = displayStart
+        ? appLocalizations.stop
+        : appLocalizations.start;
     final onPressed = canPress
         ? toggleStart
         : hasNoProfile
@@ -165,7 +168,7 @@ class _StartButtonState extends ConsumerState<StartButton>
       onLongPress: null,
       child: isTall
           ? Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 12, 14),
+              padding: EdgeInsets.fromLTRB(16, 4, 12, chips.isEmpty ? 14 : 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -184,12 +187,16 @@ class _StartButtonState extends ConsumerState<StartButton>
                           child: InkWell(
                             customBorder: const CircleBorder(),
                             onTap: onPressed,
-                            child: SizedBox.square(
-                              dimension: 56,
-                              child: Icon(
-                                context.resolveIcon(icon),
-                                size: 30,
-                                color: colorScheme.primary,
+                            child: Semantics(
+                              button: true,
+                              label: actionLabel,
+                              child: SizedBox.square(
+                                dimension: 56,
+                                child: Icon(
+                                  context.resolveIcon(icon),
+                                  size: 30,
+                                  color: colorScheme.primary,
+                                ),
                               ),
                             ),
                           ),
@@ -205,7 +212,7 @@ class _StartButtonState extends ConsumerState<StartButton>
                     ),
                   ),
                   if (chips.isNotEmpty) ...[
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 4),
                     Row(
                       children: [
                         for (final (index, chip) in chips.indexed) ...[
@@ -228,15 +235,19 @@ class _StartButtonState extends ConsumerState<StartButton>
                     child: InkWell(
                       customBorder: const _IconCapsuleBorder(),
                       onTap: onPressed,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 14, 19),
-                        child: Align(
-                          alignment: Alignment.bottomCenter,
-                          widthFactor: 1,
-                          child: AppIcon(
-                            icon,
-                            size: 22,
-                            color: colorScheme.primary,
+                      child: Semantics(
+                        button: true,
+                        label: actionLabel,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 14, 19),
+                          child: Align(
+                            alignment: Alignment.bottomCenter,
+                            widthFactor: 1,
+                            child: AppIcon(
+                              icon,
+                              size: 22,
+                              color: colorScheme.primary,
+                            ),
                           ),
                         ),
                       ),
@@ -429,7 +440,10 @@ class _StartButtonState extends ConsumerState<StartButton>
               final timeText = _formatRunTime(runTime);
               return Text(
                 timeText,
-                style: context.textTheme.bodyMedium?.toLight.adjustSize(1),
+                style: dashboardAddressStyle(
+                  context,
+                  context.textTheme.bodyMedium?.toLight.adjustSize(1),
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               );
@@ -508,7 +522,7 @@ mixin StartToggleMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> {
       optimisticStart = newState;
     });
     await globalState.appController.safeRun(
-      () => globalState.appController.updateStatus(newState),
+      () => globalState.appController.updateStatus(newState, manual: true),
     );
     if (mounted) {
       setState(() {

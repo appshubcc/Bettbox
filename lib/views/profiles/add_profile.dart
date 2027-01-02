@@ -50,6 +50,10 @@ class AddProfileView extends StatelessWidget with WallpaperProfilesTarget {
     );
   }
 
+  Future<void> _handleAddProfileFromText(String text) => text.isProfileUrl
+      ? _handleAddProfileFormURL(text)
+      : globalState.appController.importNodes(text);
+
   Future<void> _handleAddProfileFromClipboard() async {
     try {
       final clipboardData = await Clipboard.getData(Clipboard.kTextPlain);
@@ -64,16 +68,7 @@ class AddProfileView extends StatelessWidget with WallpaperProfilesTarget {
         return;
       }
 
-      if (!text.isUrl) {
-        if (context.mounted) {
-          context.showSnackBar(
-            appLocalizations.urlTip(appLocalizations.clipboard),
-          );
-        }
-        return;
-      }
-
-      unawaited(_handleAddProfileFormURL(text));
+      unawaited(_handleAddProfileFromText(text));
     } catch (e) {
       if (context.mounted) {
         context.showSnackBar(e.toString());
@@ -93,10 +88,13 @@ class AddProfileView extends StatelessWidget with WallpaperProfilesTarget {
       );
       return;
     }
-    final url = await BaseNavigator.push<String>(context, const ScanPage());
-    if (url != null) {
+    final text = await BaseNavigator.push<String>(
+      context,
+      const ScanPage(importProfile: true),
+    );
+    if (text != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        _handleAddProfileFormURL(url);
+        _handleAddProfileFromText(text);
       });
     }
   }
@@ -124,7 +122,7 @@ class AddProfileView extends StatelessWidget with WallpaperProfilesTarget {
         final available = ref.watch(
           profilesProvider.select(
             (profiles) =>
-                profiles.where((profile) => profile.bundle == null).length >= 2,
+                profiles.where((profile) => profile.isMergeable).length >= 2,
           ),
         );
         final muted = context.colorScheme.onSurface.withValues(alpha: 0.38);
@@ -151,7 +149,12 @@ class AddProfileView extends StatelessWidget with WallpaperProfilesTarget {
   Widget build(context) {
     return ScrollEdgeRise(
       builder: (_, rise) => ListView(
-        padding: EdgeInsets.fromLTRB(16, 12 + rise, 16, 12),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          12 + rise,
+          16,
+          12 + MediaQuery.paddingOf(context).bottom,
+        ),
         children: [
           CommonCard(
             type: CommonCardType.filled,

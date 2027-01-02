@@ -90,12 +90,12 @@ class Picker {
     if (path == null) {
       return null;
     }
-    return decodeProfileUrlFromQrImage(path);
+    return decodeConfigFromQrImage(path);
   }
 
-  Future<String?> decodeProfileUrlFromQrImage(String path) async {
+  Future<String?> decodeConfigFromQrImage(String path) async {
     final result = await _decodeQrCodeImage(path);
-    if (result == null || !result.isUrl) {
+    if (result == null || result.isEmpty) {
       throw appLocalizations.pleaseUploadValidQrcode;
     }
     return result;

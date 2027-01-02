@@ -6,6 +6,7 @@ import 'package:bett_box/models/models.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 
+import 'js_runtime_manager.dart';
 import 'path.dart';
 import 'request.dart';
 import 'route_icon.dart';
@@ -225,7 +226,8 @@ List<String> orderManagedGroups({
 class CustomRuleSet {
   static const domain = 'domain';
   static const ipcidr = 'ipcidr';
-  static const behaviors = [domain, ipcidr];
+  static const classical = 'classical';
+  static const behaviors = [domain, ipcidr, classical];
   static final _ipPattern = RegExp(
     r'geoip|ipcidr|(^|[/_.-])ip([/_.-]|$)',
     caseSensitive: false,
@@ -253,6 +255,13 @@ class CustomRuleSet {
     return null;
   }
 
+  static List<String> extensionsOf(String behavior) => [
+    if (behavior != classical) '.mrs',
+    '.yaml',
+    '.list',
+    '.txt',
+  ];
+
   static bool isValidUrl(String value) {
     if (value.trim().isFileUrl) return true;
     final uri = Uri.tryParse(value.trim());
@@ -267,6 +276,8 @@ class CustomRuleSet {
       : domain;
 
   bool get ip => behavior == ipcidr;
+
+  bool get supported => behavior != classical || format != 'mrs';
 
   String get key => '$behavior:$url';
 
@@ -570,7 +581,11 @@ class ManagedScript {
                 }
               else if (CustomRuleSet.parse(key) case final custom?)
                 {
-                  'type': custom.ip ? 'geoip' : 'geosite',
+                  'type': switch (custom.behavior) {
+                    CustomRuleSet.ipcidr => 'geoip',
+                    CustomRuleSet.classical => CustomRuleSet.classical,
+                    _ => 'geosite',
+                  },
                   'tag': custom.tag,
                   if (custom.url.isFileUrl)
                     'path': await _localRuleSetPath(custom)
@@ -614,6 +629,16 @@ class ManagedScript {
 
   static bool isCustom(ManagedProps props) =>
       props.syncedVersion?.startsWith(_customVersionPrefix) ?? false;
+
+  static String scriptContext(
+    ManagedProps props,
+    List<Profile> profiles,
+    List<BundleMember>? members,
+  ) => isCustom(props)
+      ? profiles.scriptContext(
+          members ?? profiles.bundleMembersWhere((bundle) => bundle.isManaged),
+        )
+      : JavaScriptRuntimeManager.emptyContext;
 
   static String? syncedVersion(ManagedProps props) =>
       isCustom(props) ? props.syncedVersion : null;

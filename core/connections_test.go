@@ -2,7 +2,6 @@ package main
 
 import (
 	"encoding/json"
-	"reflect"
 	"testing"
 	"time"
 
@@ -145,18 +144,12 @@ func TestTrafficSnapshotMatchesSeparateReads(t *testing.T) {
 		if err := json.Unmarshal([]byte(handleGetTrafficSnapshot()), &snapshot); err != nil {
 			t.Fatal(err)
 		}
-		var now, total map[string]int64
-		if err := json.Unmarshal([]byte(handleGetTraffic()), &now); err != nil {
-			t.Fatal(err)
-		}
-		if err := json.Unmarshal([]byte(handleGetTotalTraffic()), &total); err != nil {
-			t.Fatal(err)
-		}
+		up, down := getTrafficNow()
 		if snapshot.Total["up"] != c.up || snapshot.Total["down"] != c.down {
 			t.Fatalf("onlyProxy=%v total = %v", c.onlyProxy, snapshot.Total)
 		}
-		if !reflect.DeepEqual(snapshot.Total, total) || !reflect.DeepEqual(snapshot.Now, now) {
-			t.Fatalf("onlyProxy=%v snapshot = %+v, separate = %v / %v", c.onlyProxy, snapshot, now, total)
+		if snapshot.Now["up"] != up || snapshot.Now["down"] != down {
+			t.Fatalf("onlyProxy=%v now = %v, separate = %d / %d", c.onlyProxy, snapshot.Now, up, down)
 		}
 	}
 }

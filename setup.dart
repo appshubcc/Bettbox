@@ -232,6 +232,15 @@ class Build {
     return 'alpha';
   }
 
+  static String get appBuildNumber {
+    final pubspec = File(join(current, 'pubspec.yaml')).readAsStringSync();
+    return RegExp(
+          r'^version:\s*\S+\+(\d+)',
+          multiLine: true,
+        ).firstMatch(pubspec)?.group(1) ??
+        '';
+  }
+
   static Future<List<String>> buildCore({
     required Mode mode,
     required Target target,
@@ -299,6 +308,8 @@ class Build {
         '-w',
         '-s',
         '-X github.com/metacubex/mihomo/constant.Version=$resolvedVersion',
+        if (item.target == Target.macos)
+          '-X core/authorize.buildNumber=$appBuildNumber',
         if (item.target == Target.android &&
             (item.arch == Arch.arm64 || item.arch == Arch.amd64))
           '-extldflags "-Wl,-z,max-page-size=16384"',

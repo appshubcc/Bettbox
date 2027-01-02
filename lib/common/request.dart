@@ -268,9 +268,37 @@ class Request {
     }
   }
 
+  Future<T> _withDirectDio<T>(
+    Future<T> Function(Dio dio) action, {
+    required bool skipCertVerify,
+  }) async {
+    final dio = Dio();
+    try {
+      final port = await clashCore.startToolProxy();
+      final route = clashCore.toolProxyRoute(UsedProxy.DIRECT.name, port);
+      dio.httpClientAdapter = IOHttpClientAdapter(
+        createHttpClient: () {
+          final client = HttpClient();
+          client.autoUncompress = false;
+          client.findProxy = (uri) =>
+              BettboxHttpOverrides.isLoopback(uri.host) ? 'DIRECT' : route;
+          if (skipCertVerify) {
+            client.badCertificateCallback = (_, _, _) => true;
+          }
+          return client;
+        },
+      );
+      return await action(dio);
+    } finally {
+      dio.close(force: true);
+      unawaited(clashCore.stopToolProxy());
+    }
+  }
+
   Future<({String path, Headers? headers, bool remote})> fetchProfileSource(
     String url,
     String downloadPath, {
+    bool directUpdate = false,
     bool skipCertVerify = false,
     String? userAgent,
     Map<String, String> headers = const {},
@@ -285,8 +313,7 @@ class Request {
       );
     }
     final (requestUrl, authHeaders) = _authorizedRequest(url);
-    final dio = skipCertVerify ? _insecureClashDio : _clashDio;
-    final response = await _withPlainEncodingRetry(
+    Future<Response<dynamic>> download(Dio dio) => _withPlainEncodingRetry(
       {
         ...headers,
         ...authHeaders,
@@ -298,6 +325,9 @@ class Request {
         options: Options(headers: requestHeaders),
       ),
     );
+    final response = directUpdate && globalState.appState.runTime != null
+        ? await _withDirectDio(download, skipCertVerify: skipCertVerify)
+        : await download(skipCertVerify ? _insecureClashDio : _clashDio);
     return (path: downloadPath, headers: response.headers, remote: true);
   }
 

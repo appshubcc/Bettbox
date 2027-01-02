@@ -6,6 +6,7 @@ import (
 	"errors"
 	"time"
 
+	"github.com/metacubex/mihomo/common/atomic"
 	"github.com/metacubex/mihomo/common/callback"
 	N "github.com/metacubex/mihomo/common/net"
 	"github.com/metacubex/mihomo/common/singledo"
@@ -20,12 +21,12 @@ type URLTestOption struct {
 
 type URLTest struct {
 	*GroupBase
-	selected       string
+	selected       atomic.TypedValue[string]
 	testUrl        string
 	expectedStatus string
 	tolerance      uint16
 	disableUDP     bool
-	fastNode       C.Proxy
+	fastNode       atomic.TypedValue[C.Proxy]
 	fastSingle     *singledo.Single[C.Proxy]
 }
 
@@ -49,7 +50,7 @@ func (u *URLTest) Set(name string) error {
 }
 
 func (u *URLTest) ForceSet(name string) {
-	u.selected = name
+	u.selected.Store(name)
 	u.fastSingle.Reset()
 }
 
@@ -104,20 +105,21 @@ func (u *URLTest) fast(touch bool) C.Proxy {
 	u.forgetUnmeasuredPick()
 	elm, _, shared := u.fastSingle.Do(func() (C.Proxy, error) {
 		proxies := u.GetProxies(touch)
-		if u.selected != "" {
+		fastNode := u.fastNode.Load()
+		if selected := u.selected.Load(); selected != "" {
 			for _, proxy := range proxies {
 				if !proxy.AliveForTestUrl(u.testUrl) {
 					continue
 				}
-				if proxy.Name() == u.selected {
-					u.fastNode = proxy
+				if proxy.Name() == selected {
+					u.fastNode.Store(proxy)
 					return proxy, nil
 				}
 			}
 		}
 
-		if pick := u.smartPick(proxies); pick != nil {
-			u.fastNode = pick
+		if pick := u.smartPick(proxies, fastNode); pick != nil {
+			u.fastNode.Store(pick)
 			return pick, nil
 		}
 
@@ -126,7 +128,7 @@ func (u *URLTest) fast(touch bool) C.Proxy {
 		fastNotExist := true
 
 		for _, proxy := range proxies[1:] {
-			if u.fastNode != nil && proxy.Name() == u.fastNode.Name() {
+			if fastNode != nil && proxy.Name() == fastNode.Name() {
 				fastNotExist = false
 			}
 
@@ -141,15 +143,16 @@ func (u *URLTest) fast(touch bool) C.Proxy {
 			}
 
 		}
-		if keep := u.keepDeadFastNode(proxies, fast); keep != nil {
-			u.fastNode = keep
+		if keep := u.keepDeadFastNode(proxies, fastNode, fast); keep != nil {
+			u.fastNode.Store(keep)
 			return keep, nil
 		}
 		// tolerance
-		if u.fastNode == nil || fastNotExist || !u.fastNode.AliveForTestUrl(u.testUrl) || u.fastNode.LastDelayForTestUrl(u.testUrl) > fast.LastDelayForTestUrl(u.testUrl)+u.tolerance {
-			u.fastNode = fast
+		if fastNode == nil || fastNotExist || !fastNode.AliveForTestUrl(u.testUrl) || fastNode.LastDelayForTestUrl(u.testUrl) > fast.LastDelayForTestUrl(u.testUrl)+u.tolerance {
+			fastNode = fast
+			u.fastNode.Store(fast)
 		}
-		return u.fastNode, nil
+		return fastNode, nil
 	})
 	if shared && touch { // a shared fastSingle.Do() may cause providers untouched, so we touch them again
 		u.Touch()
@@ -183,7 +186,7 @@ func (u *URLTest) MarshalJSON() ([]byte, error) {
 		"all":            all,
 		"testUrl":        u.testUrl,
 		"expectedStatus": u.expectedStatus,
-		"fixed":          u.selected,
+		"fixed":          u.selected.Load(),
 		"hidden":         u.Hidden(),
 		"icon":           u.Icon(),
 		"emptyFallback":  u.EmptyFallback().Name(),

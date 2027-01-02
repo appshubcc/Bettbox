@@ -65,27 +65,48 @@ Future<List<String>> toolResolveHost(String host, {bool ipv6 = true}) async {
   }
 }
 
-class IpLookupPage extends ConsumerStatefulWidget with WallpaperToolsTarget {
-  final String? initialQuery;
-
-  const IpLookupPage({super.key, this.initialQuery});
-
-  @override
-  ConsumerState<IpLookupPage> createState() => _IpLookupPageState();
+String? _parseTarget(String value) {
+  var text = value;
+  final scheme = text.indexOf('://');
+  if (scheme >= 0) text = text.substring(scheme + 3);
+  final slash = text.indexOf(RegExp(r'[/?#]'));
+  if (slash >= 0) text = text.substring(0, slash);
+  if (text.startsWith('[') && text.contains(']')) {
+    text = text.substring(1, text.indexOf(']'));
+  } else if (':'.allMatches(text).length == 1) {
+    text = text.substring(0, text.indexOf(':'));
+  }
+  text = text.trim().toLowerCase();
+  if (text.isEmpty) return null;
+  if (InternetAddress.tryParse(text) != null) return text;
+  final domain = RegExp(
+    r'^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$',
+  );
+  return domain.hasMatch(text) ? text : null;
 }
 
-class _IpLookupPageState extends ConsumerState<IpLookupPage>
-    with ToolHistoryMixin<IpLookupPage> {
-  @override
-  ToolHistoryKey get historyKey => ToolHistoryKey.ip;
+bool toolIsAddress(String value) =>
+    InternetAddress.tryParse(_parseTarget(value) ?? '') != null;
 
-  final _controller = TextEditingController();
+bool get toolShowsDomesticIp =>
+    Intl.getCurrentLocale().toLowerCase().startsWith('zh');
+
+class IpLookupPanel extends ConsumerStatefulWidget {
+  final VoidCallback onReset;
+
+  const IpLookupPanel({super.key, required this.onReset});
+
+  @override
+  ConsumerState<IpLookupPanel> createState() => _IpLookupPanelState();
+}
+
+class _IpLookupPanelState extends ToolLookupState<IpLookupPanel> {
   _IpEntry _proxyExit = _IpEntry(label: appLocalizations.ipLookupProxyExit);
   _IpEntry _domesticExit = _IpEntry(
     label: appLocalizations.ipLookupDomesticExit,
   );
   bool _mineLoading = true;
-  final _showDomestic = Intl.getCurrentLocale().toLowerCase().startsWith('zh');
+  final _showDomestic = toolShowsDomesticIp;
   List<_IpEntry>? _results;
   String _query = '';
   String _error = '';
@@ -96,19 +117,7 @@ class _IpLookupPageState extends ConsumerState<IpLookupPage>
   @override
   void initState() {
     super.initState();
-    loadHistory();
-    final initial = widget.initialQuery?.trim() ?? '';
-    if (initial.isNotEmpty) {
-      _controller.text = initial;
-      WidgetsBinding.instance.addPostFrameCallback((_) => _search(initial));
-    }
     _loadMine();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
   }
 
   Future<void> _loadMine() async {
@@ -150,52 +159,45 @@ class _IpLookupPageState extends ConsumerState<IpLookupPage>
     });
   }
 
-  Future<void> _search(String raw) async {
-    final value = raw.trim();
-    if (value.isEmpty) {
+  @override
+  Future<bool> lookup(String target) async {
+    final serial = ++_serial;
+    if (target.isEmpty) {
       setState(() {
+        _searching = false;
         _results = null;
         _error = '';
       });
-      return;
+      return false;
     }
-    final serial = ++_serial;
-    FocusScope.of(context).unfocus();
+    final host = _parseTarget(target);
     setState(() {
-      _searching = true;
-      _error = '';
-      _query = value;
+      _searching = host != null;
+      _query = target;
+      _results = null;
+      _error = host == null ? appLocalizations.ipLookupInvalid : '';
     });
-    final target = _parseTarget(value);
-    if (target == null) {
-      setState(() {
-        _searching = false;
-        _results = null;
-        _error = appLocalizations.ipLookupInvalid;
-      });
-      return;
-    }
-    final ips = InternetAddress.tryParse(target) != null
-        ? [target]
-        : await toolResolveHost(target);
-    if (!mounted || serial != _serial) return;
+    if (host == null) return false;
+    final ips = InternetAddress.tryParse(host) != null
+        ? [host]
+        : await toolResolveHost(host);
+    if (!mounted || serial != _serial) return false;
     if (ips.isEmpty) {
       setState(() {
         _searching = false;
-        _results = null;
         _error = appLocalizations.ipLookupResolveFailed;
       });
-      return;
+      return false;
     }
-    addHistory(value);
     final entries = await Future.wait([
-      for (final ip in ips.take(6)) _queryEntry(target, ip),
+      for (final ip in ips.take(6)) _queryEntry(host, ip),
     ]);
-    if (!mounted || serial != _serial) return;
+    if (!mounted || serial != _serial) return false;
     setState(() {
       _searching = false;
       _results = entries;
     });
+    return true;
   }
 
   Future<_IpEntry> _queryEntry(String label, String ip) async {
@@ -207,104 +209,64 @@ class _IpLookupPageState extends ConsumerState<IpLookupPage>
         : entry.copyWith(info: res.data);
   }
 
-  String? _parseTarget(String value) {
-    var text = value;
-    final scheme = text.indexOf('://');
-    if (scheme >= 0) text = text.substring(scheme + 3);
-    final slash = text.indexOf(RegExp(r'[/?#]'));
-    if (slash >= 0) text = text.substring(0, slash);
-    if (text.startsWith('[') && text.contains(']')) {
-      text = text.substring(1, text.indexOf(']'));
-    } else if (':'.allMatches(text).length == 1) {
-      text = text.substring(0, text.indexOf(':'));
-    }
-    text = text.trim().toLowerCase();
-    if (text.isEmpty) return null;
-    if (InternetAddress.tryParse(text) != null) return text;
-    final domain = RegExp(
-      r'^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$',
-    );
-    return domain.hasMatch(text) ? text : null;
-  }
-
   @override
   Widget build(BuildContext context) {
     final localNetwork = ref.watch(localNetworkProvider);
     final results = _results;
     final showResults = results != null && results.isNotEmpty;
-    return CommonScaffold(
-      title: appLocalizations.ipLookup,
-      actions: [
-        IconButton(
-          tooltip: appLocalizations.retry,
-          onPressed: _mineLoading ? null : _loadMine,
-          icon: const AppIcon(Icons.refresh_rounded),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_error.isNotEmpty)
+          ToolNote(
+            icon: Icons.error_outline_rounded,
+            text: _error,
+            color: context.colorScheme.error,
+          ),
+        ToolLoadingSwitcher(
+          loading: _searching || (!showResults && _mineLoading),
+          child: showResults
+              ? Column(
+                  key: ValueKey('results-$_serial'),
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ToolSectionHeader(
+                      '${appLocalizations.ipLookupResult} · $_query',
+                      trailing: TextButton(
+                        onPressed: widget.onReset,
+                        child: Text(appLocalizations.ipLookupMine),
+                      ),
+                    ),
+                    for (final entry in results) ...[
+                      _IpCard(entry: entry, showLabel: false),
+                      const SizedBox(height: 12),
+                    ],
+                  ],
+                )
+              : Column(
+                  key: const ValueKey('mine'),
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ToolSectionHeader(
+                      appLocalizations.ipLookupMine,
+                      trailing: IconButton(
+                        visualDensity: VisualDensity.compact,
+                        tooltip: appLocalizations.retry,
+                        onPressed: _mineLoading ? null : _loadMine,
+                        icon: const AppIcon(Icons.refresh_rounded, size: 20),
+                      ),
+                    ),
+                    _IpCard(entry: _proxyExit, onRetry: _loadMine),
+                    const SizedBox(height: 12),
+                    if (_showDomestic) ...[
+                      _IpCard(entry: _domesticExit, onRetry: _loadMine),
+                      const SizedBox(height: 12),
+                    ],
+                    _LocalNetworkCard(info: localNetwork),
+                  ],
+                ),
         ),
       ],
-      body: ToolPageBody(
-        children: [
-          ToolSearchField(
-            controller: _controller,
-            hintText: appLocalizations.ipLookupHint,
-            busy: _searching,
-            onSubmitted: _search,
-          ),
-          ToolHistoryBar(
-            items: history,
-            onSelected: (value) {
-              _controller.text = value;
-              _search(value);
-            },
-            onClear: clearHistory,
-          ),
-          if (_error.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            ToolNote(
-              icon: Icons.error_outline_rounded,
-              text: _error,
-              color: context.colorScheme.error,
-            ),
-          ],
-          ToolLoadingSwitcher(
-            loading: _searching || (!showResults && _mineLoading),
-            child: showResults
-                ? Column(
-                    key: ValueKey('results-$_serial'),
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      ToolSectionHeader(
-                        '${appLocalizations.ipLookupResult} · $_query',
-                        trailing: TextButton(
-                          onPressed: () {
-                            _controller.clear();
-                            setState(() => _results = null);
-                          },
-                          child: Text(appLocalizations.ipLookupMine),
-                        ),
-                      ),
-                      for (final entry in results) ...[
-                        _IpCard(entry: entry, showLabel: false),
-                        const SizedBox(height: 12),
-                      ],
-                    ],
-                  )
-                : Column(
-                    key: const ValueKey('mine'),
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      ToolSectionHeader(appLocalizations.ipLookupMine),
-                      _IpCard(entry: _proxyExit, onRetry: _loadMine),
-                      const SizedBox(height: 12),
-                      if (_showDomestic) ...[
-                        _IpCard(entry: _domesticExit, onRetry: _loadMine),
-                        const SizedBox(height: 12),
-                      ],
-                      _LocalNetworkCard(info: localNetwork),
-                    ],
-                  ),
-          ),
-        ],
-      ),
     );
   }
 }

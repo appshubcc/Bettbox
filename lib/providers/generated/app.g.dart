@@ -571,6 +571,58 @@ abstract class _$LocalNetwork extends $Notifier<NetworkInfo?> {
   }
 }
 
+@ProviderFor(BlockedMixedPort)
+final blockedMixedPortProvider = BlockedMixedPortProvider._();
+
+final class BlockedMixedPortProvider
+    extends $NotifierProvider<BlockedMixedPort, int?> {
+  BlockedMixedPortProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'blockedMixedPortProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$blockedMixedPortHash();
+
+  @$internal
+  @override
+  BlockedMixedPort create() => BlockedMixedPort();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(int? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<int?>(value),
+    );
+  }
+}
+
+String _$blockedMixedPortHash() => r'5031aa4e3dac21deda6fb8d889804481c61487c4';
+
+abstract class _$BlockedMixedPort extends $Notifier<int?> {
+  int? build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<int?, int?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<int?, int?>,
+              int?,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 @ProviderFor(RunTime)
 final runTimeProvider = RunTimeProvider._();
 

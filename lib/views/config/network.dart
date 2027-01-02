@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/models/models.dart';
+import 'package:bett_box/pages/toolbox/common.dart' show ToolNote;
 import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/state.dart';
 import 'package:bett_box/widgets/widgets.dart';
@@ -68,11 +69,7 @@ class TUNItem extends ConsumerWidget {
       subtitle: Text(appLocalizations.tunDesc),
       delegate: SwitchDelegate(
         value: enable,
-        onChanged: (value) async {
-          ref
-              .read(patchClashConfigProvider.notifier)
-              .updateState((state) => state.copyWith.tun(enable: value));
-        },
+        onChanged: (_) => globalState.appController.updateTun(),
       ),
     );
   }
@@ -232,44 +229,6 @@ class DnsHijackItem extends ConsumerWidget {
                 (state) => state.copyWith.tun(
                   dnsHijack: value ? ['any:53', 'tcp://any:53'] : [],
                 ),
-              );
-          await _handleNetworkConfigChange(ref);
-        },
-      ),
-    );
-  }
-}
-
-class EndpointIndependentNatItem extends ConsumerWidget {
-  const EndpointIndependentNatItem({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final endpointIndependentNat = ref.watch(
-      patchClashConfigProvider.select(
-        (state) => state.tun.endpointIndependentNat,
-      ),
-    );
-
-    return ListItem.switchItem(
-      title: Text(appLocalizations.endpointIndependentNat),
-      subtitle: Text(appLocalizations.endpointIndependentNatDesc),
-      delegate: SwitchDelegate(
-        value: endpointIndependentNat,
-        onChanged: (value) async {
-          if (value) {
-            final res = await globalState.showMessage(
-              title: appLocalizations.tip,
-              message: TextSpan(
-                text: appLocalizations.endpointIndependentNatConfirmDesc,
-              ),
-            );
-            if (res != true) return;
-          }
-          ref
-              .read(patchClashConfigProvider.notifier)
-              .updateState(
-                (state) => state.copyWith.tun(endpointIndependentNat: value),
               );
           await _handleNetworkConfigChange(ref);
         },
@@ -547,50 +506,27 @@ class BypassDomainItem extends StatelessWidget {
       subtitle: Text(appLocalizations.bypassDomainDesc),
       delegate: NextDelegate(
         blur: false,
-        actions: [
-          Consumer(
-            builder: (_, ref, _) {
-              return IconButton(
-                onPressed: () async {
-                  final res = await globalState.showMessage(
-                    title: appLocalizations.reset,
-                    message: TextSpan(text: appLocalizations.resetTip),
-                  );
-                  if (res != true) {
-                    return;
-                  }
-                  ref
-                      .read(networkSettingProvider.notifier)
-                      .updateState(
-                        (state) =>
-                            state.copyWith(bypassDomain: defaultBypassDomain),
-                      );
-                  await _handleNetworkConfigChange(ref);
-                },
-                tooltip: appLocalizations.reset,
-                icon: const AppIcon(Icons.replay),
-              );
-            },
-          ),
-        ],
+        wrap: false,
         title: appLocalizations.bypassDomain,
         widget: Consumer(
           builder: (_, ref, _) {
             final bypassDomain = ref.watch(
               networkSettingProvider.select((state) => state.bypassDomain),
             );
+            Future<void> update(List<String> items) async {
+              ref
+                  .read(networkSettingProvider.notifier)
+                  .updateState((state) => state.copyWith(bypassDomain: items));
+              await _handleNetworkConfigChange(ref);
+            }
+
             return ListInputPage(
               title: appLocalizations.bypassDomain,
               items: bypassDomain,
+              splitByComma: true,
               titleBuilder: (item) => Text(item),
-              onChange: (items) async {
-                ref
-                    .read(networkSettingProvider.notifier)
-                    .updateState(
-                      (state) => state.copyWith(bypassDomain: List.from(items)),
-                    );
-                await _handleNetworkConfigChange(ref);
-              },
+              onReset: () => update(defaultBypassDomain),
+              onChange: update,
             );
           },
         ),
@@ -602,63 +538,49 @@ class BypassDomainItem extends StatelessWidget {
 class BypassPrivateRouteItem extends ConsumerWidget {
   const BypassPrivateRouteItem({super.key});
 
-  void _showEditPage(BuildContext context, WidgetRef ref) {
+  void _showEditPage(BuildContext context) {
     showExtend(
       context,
-      builder: (_, type) => AdaptiveSheetScaffold(
-        type: type,
-        title: appLocalizations.bypassPrivateRoute,
-        actions: [
-          Consumer(
-            builder: (_, ref, _) {
-              return IconButton(
-                onPressed: () async {
-                  final res = await globalState.showMessage(
-                    title: appLocalizations.reset,
-                    message: TextSpan(text: appLocalizations.resetTip),
-                  );
-                  if (res != true) return;
-                  ref
-                      .read(networkSettingProvider.notifier)
-                      .updateState(
-                        (state) => state.copyWith(
-                          bypassPrivateRouteAddress: system.isDesktop
-                              ? defaultDesktopBypassPrivateRouteAddress
-                              : defaultBypassPrivateRouteAddress,
-                        ),
-                      );
-                  await _handleNetworkConfigChange(ref);
-                },
-                tooltip: appLocalizations.reset,
-                icon: const AppIcon(Icons.replay),
-              );
-            },
-          ),
-        ],
-        body: Consumer(
-          builder: (_, ref, _) {
-            final bypassPrivateRouteAddress = ref.watch(
-              networkSettingProvider.select(
-                (state) => state.realBypassPrivateRouteAddress,
-              ),
-            );
-            return ListInputPage(
-              title: appLocalizations.bypassPrivateRoute,
-              items: bypassPrivateRouteAddress,
-              titleBuilder: (item) => Text(item),
-              onChange: (items) async {
-                ref
-                    .read(networkSettingProvider.notifier)
-                    .updateState(
-                      (state) => state.copyWith(
-                        bypassPrivateRouteAddress: List.from(items),
-                      ),
-                    );
-                await _handleNetworkConfigChange(ref);
-              },
-            );
-          },
-        ),
+      builder: (_, type) => Consumer(
+        builder: (_, ref, _) {
+          final bypassPrivateRouteAddress = ref.watch(
+            networkSettingProvider.select(
+              (state) => state.realBypassPrivateRouteAddress,
+            ),
+          );
+          Future<void> update(List<String> items) async {
+            ref
+                .read(networkSettingProvider.notifier)
+                .updateState(
+                  (state) => state.copyWith(bypassPrivateRouteAddress: items),
+                );
+            await _handleNetworkConfigChange(ref);
+          }
+
+          return ListInputPage(
+            type: type,
+            title: appLocalizations.bypassPrivateRoute,
+            items: bypassPrivateRouteAddress,
+            splitByComma: true,
+            isCidr: true,
+            header: system.isAndroid
+                ? Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+                    child: ToolNote(
+                      icon: Icons.info_outline_rounded,
+                      text: appLocalizations.vpnRouteTip,
+                    ),
+                  )
+                : null,
+            titleBuilder: (item) => Text(item),
+            onReset: () => update(
+              system.isDesktop
+                  ? defaultDesktopBypassPrivateRouteAddress
+                  : defaultBypassPrivateRouteAddress,
+            ),
+            onChange: update,
+          );
+        },
       ),
     );
   }
@@ -673,24 +595,9 @@ class BypassPrivateRouteItem extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Flexible(child: Text(appLocalizations.bypassPrivateRoute)),
-          Tooltip(
-            message: appLocalizations.edit,
-            child: Material(
-              color: Colors.transparent,
-              child: InkResponse(
-                radius: 16,
-                highlightShape: BoxShape.circle,
-                onTap: () => _showEditPage(context, ref),
-                child: Padding(
-                  padding: const EdgeInsets.all(7),
-                  child: AppIcon(
-                    Icons.settings_outlined,
-                    size: 18,
-                    color: context.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ),
+          TitleSettingButton(
+            tooltip: appLocalizations.edit,
+            onTap: () => _showEditPage(context),
           ),
         ],
       ),
@@ -744,7 +651,6 @@ class NetworkListView extends ConsumerWidget {
           if (AppIdentity.isStandard) const TunStackItem(),
           const MtuItem(),
           const IcmpForwardingItem(),
-          const EndpointIndependentNatItem(),
         ],
       ),
       if (system.isDesktop)

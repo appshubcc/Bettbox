@@ -26,13 +26,19 @@ type PatchNode struct {
 	Landing     bool           `json:"landing"`
 	AutoConnect bool           `json:"auto-connect"`
 	Scripted    bool           `json:"scripted"`
+	Follow      bool           `json:"follow"`
 }
 
 const (
 	regionMarker      = "x-region"
 	regionNodesMarker = "x-region-nodes"
 	nodeMarker        = "x-node"
+	frontGroupPrefix  = "x-front:"
 )
+
+func IsFrontGroup(name string) bool {
+	return strings.HasPrefix(name, frontGroupPrefix)
+}
 
 func stripMarkers(raw *config.RawConfig) {
 	for _, group := range raw.ProxyGroup {
@@ -208,7 +214,7 @@ func checkUnsupportedProxy(mapping map[string]any) error {
 	case "hysteria2":
 		if obfs, _ := mapping["obfs"].(string); obfs != "" {
 			switch strings.ToLower(obfs) {
-			case "none", "salamander", "gecko":
+			case "none", "salamander", "gecko", "webrtc":
 			default:
 				return &importError{Reason: importReasonUnsupportedTransport, Detail: "hysteria2 obfs " + strings.ToLower(obfs)}
 			}
@@ -249,7 +255,25 @@ func groupMembers(group map[string]any) []string {
 	return members
 }
 
-func dialerReach(dialer string, groups map[string]map[string]any, dialers map[string]string) map[string]bool {
+func providerDialers(group map[string]any, providers map[string]map[string]any) []string {
+	all := group["include-all"] == true || group["include-all-providers"] == true
+	use, _ := group["use"].([]any)
+	var names []string
+	for name, provider := range providers {
+		if !all && !slices.Contains(use, any(name)) {
+			continue
+		}
+		override, _ := provider["override"].(map[string]any)
+		for _, value := range []any{provider["dialer-proxy"], override["dialer-proxy"]} {
+			if dialer, ok := value.(string); ok {
+				names = append(names, dialer)
+			}
+		}
+	}
+	return names
+}
+
+func dialerReach(dialer string, groups map[string]map[string]any, dialers map[string]string, providers map[string]map[string]any) map[string]bool {
 	reached := map[string]bool{}
 	queue := []string{dialer}
 	visit := func(name string) {
@@ -274,6 +298,9 @@ func dialerReach(dialer string, groups map[string]map[string]any, dialers map[st
 			for _, target := range dialers {
 				visit(target)
 			}
+		}
+		for _, target := range providerDialers(group, providers) {
+			visit(target)
 		}
 	}
 	return reached
@@ -407,6 +434,25 @@ func patchNodes(raw *config.RawConfig, nodes []PatchNode) {
 	for _, name := range names {
 		isNode[name] = true
 	}
+	frontGroups := map[string]string{}
+	providerFront := func(front string) string {
+		if name, ok := frontGroups[front]; ok {
+			return name
+		}
+		name := uniqueProxyName(frontGroupPrefix+front, used)
+		group := map[string]any{
+			"name":                  name,
+			"type":                  "select",
+			"hidden":                true,
+			"include-all-providers": true,
+			"filter":                "^" + strings.ReplaceAll(regexp.QuoteMeta(front), "`", `\x60`) + "$",
+			"empty-fallback":        "REJECT",
+		}
+		raw.ProxyGroup = append(raw.ProxyGroup, group)
+		groups[name] = group
+		frontGroups[front] = name
+		return name
+	}
 	for index, node := range nodes {
 		name := names[index]
 		if name == "" {
@@ -432,13 +478,17 @@ func patchNodes(raw *config.RawConfig, nodes []PatchNode) {
 			switch {
 			case isGroup || proxyNames[node.Dialer]:
 				dialer = node.Dialer
-			case isNode[renamed[node.Dialer]]:
+			case renamed[node.Dialer] != "":
 				dialer = renamed[node.Dialer]
+			case len(raw.ProxyProvider) > 0:
+				dialer = providerFront(node.Dialer)
+			default:
+				dialer = "REJECT"
 			}
 		}
 		var blocked map[string]bool
 		if dialer != "" {
-			blocked = dialerReach(dialer, groups, dialers)
+			blocked = dialerReach(dialer, groups, dialers, raw.ProxyProvider)
 			if blocked[name] {
 				dialer = ""
 				blocked = nil
@@ -484,6 +534,7 @@ func patchNodes(raw *config.RawConfig, nodes []PatchNode) {
 				}
 			}
 		}
+		isOverlay := overlay.IsProxy(proxy)
 		exclude := "^" + regexp.QuoteMeta(name) + "$"
 		for _, group := range raw.ProxyGroup {
 			current, ok := groupName(group)
@@ -503,6 +554,7 @@ func patchNodes(raw *config.RawConfig, nodes []PatchNode) {
 			case targets[current] && isSelectGroup(group) && matchesGroupFilter(group, name):
 				members, _ := group["proxies"].([]any)
 				group["proxies"] = slices.Insert(members, leadingMembersEnd(members, groups, isNode), any(name))
+			case node.Follow && includeAll && (!isOverlay || isSelectGroup(group)):
 			case !targets[current] && includeAll:
 				combineExcludeFilter(group, exclude)
 			}

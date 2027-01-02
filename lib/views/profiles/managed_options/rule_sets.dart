@@ -1,5 +1,12 @@
 part of '../managed_options.dart';
 
+const _ruleSetExamples = {
+  CustomRuleSet.domain: '+.google.com\n*.example.com\nwww.github.com',
+  CustomRuleSet.ipcidr: '192.168.1.0/24\n1.1.1.1/32\n2001:db8::/32',
+  CustomRuleSet.classical:
+      'PROCESS-NAME,com.tencent.mm\nDOMAIN-SUFFIX,qq.com\nDST-PORT,22',
+};
+
 class _MrsUrlDialog extends StatefulWidget {
   final Set<String> existing;
 
@@ -29,12 +36,86 @@ class _MrsUrlDialogState extends State<_MrsUrlDialog> with IdleAutofocusMixin {
       setState(() => _error = appLocalizations.checkUrlTip);
       return;
     }
-    final key = CustomRuleSet(behavior: _selected, url: url).key;
+    final ruleSet = CustomRuleSet(behavior: _selected, url: url);
+    if (!ruleSet.supported) {
+      final extensions = CustomRuleSet.extensionsOf(_selected).join(' ');
+      setState(
+        () => _error =
+            '${appLocalizations.supportedFormats} \u2066$extensions\u2069',
+      );
+      return;
+    }
+    final key = ruleSet.key;
     if (widget.existing.contains(key)) {
       setState(() => _error = appLocalizations.existsTip(appLocalizations.url));
       return;
     }
     Navigator.of(context).pop(key);
+  }
+
+  String _labelOf(String behavior) => switch (behavior) {
+    CustomRuleSet.ipcidr => appLocalizations.ipcidr,
+    CustomRuleSet.classical => appLocalizations.mixedRules,
+    _ => appLocalizations.domain,
+  };
+
+  String _tipOf(String behavior) => switch (behavior) {
+    CustomRuleSet.ipcidr => appLocalizations.ipRuleSetTip,
+    CustomRuleSet.classical => appLocalizations.mixedRuleSetTip,
+    _ => appLocalizations.domainRuleSetTip,
+  };
+
+  Widget _buildExample(BuildContext context, String behavior) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: context.colorScheme.onSurface.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        _ruleSetExamples[behavior] ?? '',
+        textDirection: TextDirection.ltr,
+        style: context.textTheme.bodySmall?.toJetBrainsMono.copyWith(
+          color: context.colorScheme.onSurfaceVariant,
+          height: 1.6,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFormats(BuildContext context, String behavior) {
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.only(end: 4),
+          child: Text(
+            appLocalizations.supportedFormats,
+            style: context.textTheme.labelMedium?.copyWith(
+              color: context.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+        for (final extension in CustomRuleSet.extensionsOf(behavior))
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+              color: context.colorScheme.primary.opacity10,
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Text(
+              extension,
+              textDirection: TextDirection.ltr,
+              style: context.textTheme.labelSmall?.toJetBrainsMono.copyWith(
+                color: context.colorScheme.primary,
+              ),
+            ),
+          ),
+      ],
+    );
   }
 
   @override
@@ -78,16 +159,28 @@ class _MrsUrlDialogState extends State<_MrsUrlDialog> with IdleAutofocusMixin {
             children: [
               for (final behavior in CustomRuleSet.behaviors)
                 ChoiceChip(
-                  label: Text(
-                    behavior == CustomRuleSet.ipcidr
-                        ? appLocalizations.ipcidr
-                        : appLocalizations.domain,
-                  ),
+                  label: Text(_labelOf(behavior)),
                   selected: behavior == selected,
-                  onSelected: (_) => setState(() => _behavior = behavior),
+                  onSelected: (_) => setState(() {
+                    _behavior = behavior;
+                    _error = null;
+                  }),
                 ),
             ],
           ),
+          const SizedBox(height: 12),
+          ToolNote(icon: Icons.info_outline_rounded, text: _tipOf(selected)),
+          if (selected == CustomRuleSet.classical) ...[
+            const SizedBox(height: 6),
+            ToolNote(
+              icon: Icons.warning_amber_rounded,
+              text: appLocalizations.mixedRuleSetWarning,
+            ),
+          ],
+          const SizedBox(height: 10),
+          _buildExample(context, selected),
+          const SizedBox(height: 12),
+          _buildFormats(context, selected),
         ],
       ),
     );

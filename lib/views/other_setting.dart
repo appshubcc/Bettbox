@@ -57,6 +57,21 @@ class SmartAutoStopSection extends ConsumerWidget {
             ),
             delegate: InputDelegate(
               title: appLocalizations.networkMatch,
+              description: InputGuide(
+                intro: appLocalizations.networkMatchTip,
+                formats: [
+                  (appLocalizations.networkMatchIp, '192.168.0.100'),
+                  (appLocalizations.networkMatchCidr, '192.168.10.0/24'),
+                  (
+                    appLocalizations.networkMatchGateway,
+                    'Gateway:192.168.60.1',
+                  ),
+                  (appLocalizations.networkMatchCellular, 'Cellular'),
+                ],
+                example: '192.168.10.0/24,\u200BGateway:192.168.60.1',
+                exampleDesc: appLocalizations.networkMatchExampleDesc,
+                rule: appLocalizations.networkMatchRule,
+              ),
               value: smartAutoStopNetworks,
               onChanged: (String? value) {
                 if (value != null) {

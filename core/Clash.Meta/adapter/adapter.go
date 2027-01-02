@@ -163,14 +163,15 @@ func (p *Proxy) MarshalJSON() ([]byte, error) {
 // implements C.Proxy
 func (p *Proxy) URLTest(ctx context.Context, url string, expectedStatus utils.IntRanges[uint16]) (t uint16, err error) {
 	var satisfied bool
+	var first time.Duration
 
 	defer func() {
 		if UrlTestHook != nil {
 			delay := t
 			if !satisfied {
-				delay = 0
+				delay, first = 0, 0
 			}
-			UrlTestHook(url, p.Name(), delay)
+			UrlTestHook(url, p.Name(), delay, first)
 		}
 
 		alive := err == nil
@@ -269,6 +270,7 @@ func (p *Proxy) URLTest(ctx context.Context, url string, expectedStatus utils.In
 		if ignoredErr == nil {
 			resp = secondResp
 			_ = resp.Body.Close()
+			first = second.Sub(start)
 			start = second
 		} else {
 			if strings.HasPrefix(url, "http://") {

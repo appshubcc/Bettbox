@@ -243,9 +243,10 @@ ProxyState proxyState(Ref ref) {
   final mixedPort = ref.watch(
     patchClashConfigProvider.select((state) => state.mixedPort),
   );
+  final blockedMixedPort = ref.watch(blockedMixedPortProvider);
   return ProxyState(
     isStart: isStart,
-    systemProxy: vm2.a,
+    systemProxy: vm2.a && mixedPort != blockedMixedPort,
     bypassDomain: vm2.b,
     port: mixedPort,
   );
@@ -1161,16 +1162,7 @@ bool currentProfileScriptActive(Ref ref) {
 }
 
 @riverpod
-({
-  String? a,
-  String? b,
-  bool c,
-  String d,
-  String e,
-  String f,
-  String g,
-  bool h,
-})
+({String? a, String? b, bool c, String d, String e, String f, String g, bool h})
 needSetup(Ref ref) {
   final profileId = ref.watch(currentProfileIdProvider);
   final runsManagedScript = ref.watch(
@@ -1200,6 +1192,9 @@ needSetup(Ref ref) {
   final sharedRules = managed
       ? ref.watch(managedSettingProvider.select((state) => state.rules))
       : const <Rule>[];
+  final globalRules = ref.watch(
+    managedSettingProvider.select((state) => state.globalRules),
+  );
   final ipv6 = ref.watch(
     patchClashConfigProvider.select((state) => state.ipv6),
   );
@@ -1239,9 +1234,9 @@ needSetup(Ref ref) {
         ]);
   return (
     a: profileId,
-    b: sharedRules.isEmpty
+    b: sharedRules.isEmpty && globalRules.isEmpty
         ? scriptDigest
-        : '$scriptDigest:${[for (final rule in sharedRules) rule.value]}',
+        : '$scriptDigest:${[for (final rule in sharedRules) rule.value]}:${[for (final rule in globalRules) rule.value]}',
     c: ipv6,
     d: interfaceName,
     e: nodes,
@@ -1313,12 +1308,10 @@ String _homeWidgetTime(DateTime time) =>
 
 @riverpod
 HomeWidgetSnapshot homeWidgetSnapshot(Ref ref) {
-  final light = _homeWidgetColors(
-    ref.watch(genColorSchemeProvider(Brightness.light)),
-  );
-  final dark = _homeWidgetColors(
-    ref.watch(genColorSchemeProvider(Brightness.dark)),
-  );
+  final lightScheme = ref.watch(genColorSchemeProvider(Brightness.light));
+  final darkScheme = ref.watch(genColorSchemeProvider(Brightness.dark));
+  final light = _homeWidgetColors(lightScheme);
+  final dark = _homeWidgetColors(darkScheme);
   final (onLabel, offLabel) = ref.watch(
     appSettingProvider.select(
       (state) => (
@@ -1406,15 +1399,18 @@ HomeWidgetSnapshot homeWidgetSnapshot(Ref ref) {
     nodeLabel: appLocalizations.currentSelection,
     node: node,
     delay: delay == null ? '' : (delay > 0 ? '$delay ms' : 'Timeout'),
-    delayColor: utils.getDelayColor(delay)?.toARGB32() ?? 0,
     canRefresh:
         profile.type != ProfileType.file ||
         profile.providerSubscriptions.isNotEmpty,
     refreshing: profile.isUpdating || providerUpdating,
     onLabel: onLabel,
     offLabel: offLabel,
-    light: light,
-    dark: dark,
+    light: light.copyWith(
+      delay: utils.getDelayColor(delay, lightScheme)?.toARGB32() ?? 0,
+    ),
+    dark: dark.copyWith(
+      delay: utils.getDelayColor(delay, darkScheme)?.toARGB32() ?? 0,
+    ),
   );
 }
 

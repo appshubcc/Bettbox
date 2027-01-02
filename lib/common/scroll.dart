@@ -17,15 +17,6 @@ class BaseScrollBehavior extends MaterialScrollBehavior {
   };
 
   @override
-  ScrollPhysics getScrollPhysics(BuildContext context) {
-    final base = super.getScrollPhysics(context);
-    if (!DesktopSmoothScroll.isEnabled) {
-      return base;
-    }
-    return DesktopSmoothScrollPhysics(parent: base);
-  }
-
-  @override
   Widget buildOverscrollIndicator(
     BuildContext context,
     Widget child,

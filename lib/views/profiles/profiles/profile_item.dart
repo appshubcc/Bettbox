@@ -22,13 +22,21 @@ class ProfileItem extends StatelessWidget {
 
   Future<void> _handleDeleteProfile(BuildContext context) async {
     final bundleLabel = mergedInto;
+    final config = globalState.config;
+    final count = profile.isLocalNodes
+        ? config.nodes.localOnlyIds(config.profiles).length
+        : 0;
     final res = await globalState.showMessage(
       title: appLocalizations.tip,
       message: TextSpan(
-        text: bundleLabel != null
-            ? appLocalizations.deleteMemberTip(bundleLabel)
-            : appLocalizations.deleteTip(appLocalizations.profile),
+        text: [
+          bundleLabel != null
+              ? appLocalizations.deleteMemberTip(bundleLabel)
+              : appLocalizations.deleteTip(appLocalizations.profile),
+          if (count > 0) appLocalizations.deleteLocalNodesTip(count),
+        ].join('\n'),
       ),
+      confirmText: appLocalizations.delete,
     );
     if (res != true) {
       return;
@@ -128,8 +136,12 @@ class ProfileItem extends StatelessWidget {
 
   Widget _buildTitleRow(BuildContext context) {
     final usages = profile.subscriptionUsages;
+    final usage = ProfileUsage.of(profile);
+    final subtitleStyle = context.textTheme.labelMedium;
     final subtitleText = usages.length > 1
-        ? profile.usageExpireText(ProfileUsage.of(profile))
+        ? profile.usageExpireText(usage)
+        : profile.isLocalNodes
+        ? appLocalizations.singleNode
         : profile.type == ProfileType.file
         ? appLocalizations.localFile
         : (usages.firstOrNull?.value ?? profile.subscriptionInfo)?.expireDesc;
@@ -150,7 +162,9 @@ class ProfileItem extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             subtitleText,
-            style: context.textTheme.labelMedium?.toLight,
+            style: usage?.isExpired == true
+                ? subtitleStyle?.copyWith(color: context.colorScheme.error)
+                : subtitleStyle?.toLight,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -632,7 +646,54 @@ class ProfileItem extends StatelessWidget {
     );
   }
 
+  Widget _buildLocalInfo(BuildContext context) {
+    return Consumer(
+      builder: (_, ref, _) {
+        final names = ref
+            .watch(nodesProvider)
+            .where(
+              (node) => node.activeOf(
+                profile.id,
+                managed: false,
+                scripted: globalState.nodesScripted(profile),
+              ),
+            )
+            .map((node) => node.name)
+            .toList();
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(height: 6),
+            SizedBox(
+              height: 14,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: EmojiText(
+                  names.join(', '),
+                  style: context.textTheme.labelSmall?.toLight.copyWith(
+                    height: 1.0,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              appLocalizations.bundleProxies(names.length),
+              style: context.textTheme.labelMedium?.toLight,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   Widget _buildContentInfo(BuildContext context) {
+    if (profile.isLocalNodes) return _buildLocalInfo(context);
     final usages = profile.subscriptionUsages;
     if (usages.length > 1) return _buildProviderUsages(context, usages);
     final subscriptionInfo =

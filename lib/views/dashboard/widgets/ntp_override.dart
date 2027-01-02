@@ -16,19 +16,20 @@ class NtpOverride extends StatelessWidget {
         info: Info(label: 'NTP', iconData: Icons.access_time),
         onPressed: () {
           // Open NTP settings
-          showExtend(
-            context,
+          showSheet(
+            context: context,
+            props: const SheetProps(expandable: false),
             builder: (_, type) {
               return AdaptiveSheetScaffold(
                 type: type,
                 title: 'NTP',
-                body: const NtpListView(),
+                body: generateListView(shrinkWrap: true, ntpItems),
               );
             },
-            props: const ExtendProps(blur: false),
           );
         },
         child: Container(
+          alignment: Alignment.bottomCenter,
           padding: baseInfoEdgeInsets.copyWith(top: 4, bottom: 8, right: 8),
           child: Row(
             mainAxisSize: MainAxisSize.max,

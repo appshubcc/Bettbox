@@ -3219,7 +3219,6 @@ as List<String>,
 
 }
 
-
 /// @nodoc
 mixin _$CoreInterface {
 
@@ -3230,8 +3229,6 @@ mixin _$CoreInterface {
 @pragma('vm:prefer-inline')
 $CoreInterfaceCopyWith<CoreInterface> get copyWith => _$CoreInterfaceCopyWithImpl<CoreInterface>(this as CoreInterface, _$identity);
 
-  /// Serializes this CoreInterface to a JSON map.
-  Map<String, dynamic> toJson();
 
 
 @override
@@ -3240,7 +3237,7 @@ bool operator ==(Object other) {
   return identical(this, other) || (other.runtimeType == runtimeType&&other is CoreInterface&&(identical(other.name, _this.name) || other.name == _this.name)&&const DeepCollectionEquality().equals(other.addresses, _this.addresses));
 }
 
-@JsonKey(includeFromJson: false, includeToJson: false)
+
 @override
 int get hashCode {
   final _this = this as CoreInterface;
@@ -3420,11 +3417,11 @@ return $default(_that.name,_that.addresses);case _:
 }
 
 /// @nodoc
-@JsonSerializable()
+
 
 class _CoreInterface implements CoreInterface {
   const _CoreInterface({required this.name,  List<String> addresses = const []}): _addresses = addresses;
-  factory _CoreInterface.fromJson(Map<String, dynamic> json) => _$CoreInterfaceFromJson(json);
+  
 
 @override final  String name;
  final  List<String> _addresses;
@@ -3441,17 +3438,14 @@ class _CoreInterface implements CoreInterface {
 @pragma('vm:prefer-inline')
 _$CoreInterfaceCopyWith<_CoreInterface> get copyWith => __$CoreInterfaceCopyWithImpl<_CoreInterface>(this, _$identity);
 
-@override
-Map<String, dynamic> toJson() {
-  return _$CoreInterfaceToJson(this, );
-}
+
 
 @override
 bool operator ==(Object other) {
     return identical(this, other) || (other.runtimeType == runtimeType&&other is _CoreInterface&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other.addresses, _addresses));
 }
 
-@JsonKey(includeFromJson: false, includeToJson: false)
+
 @override
 int get hashCode {
     return Object.hash(runtimeType,name,const DeepCollectionEquality().hash(_addresses));

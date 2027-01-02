@@ -67,22 +67,27 @@ class _EditableGridState<T extends Object> extends State<EditableGrid<T>>
   );
   DateTime _lastMove = DateTime.fromMillisecondsSinceEpoch(0);
 
-  @override
-  void initState() {
-    super.initState();
-    if (widget.editing) _shake.repeat(reverse: true);
-  }
-
-  @override
-  void didUpdateWidget(EditableGrid<T> oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.editing == widget.editing) return;
-    if (widget.editing) {
+  void _syncShake() {
+    final shaking = widget.editing && !context.reduceMotion;
+    if (shaking == _shake.isAnimating) return;
+    if (shaking) {
       _shake.repeat(reverse: true);
     } else {
       _shake.stop();
       _shake.value = 0.5;
     }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncShake();
+  }
+
+  @override
+  void didUpdateWidget(EditableGrid<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncShake();
   }
 
   @override

@@ -45,7 +45,9 @@ object SmartAutoStop {
         }
         var shouldStop = false
         if (networks.isNotEmpty()) {
-            if (ips.isNotEmpty() || gateways.isNotEmpty()) {
+            if (NetworkMatcher.matchesCellular(networks) && VpnPlugin.isCellularUpstream()) {
+                shouldStop = overrideNetwork == null
+            } else if (ips.isNotEmpty() || gateways.isNotEmpty()) {
                 shouldStop = overrideNetwork == null &&
                     NetworkMatcher.shouldStop(ips, gateways, networks)
             } else if (!VpnPlugin.hasPhysicalNetwork()) {
@@ -71,6 +73,7 @@ object SmartAutoStop {
 
 object NetworkMatcher {
     private const val GATEWAY_PREFIX = "gateway:"
+    private const val CELLULAR = "cellular"
     private val octetPattern = Regex("^\\d{1,3}$")
     private val prefixPattern = Regex("^\\d{1,2}$")
 
@@ -139,6 +142,9 @@ object NetworkMatcher {
 
     fun shouldStop(ips: List<String>, gateways: List<String>, rules: String): Boolean =
         ips.any { matchAny(it, rules) } || gateways.any { matchAnyGateway(it, rules) }
+
+    fun matchesCellular(rules: String): Boolean =
+        rules.split(',').any { it.trim().equals(CELLULAR, ignoreCase = true) }
 
     fun networkKey(ips: List<String>): String = ips.toSet().sorted().joinToString(",")
 }

@@ -15,7 +15,10 @@ class ProxiesAdvancedSettings extends ConsumerWidget
   Widget build(BuildContext context, WidgetRef ref) {
     return ScrollEdgeRise(
       builder: (_, rise) => ListView(
-        padding: EdgeInsets.only(top: 8 + rise, bottom: 20),
+        padding: EdgeInsets.only(
+          top: 8 + rise,
+          bottom: 20 + MediaQuery.paddingOf(context).bottom,
+        ),
         children: [
           ...generateSection(
             items: const [_NodeExclusionWithInverseItem(), _IconConfigItem()],
@@ -124,6 +127,7 @@ class _NodeExclusionDialogState extends ConsumerState<_NodeExclusionDialog>
 
   @override
   Widget build(BuildContext context) {
+    final keywords = appLocalizations.nodeExclusionPlaceholder.split('|');
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
@@ -155,12 +159,26 @@ class _NodeExclusionDialogState extends ConsumerState<_NodeExclusionDialog>
                   controller: _controller,
                   decoration: InputDecoration(
                     border: const OutlineInputBorder(),
-                    labelText: appLocalizations.nodeExclusion,
+                    labelText: appLocalizations.keywords,
                     hintText: appLocalizations.nodeExclusionPlaceholder,
                   ),
                   validator: widget.validator,
                   onFieldSubmitted: (_) => _handleSubmit(),
                 ),
+              ),
+              const SizedBox(height: 16),
+              InputGuide(
+                intro: appLocalizations.nodeExclusionTip,
+                formats: [
+                  (appLocalizations.keywordSingle, keywords.first),
+                  (
+                    appLocalizations.keywordMultiple,
+                    keywords.take(2).join('|'),
+                  ),
+                ],
+                example: appLocalizations.nodeExclusionExample,
+                exampleDesc: appLocalizations.nodeExclusionExampleDesc,
+                rule: appLocalizations.nodeExclusionRule,
               ),
             ],
           ),
@@ -505,7 +523,11 @@ class _IconConfigView extends ConsumerWidget with WallpaperProxiesTarget {
       ),
       editor: (item) => showSheet<MapEntry<String, String>>(
         context: context,
-        props: const SheetProps(expandable: false, initialFraction: 0.86),
+        props: const SheetProps(
+          expandable: false,
+          initialFraction: 0.86,
+          minFraction: 0.86,
+        ),
         builder: (_, type) =>
             _IconRuleSheet(type: type, item: item, keys: iconMap.keys.toSet()),
       ),

@@ -205,6 +205,31 @@ const Compatible_With_Bettbox = {
 };
 ```
 
+در اشتراک ادغام‌شده، اسکریپت برای هر عضو یک بار اجرا می‌شود. برای تشخیص اعضا از موارد زیر استفاده کنید:
+
+- `main(config, profileName)`: آرگومان دوم نام اشتراک فعلی است؛ اگر پیشوند گره را تغییر داده باشید، همان پیشوند ارسال می‌شود
+- `BettboxContext`: متغیر سراسری شامل همه اعضای اشتراک ادغام‌شده که هم هنگام خواندن کلیدها و هم هنگام اجرای اسکریپت در دسترس است. در اشتراک معمولی فهرست اعضا خالی است و نسخه‌های قدیمی این متغیر را ندارند، پس ابتدا وجود آن را بررسی کنید
+
+نمونه زیر برای هر عضو یک کلید می‌سازد و با افزودن یا حذف اعضا به‌طور خودکار به‌روز می‌شود:
+
+```js
+const ruleOptionsEnable = { 'Hong Kong': true };
+
+if (typeof BettboxContext !== 'undefined') {
+  // prefix فقط وقتی مقدار دارد که پیشوند گره را تغییر داده باشید؛ prefix || name با profileName برابر است
+  for (const { prefix, name } of BettboxContext.members) {
+    ruleOptionsEnable[`Airport ${prefix || name}`] = true;
+  }
+}
+
+function main(config, profileName) {
+  if (ruleOptionsEnable[`Airport ${profileName}`]) {
+    // گروه‌های سیاست این عضو را اینجا بسازید
+  }
+  return config;
+}
+```
+
 </details>
 
 <br />

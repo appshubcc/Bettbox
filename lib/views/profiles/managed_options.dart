@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/models/models.dart';
+import 'package:bett_box/pages/toolbox/common.dart' show ToolNote;
 import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/state.dart';
 import 'package:bett_box/views/icon_sets.dart';
@@ -20,10 +21,13 @@ const _largeRuleSetCount = 10000;
 
 final _searchKeyPattern = RegExp(r'[^\p{L}\p{N}]', unicode: true);
 
-Future<void> showManagedOptions(BuildContext context) async {
+Future<void> showManagedOptions(
+  BuildContext context, {
+  List<BundleMember>? members,
+}) async {
   await showExtend(
     context,
-    builder: (_, type) => ManagedOptionsSheet(type: type),
+    builder: (_, type) => ManagedOptionsSheet(type: type, members: members),
   );
 }
 
@@ -237,8 +241,9 @@ class _SearchField extends StatelessWidget {
 class ManagedOptionsSheet extends ConsumerStatefulWidget
     with WallpaperProfilesTarget {
   final SheetType type;
+  final List<BundleMember>? members;
 
-  const ManagedOptionsSheet({super.key, required this.type});
+  const ManagedOptionsSheet({super.key, required this.type, this.members});
 
   @override
   ConsumerState<ManagedOptionsSheet> createState() =>
@@ -281,6 +286,11 @@ class _ManagedOptionsSheetState extends ConsumerState<ManagedOptionsSheet> {
   Future<void> _load() async {
     if (!mounted) return;
     final props = ref.read(managedSettingProvider);
+    final scriptContext = ManagedScript.scriptContext(
+      props,
+      ref.read(profilesProvider),
+      widget.members,
+    );
     final data = await globalState.appController.safeRun(
       silence: false,
       () async {
@@ -290,6 +300,7 @@ class _ManagedOptionsSheetState extends ConsumerState<ManagedOptionsSheet> {
         ).wait;
         final options = await JavaScriptRuntimeManager.extractScriptOptions(
           script,
+          scriptContext: scriptContext,
         );
         return (catalog: catalog, script: script, options: options);
       },
@@ -448,7 +459,7 @@ class _ManagedOptionsSheetState extends ConsumerState<ManagedOptionsSheet> {
     final order = _reordered || saved.isNotEmpty ? _order : const <String>[];
     globalState.appController.updateManagedSetting(
       (state) => state.copyWith(
-        options: options,
+        options: {...state.options, ...options},
         routes: routes,
         order: order,
         removed: removed,
@@ -572,6 +583,13 @@ class _ManagedOptionsSheetState extends ConsumerState<ManagedOptionsSheet> {
     );
   }
 
+  void _handleMove(int from, int to) => _change(() {
+    final order = List.of(_order);
+    order.insert(to, order.removeAt(from));
+    _order = order;
+    _reordered = true;
+  });
+
   Widget _buildItem(
     BuildContext context,
     RouteCatalogIndex catalog,
@@ -601,7 +619,13 @@ class _ManagedOptionsSheetState extends ConsumerState<ManagedOptionsSheet> {
               overflow: TextOverflow.ellipsis,
               style: context.textTheme.bodySmall?.toLight,
             ),
-      trailing: _sorting
+      trailing: _sorting && globalState.isAndroidTV
+          ? TvReorderButtons(
+              index: index,
+              count: _order.length,
+              onMove: _handleMove,
+            )
+          : _sorting
           ? ReorderableDragStartListener(
               index: index,
               child: Padding(
@@ -719,12 +743,7 @@ class _ManagedOptionsSheetState extends ConsumerState<ManagedOptionsSheet> {
               ],
             ),
       itemCount: items.length,
-      onReorderItem: (oldIndex, newIndex) => _change(() {
-        final order = List.of(_order);
-        order.insert(newIndex, order.removeAt(oldIndex));
-        _order = order;
-        _reordered = true;
-      }),
+      onReorderItem: _handleMove,
       itemBuilder: (context, index) =>
           _buildItem(context, catalog, routes, items[index], index),
     );

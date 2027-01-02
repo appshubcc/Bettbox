@@ -148,6 +148,8 @@ enum AppMessageType {
   localPing,
   traceroute,
   tunForwarding,
+  tunFailed,
+  mixedPort,
 }
 
 enum InvokeMessageType { protect, process }
@@ -249,7 +251,6 @@ enum ActionMethod {
   mergeProfiles,
   getProxies,
   changeProxy,
-  getTraffic,
   getTrafficSnapshot,
   resetTraffic,
   asyncTestDelay,
@@ -277,7 +278,6 @@ enum ActionMethod {
   clearRequests,
   startListener,
   stopListener,
-  getCountryCode,
   getMemory,
   crash,
   setupConfig,
@@ -289,7 +289,6 @@ enum ActionMethod {
   getMode,
   parseExternalProviderContent,
   getCoreStatus,
-  getInterfaces,
   startSpeedTest,
   cancelSpeedTest,
   probeSpeedTest,
@@ -640,6 +639,11 @@ extension RuleActionExt on RuleAction {
     _ => true,
   };
 
+  bool get isPortable => switch (this) {
+    RuleAction.RULE_SET || RuleAction.SUB_RULE || RuleAction.MATCH => false,
+    _ => true,
+  };
+
   RuleCategory get category => RuleCategory.values.firstWhere(
     (item) => item.actions.contains(this),
     orElse: () => RuleCategory.other,
@@ -708,6 +712,24 @@ enum RuleCategory {
 }
 
 enum RuleTarget { DIRECT, REJECT }
+
+enum RuleScope {
+  profile,
+  managed,
+  global;
+
+  String get label => switch (this) {
+    RuleScope.profile => appLocalizations.scopeProfile,
+    RuleScope.managed => appLocalizations.scopeManaged,
+    RuleScope.global => appLocalizations.scopeGlobal,
+  };
+
+  String get desc => switch (this) {
+    RuleScope.profile => appLocalizations.scopeProfileDesc,
+    RuleScope.managed => appLocalizations.scopeManagedDesc,
+    RuleScope.global => appLocalizations.scopeGlobalDesc,
+  };
+}
 
 enum RecoveryStrategy { compatible, override }
 
@@ -841,7 +863,7 @@ enum IpRiskLevel { low, medium, high, veryHigh }
 
 enum IpRiskGroup { datacenter, blacklist, proxy }
 
-enum ToolHistoryKey { route, dns, traceroute, iperf, mrs, localPing, ip }
+enum ToolHistoryKey { route, iperf, localPing }
 
 enum IpRiskAmount { low, medium, high }
 

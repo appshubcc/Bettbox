@@ -62,16 +62,18 @@ class IntranetIP extends StatelessWidget {
             label: appLocalizations.intranetIP,
             iconData: Icons.devices,
           ),
-          actions: [
-            if (isTall && type.isNotEmpty)
-              Text(
-                type,
-                maxLines: 1,
-                style: context.textTheme.labelSmall?.copyWith(
-                  color: context.colorScheme.onSurfaceVariant,
-                ),
-              ),
-          ],
+          corner: isTall && type.isNotEmpty
+              ? Padding(
+                  padding: EdgeInsets.fromLTRB(8, 16.ap, 16.ap, 0),
+                  child: Text(
+                    type,
+                    maxLines: 1,
+                    style: context.textTheme.labelSmall?.copyWith(
+                      color: context.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                )
+              : null,
           mark: DashboardDecor.icon(context, Icons.devices, 80),
           markBottom: isTall,
           markAngle: isTall ? 0.3 : -0.3,
@@ -198,8 +200,11 @@ class IntranetIP extends StatelessWidget {
                                 localIp.isNotEmpty
                                     ? localIp
                                     : appLocalizations.noNetwork,
-                                style: context.textTheme.bodyMedium?.toLight
-                                    .adjustSize(1),
+                                style: dashboardAddressStyle(
+                                  context,
+                                  context.textTheme.bodyMedium?.toLight
+                                      .adjustSize(1),
+                                ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -317,6 +322,10 @@ class _IntranetIpInfoDialogState extends ConsumerState<_IntranetIpInfoDialog> {
   }
 
   Widget _buildLanSharingTile(bool allowLan) {
+    final colorScheme = context.colorScheme;
+    final statusColor = allowLan
+        ? colorScheme.successColor
+        : colorScheme.outline;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: panelTileDecoration(context),
@@ -325,14 +334,13 @@ class _IntranetIpInfoDialogState extends ConsumerState<_IntranetIpInfoDialog> {
           Container(
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
-              color: (allowLan ? Colors.green : context.colorScheme.outline)
-                  .withValues(alpha: 0.12),
+              color: statusColor.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
             child: Icon(
               context.resolveIcon(Icons.share_rounded),
               size: 14,
-              color: allowLan ? Colors.green : context.colorScheme.outline,
+              color: statusColor,
             ),
           ),
           const SizedBox(width: 8),

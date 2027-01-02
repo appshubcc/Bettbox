@@ -107,6 +107,14 @@ extension GlobalStateTasks on GlobalState {
       return;
     }
     backgroundMode.value = false;
+    final blockedPort = _pendingBlockedPort;
+    _pendingBlockedPort = null;
+    if (blockedPort != null) showPortInUse(blockedPort);
+    final tunError = _pendingTunError;
+    _pendingTunError = null;
+    if (tunError != null && !appState.realTunEnable) {
+      showNotifier(appLocalizations.tunStartFailed(tunError));
+    }
     windows?.setBackgroundMemoryPriority(false);
     _backgroundCoreGcTimer?.cancel();
     _backgroundCoreGcTimer = null;
@@ -157,16 +165,13 @@ extension GlobalStateTasks on GlobalState {
     });
 
     _backgroundCleanupTimer?.cancel();
-    _backgroundCleanupTimer = Timer(
-      Duration(seconds: system.isAndroid ? 180 : 300),
-      () {
-        _backgroundCleanupTimer = null;
-        if (!backgroundMode.value) {
-          return;
-        }
-        cleanupBackgroundResources();
-      },
-    );
+    _backgroundCleanupTimer = Timer(const Duration(seconds: 180), () {
+      _backgroundCleanupTimer = null;
+      if (!backgroundMode.value) {
+        return;
+      }
+      cleanupBackgroundResources();
+    });
   }
 
   Future<void> _checkAndRunBackgroundCoreGc() async {
@@ -186,6 +191,11 @@ extension GlobalStateTasks on GlobalState {
   void cleanupBackgroundResources() async {
     if (!backgroundMode.value) return;
 
+    final ref = appController.ref;
+    if (system.isAndroid && !ref.read(packagesProvider.exists)) {
+      ref.read(packagesProvider.notifier).value = const [];
+    }
+
     final imageCache = PaintingBinding.instance.imageCache;
     imageCache.clearLiveImages();
 
@@ -202,12 +212,42 @@ extension GlobalStateTasks on GlobalState {
     await system.releaseCodePages();
   }
 
+  void setBlockedMixedPort(int? port) {
+    appController.ref.read(blockedMixedPortProvider.notifier).value = port;
+    _pendingBlockedPort = null;
+    if (port == null) return;
+    if (backgroundMode.value) {
+      _pendingBlockedPort = port;
+    } else {
+      showPortInUse(port);
+    }
+  }
+
+  void handleTunFailed(String reason) {
+    appController.ref.read(realTunEnableProvider.notifier).value = false;
+    if (backgroundMode.value) {
+      _pendingTunError = reason;
+    } else {
+      showNotifier(appLocalizations.tunStartFailed(reason));
+    }
+    appController.stopIfUnreachable();
+  }
+
   Future<void> handleStart([
     UpdateTasks? tasks,
     bool includeVpnService = true,
   ]) async {
+    final started = await clashCore.startListener();
+    setBlockedMixedPort(started ? null : config.patchClashConfig.mixedPort);
+    final expectsTun =
+        config.patchClashConfig.tun.enable &&
+        (system.isWindows || appState.realTunEnable);
+    if (!started && system.isDesktop && !expectsTun) {
+      await handleStop(includeVpnService);
+      appController.ref.read(runTimeProvider.notifier).value = null;
+      return;
+    }
     startTime ??= DateTime.now();
-    await clashCore.startListener();
     if (includeVpnService) {
       await service?.startVpn();
     }

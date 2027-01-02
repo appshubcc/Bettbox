@@ -9,6 +9,7 @@ extension AppControllerProfiles on AppController {
 
   Future<void> deleteProfile(String id) async {
     _ref.read(profilesProvider.notifier).deleteProfileById(id);
+    if (id == localProfileId) _detachLocalNodes();
     await clearEffect(id);
     _detachBundleMember(id);
     if (globalState.config.currentProfileId == id) {
@@ -349,9 +350,9 @@ extension AppControllerProfiles on AppController {
   }
 
   Future<void> addProfileFormQrCode() async {
-    final url = await safeRun(picker.pickerConfigQRCode);
-    if (url == null) return;
-    unawaited(addProfileFormURL(url));
+    final text = await safeRun(picker.pickerConfigQRCode);
+    if (text == null) return;
+    unawaited(text.isProfileUrl ? addProfileFormURL(text) : importNodes(text));
   }
 
   void setProvider(ExternalProvider? provider) {

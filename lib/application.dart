@@ -14,6 +14,7 @@ import 'package:bett_box/plugins/app.dart';
 import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/state.dart';
 import 'package:bett_box/widgets/sidebar.dart';
+import 'package:bett_box/widgets/tv_focus.dart';
 import 'package:bett_box/widgets/wallpaper.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -91,6 +92,9 @@ class ApplicationState extends ConsumerState<Application>
       colorScheme: colorScheme,
       fontFamily: fontFamily,
       iconButtonTheme: tvIconButtonTheme(colorScheme),
+      textButtonTheme: TextButtonThemeData(
+        style: ButtonStyle(side: tvTextButtonSide(colorScheme)),
+      ),
       floatingActionButtonTheme: tvFloatingActionButtonTheme(colorScheme),
       dialogTheme: DialogThemeData(
         backgroundColor: isLight
@@ -317,13 +321,17 @@ class ApplicationState extends ConsumerState<Application>
         child: ConnectivityManager(
           onConnectivityChanged: (results) async {
             if (!results.contains(ConnectivityResult.vpn)) {
-              unawaited(
-                clashCore.closeConnections().then<void>(
-                  (_) {},
-                  onError: (Object e) =>
-                      commonPrint.debug('closeConnections ignored: $e'),
-                ),
-              );
+              if (system.isDesktop) {
+                clashCore.resetConnections();
+              } else {
+                unawaited(
+                  clashCore.closeConnections().then<void>(
+                    (_) {},
+                    onError: (Object e) =>
+                        commonPrint.debug('closeConnections ignored: $e'),
+                  ),
+                );
+              }
             }
             if (system.isLinux) {
               // Wait for DHCP and the default route to settle before moving the
@@ -411,7 +419,9 @@ class ApplicationState extends ConsumerState<Application>
                             child: _buildApp(
                               WallpaperHost(
                                 child: AppSidebarContainer(
-                                  child: _buildPlatformApp(child!),
+                                  child: _buildPlatformApp(
+                                    TvTraversalScope(child: child!),
+                                  ),
                                 ),
                               ),
                             ),

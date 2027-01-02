@@ -78,20 +78,24 @@ class TitleSettingButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: Colors.transparent,
-        child: InkResponse(
-          radius: 16,
-          highlightShape: BoxShape.circle,
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(7),
-            child: AppIcon(
-              Icons.settings_outlined,
-              size: 18,
-              color: context.colorScheme.onSurfaceVariant,
+    return Semantics(
+      container: true,
+      button: true,
+      child: Tooltip(
+        message: tooltip,
+        child: Material(
+          color: Colors.transparent,
+          child: InkResponse(
+            radius: 16,
+            highlightShape: BoxShape.circle,
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(7),
+              child: AppIcon(
+                Icons.settings_outlined,
+                size: 18,
+                color: context.colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
         ),

@@ -878,6 +878,8 @@ fn wire__crate__api__script__evaluate_script_file_impl(
             let api_input_path = <String>::sse_decode(&mut deserializer);
             let api_output_path = <String>::sse_decode(&mut deserializer);
             let api_custom_options = <Option<String>>::sse_decode(&mut deserializer);
+            let api_profile_name = <Option<String>>::sse_decode(&mut deserializer);
+            let api_script_context = <Option<String>>::sse_decode(&mut deserializer);
             let api_token = <u32>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
@@ -887,6 +889,8 @@ fn wire__crate__api__script__evaluate_script_file_impl(
                         api_input_path,
                         api_output_path,
                         api_custom_options,
+                        api_profile_name,
+                        api_script_context,
                         api_token,
                     )?;
                     std::result::Result::Ok(output_ok)
@@ -918,10 +922,12 @@ fn wire__crate__api__script__extract_script_options_impl(
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
             let api_script = <String>::sse_decode(&mut deserializer);
+            let api_script_context = <Option<String>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::script::ScriptError>((move || {
-                    let output_ok = crate::api::script::extract_script_options(api_script)?;
+                    let output_ok =
+                        crate::api::script::extract_script_options(api_script, api_script_context)?;
                     std::result::Result::Ok(output_ok)
                 })())
             }

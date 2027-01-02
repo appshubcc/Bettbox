@@ -206,6 +206,10 @@ class System {
     }
 
     if (system.isMacOS) {
+      if (await _isOnReadOnlyMount(appPath.corePath)) {
+        globalState.showNotifier(appLocalizations.coreMountReadOnly);
+        return AuthorizeCode.error;
+      }
       var quarantineCleared = true;
       const quarantineAttr = 'com.apple.quarantine';
       final core = _shellEscape(appPath.corePath);
@@ -393,6 +397,17 @@ class System {
     commonPrint.log('Polkit rule ${stdout.trim()}', module: 'System');
     final prefs = await preferences.sharedPreferencesCompleter.future;
     await prefs?.setBool(_polkitRuleSettledKey, true);
+  }
+
+  static Future<bool> _isOnReadOnlyMount(String path) async {
+    if (path.contains('/AppTranslocation/')) return true;
+    final result = await Process.run('/usr/bin/find', [
+      path,
+      '-prune',
+      '-fstype',
+      'rdonly',
+    ]);
+    return result.stdout.toString().trim().isNotEmpty;
   }
 
   static Future<bool> _isOnNosuidMount(String path) async {
@@ -640,15 +655,16 @@ class System {
   Future<void> releaseCodePages() async {
     if (!isAndroid && !isLinux) return;
     try {
-      await Isolate.run(_releaseCodePages);
+      if (isAndroid) {
+        await app.releaseCodePages();
+      } else {
+        await Isolate.run(_releaseCodePages);
+      }
     } catch (_) {}
   }
 
   static void _releaseCodePages() {
-    final libc = Platform.isAndroid
-        ? DynamicLibrary.open('libc.so')
-        : DynamicLibrary.process();
-    final madvise = libc
+    final madvise = DynamicLibrary.process()
         .lookupFunction<
           Int32 Function(Pointer<Void> addr, UintPtr length, Int32 advice),
           int Function(Pointer<Void> addr, int length, int advice)
@@ -671,7 +687,7 @@ class System {
       madvise(
         Pointer.fromAddress(start),
         int.parse(range.last, radix: 16) - start,
-        Platform.isAndroid ? 4 : 21,
+        21,
       );
     }
   }

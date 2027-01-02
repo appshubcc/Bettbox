@@ -303,33 +303,31 @@ class _MediaUnlockState extends ConsumerState<MediaUnlock> {
           final isWidgetLoading = displayedPlatforms.any(
             state.testingPlatforms.contains,
           );
+          final onRefresh = isWidgetLoading
+              ? null
+              : () => mediaUnlockState.checkPlatforms(
+                  displayedPlatforms,
+                  force: true,
+                );
           final card = CommonCard(
-            onPressed: () {
-              showExtend(
-                context,
-                builder: (_, type) => MediaUnlockPage(type: type),
-              );
-            },
+            onPressed: () => showMediaUnlock(context),
             child: Column(
               children: [
                 InfoHeader(
-                  padding: baseInfoEdgeInsets.copyWith(bottom: 0),
+                  padding: baseInfoEdgeInsets.copyWith(bottom: 0, right: 0),
                   info: Info(
                     label: appLocalizations.mediaUnlock,
                     iconData: Icons.link_rounded,
                   ),
-                  actions: [
-                    SizedBox(
+                  corner: TapMargin(
+                    margin: EdgeInsets.fromLTRB(8, 16.ap, 16.ap, 0),
+                    onTap: onRefresh,
+                    child: SizedBox(
                       width: 24.ap,
                       height: 24.ap,
                       child: IconButton(
                         padding: EdgeInsets.zero,
-                        onPressed: isWidgetLoading
-                            ? null
-                            : () => mediaUnlockState.checkPlatforms(
-                                displayedPlatforms,
-                                force: true,
-                              ),
+                        onPressed: onRefresh,
                         icon: isWidgetLoading
                             ? RepaintBoundary(
                                 child: SizedBox(
@@ -352,7 +350,7 @@ class _MediaUnlockState extends ConsumerState<MediaUnlock> {
                               ),
                       ),
                     ),
-                  ],
+                  ),
                 ),
                 Expanded(
                   child: Padding(

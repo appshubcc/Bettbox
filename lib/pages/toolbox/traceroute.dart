@@ -7,7 +7,6 @@ import 'package:bett_box/models/models.dart';
 import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/state.dart';
 import 'package:bett_box/widgets/widgets.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -73,19 +72,15 @@ String _tracerouteReport(TracerouteState state) {
   return lines.join('\n');
 }
 
-class TraceroutePage extends ConsumerStatefulWidget with WallpaperToolsTarget {
-  const TraceroutePage({super.key});
+class TraceroutePanel extends ConsumerStatefulWidget {
+  const TraceroutePanel({super.key});
 
   @override
-  ConsumerState<TraceroutePage> createState() => _TraceroutePageState();
+  ConsumerState<TraceroutePanel> createState() => _TraceroutePanelState();
 }
 
-class _TraceroutePageState extends ConsumerState<TraceroutePage>
-    with AppMessageListener, ToolHistoryMixin<TraceroutePage> {
-  @override
-  ToolHistoryKey get historyKey => ToolHistoryKey.traceroute;
-
-  final _target = TextEditingController();
+class _TraceroutePanelState extends ToolProbeState<TraceroutePanel>
+    with AppMessageListener {
   final _geo = <String, String>{};
   final _seen = <String>{};
   final _queue = <String>[];
@@ -95,16 +90,23 @@ class _TraceroutePageState extends ConsumerState<TraceroutePage>
   bool _lookingUp = false;
 
   @override
+  bool get finished => _state?.isDone ?? false;
+
+  @override
+  bool get hasResult => _state?.hops.isNotEmpty ?? false;
+
+  @override
+  String buildReport() => _tracerouteReport(_state ?? const TracerouteState());
+
+  @override
   void initState() {
     super.initState();
     clashMessage.addListener(this);
-    loadHistory();
   }
 
   @override
   void dispose() {
     clashMessage.removeListener(this);
-    _target.dispose();
     if (_running) {
       clashCore.cancelTraceroute();
       globalState.appController.holdWakelock(false);
@@ -162,14 +164,8 @@ class _TraceroutePageState extends ConsumerState<TraceroutePage>
         );
   }
 
-  Future<void> _start() async {
-    if (_running) return;
-    final target = _target.text.trim();
-    if (target.isEmpty || target.contains(' ')) {
-      unawaited(context.showNotifier(appLocalizations.ipLookupInvalid));
-      return;
-    }
-    FocusScope.of(context).unfocus();
+  @override
+  Future<bool> start(String target) async {
     final options = ref.read(
       appSettingProvider.select((state) => state.tracerouteOptions),
     );
@@ -190,31 +186,24 @@ class _TraceroutePageState extends ConsumerState<TraceroutePage>
     } catch (_) {
       result = null;
     }
-    if (!mounted) return;
+    if (!mounted) return false;
     unawaited(globalState.appController.holdWakelock(false));
-    if (result != null &&
-        result.error != 'invalid' &&
-        result.error != 'resolve') {
-      addHistory(target);
-    }
-    final finished =
+    final last =
         result ??
         _state?.copyWith(phase: LocalPingPhase.done, error: 'network');
     setState(() {
       _running = false;
-      _state = finished;
+      _state = last;
     });
     if (result != null) _lookup(result.hops);
+    return result != null &&
+        result.error != 'invalid' &&
+        result.error != 'resolve';
   }
 
-  Future<void> _stop() async {
+  @override
+  Future<void> stop() async {
     await clashCore.cancelTraceroute();
-  }
-
-  Future<void> _copy(String text) async {
-    await Clipboard.setData(ClipboardData(text: text));
-    if (!mounted) return;
-    unawaited(context.showNotifier(appLocalizations.copySuccess));
   }
 
   @override
@@ -224,75 +213,34 @@ class _TraceroutePageState extends ConsumerState<TraceroutePage>
     );
     final state = _state;
     final hops = state?.hops ?? const <TracerouteHop>[];
-    return CommonScaffold(
-      title: appLocalizations.traceroute,
-      actions: [
-        if (state != null && !_running && hops.isNotEmpty)
-          IconButton(
-            tooltip: appLocalizations.natCopyResult,
-            onPressed: () => _copy(_tracerouteReport(state)),
-            icon: const AppIcon(Icons.copy_rounded),
-          ),
-      ],
-      body: ToolPageBody(
-        bottom: SizedBox(
-          height: 52,
-          child: _running
-              ? FilledButton.tonal(
-                  onPressed: _stop,
-                  child: Text(appLocalizations.stop),
-                )
-              : FilledButton(
-                  onPressed: _start,
-                  child: Text(
-                    state?.isDone ?? false
-                        ? appLocalizations.iperfRetest
-                        : appLocalizations.tracerouteStart,
-                  ),
-                ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _ModeSelector(
+          count: options.count,
+          enabled: !_running,
+          onChanged: (value) =>
+              _updateOptions((options) => options.copyWith(count: value)),
         ),
-        children: [
-          LocalPingTargetField(
-            controller: _target,
-            enabled: !_running,
-            port: null,
-            onSubmitted: _start,
-          ),
-          ToolHistoryBar(
-            items: history,
-            onSelected: (value) {
-              if (_running) return;
-              _target.text = value;
-            },
-            onClear: clearHistory,
-          ),
+        const SizedBox(height: 12),
+        _StatusCard(state: state),
+        if (hops.isNotEmpty && state != null) ...[
           const SizedBox(height: 12),
-          _ModeSelector(
-            count: options.count,
-            enabled: !_running,
-            onChanged: (value) =>
-                _updateOptions((options) => options.copyWith(count: value)),
-          ),
+          _SummaryGrid(state: state),
           const SizedBox(height: 12),
-          _StatusCard(state: state),
-          if (hops.isNotEmpty && state != null) ...[
-            const SizedBox(height: 12),
-            _SummaryGrid(state: state),
-            const SizedBox(height: 12),
-            _HopList(
-              hops: hops,
-              geo: _geo,
-              reached: state.reached,
-              done: state.isDone,
-            ),
-          ],
-          const SizedBox(height: 12),
-          ToolNote(
-            icon: Icons.info_outline_rounded,
-            text: appLocalizations.tracerouteTip,
+          _HopList(
+            hops: hops,
+            geo: _geo,
+            reached: state.reached,
+            done: state.isDone,
           ),
         ],
-      ),
+        const SizedBox(height: 12),
+        ToolNote(
+          icon: Icons.info_outline_rounded,
+          text: appLocalizations.tracerouteTip,
+        ),
+      ],
     );
   }
 }

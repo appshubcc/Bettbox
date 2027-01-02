@@ -118,6 +118,14 @@ extension GlobalStateDialogs on GlobalState {
     );
   }
 
+  void showPortInUse(int port) {
+    showNotifier(
+      appLocalizations.portInUse(port),
+      actionLabel: appLocalizations.change,
+      onAction: const PortItem().handleShowPortDialog,
+    );
+  }
+
   Future<void> openUrl(String url, {bool needConfirm = false}) async {
     if (needConfirm) {
       final res = await showMessage(

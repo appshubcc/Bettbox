@@ -1,12 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
-  <title>NPM</title>
-  <desc>Qure-style NPM icon. npm 全球最大的软件注册表与 JavaScript 包管理基础设施</desc>
-  <defs>
-    <linearGradient id="p11-npm-grad" gradientUnits="userSpaceOnUse" x1="72" y1="12" x2="72" y2="132">
-      <stop offset="0.0" stop-color="#D56B6A" />
-      <stop offset="0.5" stop-color="#CB3837" />
-      <stop offset="1.0" stop-color="#9F2726" />
-    </linearGradient>
-  </defs>
-  <path d="M 20.815,12 C 15.93,12 12,15.93 12,20.815 l 0,102.37 C 12,128.07 15.93,132 20.815,132 l 102.37,0 c 4.885,0 8.815,-3.93 8.815,-8.815 L 132,20.815 C 132,15.93 128.07,12 123.185,12 z M 37.65,38.615 l 69.185,0.095 l -0.045,69.18 l -17.32,0 l 0.05,-51.91 l -17.28,0 L 72.2,107.85 L 37.565,107.85 z" fill="url(#p11-npm-grad)" />
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144"><defs><linearGradient id="p11-npm-grad" gradientUnits="userSpaceOnUse" x1="72" y1="2" x2="72" y2="142"><stop offset="0" stop-color="#D56B6A"/><stop offset="0.5" stop-color="#CB3837"/><stop offset="1" stop-color="#9F2726"/></linearGradient><clipPath id="g2c-npm" clipPathUnits="userSpaceOnUse"><path d="M59.35 2H84.65C109.38 2 121.75 2 130.19 8.66A31 31 0 0 1 135.34 13.81C142 22.25 142 34.62 142 59.35V84.65C142 109.38 142 121.75 135.34 130.19A31 31 0 0 1 130.19 135.34C121.75 142 109.38 142 84.65 142H59.35C34.62 142 22.25 142 13.81 135.34A31 31 0 0 1 8.66 130.19C2 121.75 2 109.38 2 84.65V59.35C2 34.62 2 22.25 8.66 13.81A31 31 0 0 1 13.81 8.66C22.25 2 34.62 2 59.35 2Z"/></clipPath></defs><g clip-path="url(#g2c-npm)"><path d="M21.03 2C12.82 2 8.72 2 5.92 4.21A10.28 10.28 0 0 0 4.21 5.92C2 8.72 2 12.82 2 21.03V122.97c0 8.21 0 12.31 2.21 15.11A10.28 10.28 0 0 0 5.92 139.79C8.72 142 12.82 142 21.03 142H122.97c8.21 0 12.31 0 15.11 -2.21A10.28 10.28 0 0 0 139.79 138.08c2.21 -2.8 2.21 -6.9 2.21 -15.11V21.03c0 -8.21 0 -12.31 -2.21 -15.11A10.28 10.28 0 0 0 138.08 4.21C135.28 2 131.18 2 122.97 2ZM31.93 33.05l80.72 0.11l-0.05 80.71H92.38L92.44 53.31H72.28l-0.05 60.52H31.83Z" fill="url(#p11-npm-grad)"/></g></svg>

@@ -51,6 +51,7 @@ class HomeWidgetRenderer(
         "primary" -> color(light, key, 0xFF006A60) to color(dark, key, 0xFF82D5C8)
         "active" -> color(light, key, 0xFF9EF2E4) to color(dark, key, 0xFF82D5C8)
         "onActive" -> color(light, key, 0xFF00201C) to color(dark, key, 0xFF003731)
+        "delay" -> color(light, key, 0xFF3F4947) to color(dark, key, 0xFFBEC9C6)
         else -> color(light, key, 0xFFFFFFFF) to color(dark, key, 0xFF003731)
     }
 
@@ -200,12 +201,7 @@ class HomeWidgetRenderer(
         val delay = string("delay")
         show(views, R.id.hw_delay, delay.isNotEmpty())
         views.setTextViewText(R.id.hw_delay, delay)
-        val delayColor = data?.optLong("delayColor", 0L) ?: 0L
-        if (delayColor != 0L) {
-            views.setTextColor(R.id.hw_delay, delayColor.toInt())
-        } else {
-            text(views, R.id.hw_delay, "onSurfaceVariant")
-        }
+        text(views, R.id.hw_delay, "delay")
     }
 
     private fun bindLarge(views: RemoteViews, options: Bundle, detail: Int) {

@@ -231,6 +231,8 @@ const _$AppMessageTypeEnumMap = {
   AppMessageType.localPing: 'localPing',
   AppMessageType.traceroute: 'traceroute',
   AppMessageType.tunForwarding: 'tunForwarding',
+  AppMessageType.tunFailed: 'tunFailed',
+  AppMessageType.mixedPort: 'mixedPort',
 };
 
 _InvokeMessage _$InvokeMessageFromJson(Map<String, dynamic> json) =>
@@ -347,7 +349,6 @@ const _$ActionMethodEnumMap = {
   ActionMethod.mergeProfiles: 'mergeProfiles',
   ActionMethod.getProxies: 'getProxies',
   ActionMethod.changeProxy: 'changeProxy',
-  ActionMethod.getTraffic: 'getTraffic',
   ActionMethod.getTrafficSnapshot: 'getTrafficSnapshot',
   ActionMethod.resetTraffic: 'resetTraffic',
   ActionMethod.asyncTestDelay: 'asyncTestDelay',
@@ -375,7 +376,6 @@ const _$ActionMethodEnumMap = {
   ActionMethod.clearRequests: 'clearRequests',
   ActionMethod.startListener: 'startListener',
   ActionMethod.stopListener: 'stopListener',
-  ActionMethod.getCountryCode: 'getCountryCode',
   ActionMethod.getMemory: 'getMemory',
   ActionMethod.crash: 'crash',
   ActionMethod.setupConfig: 'setupConfig',
@@ -387,7 +387,6 @@ const _$ActionMethodEnumMap = {
   ActionMethod.getMode: 'getMode',
   ActionMethod.parseExternalProviderContent: 'parseExternalProviderContent',
   ActionMethod.getCoreStatus: 'getCoreStatus',
-  ActionMethod.getInterfaces: 'getInterfaces',
   ActionMethod.startSpeedTest: 'startSpeedTest',
   ActionMethod.cancelSpeedTest: 'cancelSpeedTest',
   ActionMethod.probeSpeedTest: 'probeSpeedTest',

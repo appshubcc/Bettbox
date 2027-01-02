@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/enum/enum.dart';
@@ -40,10 +41,10 @@ class _OverrideProfileViewState extends State<OverrideProfileView> {
         );
         if (!mounted) return;
         final snippet = ClashConfigSnippet.fromJson(rawConfig);
-        final (managed, sharedRules) = _readShared(ref);
+        final (managed, shared, global) = _readShared(ref);
         final overrideData = _withShared(
           ref.read(getProfileOverrideDataProvider(widget.profileId)),
-          sharedRules,
+          [...shared, ...global],
         );
         ref
             .read(profileOverrideStateProvider.notifier)
@@ -52,7 +53,7 @@ class _OverrideProfileViewState extends State<OverrideProfileView> {
                 snippet: snippet,
                 overrideData: overrideData,
                 managed: managed,
-                sharedRules: {for (final rule in sharedRules) rule.id},
+                ruleScopes: _scopesOf(shared, global),
                 nodes: globalState.appController.ruleNodeTargets(
                   widget.profileId,
                   snippet,
@@ -70,15 +71,18 @@ class _OverrideProfileViewState extends State<OverrideProfileView> {
     super.dispose();
   }
 
-  (bool, List<Rule>) _readShared(WidgetRef ref) {
+  (bool, List<Rule>, List<Rule>) _readShared(WidgetRef ref) {
     final managed =
         ref.read(profilesProvider).getProfile(widget.profileId)?.isManaged ??
         false;
-    return (
-      managed,
-      managed ? ref.read(managedSettingProvider).rules : const <Rule>[],
-    );
+    final props = ref.read(managedSettingProvider);
+    return (managed, managed ? props.rules : const [], props.globalRules);
   }
+
+  Map<String, RuleScope> _scopesOf(List<Rule> shared, List<Rule> global) => {
+    for (final rule in shared) rule.id: RuleScope.managed,
+    for (final rule in global) rule.id: RuleScope.global,
+  };
 
   OverrideData? _withShared(OverrideData? overrideData, List<Rule> shared) {
     if (overrideData == null || shared.isEmpty) return overrideData;
@@ -88,15 +92,23 @@ class _OverrideProfileViewState extends State<OverrideProfileView> {
   }
 
   void _handleSave(WidgetRef ref, OverrideData overrideData) {
-    final (managed, sharedIds) = ref.read(
+    final (managed, scopes) = ref.read(
       profileOverrideStateProvider.select(
-        (state) => (state.managed, state.sharedRules),
+        (state) => (state.managed, state.ruleScopes),
       ),
     );
     final own = <Rule>[];
     final shared = <Rule>[];
+    final global = <Rule>[];
     for (final rule in overrideData.rule.rules) {
-      (managed && sharedIds.contains(rule.id) ? shared : own).add(rule);
+      switch (scopes[rule.id]) {
+        case RuleScope.global:
+          global.add(rule);
+        case RuleScope.managed:
+          shared.add(rule);
+        case _:
+          own.add(rule);
+      }
     }
     ref
         .read(profilesProvider.notifier)
@@ -108,19 +120,24 @@ class _OverrideProfileViewState extends State<OverrideProfileView> {
             ),
           ),
         );
-    if (managed) {
-      ref
-          .read(managedSettingProvider.notifier)
-          .updateState((state) => state.copyWith(rules: shared));
-    }
+    ref
+        .read(managedSettingProvider.notifier)
+        .updateState(
+          (state) => state.copyWith(
+            rules: managed ? shared : state.rules,
+            globalRules: global,
+          ),
+        );
     ref
         .read(profileOverrideStateProvider.notifier)
         .updateState(
           (state) => state.copyWith(
             overrideData: overrideData.copyWith(
-              rule: overrideData.rule.updateRules((_) => [...own, ...shared]),
+              rule: overrideData.rule.updateRules(
+                (_) => [...own, ...shared, ...global],
+              ),
             ),
-            sharedRules: {for (final rule in shared) rule.id},
+            ruleScopes: _scopesOf(shared, global),
           ),
         );
     globalState.appController.setupClashConfigDebounce();
@@ -132,6 +149,7 @@ class _OverrideProfileViewState extends State<OverrideProfileView> {
       message: TextSpan(
         text: appLocalizations.deleteMultipTip(appLocalizations.rule),
       ),
+      confirmText: appLocalizations.delete,
     );
     if (res != true) {
       return;
@@ -155,7 +173,10 @@ class _OverrideProfileViewState extends State<OverrideProfileView> {
         .updateState(
           (state) => state.copyWith(
             selectedRules: {},
-            sharedRules: state.sharedRules.difference(selectedRules),
+            ruleScopes: {
+              for (final MapEntry(:key, :value) in state.ruleScopes.entries)
+                if (!selectedRules.contains(key)) key: value,
+            },
           ),
         );
   }
@@ -244,23 +265,24 @@ class _OverrideProfileViewState extends State<OverrideProfileView> {
                     managedSettingProvider.select((state) => state.rules),
                   )
                 : const <Rule>[];
+            final globalRules = ref.watch(
+              managedSettingProvider.select((state) => state.globalRules),
+            );
             final overrideData = _withShared(
               ref.watch(getProfileOverrideDataProvider(widget.profileId)),
-              sharedRules,
+              [...sharedRules, ...globalRules],
             );
             final newOverrideData = ref.watch(
               profileOverrideStateProvider.select(
                 (state) => state.overrideData,
               ),
             );
-            final newSharedRules = ref.watch(
-              profileOverrideStateProvider.select((state) => state.sharedRules),
+            final ruleScopes = ref.watch(
+              profileOverrideStateProvider.select((state) => state.ruleScopes),
             );
             final equals =
                 overrideData == newOverrideData &&
-                setEquals({
-                  for (final rule in sharedRules) rule.id,
-                }, newSharedRules);
+                mapEquals(_scopesOf(sharedRules, globalRules), ruleScopes);
             final hasUnsavedChanges =
                 !isSelectMode && !equals && newOverrideData != null;
 
@@ -440,12 +462,14 @@ class RuleTitle extends ConsumerWidget {
 }
 
 class _RuleParts {
+  final RuleCategory category;
   final String type;
   final String content;
   final String target;
   final List<String> flags;
 
   const _RuleParts({
+    required this.category,
     required this.type,
     required this.content,
     required this.target,
@@ -467,33 +491,61 @@ class _RuleParts {
     final index = raw.indexOf(',');
     final parsed = ParsedRule.parseString(raw);
     return _RuleParts(
+      category: parsed.ruleAction.category,
       type: index == -1 ? raw : raw.substring(0, index).trim(),
       content: parsed.content ?? parsed.ruleProvider ?? '',
       target: parsed.ruleTarget ?? parsed.subRule ?? '',
       flags: [if (parsed.src) 'src', if (parsed.noResolve) 'no-resolve'],
     );
   }
+
+  bool canMerge(_RuleParts other) =>
+      category != RuleCategory.other &&
+      type == other.type &&
+      target == other.target &&
+      listEquals(flags, other.flags);
+}
+
+const _maxPreviewCount = 3;
+
+List<List<Rule>> _mergeRules(List<Rule> rules, Map<String, RuleScope> scopes) {
+  final groups = <List<Rule>>[];
+  for (final rule in rules) {
+    final previous = groups.lastOrNull?.last;
+    if (previous != null &&
+        scopes[previous.id] == scopes[rule.id] &&
+        _RuleParts.of(previous).canMerge(_RuleParts.of(rule))) {
+      groups.last.add(rule);
+    } else {
+      groups.add([rule]);
+    }
+  }
+  return groups;
 }
 
 class RuleRow extends StatefulWidget {
   const RuleRow({
     super.key,
-    required this.rule,
+    required this.rules,
     required this.index,
+    required this.count,
     required this.isSelected,
-    required this.isShared,
+    required this.scope,
     required this.isSelectMode,
     required this.onEdit,
     required this.onTab,
+    required this.onMove,
   });
 
-  final Rule rule;
+  final List<Rule> rules;
   final int index;
+  final int count;
   final bool isSelected;
-  final bool isShared;
+  final RuleScope scope;
   final bool isSelectMode;
   final VoidCallback onEdit;
   final VoidCallback onTab;
+  final void Function(int from, int to) onMove;
 
   @override
   State<RuleRow> createState() => _RuleRowState();
@@ -574,7 +626,31 @@ class _RuleRowState extends State<RuleRow> {
   @override
   Widget build(BuildContext context) {
     final showControls = widget.isSelectMode || _hovered;
-    final parts = _RuleParts.of(widget.rule);
+    final parts = _RuleParts.of(widget.rules.first);
+    final count = widget.rules.length;
+    final contentStyle = context.textTheme.bodyMedium?.toJetBrainsMono;
+    final showScope = widget.scope != RuleScope.profile && !widget.isSelectMode;
+    final target = Flexible(
+      child: EmojiText(
+        parts.target,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: context.textTheme.labelLarge?.copyWith(
+          color: context.colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
+    final flags = [
+      for (final flag in parts.flags)
+        Text(
+          flag,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: context.textTheme.labelSmall?.copyWith(
+            color: context.colorScheme.onSurfaceVariant,
+          ),
+        ),
+    ];
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -640,44 +716,55 @@ class _RuleRowState extends State<RuleRow> {
                                         ),
                                   ),
                                 ),
-                                if (parts.target.isNotEmpty) ...[
+                                if (parts.target.isNotEmpty)
                                   AppIcon(
                                     Icons.arrow_right_alt,
                                     size: 16,
                                     color: context.colorScheme.outline,
                                   ),
-                                  Flexible(
-                                    child: EmojiText(
-                                      parts.target,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: context.textTheme.labelLarge
-                                          ?.copyWith(
-                                            color: context
-                                                .colorScheme
-                                                .onSurfaceVariant,
+                                if (showScope)
+                                  Expanded(
+                                    child: LayoutBuilder(
+                                      builder: (_, constraints) => Row(
+                                        spacing: 6,
+                                        children: [
+                                          Expanded(
+                                            child: Row(
+                                              spacing: 6,
+                                              children: [
+                                                target,
+                                                for (final flag in flags)
+                                                  Flexible(child: flag),
+                                              ],
+                                            ),
                                           ),
+                                          ConstrainedBox(
+                                            constraints: BoxConstraints(
+                                              maxWidth:
+                                                  constraints.maxWidth / 2,
+                                            ),
+                                            child: Text(
+                                              widget.scope.label,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: context
+                                                  .textTheme
+                                                  .labelSmall
+                                                  ?.copyWith(
+                                                    color: context
+                                                        .colorScheme
+                                                        .primary,
+                                                  ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                  ),
+                                  )
+                                else ...[
+                                  target,
+                                  ...flags,
                                 ],
-                                if (widget.isShared)
-                                  Tooltip(
-                                    message: appLocalizations.applyToAllManaged,
-                                    child: AppIcon(
-                                      Icons.public,
-                                      size: 16,
-                                      color: context.colorScheme.primary,
-                                    ),
-                                  ),
-                                for (final flag in parts.flags)
-                                  Text(
-                                    flag,
-                                    maxLines: 1,
-                                    style: context.textTheme.labelSmall
-                                        ?.copyWith(
-                                          color: context.colorScheme.outline,
-                                        ),
-                                  ),
                               ],
                             ),
                           ),
@@ -697,27 +784,35 @@ class _RuleRowState extends State<RuleRow> {
                                 ),
                               ),
                             ),
-                            Listener(
-                              behavior: HitTestBehavior.opaque,
-                              onPointerDown: _handleIconPointerDown,
-                              child: Tooltip(
-                                message: appLocalizations.sort,
-                                child: InkResponse(
-                                  onTap: _handleTap,
-                                  mouseCursor: SystemMouseCursors.move,
-                                  radius: 16,
-                                  child: SizedBox(
-                                    width: 24,
-                                    height: 24,
-                                    child: AppIcon(
-                                      Icons.drag_indicator,
-                                      size: 20,
-                                      color: context.colorScheme.outline,
+                            if (globalState.isAndroidTV)
+                              TvReorderButtons(
+                                index: widget.index,
+                                count: widget.count,
+                                size: 24,
+                                onMove: widget.onMove,
+                              )
+                            else
+                              Listener(
+                                behavior: HitTestBehavior.opaque,
+                                onPointerDown: _handleIconPointerDown,
+                                child: Tooltip(
+                                  message: appLocalizations.sort,
+                                  child: InkResponse(
+                                    onTap: _handleTap,
+                                    mouseCursor: SystemMouseCursors.move,
+                                    radius: 16,
+                                    child: SizedBox(
+                                      width: 24,
+                                      height: 24,
+                                      child: AppIcon(
+                                        Icons.drag_indicator,
+                                        size: 20,
+                                        color: context.colorScheme.outline,
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
-                            ),
                           ],
                         ],
                       ),
@@ -725,10 +820,41 @@ class _RuleRowState extends State<RuleRow> {
                     if (parts.content.isNotEmpty)
                       Padding(
                         padding: const EdgeInsets.only(top: 6),
-                        child: EmojiText(
-                          parts.content,
-                          style: context.textTheme.bodyMedium?.toJetBrainsMono,
-                        ),
+                        child: count == 1
+                            ? EmojiText(parts.content, style: contentStyle)
+                            : Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  for (final (index, rule)
+                                      in widget.rules
+                                          .take(_maxPreviewCount)
+                                          .indexed)
+                                    Row(
+                                      spacing: 8,
+                                      children: [
+                                        Expanded(
+                                          child: EmojiText(
+                                            _RuleParts.of(rule).content,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: contentStyle,
+                                          ),
+                                        ),
+                                        if (count > _maxPreviewCount &&
+                                            index == _maxPreviewCount - 1)
+                                          Text(
+                                            appLocalizations.ruleCount(count),
+                                            style: context.textTheme.labelSmall
+                                                ?.copyWith(
+                                                  color: context
+                                                      .colorScheme
+                                                      .onSurfaceVariant,
+                                                ),
+                                          ),
+                                      ],
+                                    ),
+                                ],
+                              ),
                       ),
                   ],
                 ),
@@ -746,27 +872,27 @@ class RuleContent extends ConsumerWidget {
 
   const RuleContent({super.key, required this.maxWidth});
 
-  void _handleSelect(WidgetRef ref, String ruleId) {
+  void _handleSelect(WidgetRef ref, List<Rule> rules) {
+    final ids = {for (final rule in rules) rule.id};
     ref.read(profileOverrideStateProvider.notifier).updateState((state) {
-      final newSelectedRules = Set<String>.from(state.selectedRules);
-      if (newSelectedRules.contains(ruleId)) {
-        newSelectedRules.remove(ruleId);
-      } else {
-        newSelectedRules.add(ruleId);
-      }
-      return state.copyWith(selectedRules: newSelectedRules);
+      final selectedRules = state.selectedRules;
+      return state.copyWith(
+        selectedRules: selectedRules.containsAll(ids)
+            ? selectedRules.difference(ids)
+            : selectedRules.union(ids),
+      );
     });
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final (rules, selectedRules, sharedRules) = ref.watch(
+    final (rules, selectedRules, scopes) = ref.watch(
       profileOverrideStateProvider.select((state) {
         final overrideRule = state.overrideData?.rule;
         return (
           overrideRule?.rules ?? [],
           state.selectedRules,
-          state.sharedRules,
+          state.ruleScopes,
         );
       }),
     );
@@ -779,80 +905,102 @@ class RuleContent extends ConsumerWidget {
         ),
       );
     }
+    final groups = _mergeRules(rules, scopes);
+    void handleMove(int from, int to) {
+      final newGroups = List.of(groups);
+      newGroups.insert(to, newGroups.removeAt(from));
+      final newRules = [for (final group in newGroups) ...group];
+      ref.read(profileOverrideStateProvider.notifier).updateState((state) {
+        final data = state.overrideData;
+        if (data == null) return state;
+        return state.copyWith(
+          overrideData: data.copyWith(
+            rule: data.rule.updateRules((_) => newRules),
+          ),
+        );
+      });
+    }
+
     return CacheItemExtentSliverReorderableList(
       tag: CacheTag.rules,
       itemBuilder: (context, index) {
-        final rule = rules[index];
+        final group = groups[index];
+        final rule = group.first;
         return RuleRow(
-          key: ObjectKey(rule),
-          rule: rule,
+          key: globalState.isAndroidTV
+              ? GlobalObjectKey(rule)
+              : ObjectKey(rule),
+          rules: group,
           index: index,
-          isSelected: selectedRules.contains(rule.id),
-          isShared: sharedRules.contains(rule.id),
+          count: groups.length,
+          isSelected: group.every((item) => selectedRules.contains(item.id)),
+          scope: scopes[rule.id] ?? RuleScope.profile,
           isSelectMode: isSelectMode,
           onEdit: () {
-            _handleAddOrUpdate(ref, rule);
+            _handleAddOrUpdate(ref, group);
           },
           onTab: () {
-            _handleSelect(ref, rule.id);
+            _handleSelect(ref, group);
           },
+          onMove: handleMove,
         );
       },
       proxyDecorator: proxyDecorator,
-      itemCount: rules.length,
+      itemCount: groups.length,
       onReorder: (oldIndex, newIndex) {
         if (oldIndex < newIndex) {
           newIndex -= 1;
         }
-        final newRules = List<Rule>.from(rules);
-        final item = newRules.removeAt(oldIndex);
-        newRules.insert(newIndex, item);
-        ref.read(profileOverrideStateProvider.notifier).updateState((state) {
-          final data = state.overrideData;
-          if (data == null) return state;
-          return state.copyWith(
-            overrideData: data.copyWith(
-              rule: data.rule.updateRules((_) => newRules),
-            ),
-          );
-        });
+        handleMove(oldIndex, newIndex);
       },
       keyBuilder: (int index) {
-        return rules[index].value;
+        return groups[index]
+            .take(_maxPreviewCount)
+            .map((rule) => rule.value)
+            .join('\n');
       },
       itemExtentBuilder: (index) {
-        final content = _RuleParts.of(rules[index]).content;
-        if (content.isEmpty) return 60;
-        return 66 +
-            globalState.measure
-                .computeTextSize(
-                  Text(
-                    content,
-                    style: context.textTheme.bodyMedium?.toJetBrainsMono,
-                  ),
-                  maxWidth: maxWidth,
-                )
-                .height;
+        final group = groups[index];
+        var extent = 66.0;
+        for (final rule in group.take(_maxPreviewCount)) {
+          final content = _RuleParts.of(rule).content;
+          if (content.isEmpty) return 60;
+          extent += globalState.measure
+              .computeTextSize(
+                Text(
+                  content,
+                  maxLines: group.length > 1 ? 1 : null,
+                  style: context.textTheme.bodyMedium?.toJetBrainsMono,
+                ),
+                maxWidth: maxWidth,
+              )
+              .height;
+        }
+        return extent;
       },
     );
   }
 }
 
-Future<void> _handleAddOrUpdate(WidgetRef ref, [Rule? rule]) async {
-  final (managed, shared, nodes) = ref.read(
+Future<void> _handleAddOrUpdate(
+  WidgetRef ref, [
+  List<Rule> rules = const [],
+]) async {
+  final (managed, scope, nodes) = ref.read(
     profileOverrideStateProvider.select(
       (state) => (
         state.managed,
-        rule != null && state.sharedRules.contains(rule.id),
+        state.ruleScopes[rules.firstOrNull?.id] ?? RuleScope.profile,
         state.nodes,
       ),
     ),
   );
   final result = await globalState
-      .showAdaptiveSheet<({List<Rule> rules, bool shared})>(
+      .showAdaptiveSheet<({List<Rule> rules, RuleScope scope})>(
         child: AddRuleDialog(
-          rule: rule,
-          shared: managed ? shared : null,
+          rules: rules,
+          managed: managed,
+          scope: scope,
           nodes: nodes,
           snippet: ref.read(
             profileOverrideStateProvider.select((state) => state.snippet!),
@@ -862,28 +1010,29 @@ Future<void> _handleAddOrUpdate(WidgetRef ref, [Rule? rule]) async {
   if (result == null) {
     return;
   }
-  final ids = {for (final item in result.rules) item.id};
+  final previousIds = {for (final item in rules) item.id};
   ref.read(profileOverrideStateProvider.notifier).updateState((state) {
     final model = state.copyWith.overrideData!(
-      rule: state.overrideData!.rule.updateRules((rules) {
-        final updated = {
-          for (final item in result.rules)
-            if (rules.any((rule) => rule.id == item.id)) item.id: item,
-        };
+      rule: state.overrideData!.rule.updateRules((current) {
+        final index = max(
+          0,
+          current.indexWhere((item) => previousIds.contains(item.id)),
+        );
         return [
-          for (final item in result.rules)
-            if (!updated.containsKey(item.id)) item,
-          for (final item in rules) updated[item.id] ?? item,
+          ...current.take(index),
+          ...result.rules,
+          for (final item in current.skip(index))
+            if (!previousIds.contains(item.id)) item,
         ];
       }),
     );
     return model.copyWith(
-      sharedRules: result.shared
-          ? {...state.sharedRules, ...ids}
-          : {
-              for (final id in state.sharedRules)
-                if (!ids.contains(id)) id,
-            },
+      ruleScopes: {
+        for (final MapEntry(:key, :value) in state.ruleScopes.entries)
+          if (!previousIds.contains(key)) key: value,
+        if (result.scope != RuleScope.profile)
+          for (final item in result.rules) item.id: result.scope,
+      },
     );
   });
 }

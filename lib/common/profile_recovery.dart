@@ -56,6 +56,7 @@ ManagedProps mergeCompatibleManagedProps(
     regions: mergedRegions,
     customRegions: [...incoming.customRegions, ...localOnlyRegions],
     rules: mergeCompatibleRules(incoming.rules, local.rules),
+    globalRules: mergeCompatibleRules(incoming.globalRules, local.globalRules),
   );
 }
 

@@ -14,8 +14,10 @@ import (
 )
 
 const (
-	smartPickDebounce = 2 * time.Second
-	smartPickMaxWait  = 10 * time.Second
+	smartPickDebounce  = 2 * time.Second
+	smartPickMaxWait   = 10 * time.Second
+	smartFlakyFailures = 2
+	smartFlakyPercent  = 3
 )
 
 type smartLevel struct {
@@ -42,10 +44,13 @@ func smartLevelOf(name string) *smartLevel {
 }
 
 type smartMember struct {
-	node constant.Proxy
-	url  string
-	rank int
-	cost float64
+	node   constant.Proxy
+	url    string
+	rank   int
+	cost   float64
+	median int
+	swing  int
+	flaky  bool
 }
 
 func (m smartMember) alive(proxy constant.Proxy) bool {
@@ -56,6 +61,11 @@ func (m smartMember) alive(proxy constant.Proxy) bool {
 		return proxy.AliveForTestUrl(m.url)
 	}
 	return proxy.LastDelayForTestUrl(m.url) != math.MaxUint16
+}
+
+func (m smartMember) slow(delays []constant.DelayHistory, level *smartLevel, kept bool) bool {
+	limit := m.median + max(level.margin/2, 2*m.swing)
+	return m.node == nil && len(delays) > 1 && smartOverLimit(delays, limit, kept, level.entry)
 }
 
 type smartRanking struct {
@@ -315,11 +325,24 @@ func buildSmartSnapshot(proxies map[string]constant.Proxy, now int64) *smartSnap
 			member := ranking.members[ranked.name]
 			member.rank = rank
 			member.cost = delayRankCost(ranked.stats)
+			member.median, member.swing = ranked.stats.Median, ranked.stats.Swing
+			member.flaky = isFlakySeries(series[member.url][ranked.proxy], now)
 			ranking.members[ranked.name] = member
 		}
 		snapshot.groups[item.name] = ranking
 	}
 	return snapshot
+}
+
+func isFlakySeries(series delaySeries, now int64) bool {
+	tests, failures := 0, 0
+	for _, bucket := range series.buckets {
+		if bucket.hour() >= delayHourOf(now)-1 {
+			tests += bucket.total()
+			failures += bucket.total() - bucket.ok()
+		}
+	}
+	return failures >= smartFlakyFailures && failures*100 >= tests*smartFlakyPercent
 }
 
 func resolveSmartMember(proxy constant.Proxy, url string, deps map[string]struct{}) (constant.Proxy, string) {
@@ -403,6 +426,7 @@ func pickSmartNode(group, url string, proxies []constant.Proxy, current constant
 		proxy  constant.Proxy
 		member smartMember
 		delays []constant.DelayHistory
+		tier   int
 	}
 	since := time.Unix(0, smartNetwork.changed.Load())
 	candidates := make([]candidate, 0, len(proxies))
@@ -435,7 +459,12 @@ func pickSmartNode(group, url string, proxies []constant.Proxy, current constant
 		if smartOverLimit(item.delays, limit, isKept, level.entry) {
 			continue
 		}
-		if best == nil || item.member.rank < best.member.rank {
+		if !isKept && item.member.flaky {
+			item.tier = 2
+		} else if item.member.slow(item.delays, level, isKept) {
+			item.tier = 1
+		}
+		if best == nil || item.tier < best.tier || item.tier == best.tier && item.member.rank < best.member.rank {
 			best = item
 		}
 		if isKept && item.proxy.LastDelayForTestUrl(url) != math.MaxUint16 {
@@ -445,8 +474,11 @@ func pickSmartNode(group, url string, proxies []constant.Proxy, current constant
 	if best == nil {
 		return nil
 	}
-	if kept != nil && kept.member.cost <= best.member.cost*level.tolerance {
-		return kept.proxy
+	if kept == nil || kept.member.cost > best.member.cost*level.tolerance {
+		return best.proxy
 	}
-	return best.proxy
+	if best.tier < kept.tier && int(kept.proxy.LastDelayForTestUrl(url))*4 > int(best.proxy.LastDelayForTestUrl(url))*5 {
+		return best.proxy
+	}
+	return kept.proxy
 }

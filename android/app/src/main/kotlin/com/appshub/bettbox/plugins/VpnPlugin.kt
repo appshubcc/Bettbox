@@ -21,6 +21,7 @@ import android.telephony.TelephonyManager
 import android.widget.Toast
 import androidx.core.content.getSystemService
 import com.appshub.bettbox.BettboxApplication
+import com.appshub.bettbox.ColdStart
 import com.appshub.bettbox.GlobalState
 import com.appshub.bettbox.RunState
 import com.appshub.bettbox.core.Core
@@ -146,7 +147,7 @@ data object VpnPlugin {
         }
     }
 
-    fun hasPhysicalNetwork(): Boolean = getActivePhysicalNetworks().isNotEmpty()
+    fun hasPhysicalNetwork(): Boolean = getPhysicalUpstreamNetworks().isNotEmpty()
 
     private fun getActivePhysicalNetworks(): Set<Network> {
         val current = networks
@@ -297,6 +298,12 @@ data object VpnPlugin {
             score
         }
     }
+
+    fun isCellularUpstream(): Boolean = runCatching {
+        getDefaultPhysicalUpstreamNetwork()
+            ?.let { connectivity?.getNetworkCapabilities(it) }
+            ?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true
+    }.getOrDefault(false)
 
     private fun resolveOnlineUnderlyingMode(upstream: Network): UnderlyingNetworkMode =
         if (Build.VERSION.SDK_INT == Build.VERSION_CODES.P) {
@@ -708,6 +715,11 @@ data object VpnPlugin {
         }
     }
 
+    private fun handleStartFailed() {
+        ServicePlugin.notifyVpnStartFailed()
+        if (GlobalState.flutterEngine == null) ColdStart.stop()
+    }
+
     private fun handleStartService() {
         if (GlobalState.isCurrentlyStopping()) {
             android.util.Log.w("VpnPlugin", "VPN is in stopping state, delay start request")
@@ -720,7 +732,7 @@ data object VpnPlugin {
                     }
                 }
                 GlobalState.updateRunState(RunState.STOP)
-                ServicePlugin.notifyVpnStartFailed()
+                handleStartFailed()
             }
             return
         }
@@ -754,11 +766,7 @@ data object VpnPlugin {
 
                 if (!startAllowed || currentOptions == null) return@launch
 
-                val started = performStartCore(
-                    currentOptions,
-                    retry = true,
-                    notifyOnFailure = true,
-                )
+                val started = performStartCore(currentOptions, requestPermission = true)
                 if (!started) return@launch
                 requestSmartAutoStopCheck()
                 if (wasSmartStopped) {
@@ -773,8 +781,7 @@ data object VpnPlugin {
 
     private suspend fun performStartCore(
         currentOptions: VpnOptions,
-        retry: Boolean,
-        notifyOnFailure: Boolean,
+        requestPermission: Boolean,
     ): Boolean {
         resumeCore()
         var fd: Int? = 0
@@ -809,44 +816,38 @@ data object VpnPlugin {
                     }
                 }
                 if (!shouldHandle) return false
-                val appPlugin = if (notifyOnFailure) GlobalState.getCurrentAppPlugin() else null
+                val appPlugin = if (requestPermission) GlobalState.getCurrentAppPlugin() else null
                 if (appPlugin != null) {
                     withContext(Dispatchers.Main) {
                         appPlugin.requestVpnPermission {
                             val granted = runCatching {
                                 android.net.VpnService.prepare(BettboxApplication.getAppContext())
                             }.getOrNull() == null
-                            if (granted) handleStartService() else ServicePlugin.notifyVpnStartFailed()
+                            if (granted) handleStartService() else handleStartFailed()
                         }
                     }
                     return false
                 }
                 ServicePlugin.appWarn("VpnPlugin", "VPN permission required")
-                if (notifyOnFailure) {
-                    ServicePlugin.notifyVpnStartFailed()
-                }
+                handleStartFailed()
                 return false
             }
         }
 
         if (fd == null || (currentOptions.enable && fd <= 0)) {
-            if (retry) {
-                android.util.Log.w("VpnPlugin", "VPN establish failed, retrying...")
-                delay(300)
-                try {
-                    fd = bettBoxService?.start(currentOptions)
-                } catch (e: Exception) {
-                    android.util.Log.e("VpnPlugin", "Retry start failed: ${e.message}")
-                }
+            android.util.Log.w("VpnPlugin", "VPN establish failed, retrying...")
+            delay(300)
+            try {
+                fd = bettBoxService?.start(currentOptions)
+            } catch (e: Exception) {
+                android.util.Log.e("VpnPlugin", "Retry start failed: ${e.message}")
             }
         }
 
         if (fd == null || (currentOptions.enable && fd <= 0)) {
             ServicePlugin.appError("VpnPlugin", "Establish VPN failed after retry")
             GlobalState.runLock.withLock { GlobalState.updateRunState(RunState.STOP) }
-            if (notifyOnFailure) {
-                ServicePlugin.notifyVpnStartFailed()
-            }
+            handleStartFailed()
             return false
         }
 
@@ -867,9 +868,7 @@ data object VpnPlugin {
         if (!tunStarted) {
             ServicePlugin.appError("VpnPlugin", "Start TUN failed")
             GlobalState.runLock.withLock { GlobalState.updateRunState(RunState.STOP) }
-            if (notifyOnFailure) {
-                ServicePlugin.notifyVpnStartFailed()
-            }
+            handleStartFailed()
             return false
         }
 
@@ -1062,9 +1061,10 @@ data object VpnPlugin {
 
             (bettBoxService as? BettboxService)?.resetNotificationBuilder()
             (bettBoxService as? BettboxVpnService)?.resetNotificationBuilder()
-            performStartCore(options, retry = false, notifyOnFailure = false)
-            withContext(Dispatchers.Main) {
-                Toast.makeText(BettboxApplication.getAppContext(), "Bettbox Connected", Toast.LENGTH_SHORT).show()
+            if (performStartCore(options, requestPermission = false)) {
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(BettboxApplication.getAppContext(), "Bettbox Connected", Toast.LENGTH_SHORT).show()
+                }
             }
             ServicePlugin.notifyNetworkChanged()
         }

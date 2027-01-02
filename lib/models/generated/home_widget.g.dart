@@ -16,6 +16,7 @@ _HomeWidgetColors _$HomeWidgetColorsFromJson(Map<String, dynamic> json) =>
       onPrimary: (json['onPrimary'] as num).toInt(),
       active: (json['active'] as num).toInt(),
       onActive: (json['onActive'] as num).toInt(),
+      delay: (json['delay'] as num?)?.toInt() ?? 0,
     );
 
 Map<String, dynamic> _$HomeWidgetColorsToJson(_HomeWidgetColors instance) =>
@@ -28,6 +29,7 @@ Map<String, dynamic> _$HomeWidgetColorsToJson(_HomeWidgetColors instance) =>
       'onPrimary': instance.onPrimary,
       'active': instance.active,
       'onActive': instance.onActive,
+      'delay': instance.delay,
     };
 
 _HomeWidgetSnapshot _$HomeWidgetSnapshotFromJson(Map<String, dynamic> json) =>
@@ -55,7 +57,6 @@ _HomeWidgetSnapshot _$HomeWidgetSnapshotFromJson(Map<String, dynamic> json) =>
       nodeLabel: json['nodeLabel'] as String? ?? '',
       node: json['node'] as String? ?? '',
       delay: json['delay'] as String? ?? '',
-      delayColor: (json['delayColor'] as num?)?.toInt() ?? 0,
       canRefresh: json['canRefresh'] as bool? ?? false,
       refreshing: json['refreshing'] as bool? ?? false,
       onLabel: json['onLabel'] as String? ?? '',
@@ -85,7 +86,6 @@ Map<String, dynamic> _$HomeWidgetSnapshotToJson(_HomeWidgetSnapshot instance) =>
       'nodeLabel': instance.nodeLabel,
       'node': instance.node,
       'delay': instance.delay,
-      'delayColor': instance.delayColor,
       'canRefresh': instance.canRefresh,
       'refreshing': instance.refreshing,
       'onLabel': instance.onLabel,

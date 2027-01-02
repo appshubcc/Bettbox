@@ -467,7 +467,7 @@ class _QuickOutboundCard extends StatelessWidget {
                               EmojiText(
                                 subtitle,
                                 style: textTheme.labelSmall?.copyWith(
-                                  color: colorScheme.outline,
+                                  color: colorScheme.onSurfaceVariant.opacity80,
                                   fontSize: 10.5,
                                 ),
                                 maxLines: 1,
@@ -599,7 +599,8 @@ class _OutboundGroupCard extends ConsumerWidget {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: textTheme.labelSmall?.copyWith(
-                                    color: colorScheme.outline,
+                                    color:
+                                        colorScheme.onSurfaceVariant.opacity80,
                                     fontSize: 11,
                                   ),
                                 ),
@@ -796,7 +797,7 @@ class _OutboundProxyCard extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: textTheme.labelSmall?.copyWith(
-                                  color: colorScheme.outline,
+                                  color: colorScheme.onSurfaceVariant.opacity80,
                                   fontSize: 10.5,
                                 ),
                               ),

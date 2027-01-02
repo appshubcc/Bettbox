@@ -287,6 +287,23 @@ jobs:
           dart run build_runner build
           dart setup.dart ${{ matrix.platform }} --arch ${{ matrix.arch }} ${{ env.IS_STABLE == 'true' && '--env stable' || '' }} ${{ matrix.compatible == true && '--compatible' || '' }} ${{ matrix.standard == true && '--standard' || '' }}
 
+      - name: Sign Core for In-App Update (macOS)
+        if: matrix.platform == 'macos'
+        shell: bash
+        env:
+          CORE_SIGNING_KEY: ${{ secrets.CORE_SIGNING_KEY }}
+        run: bash .github/scripts/sign-macos-core.sh
+
+      - name: Upload Core Signature (macOS)
+        if: matrix.platform == 'macos'
+        uses: actions/upload-artifact@v7
+        with:
+          name: Bettbox-${{ matrix.platform }}-${{ matrix.arch }}${{ matrix.standard == true && '-standard' || '' }}-sig
+          path: ./core-sigs/*.sig
+          archive: false
+          overwrite: true
+          if-no-files-found: ignore
+
       - name: Install SignPath (Windows)
         if: matrix.platform == 'windows' && matrix.sign == true && env.SIGNPATH_API_TOKEN != ''
         shell: pwsh
@@ -602,6 +619,9 @@ jobs:
       - name: Generate checksums
         run: |
           cd dist
+          find . -maxdepth 1 -type f -name '*.dmg.sig' | sort | xargs -r cat > macos-core-sigs.txt
+          find . -maxdepth 1 -type f -name '*.dmg.sig' -delete
+          [ -s macos-core-sigs.txt ] || rm macos-core-sigs.txt
           find . -maxdepth 1 -type f -name 'Bettbox-*' -printf '%f\n' | sort | xargs -d '\n' sha256sum > sha256sums.txt
 
       - name: Generate release.md

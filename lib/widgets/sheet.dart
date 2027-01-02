@@ -28,6 +28,7 @@ class SheetProps {
   final Color? barrierColor;
   final bool expandable;
   final double initialFraction;
+  final double minFraction;
   final double maxFraction;
 
   const SheetProps({
@@ -39,6 +40,7 @@ class SheetProps {
     this.barrierColor,
     this.expandable = true,
     this.initialFraction = 0.58,
+    this.minFraction = 0.4,
     this.maxFraction = 0.92,
   });
 }
@@ -186,6 +188,18 @@ class _SheetRoute<T> extends ModalBottomSheetRoute<T>
   Ticker? get arrivalTicker => _vsync.ticker;
 
   @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) {
+    return RouteEntranceScope(
+      animation: animation,
+      child: super.buildPage(context, animation, secondaryAnimation),
+    );
+  }
+
+  @override
   AnimationController createAnimationController() {
     final controller = super.createAnimationController();
     willDisposeAnimationController = true;
@@ -219,6 +233,7 @@ class AdaptiveSheetScaffold extends ConsumerWidget implements WallpaperTarget {
   final String title;
   final String? badge;
   final List<Widget> actions;
+  final AppBarEditState? editState;
   final bool? expandable;
   final double? initialFraction;
   final double? maxFraction;
@@ -230,6 +245,7 @@ class AdaptiveSheetScaffold extends ConsumerWidget implements WallpaperTarget {
     required this.title,
     this.badge,
     this.actions = const [],
+    this.editState,
     this.expandable,
     this.initialFraction,
     this.maxFraction,
@@ -255,6 +271,7 @@ class AdaptiveSheetScaffold extends ConsumerWidget implements WallpaperTarget {
       );
     }
 
+    final editState = this.editState;
     final sideSheet = type == SheetType.sideSheet;
     final actionStyle = type == SheetType.page
         ? ref.watch(themeSettingProvider.select((state) => state.actionStyle))
@@ -264,12 +281,26 @@ class AdaptiveSheetScaffold extends ConsumerWidget implements WallpaperTarget {
         : null;
     final appBar = AppBar(
       automaticallyImplyLeading: actions.isEmpty && sideSheet ? false : true,
-      leading: genStyledLeading(context, null, actionStyle),
+      leading: genStyledLeading(
+        context,
+        editState == null
+            ? null
+            : IconButton(
+                onPressed: editState.onExit,
+                icon: const AppIcon(Icons.close),
+                tooltip: appLocalizations.cancel,
+              ),
+        actionStyle,
+      ),
       backgroundColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
       surfaceTintColor: Colors.transparent,
-      title: _SheetTitle(title: title, badge: badge),
+      title: editState == null
+          ? _SheetTitle(title: title, badge: badge)
+          : _SheetTitle(
+              title: appLocalizations.selectedCountTitle(editState.editCount),
+            ),
       titleTextStyle: pageTitleStyle(context),
       actions: genStyledActions(context, [
         if (actions.isEmpty && sideSheet) const CloseButton(),
@@ -277,15 +308,19 @@ class AdaptiveSheetScaffold extends ConsumerWidget implements WallpaperTarget {
       ], actionStyle),
     );
 
-    final isTv = globalState.isAndroidTV;
+    final intercept = globalState.isAndroidTV || editState != null;
     return PopScope(
-      canPop: !isTv,
-      onPopInvokedWithResult: !isTv
+      canPop: !intercept,
+      onPopInvokedWithResult: !intercept
           ? null
           : (didPop, result) {
               if (didPop) return;
               if (dismissTvInputFocus()) return;
               if (ModalRoute.of(context)?.isCurrent != true) return;
+              if (editState != null) {
+                editState.onExit();
+                return;
+              }
               Navigator.of(context).pop();
             },
       child: CommonScaffold(
@@ -359,7 +394,6 @@ class _ExpandableBottomSheet extends StatefulWidget {
 class _ExpandableBottomSheetState extends State<_ExpandableBottomSheet>
     with TickerProviderStateMixin {
   static const _duration = Duration(milliseconds: 260);
-  static const _minFraction = 0.4;
 
   late final AnimationController _controller;
   late final AnimationController _offset;
@@ -406,7 +440,7 @@ class _ExpandableBottomSheetState extends State<_ExpandableBottomSheet>
     final content = _headerHeight + _bodyHeight + _overflow;
     final previous = _contentHeight;
     if (previous != null && (content - previous).abs() < 0.5) return;
-    if (previous != null) {
+    if (previous != null && ModalRoute.of(context)?.animation?.value != 0) {
       _from = _sheetHeight;
       _morph.forward(from: 0);
     }
@@ -451,8 +485,23 @@ class _ExpandableBottomSheetState extends State<_ExpandableBottomSheet>
     _controller.animateTo(0, curve: Curves.easeOutCubic);
   }
 
-  void _dismiss() {
+  void _settle() {
+    _offset.animateTo(0, duration: _duration, curve: Curves.easeOutCubic);
+  }
+
+  Future<void> _dismiss() async {
     if (!mounted) return;
+    final onPop = context
+        .findAncestorWidgetOfExactType<CommonPopScope>()
+        ?.onPop;
+    if (onPop != null) {
+      final canPop = await onPop();
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+      if (!canPop) {
+        _settle();
+        return;
+      }
+    }
     Navigator.of(context).pop();
   }
 
@@ -489,7 +538,7 @@ class _ExpandableBottomSheetState extends State<_ExpandableBottomSheet>
         _dismiss();
         return;
       }
-      _offset.animateTo(0, duration: _duration, curve: Curves.easeOutCubic);
+      _settle();
       return;
     }
     if (!_canExpand) return;
@@ -529,7 +578,7 @@ class _ExpandableBottomSheetState extends State<_ExpandableBottomSheet>
     final initialHeight = screenHeight * initialFraction;
     final maxHeight = scopeProps.maxHeight ?? (screenHeight * maxFraction);
     final lowerHeight = math.min(
-      screenHeight * math.min(_minFraction, initialFraction),
+      screenHeight * math.min(scopeProps.minFraction, initialFraction),
       maxHeight,
     );
     _maxHeight = maxHeight;

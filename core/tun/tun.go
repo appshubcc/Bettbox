@@ -61,9 +61,6 @@ func Start(fd int, device string, stack constant.TUNStack, disableIcmpForwarding
 		prefix6 = append(prefix6, tempPrefix6)
 	}
 
-	var dnsHijack []string
-	dnsHijack = append(dnsHijack, net.JoinHostPort(state.GetDnsServerAddress(), "53"))
-
 	validMtu := mtu
 	if validMtu < 1280 || validMtu > 65535 {
 		validMtu = 9000
@@ -73,7 +70,7 @@ func Start(fd int, device string, stack constant.TUNStack, disableIcmpForwarding
 		Enable:                true,
 		Device:                device,
 		Stack:                 stack,
-		DNSHijack:             dnsHijack,
+		DNSHijack:             []string{"0.0.0.0:53"},
 		AutoRoute:             false,
 		AutoDetectInterface:   false,
 		Inet4Address:          prefix4,

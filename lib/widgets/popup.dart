@@ -94,7 +94,8 @@ class _PopupTransitionState extends State<_PopupTransition>
   );
   late final CurvedAnimation _curve = CurvedAnimation(
     parent: AnimationMin(widget.animation, _enter),
-    curve: Curves.easeIn,
+    curve: Curves.easeOutCubic,
+    reverseCurve: Curves.easeIn,
   );
   late final Animation<double> _opacity = Tween<double>(
     begin: 0.1,
@@ -914,7 +915,7 @@ class CommonPopupMenu extends StatelessWidget {
     return Material(
       key: key,
       elevation: 8,
-      shadowColor: Colors.black.withValues(alpha: isLight ? 0.5 : 0.8),
+      shadowColor: Colors.black.withValues(alpha: isLight ? 0.3 : 0.6),
       color: isLight
           ? colorScheme.surfaceContainerLowest
           : colorScheme.surfaceContainerHighest,

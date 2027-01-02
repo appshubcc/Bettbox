@@ -23,6 +23,7 @@ extension AppControllerSettings on AppController {
   }
 
   void updateTun() {
+    _canPromptAdmin = true;
     _ref
         .read(patchClashConfigProvider.notifier)
         .updateState((state) => state.copyWith.tun(enable: !state.tun.enable));
@@ -78,7 +79,7 @@ extension AppControllerSettings on AppController {
   }
 
   void updateStart() {
-    updateStatus(!_ref.read(runTimeProvider.notifier).isStart);
+    updateStatus(!_ref.read(runTimeProvider.notifier).isStart, manual: true);
   }
 
   void updateAutoLaunch() {

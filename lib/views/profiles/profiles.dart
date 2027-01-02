@@ -279,8 +279,8 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
   }
 
   void _handleShowAddExtendPage() {
-    showExtend(
-      globalState.navigatorKey.currentState!.context,
+    showSheet(
+      context: globalState.navigatorKey.currentState!.context,
       builder: (_, type) {
         return AdaptiveSheetScaffold(
           type: type,
@@ -613,6 +613,17 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
         final topLevel =
             matches?.length ??
             profiles.where((profile) => !folded.contains(profile.id)).length;
+        final bundleSizes = [
+          if (matches == null)
+            for (final profile in profiles)
+              if (profile.bundle case final bundle?
+                  when bundle.collapsed && bundle.members.isNotEmpty)
+                bundle.members.length,
+        ];
+        final fitColumns = bundleSizes.fold(
+          topLevel - bundleSizes.length,
+          math.max<int>,
+        );
         final roomyColumns = ref.watch(
           viewWidthProvider.select(utils.getProfilesRoomyColumns),
         );
@@ -620,7 +631,7 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
             ? 1
             : system.isAndroid
             ? roomyColumns
-            : topLevel.clamp(roomyColumns, profilesSelectorState.columns);
+            : fitColumns.clamp(roomyColumns, profilesSelectorState.columns);
         final currentProfileId = profilesSelectorState.currentProfileId;
         final items = matches == null
             ? _buildGridItems(profiles, currentProfileId, columns, folded)

@@ -51,6 +51,10 @@ class App {
     return await methodChannel.invokeMethod<bool>('exitApp');
   }
 
+  Future<void> releaseCodePages() async {
+    await methodChannel.invokeMethod<bool>('releaseCodePages');
+  }
+
   Future<void> notifyLowMemory() async {
     await methodChannel.invokeMethod<bool>('notifyLowMemory');
   }

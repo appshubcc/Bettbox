@@ -62,6 +62,7 @@ class EditProfileViewState extends State<EditProfileView> {
   late bool sendDeviceHeaders = widget.profile.sendDeviceHeaders;
   late bool managed = widget.profile.managed;
   late bool skipCertVerify = widget.profile.skipCertVerify;
+  late bool directUpdate = widget.profile.directUpdate;
   late String? userAgent = widget.profile.userAgent;
   late TextEditingController ageSecretKeyController;
   FocusNode? urlFocusNode;
@@ -121,6 +122,7 @@ class EditProfileViewState extends State<EditProfileView> {
       sendDeviceHeaders: sendDeviceHeaders,
       managed: managed,
       skipCertVerify: skipCertVerify,
+      directUpdate: directUpdate,
       userAgent: userAgent,
       autoUpdateDuration: Duration(
         minutes: int.parse(autoUpdateDurationController.text),
@@ -365,7 +367,7 @@ class EditProfileViewState extends State<EditProfileView> {
   List<PopupMenuItemData> get _menuItems {
     final isUrl = widget.isNew || profile.type == ProfileType.url;
     return [
-      if (isUrl)
+      if (isUrl) ...[
         PopupMenuItemData(
           icon: skipCertVerify
               ? Icons.check_circle_rounded
@@ -374,6 +376,15 @@ class EditProfileViewState extends State<EditProfileView> {
           label: appLocalizations.skipCertVerify,
           onPressed: () => skipCertVerify = !skipCertVerify,
         ),
+        PopupMenuItemData(
+          icon: directUpdate
+              ? Icons.check_circle_rounded
+              : Icons.circle_outlined,
+          checked: directUpdate,
+          label: appLocalizations.directUpdate,
+          onPressed: () => directUpdate = !directUpdate,
+        ),
+      ],
       PopupMenuItemData(
         icon: Icons.security,
         label: appLocalizations.ageKeyGenerateTitle,
@@ -502,20 +513,27 @@ class EditProfileViewState extends State<EditProfileView> {
                 readOnly: tv.readOnly,
                 showCursor: tv.showCursor,
                 textInputAction: TextInputAction.next,
+                keyboardType: TextInputType.number,
                 controller: autoUpdateDurationController,
                 decoration: InputDecoration(
                   labelText: appLocalizations.autoUpdateInterval,
+                  helperText: appLocalizations.autoUpdateIntervalTip,
+                  helperMaxLines: 3,
                 ),
                 validator: (String? value) {
                   if (value == null || value.isEmpty) {
                     return appLocalizations
                         .profileAutoUpdateIntervalNullValidationDesc;
                   }
-                  try {
-                    int.parse(value);
-                  } catch (_) {
+                  final minutes = int.tryParse(value);
+                  if (minutes == null) {
                     return appLocalizations
                         .profileAutoUpdateIntervalInvalidValidationDesc;
+                  }
+                  if (minutes < minAutoUpdateMinutes) {
+                    return appLocalizations.autoUpdateIntervalMin(
+                      minAutoUpdateMinutes,
+                    );
                   }
                   return null;
                 },
@@ -541,41 +559,42 @@ class EditProfileViewState extends State<EditProfileView> {
             ),
           ),
       ],
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: CommonCard(
-          type: CommonCardType.filled,
-          radius: 16,
-          child: ListItem.switchItem(
-            title: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(child: Text(appLocalizations.managedMode)),
-                const SizedBox(width: 2),
-                IconButton(
-                  onPressed: () => showManagedOptions(context),
-                  tooltip: appLocalizations.managedOptions,
-                  iconSize: 18,
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints.tightFor(
-                    width: 30,
-                    height: 30,
+      if (!profile.isLocalNodes)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: CommonCard(
+            type: CommonCardType.filled,
+            radius: 16,
+            child: ListItem.switchItem(
+              title: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(child: Text(appLocalizations.managedMode)),
+                  const SizedBox(width: 2),
+                  IconButton(
+                    onPressed: () => showManagedOptions(context),
+                    tooltip: appLocalizations.managedOptions,
+                    iconSize: 18,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints.tightFor(
+                      width: 30,
+                      height: 30,
+                    ),
+                    style: IconButton.styleFrom(
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    icon: const AppIcon(Icons.settings_outlined),
                   ),
-                  style: IconButton.styleFrom(
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  icon: const AppIcon(Icons.settings_outlined),
-                ),
-              ],
-            ),
-            subtitle: Text(appLocalizations.managedModeDesc),
-            delegate: SwitchDelegate<bool>(
-              value: managed,
-              onChanged: (value) => setState(() => managed = value),
+                ],
+              ),
+              subtitle: Text(appLocalizations.managedModeDesc),
+              delegate: SwitchDelegate<bool>(
+                value: managed,
+                onChanged: (value) => setState(() => managed = value),
+              ),
             ),
           ),
         ),
-      ),
       if (!widget.isNew)
         ValueListenableBuilder<FileInfo?>(
           valueListenable: fileInfoNotifier,

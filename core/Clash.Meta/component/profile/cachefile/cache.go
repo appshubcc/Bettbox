@@ -87,7 +87,7 @@ func (c *CacheFile) Close() error {
 
 func initCache() {
 	options := bbolt.Options{Timeout: time.Second, NoStatistics: true}
-	db, err := bbolt.Open(C.Path.Cache(), fileMode, &options)
+	db, err := OpenDB(C.Path.Cache(), fileMode, &options)
 	switch err {
 	case bbolt.ErrInvalid, bbolt.ErrChecksum, bbolt.ErrVersionMismatch:
 		if err = os.Remove(C.Path.Cache()); err != nil {
@@ -95,7 +95,7 @@ func initCache() {
 			break
 		}
 		log.Infoln("[CacheFile] remove invalid cache file and create new one")
-		db, err = bbolt.Open(C.Path.Cache(), fileMode, &options)
+		db, err = OpenDB(C.Path.Cache(), fileMode, &options)
 	}
 	if err != nil {
 		log.Warnln("[CacheFile] can't open cache file: %s", err.Error())

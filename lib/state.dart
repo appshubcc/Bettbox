@@ -14,6 +14,7 @@ import 'package:bett_box/plugins/service.dart';
 import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/providers/state.dart' as providers_state;
 
+import 'package:bett_box/views/config/general.dart';
 import 'package:bett_box/widgets/dialog.dart';
 import 'package:bett_box/widgets/sheet.dart';
 import 'package:flutter/foundation.dart';
@@ -77,7 +78,9 @@ class GlobalState {
   VoidCallback? focusDashboardStartSwitch;
   late Measure measure;
   late CommonTheme theme;
-  Color accentColor = Color(defaultPrimaryColor);
+  Color accentColor = Color(
+    system.isDesktop ? desktopFallbackColor : defaultPrimaryColor,
+  );
   // ignore: deprecated_member_use
   CorePalette? corePalette;
   DateTime? startTime;
@@ -96,6 +99,8 @@ class GlobalState {
   int _relayStamp = 0;
   bool isInit = false;
   String? _coldStartData;
+  int? _pendingBlockedPort;
+  String? _pendingTunError;
   String? providerRefreshProfileId;
 
   bool get hasMediaUnlockWidget {
@@ -233,9 +238,7 @@ class GlobalState {
   Future<void> _initDynamicColor() async {
     try {
       corePalette = await DynamicColorPlugin.getCorePalette();
-      accentColor =
-          await DynamicColorPlugin.getAccentColor() ??
-          Color(defaultPrimaryColor);
+      accentColor = await DynamicColorPlugin.getAccentColor() ?? accentColor;
     } catch (_) {}
   }
 

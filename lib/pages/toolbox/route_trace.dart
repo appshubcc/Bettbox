@@ -1,6 +1,5 @@
 import 'package:bett_box/clash/clash.dart';
 import 'package:bett_box/common/common.dart';
-import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/models/models.dart';
 import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/widgets/widgets.dart';
@@ -9,31 +8,20 @@ import 'package:material_ui/material_ui.dart';
 
 import 'common.dart';
 
-class RouteTracePage extends ConsumerStatefulWidget with WallpaperToolsTarget {
-  final String? initialTarget;
+class RouteTracePanel extends ConsumerStatefulWidget {
   final String? initialNetwork;
   final int? initialPort;
 
-  const RouteTracePage({
-    super.key,
-    this.initialTarget,
-    this.initialNetwork,
-    this.initialPort,
-  });
+  const RouteTracePanel({super.key, this.initialNetwork, this.initialPort});
 
   @override
-  ConsumerState<RouteTracePage> createState() => _RouteTracePageState();
+  ConsumerState<RouteTracePanel> createState() => _RouteTracePanelState();
 }
 
-class _RouteTracePageState extends ConsumerState<RouteTracePage>
-    with ToolHistoryMixin<RouteTracePage> {
+class _RouteTracePanelState extends ToolLookupState<RouteTracePanel> {
   static String _lastNetwork = 'tcp';
   static int _lastPort = 443;
 
-  @override
-  ToolHistoryKey get historyKey => ToolHistoryKey.route;
-
-  final _controller = TextEditingController();
   late String _network = switch (widget.initialNetwork?.toLowerCase()) {
     final network? when network == 'tcp' || network == 'udp' => network,
     _ => _lastNetwork,
@@ -43,28 +31,17 @@ class _RouteTracePageState extends ConsumerState<RouteTracePage>
   );
   RouteTraceResult? _result;
   bool _tracing = false;
-
-  @override
-  void initState() {
-    super.initState();
-    loadHistory();
-    final initial = widget.initialTarget?.trim() ?? '';
-    if (initial.isNotEmpty) {
-      _controller.text = initial;
-      WidgetsBinding.instance.addPostFrameCallback((_) => _trace(initial));
-    }
-  }
+  int _serial = 0;
 
   @override
   void dispose() {
-    _controller.dispose();
     _portController.dispose();
     super.dispose();
   }
 
-  Future<void> _trace(String raw) async {
-    final target = raw.trim();
-    if (target.isEmpty || _tracing) return;
+  @override
+  Future<bool> lookup(String target) async {
+    final serial = ++_serial;
     final port = (int.tryParse(_portController.text.trim()) ?? 443).clamp(
       1,
       65535,
@@ -72,19 +49,18 @@ class _RouteTracePageState extends ConsumerState<RouteTracePage>
     _lastPort = port;
     _lastNetwork = _network;
     _portController.text = '$port';
-    FocusScope.of(context).unfocus();
     setState(() => _tracing = true);
     final result = await clashCore.routeTrace(
       target: target,
       network: _network,
       port: port,
     );
-    if (!mounted) return;
-    if (result.error.isEmpty) addHistory(target);
+    if (!mounted || serial != _serial) return false;
     setState(() {
       _tracing = false;
       _result = result;
     });
+    return result.error.isEmpty;
   }
 
   @override
@@ -92,93 +68,76 @@ class _RouteTracePageState extends ConsumerState<RouteTracePage>
     final isStart = ref.watch(runTimeProvider.select((state) => state != null));
     final result = _result;
     final colorScheme = context.colorScheme;
-    return CommonScaffold(
-      title: appLocalizations.routeTrace,
-      body: ToolPageBody(
-        children: [
-          ToolSearchField(
-            controller: _controller,
-            hintText: appLocalizations.routeTraceHint,
-            busy: _tracing,
-            onSubmitted: _trace,
-          ),
-          const SizedBox(height: 12),
-          ToolSurface(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-            child: Row(
-              children: [
-                Expanded(
-                  child: SegmentButtonGroup<String>(
-                    options: [
-                      for (final value in const ['tcp', 'udp'])
-                        SegmentOption(value: value, label: value.toUpperCase()),
-                    ],
-                    selected: _network,
-                    onSelected: (value) => setState(() => _network = value),
-                  ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ToolSurface(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+          child: Row(
+            children: [
+              Expanded(
+                child: SegmentButtonGroup<String>(
+                  options: [
+                    for (final value in const ['tcp', 'udp'])
+                      SegmentOption(value: value, label: value.toUpperCase()),
+                  ],
+                  selected: _network,
+                  onSelected: (value) => setState(() => _network = value),
                 ),
-                const SizedBox(width: 12),
-                SizedBox(
-                  width: 96,
-                  child: TvTextField(
-                    builder: (tv) => TextField(
-                      focusNode: tv.focusNode,
-                      readOnly: tv.readOnly,
-                      showCursor: tv.showCursor,
-                      controller: _portController,
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(
-                        isDense: true,
-                        labelText: appLocalizations.port,
-                      ),
+              ),
+              const SizedBox(width: 12),
+              SizedBox(
+                width: 96,
+                child: TvTextField(
+                  builder: (tv) => TextField(
+                    focusNode: tv.focusNode,
+                    readOnly: tv.readOnly,
+                    showCursor: tv.showCursor,
+                    controller: _portController,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      isDense: true,
+                      labelText: appLocalizations.port,
                     ),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-          ToolHistoryBar(
-            items: history,
-            onSelected: (value) {
-              _controller.text = value;
-              _trace(value);
-            },
-            onClear: clearHistory,
-          ),
-          if (!isStart) ...[
-            const SizedBox(height: 12),
-            ToolNote(
-              icon: Icons.info_outline_rounded,
-              text: appLocalizations.routeTraceStopped,
-              color: colorScheme.tertiary,
-            ),
-          ],
-          ToolLoadingSwitcher(
-            loading: _tracing,
-            child: result == null
-                ? const SizedBox(width: double.infinity)
-                : Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: result.error.isNotEmpty
-                        ? ToolNote(
-                            icon: Icons.error_outline_rounded,
-                            text: result.error == 'stopped'
-                                ? appLocalizations.routeTraceStopped
-                                : appLocalizations.ipLookupInvalid,
-                            color: colorScheme.error,
-                          )
-                        : Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              _VerdictCard(result: result),
-                              const SizedBox(height: 12),
-                              _TimelineCard(result: result),
-                            ],
-                          ),
-                  ),
+        ),
+        if (!isStart) ...[
+          const SizedBox(height: 12),
+          ToolNote(
+            icon: Icons.info_outline_rounded,
+            text: appLocalizations.routeTraceStopped,
+            color: colorScheme.tertiary,
           ),
         ],
-      ),
+        ToolLoadingSwitcher(
+          loading: _tracing,
+          child: result == null
+              ? const SizedBox(width: double.infinity)
+              : Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: result.error.isNotEmpty
+                      ? ToolNote(
+                          icon: Icons.error_outline_rounded,
+                          text: result.error == 'stopped'
+                              ? appLocalizations.routeTraceStopped
+                              : appLocalizations.ipLookupInvalid,
+                          color: colorScheme.error,
+                        )
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _VerdictCard(result: result),
+                            const SizedBox(height: 12),
+                            _TimelineCard(result: result),
+                          ],
+                        ),
+                ),
+        ),
+      ],
     );
   }
 }

@@ -65,7 +65,7 @@ class IpRiskSource extends StatelessWidget {
         child: Text(
           '${appLocalizations.ipRiskSource} Scamalytics',
           style: context.textTheme.labelSmall?.copyWith(
-            color: context.colorScheme.outline,
+            color: context.colorScheme.onSurfaceVariant.opacity80,
           ),
         ),
       ),
@@ -545,7 +545,7 @@ class IpRiskNoteView extends StatelessWidget {
         Text(
           appLocalizations.ipRiskNoteFootnote,
           style: context.textTheme.labelSmall?.copyWith(
-            color: colorScheme.outline,
+            color: colorScheme.onSurfaceVariant.opacity80,
           ),
         ),
       ],

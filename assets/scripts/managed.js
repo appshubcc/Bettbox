@@ -611,7 +611,8 @@ function buildCustomServices(reservedNames) {
       if (!set || typeof set.tag !== 'string') continue;
 
       const ipcidr = set.type === 'geoip';
-      const kind = ipcidr ? 'geoip' : 'geosite';
+      const classical = set.type === 'classical';
+      const kind = classical ? 'classical' : ipcidr ? 'geoip' : 'geosite';
       const local = typeof set.path === 'string';
       const bundled = !local && typeof set.url !== 'string';
       const url = local ? set.path : bundled ? `${ruleSetBaseUrl}${kind}/${set.tag}.mrs` : set.url;
@@ -623,6 +624,7 @@ function buildCustomServices(reservedNames) {
         while (knownProviders[providerName]) providerName = `${providerName}_`;
         knownProviders[providerName] = {
           ...(ipcidr ? ruleProviderCommonIpcidr : ruleProviderCommonDomain),
+          ...(classical && { behavior: 'classical' }),
           ...(local ? { type: 'file' } : { url }),
           format,
           path: local ? set.path : `./ruleset/${kind}/${set.tag}.${ext}`,

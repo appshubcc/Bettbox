@@ -131,7 +131,7 @@ _AppSettingProps _$AppSettingPropsFromJson(
       (json['desktopDashboardSizes'] as Map<String, dynamic>?)?.map(
         (k, e) => MapEntry(k, e as String),
       ) ??
-      const <String, String>{},
+      defaultDesktopDashboardSizes,
 );
 
 Map<String, dynamic> _$AppSettingPropsToJson(_AppSettingProps instance) =>
@@ -385,8 +385,8 @@ const _$AccessSortTypeEnumMap = {
 };
 
 _WindowProps _$WindowPropsFromJson(Map<String, dynamic> json) => _WindowProps(
-  width: (json['width'] as num?)?.toDouble() ?? 910,
-  height: (json['height'] as num?)?.toDouble() ?? 620,
+  width: (json['width'] as num?)?.toDouble() ?? 1080,
+  height: (json['height'] as num?)?.toDouble() ?? 680,
   top: (json['top'] as num?)?.toDouble(),
   left: (json['left'] as num?)?.toDouble(),
   isPinned: json['isPinned'] as bool? ?? false,
@@ -535,8 +535,8 @@ _ProxiesStyle _$ProxiesStyleFromJson(Map<String, dynamic> json) =>
             json['delayChartMode'],
           ) ??
           DelayChartMode.scatter,
-      delayStability: json['delayStability'] as bool? ?? false,
-      smartTakeover: json['smartTakeover'] as bool? ?? false,
+      delayStability: json['delayStability'] as bool? ?? true,
+      smartTakeover: json['smartTakeover'] as bool? ?? true,
       smartNetwork: json['smartNetwork'] as bool? ?? true,
       smartSensitivity:
           $enumDecodeNullable(
@@ -904,6 +904,11 @@ _ManagedProps _$ManagedPropsFromJson(Map<String, dynamic> json) =>
               ?.map((e) => Rule.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
+      globalRules:
+          (json['globalRules'] as List<dynamic>?)
+              ?.map((e) => Rule.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
     );
 
 Map<String, dynamic> _$ManagedPropsToJson(_ManagedProps instance) =>
@@ -916,6 +921,7 @@ Map<String, dynamic> _$ManagedPropsToJson(_ManagedProps instance) =>
       'regions': instance.regions,
       'customRegions': instance.customRegions,
       'rules': instance.rules,
+      'globalRules': instance.globalRules,
     };
 
 _Config _$ConfigFromJson(Map<String, dynamic> json) => _Config(

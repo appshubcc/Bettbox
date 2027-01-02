@@ -16,7 +16,7 @@ class NetworkSpeedSmall extends StatelessWidget {
     return SizedBox(
       height: getWidgetHeight(context, 1),
       child: CommonCard(
-        onPressed: () => BaseNavigator.push(context, const SpeedTestPage()),
+        onPressed: () => showSpeedTest(context),
         child: const RepaintBoundary(child: _NetworkSpeedSmallContent()),
       ),
     );

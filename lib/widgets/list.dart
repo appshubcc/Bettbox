@@ -12,6 +12,7 @@ import 'card.dart';
 import 'input.dart';
 import 'scaffold.dart';
 import 'sheet.dart';
+import 'tv_focus.dart';
 import 'wallpaper.dart';
 
 class Delegate {
@@ -118,6 +119,7 @@ class InputDelegate extends Delegate {
   final String value;
   final String? suffixText;
   final String? hintText;
+  final Widget? description;
   final Function(String? value)? onChanged;
   final FormFieldValidator<String>? validator;
 
@@ -128,6 +130,7 @@ class InputDelegate extends Delegate {
     required this.value,
     this.suffixText,
     this.hintText,
+    this.description,
     required this.onChanged,
     this.resetValue,
     this.validator,
@@ -489,6 +492,7 @@ class ListItem<T> extends StatelessWidget implements HasLeadingWidget {
                 final value = await globalState.showCommonDialog<String>(
                   child: InputDialog(
                     title: inputDelegate.title,
+                    description: inputDelegate.description,
                     value: inputDelegate.value,
                     suffixText: inputDelegate.suffixText,
                     hintText: inputDelegate.hintText,
@@ -503,26 +507,31 @@ class ListItem<T> extends StatelessWidget implements HasLeadingWidget {
     }
     if (delegate is CheckboxDelegate) {
       final checkboxDelegate = delegate as CheckboxDelegate;
-      return _buildListTile(
-        context,
-        onTap: () {
-          if (checkboxDelegate.onChanged != null) {
-            checkboxDelegate.onChanged!(!checkboxDelegate.value);
-          }
-        },
+      return TvLongPress(
         onLongPress: checkboxDelegate.onLongPress,
-        trailing: Padding(
-          padding: const EdgeInsets.only(right: 8),
-          child: Semantics(
-            checked: checkboxDelegate.value,
-            child: AppIcon(
-              checkboxDelegate.value
-                  ? Icons.check_circle_rounded
-                  : Icons.circle_outlined,
-              size: 24,
-              color: checkboxDelegate.value
-                  ? context.colorScheme.primary
-                  : context.colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+        child: _buildListTile(
+          context,
+          onTap: () {
+            if (checkboxDelegate.onChanged != null) {
+              checkboxDelegate.onChanged!(!checkboxDelegate.value);
+            }
+          },
+          onLongPress: checkboxDelegate.onLongPress,
+          trailing: Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Semantics(
+              checked: checkboxDelegate.value,
+              child: AppIcon(
+                checkboxDelegate.value
+                    ? Icons.check_circle_rounded
+                    : Icons.circle_outlined,
+                size: 24,
+                color: checkboxDelegate.value
+                    ? context.colorScheme.primary
+                    : context.colorScheme.onSurfaceVariant.withValues(
+                        alpha: 0.6,
+                      ),
+              ),
             ),
           ),
         ),
@@ -674,7 +683,10 @@ class ListHeader extends StatelessWidget {
                           subTitle!,
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(
-                                color: Theme.of(context).colorScheme.outline,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant
+                                    .opacity80,
                               ),
                         ),
                     ],

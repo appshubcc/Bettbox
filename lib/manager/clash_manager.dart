@@ -26,6 +26,8 @@ class _ClashContainerState extends ConsumerState<ClashManager>
   final List<TrackerInfo> _pendingRequests = [];
   static const _flushDuration = Duration(milliseconds: 300);
   static const _errorInterval = Duration(seconds: 10);
+  static const _mixedPortError = 'Start Mixed(http+socks) server error';
+  static const _tunError = 'Start TUN listening error';
   final Map<String, DateTime> _errorNotified = {};
   bool _pendingDelaySort = false;
 
@@ -170,7 +172,9 @@ class _ClashContainerState extends ConsumerState<ClashManager>
   void onLog(Log log) {
     if (globalState.backgroundMode.value) return;
     globalState.appController.addLog(log);
-    if (log.logLevel == LogLevel.error) {
+    if (log.logLevel == LogLevel.error &&
+        !log.payload.startsWith(_mixedPortError) &&
+        !log.payload.startsWith(_tunError)) {
       _notifyError(log.payload);
     }
     super.onLog(log);
@@ -191,6 +195,19 @@ class _ClashContainerState extends ConsumerState<ClashManager>
       ),
     );
     super.onTunForwarding(interfaceName);
+  }
+
+  @override
+  void onTunFailed(String reason) {
+    globalState.handleTunFailed(reason);
+    super.onTunFailed(reason);
+  }
+
+  @override
+  void onMixedPort(int blockedPort) {
+    globalState.setBlockedMixedPort(blockedPort == 0 ? null : blockedPort);
+    globalState.appController.stopIfUnreachable();
+    super.onMixedPort(blockedPort);
   }
 
   @override

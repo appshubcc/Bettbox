@@ -135,6 +135,18 @@ extension ColorSchemeExtension on ColorScheme {
       ? surfaceContainerHigh
       : Color.lerp(surface, surfaceContainerLowest, 0.5) ?? surface;
 
+  Color get successColor => brightness == Brightness.dark
+      ? const Color(0xFF81C784)
+      : const Color(0xFF1F6F2A);
+
+  Color get warningColor => brightness == Brightness.dark
+      ? const Color(0xFFE9B35E)
+      : const Color(0xFF8F5A00);
+
+  Color get dangerColor => brightness == Brightness.dark
+      ? const Color(0xFFF59A92)
+      : const Color(0xFFC62828);
+
   ColorScheme toNeutralSurfaces() {
     final paper = brightness == Brightness.light ? 1.5 : 3.0;
     return copyWith(

@@ -296,7 +296,7 @@ return $default(_that.locale,_that.dashboardWidgets,_that.mobileDashboardWidgets
 @JsonSerializable()
 
 class _AppSettingProps implements AppSettingProps {
-  const _AppSettingProps({this.locale, @JsonKey(fromJson: dashboardWidgetsSafeFromJson)  List<DashboardWidget> dashboardWidgets = defaultDashboardWidgets, @JsonKey(fromJson: mobileDashboardWidgetsSafeFromJson)  List<DashboardWidget> mobileDashboardWidgets = defaultAndroidDashboardWidgets, @JsonKey(fromJson: desktopDashboardWidgetsSafeFromJson)  List<DashboardWidget> desktopDashboardWidgets = defaultDashboardWidgets, @JsonKey(fromJson: pinnedMediaPlatformsSafeFromJson)  List<MediaPlatform> pinnedMediaPlatforms = defaultPinnedMediaPlatforms, this.mediaUnlockMoreStreamingPlatforms = false, this.mediaUnlockExtraDetails = false, this.mediaUnlockRefreshOnNodeChange = true, this.mediaUnlockColorfulIcons = true, this.mediaUnlockRefreshByCategory = true, this.onlyStatisticsProxy = true, this.autoLaunch = false, this.silentLaunch = false, this.smartDelayLaunch = false, this.autoRun = false, this.openLogs = true, this.closeConnections = true, this.logAiSearch = true, this.testUrl = defaultTestUrl, this.overrideTestUrl = false, this.showStartSwitch = true, this.startSwitchStyle = StartSwitchStyle.outlined, this.startSwitchOnLabel, this.startSwitchOffLabel, this.enableNavBarHapticFeedback = true, this.autoCheckUpdate = true, this.autoDownloadUpdate = true, this.showLabel = false, this.disclaimerAccepted = false, this.minimizeOnExit = true, this.hidden = false, this.keepDockIcon = true, this.developerMode = false, this.recoveryStrategy = RecoveryStrategy.compatible, this.backupPassword = '', this.enableHighPriority = false, this.sidebarCollapsed = true, this.sidebarFlyout = false, this.sidebarFlyoutOutsideTools = false, this.sidebarFlyoutDelay = SidebarFlyoutDelay.standard, @JsonKey(fromJson: sidebarFlyoutEntriesSafeFromJson)  List<SidebarFlyoutEntry> sidebarFlyoutEntries = defaultSidebarFlyoutEntries, this.dashboardTitle, this.dashboardWatermark = false, @JsonKey(unknownEnumValue: DashboardPanel.zashboard) this.dashboardPanel = DashboardPanel.zashboard, this.dashboardPanelHttps = true,  List<String> toolboxTiles = const <String>[], @JsonKey(unknownEnumValue: MrsTapAction.viewRules) this.mrsTapAction = MrsTapAction.viewRules, this.mrsResolveDns = true, this.ipRiskDetail = false, this.ipRiskAlert = true, this.iperfOptions = const IperfOptions(), this.localPingOptions = const LocalPingOptions(), this.tracerouteOptions = const TracerouteOptions(),  Map<String, String> mobileDashboardSizes = defaultAndroidDashboardSizes,  Map<String, String> desktopDashboardSizes = const <String, String>{}}): _dashboardWidgets = dashboardWidgets,_mobileDashboardWidgets = mobileDashboardWidgets,_desktopDashboardWidgets = desktopDashboardWidgets,_pinnedMediaPlatforms = pinnedMediaPlatforms,_sidebarFlyoutEntries = sidebarFlyoutEntries,_toolboxTiles = toolboxTiles,_mobileDashboardSizes = mobileDashboardSizes,_desktopDashboardSizes = desktopDashboardSizes;
+  const _AppSettingProps({this.locale, @JsonKey(fromJson: dashboardWidgetsSafeFromJson)  List<DashboardWidget> dashboardWidgets = defaultDashboardWidgets, @JsonKey(fromJson: mobileDashboardWidgetsSafeFromJson)  List<DashboardWidget> mobileDashboardWidgets = defaultAndroidDashboardWidgets, @JsonKey(fromJson: desktopDashboardWidgetsSafeFromJson)  List<DashboardWidget> desktopDashboardWidgets = defaultDashboardWidgets, @JsonKey(fromJson: pinnedMediaPlatformsSafeFromJson)  List<MediaPlatform> pinnedMediaPlatforms = defaultPinnedMediaPlatforms, this.mediaUnlockMoreStreamingPlatforms = false, this.mediaUnlockExtraDetails = false, this.mediaUnlockRefreshOnNodeChange = true, this.mediaUnlockColorfulIcons = true, this.mediaUnlockRefreshByCategory = true, this.onlyStatisticsProxy = true, this.autoLaunch = false, this.silentLaunch = false, this.smartDelayLaunch = false, this.autoRun = false, this.openLogs = true, this.closeConnections = true, this.logAiSearch = true, this.testUrl = defaultTestUrl, this.overrideTestUrl = false, this.showStartSwitch = true, this.startSwitchStyle = StartSwitchStyle.outlined, this.startSwitchOnLabel, this.startSwitchOffLabel, this.enableNavBarHapticFeedback = true, this.autoCheckUpdate = true, this.autoDownloadUpdate = true, this.showLabel = false, this.disclaimerAccepted = false, this.minimizeOnExit = true, this.hidden = false, this.keepDockIcon = true, this.developerMode = false, this.recoveryStrategy = RecoveryStrategy.compatible, this.backupPassword = '', this.enableHighPriority = false, this.sidebarCollapsed = true, this.sidebarFlyout = false, this.sidebarFlyoutOutsideTools = false, this.sidebarFlyoutDelay = SidebarFlyoutDelay.standard, @JsonKey(fromJson: sidebarFlyoutEntriesSafeFromJson)  List<SidebarFlyoutEntry> sidebarFlyoutEntries = defaultSidebarFlyoutEntries, this.dashboardTitle, this.dashboardWatermark = false, @JsonKey(unknownEnumValue: DashboardPanel.zashboard) this.dashboardPanel = DashboardPanel.zashboard, this.dashboardPanelHttps = true,  List<String> toolboxTiles = const <String>[], @JsonKey(unknownEnumValue: MrsTapAction.viewRules) this.mrsTapAction = MrsTapAction.viewRules, this.mrsResolveDns = true, this.ipRiskDetail = false, this.ipRiskAlert = true, this.iperfOptions = const IperfOptions(), this.localPingOptions = const LocalPingOptions(), this.tracerouteOptions = const TracerouteOptions(),  Map<String, String> mobileDashboardSizes = defaultAndroidDashboardSizes,  Map<String, String> desktopDashboardSizes = defaultDesktopDashboardSizes}): _dashboardWidgets = dashboardWidgets,_mobileDashboardWidgets = mobileDashboardWidgets,_desktopDashboardWidgets = desktopDashboardWidgets,_pinnedMediaPlatforms = pinnedMediaPlatforms,_sidebarFlyoutEntries = sidebarFlyoutEntries,_toolboxTiles = toolboxTiles,_mobileDashboardSizes = mobileDashboardSizes,_desktopDashboardSizes = desktopDashboardSizes;
   factory _AppSettingProps.fromJson(Map<String, dynamic> json) => _$AppSettingPropsFromJson(json);
 
 @override final  String? locale;
@@ -1063,7 +1063,7 @@ return $default(_that.width,_that.height,_that.top,_that.left,_that.isPinned,_th
 @JsonSerializable()
 
 class _WindowProps implements WindowProps {
-  const _WindowProps({this.width = 910, this.height = 620, this.top, this.left, this.isPinned = false, this.scaleFactor = 1.0});
+  const _WindowProps({this.width = 1080, this.height = 680, this.top, this.left, this.isPinned = false, this.scaleFactor = 1.0});
   factory _WindowProps.fromJson(Map<String, dynamic> json) => _$WindowPropsFromJson(json);
 
 @override@JsonKey() final  double width;
@@ -2002,7 +2002,7 @@ return $default(_that.type,_that.sortType,_that.layout,_that.iconStyle,_that.car
 @JsonSerializable()
 
 class _ProxiesStyle implements ProxiesStyle {
-  const _ProxiesStyle({this.type = ProxiesType.tab, this.sortType = ProxiesSortType.none, this.layout = ProxiesLayout.standard, this.iconStyle = ProxiesIconStyle.none, this.cardType = ProxyCardType.expand, this.delayAnimation = DelayAnimationType.pulse, this.delayChartMode = DelayChartMode.scatter, this.delayStability = false, this.smartTakeover = false, this.smartNetwork = true, this.smartSensitivity = SmartSensitivity.balanced, this.syncDelayAnimation = true,  Map<String, String> iconMap = const {}, @JsonKey(fromJson: concurrencyLimitFromJson) this.concurrencyLimit = defaultDelayTestConcurrency, this.autoStickyHeader = false, this.showHiddenItems = false, this.hideTimeoutProxies = false, this.hasCustomizedStyle = false}): _iconMap = iconMap;
+  const _ProxiesStyle({this.type = ProxiesType.tab, this.sortType = ProxiesSortType.none, this.layout = ProxiesLayout.standard, this.iconStyle = ProxiesIconStyle.none, this.cardType = ProxyCardType.expand, this.delayAnimation = DelayAnimationType.pulse, this.delayChartMode = DelayChartMode.scatter, this.delayStability = true, this.smartTakeover = true, this.smartNetwork = true, this.smartSensitivity = SmartSensitivity.balanced, this.syncDelayAnimation = true,  Map<String, String> iconMap = const {}, @JsonKey(fromJson: concurrencyLimitFromJson) this.concurrencyLimit = defaultDelayTestConcurrency, this.autoStickyHeader = false, this.showHiddenItems = false, this.hideTimeoutProxies = false, this.hasCustomizedStyle = false}): _iconMap = iconMap;
   factory _ProxiesStyle.fromJson(Map<String, dynamic> json) => _$ProxiesStyleFromJson(json);
 
 @override@JsonKey() final  ProxiesType type;
@@ -3892,7 +3892,7 @@ as String,
 /// @nodoc
 mixin _$ManagedProps {
 
- Map<String, bool> get options; String? get syncedVersion; List<CustomRoute> get routes; List<String> get order; List<String> get removed; List<String>? get regions; List<CustomRegion> get customRegions; List<Rule> get rules;
+ Map<String, bool> get options; String? get syncedVersion; List<CustomRoute> get routes; List<String> get order; List<String> get removed; List<String>? get regions; List<CustomRegion> get customRegions; List<Rule> get rules; List<Rule> get globalRules;
 /// Create a copy of ManagedProps
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -3906,20 +3906,20 @@ $ManagedPropsCopyWith<ManagedProps> get copyWith => _$ManagedPropsCopyWithImpl<M
 @override
 bool operator ==(Object other) {
   final _this = this as ManagedProps;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ManagedProps&&const DeepCollectionEquality().equals(other.options, _this.options)&&(identical(other.syncedVersion, _this.syncedVersion) || other.syncedVersion == _this.syncedVersion)&&const DeepCollectionEquality().equals(other.routes, _this.routes)&&const DeepCollectionEquality().equals(other.order, _this.order)&&const DeepCollectionEquality().equals(other.removed, _this.removed)&&const DeepCollectionEquality().equals(other.regions, _this.regions)&&const DeepCollectionEquality().equals(other.customRegions, _this.customRegions)&&const DeepCollectionEquality().equals(other.rules, _this.rules));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ManagedProps&&const DeepCollectionEquality().equals(other.options, _this.options)&&(identical(other.syncedVersion, _this.syncedVersion) || other.syncedVersion == _this.syncedVersion)&&const DeepCollectionEquality().equals(other.routes, _this.routes)&&const DeepCollectionEquality().equals(other.order, _this.order)&&const DeepCollectionEquality().equals(other.removed, _this.removed)&&const DeepCollectionEquality().equals(other.regions, _this.regions)&&const DeepCollectionEquality().equals(other.customRegions, _this.customRegions)&&const DeepCollectionEquality().equals(other.rules, _this.rules)&&const DeepCollectionEquality().equals(other.globalRules, _this.globalRules));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ManagedProps;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.options),_this.syncedVersion,const DeepCollectionEquality().hash(_this.routes),const DeepCollectionEquality().hash(_this.order),const DeepCollectionEquality().hash(_this.removed),const DeepCollectionEquality().hash(_this.regions),const DeepCollectionEquality().hash(_this.customRegions),const DeepCollectionEquality().hash(_this.rules));
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.options),_this.syncedVersion,const DeepCollectionEquality().hash(_this.routes),const DeepCollectionEquality().hash(_this.order),const DeepCollectionEquality().hash(_this.removed),const DeepCollectionEquality().hash(_this.regions),const DeepCollectionEquality().hash(_this.customRegions),const DeepCollectionEquality().hash(_this.rules),const DeepCollectionEquality().hash(_this.globalRules));
 }
 
 @override
 String toString() {
   final _this = this as ManagedProps;
-  return 'ManagedProps(options: ${_this.options}, syncedVersion: ${_this.syncedVersion}, routes: ${_this.routes}, order: ${_this.order}, removed: ${_this.removed}, regions: ${_this.regions}, customRegions: ${_this.customRegions}, rules: ${_this.rules})';
+  return 'ManagedProps(options: ${_this.options}, syncedVersion: ${_this.syncedVersion}, routes: ${_this.routes}, order: ${_this.order}, removed: ${_this.removed}, regions: ${_this.regions}, customRegions: ${_this.customRegions}, rules: ${_this.rules}, globalRules: ${_this.globalRules})';
 }
 
 
@@ -3930,7 +3930,7 @@ abstract mixin class $ManagedPropsCopyWith<$Res>  {
   factory $ManagedPropsCopyWith(ManagedProps value, $Res Function(ManagedProps) _then) = _$ManagedPropsCopyWithImpl;
 @useResult
 $Res call({
- Map<String, bool> options, String? syncedVersion, List<CustomRoute> routes, List<String> order, List<String> removed, List<String>? regions, List<CustomRegion> customRegions, List<Rule> rules
+ Map<String, bool> options, String? syncedVersion, List<CustomRoute> routes, List<String> order, List<String> removed, List<String>? regions, List<CustomRegion> customRegions, List<Rule> rules, List<Rule> globalRules
 });
 
 
@@ -3947,7 +3947,7 @@ class _$ManagedPropsCopyWithImpl<$Res>
 
 /// Create a copy of ManagedProps
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? options = null,Object? syncedVersion = freezed,Object? routes = null,Object? order = null,Object? removed = null,Object? regions = freezed,Object? customRegions = null,Object? rules = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? options = null,Object? syncedVersion = freezed,Object? routes = null,Object? order = null,Object? removed = null,Object? regions = freezed,Object? customRegions = null,Object? rules = null,Object? globalRules = null,}) {
   return _then(ManagedProps(
 options: null == options ? _self.options : options // ignore: cast_nullable_to_non_nullable
 as Map<String, bool>,syncedVersion: freezed == syncedVersion ? _self.syncedVersion : syncedVersion // ignore: cast_nullable_to_non_nullable
@@ -3957,6 +3957,7 @@ as List<String>,removed: null == removed ? _self.removed : removed // ignore: ca
 as List<String>,regions: freezed == regions ? _self.regions : regions // ignore: cast_nullable_to_non_nullable
 as List<String>?,customRegions: null == customRegions ? _self.customRegions : customRegions // ignore: cast_nullable_to_non_nullable
 as List<CustomRegion>,rules: null == rules ? _self.rules : rules // ignore: cast_nullable_to_non_nullable
+as List<Rule>,globalRules: null == globalRules ? _self.globalRules : globalRules // ignore: cast_nullable_to_non_nullable
 as List<Rule>,
   ));
 }
@@ -4042,10 +4043,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Map<String, bool> options,  String? syncedVersion,  List<CustomRoute> routes,  List<String> order,  List<String> removed,  List<String>? regions,  List<CustomRegion> customRegions,  List<Rule> rules)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Map<String, bool> options,  String? syncedVersion,  List<CustomRoute> routes,  List<String> order,  List<String> removed,  List<String>? regions,  List<CustomRegion> customRegions,  List<Rule> rules,  List<Rule> globalRules)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ManagedProps() when $default != null:
-return $default(_that.options,_that.syncedVersion,_that.routes,_that.order,_that.removed,_that.regions,_that.customRegions,_that.rules);case _:
+return $default(_that.options,_that.syncedVersion,_that.routes,_that.order,_that.removed,_that.regions,_that.customRegions,_that.rules,_that.globalRules);case _:
   return orElse();
 
 }
@@ -4063,10 +4064,10 @@ return $default(_that.options,_that.syncedVersion,_that.routes,_that.order,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Map<String, bool> options,  String? syncedVersion,  List<CustomRoute> routes,  List<String> order,  List<String> removed,  List<String>? regions,  List<CustomRegion> customRegions,  List<Rule> rules)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Map<String, bool> options,  String? syncedVersion,  List<CustomRoute> routes,  List<String> order,  List<String> removed,  List<String>? regions,  List<CustomRegion> customRegions,  List<Rule> rules,  List<Rule> globalRules)  $default,) {final _that = this;
 switch (_that) {
 case _ManagedProps():
-return $default(_that.options,_that.syncedVersion,_that.routes,_that.order,_that.removed,_that.regions,_that.customRegions,_that.rules);case _:
+return $default(_that.options,_that.syncedVersion,_that.routes,_that.order,_that.removed,_that.regions,_that.customRegions,_that.rules,_that.globalRules);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -4083,10 +4084,10 @@ return $default(_that.options,_that.syncedVersion,_that.routes,_that.order,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Map<String, bool> options,  String? syncedVersion,  List<CustomRoute> routes,  List<String> order,  List<String> removed,  List<String>? regions,  List<CustomRegion> customRegions,  List<Rule> rules)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Map<String, bool> options,  String? syncedVersion,  List<CustomRoute> routes,  List<String> order,  List<String> removed,  List<String>? regions,  List<CustomRegion> customRegions,  List<Rule> rules,  List<Rule> globalRules)?  $default,) {final _that = this;
 switch (_that) {
 case _ManagedProps() when $default != null:
-return $default(_that.options,_that.syncedVersion,_that.routes,_that.order,_that.removed,_that.regions,_that.customRegions,_that.rules);case _:
+return $default(_that.options,_that.syncedVersion,_that.routes,_that.order,_that.removed,_that.regions,_that.customRegions,_that.rules,_that.globalRules);case _:
   return null;
 
 }
@@ -4098,7 +4099,7 @@ return $default(_that.options,_that.syncedVersion,_that.routes,_that.order,_that
 @JsonSerializable()
 
 class _ManagedProps implements ManagedProps {
-  const _ManagedProps({ Map<String, bool> options = const {}, this.syncedVersion,  List<CustomRoute> routes = const [],  List<String> order = const [],  List<String> removed = const [],  List<String>? regions,  List<CustomRegion> customRegions = const [],  List<Rule> rules = const []}): _options = options,_routes = routes,_order = order,_removed = removed,_regions = regions,_customRegions = customRegions,_rules = rules;
+  const _ManagedProps({ Map<String, bool> options = const {}, this.syncedVersion,  List<CustomRoute> routes = const [],  List<String> order = const [],  List<String> removed = const [],  List<String>? regions,  List<CustomRegion> customRegions = const [],  List<Rule> rules = const [],  List<Rule> globalRules = const []}): _options = options,_routes = routes,_order = order,_removed = removed,_regions = regions,_customRegions = customRegions,_rules = rules,_globalRules = globalRules;
   factory _ManagedProps.fromJson(Map<String, dynamic> json) => _$ManagedPropsFromJson(json);
 
  final  Map<String, bool> _options;
@@ -4153,6 +4154,13 @@ class _ManagedProps implements ManagedProps {
   return EqualUnmodifiableListView(_rules);
 }
 
+ final  List<Rule> _globalRules;
+@override@JsonKey() List<Rule> get globalRules {
+  if (_globalRules is EqualUnmodifiableListView) return _globalRules;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_globalRules);
+}
+
 
 /// Create a copy of ManagedProps
 /// with the given fields replaced by the non-null parameter values.
@@ -4167,18 +4175,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ManagedProps&&const DeepCollectionEquality().equals(other.options, _options)&&(identical(other.syncedVersion, syncedVersion) || other.syncedVersion == syncedVersion)&&const DeepCollectionEquality().equals(other.routes, _routes)&&const DeepCollectionEquality().equals(other.order, _order)&&const DeepCollectionEquality().equals(other.removed, _removed)&&const DeepCollectionEquality().equals(other.regions, _regions)&&const DeepCollectionEquality().equals(other.customRegions, _customRegions)&&const DeepCollectionEquality().equals(other.rules, _rules));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ManagedProps&&const DeepCollectionEquality().equals(other.options, _options)&&(identical(other.syncedVersion, syncedVersion) || other.syncedVersion == syncedVersion)&&const DeepCollectionEquality().equals(other.routes, _routes)&&const DeepCollectionEquality().equals(other.order, _order)&&const DeepCollectionEquality().equals(other.removed, _removed)&&const DeepCollectionEquality().equals(other.regions, _regions)&&const DeepCollectionEquality().equals(other.customRegions, _customRegions)&&const DeepCollectionEquality().equals(other.rules, _rules)&&const DeepCollectionEquality().equals(other.globalRules, _globalRules));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_options),syncedVersion,const DeepCollectionEquality().hash(_routes),const DeepCollectionEquality().hash(_order),const DeepCollectionEquality().hash(_removed),const DeepCollectionEquality().hash(_regions),const DeepCollectionEquality().hash(_customRegions),const DeepCollectionEquality().hash(_rules));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_options),syncedVersion,const DeepCollectionEquality().hash(_routes),const DeepCollectionEquality().hash(_order),const DeepCollectionEquality().hash(_removed),const DeepCollectionEquality().hash(_regions),const DeepCollectionEquality().hash(_customRegions),const DeepCollectionEquality().hash(_rules),const DeepCollectionEquality().hash(_globalRules));
 }
 
 @override
 String toString() {
-    return 'ManagedProps(options: $options, syncedVersion: $syncedVersion, routes: $routes, order: $order, removed: $removed, regions: $regions, customRegions: $customRegions, rules: $rules)';
+    return 'ManagedProps(options: $options, syncedVersion: $syncedVersion, routes: $routes, order: $order, removed: $removed, regions: $regions, customRegions: $customRegions, rules: $rules, globalRules: $globalRules)';
 }
 
 
@@ -4189,7 +4197,7 @@ abstract mixin class _$ManagedPropsCopyWith<$Res> implements $ManagedPropsCopyWi
   factory _$ManagedPropsCopyWith(_ManagedProps value, $Res Function(_ManagedProps) _then) = __$ManagedPropsCopyWithImpl;
 @override @useResult
 $Res call({
- Map<String, bool> options, String? syncedVersion, List<CustomRoute> routes, List<String> order, List<String> removed, List<String>? regions, List<CustomRegion> customRegions, List<Rule> rules
+ Map<String, bool> options, String? syncedVersion, List<CustomRoute> routes, List<String> order, List<String> removed, List<String>? regions, List<CustomRegion> customRegions, List<Rule> rules, List<Rule> globalRules
 });
 
 
@@ -4206,7 +4214,7 @@ class __$ManagedPropsCopyWithImpl<$Res>
 
 /// Create a copy of ManagedProps
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? options = null,Object? syncedVersion = freezed,Object? routes = null,Object? order = null,Object? removed = null,Object? regions = freezed,Object? customRegions = null,Object? rules = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? options = null,Object? syncedVersion = freezed,Object? routes = null,Object? order = null,Object? removed = null,Object? regions = freezed,Object? customRegions = null,Object? rules = null,Object? globalRules = null,}) {
   return _then(_ManagedProps(
 options: null == options ? _self._options : options // ignore: cast_nullable_to_non_nullable
 as Map<String, bool>,syncedVersion: freezed == syncedVersion ? _self.syncedVersion : syncedVersion // ignore: cast_nullable_to_non_nullable
@@ -4216,6 +4224,7 @@ as List<String>,removed: null == removed ? _self._removed : removed // ignore: c
 as List<String>,regions: freezed == regions ? _self._regions : regions // ignore: cast_nullable_to_non_nullable
 as List<String>?,customRegions: null == customRegions ? _self._customRegions : customRegions // ignore: cast_nullable_to_non_nullable
 as List<CustomRegion>,rules: null == rules ? _self._rules : rules // ignore: cast_nullable_to_non_nullable
+as List<Rule>,globalRules: null == globalRules ? _self._globalRules : globalRules // ignore: cast_nullable_to_non_nullable
 as List<Rule>,
   ));
 }

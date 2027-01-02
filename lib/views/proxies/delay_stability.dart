@@ -14,7 +14,6 @@ import 'package:bett_box/widgets/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _warnColor = Color(0xFFC57F0A);
 const _minScoreSamples = 3;
 const _quickScoreGap = Duration(seconds: 5);
 
@@ -83,8 +82,8 @@ _Grade _gradeOf(int score) {
 }
 
 Color _gradeColor(_Grade grade, ColorScheme colorScheme) => switch (grade) {
-  _Grade.excellent || _Grade.good => Colors.green,
-  _Grade.fair => _warnColor,
+  _Grade.excellent || _Grade.good => colorScheme.successColor,
+  _Grade.fair => colorScheme.warningColor,
   _Grade.poor => colorScheme.error,
   _Grade.insufficient => colorScheme.onSurfaceVariant,
 };
@@ -571,8 +570,8 @@ class _ChartCard extends StatelessWidget {
                     marker: Container(
                       width: 6,
                       height: 6,
-                      decoration: const BoxDecoration(
-                        color: _warnColor,
+                      decoration: BoxDecoration(
+                        color: colorScheme.warningColor,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -677,7 +676,7 @@ class _Metrics extends StatelessWidget {
                       style: textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                         fontFeatures: const [FontFeature.tabularFigures()],
-                        color: warn ? _warnColor : null,
+                        color: warn ? colorScheme.warningColor : null,
                       ),
                     ),
                     if (unit.isNotEmpty)
@@ -846,7 +845,7 @@ class _DelayChartPainter extends CustomPainter {
         alpha: colorScheme.brightness == Brightness.dark ? 0.7 : 0.5,
       );
     }
-    if (_isSpike(point.delay)) return _warnColor;
+    if (_isSpike(point.delay)) return colorScheme.warningColor;
     return colorScheme.primary.withValues(alpha: alpha);
   }
 
@@ -964,7 +963,7 @@ class _DelayChartPainter extends CustomPainter {
       paint.color = failed
           ? colorScheme.error
           : spike
-          ? _warnColor
+          ? colorScheme.warningColor
           : colorScheme.primary.withValues(alpha: 0.85);
       canvas.drawCircle(
         Offset(_x(plot, index), _y(plot, point.delay)),
@@ -1344,15 +1343,17 @@ class _DelayHealthRow extends StatelessWidget {
           ? AppIcon(Icons.check_rounded, size: 18, color: colorScheme.primary)
           : rank == null
           ? null
-          : Text(
-              '$rank',
-              textAlign: TextAlign.center,
-              style: textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                fontFeatures: const [FontFeature.tabularFigures()],
-                color: rank <= 3
-                    ? colorScheme.primary
-                    : colorScheme.onSurfaceVariant,
+          : FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                '$rank',
+                style: textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                  color: rank <= 3
+                      ? colorScheme.primary
+                      : colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
     );
@@ -1678,14 +1679,14 @@ class _DelayHistorySettingsState extends ConsumerState<_DelayHistorySettings> {
               appLocalizations.clearDelayHistory,
               style: TextStyle(color: colorScheme.error),
             ),
-            subtitle: usage == null
-                ? null
-                : Text(
-                    appLocalizations.delayHistoryUsage(
+            subtitle: Text(
+              usage == null
+                  ? ''
+                  : appLocalizations.delayHistoryUsage(
                       TrafficValue(value: usage.size).show,
                       usage.points,
                     ),
-                  ),
+            ),
             onTap: _clear,
           ),
       ],

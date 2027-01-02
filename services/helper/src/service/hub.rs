@@ -16,7 +16,6 @@ pub fn request_shutdown() {
 
 pub async fn run_service() -> anyhow::Result<()> {
     crate::rpc::init_auth_key();
-    crate::ops::memory::schedule_trim();
     let pipe_name = pipe_name();
     let result = tokio::select! {
         result = ipc::named_pipe::run(&pipe_name) => result,

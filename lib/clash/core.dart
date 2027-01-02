@@ -13,6 +13,7 @@ import 'package:bett_box/state.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart';
+import 'package:synchronized/synchronized.dart';
 
 @visibleForTesting
 List<Group> buildGroups(String proxiesRaw) {
@@ -444,9 +445,7 @@ class ClashCore {
     return clashInterface.parseExternalProviderContent(providerName);
   }
 
-  Future<void> startListener() async {
-    await clashInterface.startListener();
-  }
+  Future<bool> startListener() => clashInterface.startListener();
 
   Future<void> stopListener() async {
     await clashInterface.stopListener();
@@ -537,29 +536,6 @@ class ClashCore {
     }
   }
 
-  Future<Traffic> getTraffic() async {
-    final trafficString = await clashInterface.getTraffic();
-    if (trafficString.isEmpty) {
-      return Traffic();
-    }
-    try {
-      return Traffic.fromMap(
-        json.decode(trafficString) as Map<String, dynamic>,
-      );
-    } catch (e) {
-      commonPrint.warn('Parse traffic failed: $e');
-      return Traffic();
-    }
-  }
-
-  Future<IpInfo?> getCountryCode(String ip) async {
-    final countryCode = await clashInterface.getCountryCode(ip);
-    if (countryCode.isEmpty) {
-      return null;
-    }
-    return IpInfo(ip: ip, countryCode: countryCode);
-  }
-
   Future<({Traffic now, Traffic total})> getTrafficSnapshot() async {
     final value = await clashInterface.getTrafficSnapshot();
     if (value.isNotEmpty) {
@@ -594,22 +570,6 @@ class ClashCore {
       return null;
     }
     return CoreStatus.fromJson(Map<String, dynamic>.from(decoded));
-  }
-
-  Future<List<CoreInterface>> getInterfaces() async {
-    final value = await clashInterface.getInterfaces();
-    if (value.isEmpty) {
-      return [];
-    }
-    final decoded = json.decode(value);
-    if (decoded is! List) {
-      return [];
-    }
-    return [
-      for (final item in decoded)
-        if (item is Map)
-          CoreInterface.fromJson(Map<String, dynamic>.from(item)),
-    ];
   }
 
   SpeedTestState? _decodeSpeedTestState(String value) {
@@ -962,13 +922,16 @@ class ClashCore {
   }
 
   int _toolProxyUsers = 0;
+  final Lock _toolProxyLock = Lock();
 
-  Future<int> startToolProxy({bool acquire = true}) async {
+  Future<int> startToolProxy({bool acquire = true}) {
     if (acquire) _toolProxyUsers++;
-    final value = await clashInterface.toolboxInvoke(
-      ActionMethod.startToolProxy,
-    );
-    return int.tryParse(value) ?? 0;
+    return _toolProxyLock.synchronized(() async {
+      final value = await clashInterface.toolboxInvoke(
+        ActionMethod.startToolProxy,
+      );
+      return int.tryParse(value) ?? 0;
+    });
   }
 
   String toolProxyRoute(String proxyName, int port) {
@@ -979,10 +942,14 @@ class ClashCore {
     return 'PROXY $user:x@127.0.0.1:$port';
   }
 
-  Future<void> stopToolProxy() async {
+  Future<void> stopToolProxy() {
     if (_toolProxyUsers > 0) _toolProxyUsers--;
-    if (_toolProxyUsers > 0) return;
-    await clashInterface.toolboxInvoke(ActionMethod.stopToolProxy);
+    return _toolProxyLock.synchronized(() async {
+      if (_toolProxyUsers > 0) return;
+      await clashInterface
+          .toolboxInvoke(ActionMethod.stopToolProxy)
+          .timeout(const Duration(seconds: 1), onTimeout: () => '');
+    });
   }
 
   Future<AgeCryptResult> ageCrypt({

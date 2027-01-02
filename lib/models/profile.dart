@@ -1,4 +1,5 @@
 // ignore_for_file: invalid_annotation_target
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -107,6 +108,7 @@ abstract class Profile with _$Profile {
     @Default(false) bool managedStyleApplied,
     String? ageSecretKey,
     @Default(false) bool skipCertVerify,
+    @Default(false) bool directUpdate,
     String? userAgent,
     @Default(false) bool sendDeviceHeaders,
     @JsonKey(name: 'group-switches')
@@ -225,6 +227,29 @@ extension ProfilesExt on List<Profile> {
         profile,
   ];
 
+  List<BundleMember> bundleMembersWhere(bool Function(Profile bundle) test) {
+    final seen = <(String, String)>{};
+    return [
+      for (final profile in this)
+        if (profile.bundle case final bundle? when test(profile))
+          for (final member in bundle.members)
+            if (seen.add((member.id, member.prefix ?? ''))) member,
+    ];
+  }
+
+  String scriptContext(List<BundleMember> members) => json.encode({
+    'isAggregation': members.isNotEmpty,
+    'members': [
+      for (final member in members)
+        if (getProfile(member.id) case final profile?)
+          {
+            'id': profile.id,
+            'name': profile.label ?? profile.id,
+            'prefix': member.prefix ?? '',
+          },
+    ],
+  });
+
   bool hasAddedOrChanged(List<Profile> previous) {
     return any((profile) {
       final old = previous.getProfile(profile.id);
@@ -253,6 +278,10 @@ extension ProfileExtension on Profile {
       : url.isEmpty
       ? ProfileType.file
       : ProfileType.url;
+
+  bool get isLocalNodes => id == localProfileId;
+
+  bool get isMergeable => bundle == null && !isLocalNodes;
 
   bool get realAutoUpdate => url.isEmpty == true ? false : autoUpdate;
 
@@ -367,6 +396,7 @@ extension ProfileExtension on Profile {
       final source = await request.fetchProfileSource(
         url,
         downloadPath,
+        directUpdate: directUpdate,
         skipCertVerify: skipCertVerify,
         userAgent: userAgent,
         headers: sendDeviceHeaders

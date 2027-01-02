@@ -85,42 +85,48 @@ extension AppControllerNavigation on AppController {
         builder: (dialogContext) => CommonDialog(
           title: appLocalizations.disclaimer,
           canPop: !mustAccept,
-          actions: [
-            TextButton(
-              style: mustAccept
-                  ? null
-                  : TextButton.styleFrom(
+          actions: mustAccept
+              ? [
+                  TextButton(
+                    onPressed: () {
+                      _ref
+                          .read(appSettingProvider.notifier)
+                          .updateState(
+                            (state) => state.copyWith(disclaimerAccepted: true),
+                          );
+                      Navigator.of(dialogContext).pop<bool>(true);
+                    },
+                    child: Text(appLocalizations.agree),
+                  ),
+                  TextButton(
+                    onPressed: () =>
+                        Navigator.of(dialogContext).pop<bool>(false),
+                    child: Text(appLocalizations.exit),
+                  ),
+                ]
+              : [
+                  TextButton(
+                    style: TextButton.styleFrom(
                       foregroundColor: dialogContext.colorScheme.error,
                     ),
-              onPressed: () {
-                if (!mustAccept) {
-                  _ref
-                      .read(appSettingProvider.notifier)
-                      .updateState(
-                        (state) => state.copyWith(disclaimerAccepted: false),
-                      );
-                }
-                Navigator.of(dialogContext).pop<bool>(false);
-              },
-              child: Text(appLocalizations.exit),
-            ),
-            TextButton(
-              onPressed: () {
-                if (mustAccept) {
-                  _ref
-                      .read(appSettingProvider.notifier)
-                      .updateState(
-                        (state) => state.copyWith(disclaimerAccepted: true),
-                      );
-                }
-                Navigator.of(dialogContext).pop<bool>(true);
-              },
-              child: Text(
-                mustAccept ? appLocalizations.agree : appLocalizations.close,
-              ),
-            ),
-          ],
-          child: SelectableText(appLocalizations.disclaimerDesc),
+                    onPressed: () {
+                      _ref
+                          .read(appSettingProvider.notifier)
+                          .updateState(
+                            (state) =>
+                                state.copyWith(disclaimerAccepted: false),
+                          );
+                      Navigator.of(dialogContext).pop<bool>(false);
+                    },
+                    child: Text(appLocalizations.exit),
+                  ),
+                  TextButton(
+                    onPressed: () =>
+                        Navigator.of(dialogContext).pop<bool>(true),
+                    child: Text(appLocalizations.close),
+                  ),
+                ],
+          child: DisclaimerContent(showAgree: mustAccept),
         ),
       ),
     );

@@ -23,8 +23,15 @@ const monochromeColorFilter = ColorFilter.matrix(<double>[
   0,
 ]);
 
-const mediaUnlockGreen = Color(0xFF10B981);
-const mediaUnlockOrange = Color(0xFFF59E0B);
+Color mediaUnlockGreen(ColorScheme colorScheme) =>
+    colorScheme.brightness == Brightness.dark
+    ? const Color(0xFF10B981)
+    : const Color(0xFF047857);
+
+Color mediaUnlockOrange(ColorScheme colorScheme) =>
+    colorScheme.brightness == Brightness.dark
+    ? const Color(0xFFF59E0B)
+    : const Color(0xFFA84B08);
 
 enum MediaCategory { ai, streaming, china, social, developer, gaming, crypto }
 
@@ -314,8 +321,9 @@ enum MediaUnlockStatus {
 
 extension MediaUnlockStatusExt on MediaUnlockStatus {
   Color statusColor(ColorScheme colorScheme) => switch (this) {
-    MediaUnlockStatus.unlocked => mediaUnlockGreen,
-    MediaUnlockStatus.limited || MediaUnlockStatus.flagged => mediaUnlockOrange,
+    MediaUnlockStatus.unlocked => mediaUnlockGreen(colorScheme),
+    MediaUnlockStatus.limited ||
+    MediaUnlockStatus.flagged => mediaUnlockOrange(colorScheme),
     MediaUnlockStatus.blocked || MediaUnlockStatus.failed => colorScheme.error,
     MediaUnlockStatus.testing => colorScheme.primary,
     MediaUnlockStatus.unknown => colorScheme.outlineVariant,

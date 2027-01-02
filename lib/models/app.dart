@@ -24,6 +24,7 @@ abstract class AppState with _$AppState {
     @Default(0) int checkIpNum,
     required Brightness brightness,
     int? runTime,
+    int? blockedMixedPort,
     @Default([]) List<ExternalProvider> providers,
     NetworkInfo? localNetwork,
     required FixedList<TrackerInfo> requests,

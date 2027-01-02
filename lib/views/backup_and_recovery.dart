@@ -327,8 +327,8 @@ class _BackupAndRecoveryState extends ConsumerState<BackupAndRecovery> {
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
                                       color: snapshot.data == true
-                                          ? Colors.green
-                                          : Colors.red,
+                                          ? context.colorScheme.successColor
+                                          : context.colorScheme.dangerColor,
                                     ),
                                     width: 12,
                                     height: 12,
@@ -627,7 +627,6 @@ class _WebDAVFormDialogState extends ConsumerState<WebDAVFormDialog> {
                   prefixIcon: const AppIcon(Icons.link),
                   border: const OutlineInputBorder(),
                   labelText: appLocalizations.address,
-                  helperText: appLocalizations.addressHelp,
                 ),
                 validator: (String? value) {
                   if (value == null || value.isEmpty || !value.isHttpUrl) {
@@ -690,6 +689,13 @@ class _WebDAVFormDialogState extends ConsumerState<WebDAVFormDialog> {
                   ),
                 );
               },
+            ),
+            Text(
+              appLocalizations.webDAVTip(appName),
+              style: context.textTheme.bodySmall?.copyWith(
+                color: context.colorScheme.onSurfaceVariant,
+                height: 1.5,
+              ),
             ),
           ],
         ),

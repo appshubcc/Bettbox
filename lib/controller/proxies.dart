@@ -142,7 +142,8 @@ extension AppControllerProxies on AppController {
           );
           if (oldGroup != null &&
               newGroup.type == GroupType.Selector &&
-              newGroup.now != oldGroup.now) {
+              newGroup.now != oldGroup.now &&
+              newGroup.all.any((proxy) => proxy.name == oldGroup.now)) {
             if (selectedMap[newGroup.name] != newGroup.realNow) {
               selectedMap[newGroup.name] = newGroup.realNow;
               hasChanged = true;

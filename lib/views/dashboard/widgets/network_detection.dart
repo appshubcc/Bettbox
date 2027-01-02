@@ -30,20 +30,30 @@ class _NetworkDetectionState extends ConsumerState<NetworkDetection> {
     return String.fromCharCode(firstLetter) + String.fromCharCode(secondLetter);
   }
 
-  Widget _buildSettingsButton(BuildContext context) {
+  Widget _buildSettingsButton(BuildContext context, double right) {
     final ipRiskAlert = ref.watch(
       appSettingProvider.select((state) => state.ipRiskAlert),
     );
     return CommonPopupBox(
-      targetBuilder: (open) => IconButton(
-        padding: EdgeInsets.zero,
-        onPressed: () => open(offset: const Offset(0, 20)),
-        icon: AppIcon(
-          size: 16.ap,
-          Icons.settings_outlined,
-          color: context.colorScheme.onSurfaceVariant,
-        ),
-      ),
+      targetBuilder: (open) {
+        void openMenu() => open(offset: Offset(2, 14.ap + 20));
+        return TapMargin(
+          margin: EdgeInsets.fromLTRB(2, 14.ap, right, 0),
+          onTap: openMenu,
+          child: AspectRatio(
+            aspectRatio: 1,
+            child: IconButton(
+              padding: EdgeInsets.zero,
+              onPressed: openMenu,
+              icon: AppIcon(
+                size: 16.ap,
+                Icons.settings_outlined,
+                color: context.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        );
+      },
       popup: CommonPopupMenu(
         items: [
           PopupMenuItemData(
@@ -124,54 +134,51 @@ class _NetworkDetectionState extends ConsumerState<NetworkDetection> {
   ]) {
     return Container(
       height: globalState.measure.titleMediumHeight + 14,
-      padding: baseInfoEdgeInsets.copyWith(
-        top: 14.ap,
-        bottom: 0,
-        right: trailing.isEmpty ? null : 0,
-      ),
+      padding: EdgeInsets.only(left: 16.ap),
       child: Row(
         children: [
-          ipInfo != null
-              ? Text(
-                  _countryCodeToEmoji(ipInfo.countryCode),
-                  style: Theme.of(context).textTheme.titleMedium?.toLight
-                      .copyWith(
-                        fontFamily: FontFamily.twEmoji.value,
-                        fontFamilyFallback: [FontFamily.twEmoji.value],
-                      ),
-                )
-              : AppIcon(
-                  Icons.network_check,
-                  color: context.colorScheme.onSurfaceVariant,
-                ),
+          Padding(
+            padding: EdgeInsets.only(top: 14.ap),
+            child: ipInfo != null
+                ? Text(
+                    _countryCodeToEmoji(ipInfo.countryCode),
+                    style: Theme.of(context).textTheme.titleMedium?.toLight
+                        .copyWith(
+                          fontFamily: FontFamily.twEmoji.value,
+                          fontFamilyFallback: [FontFamily.twEmoji.value],
+                        ),
+                  )
+                : AppIcon(
+                    Icons.network_check,
+                    color: context.colorScheme.onSurfaceVariant,
+                  ),
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Row(
               children: [
                 Flexible(
-                  child: TooltipText(
-                    text: Text(
-                      appLocalizations.networkDetection,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.textTheme.titleSmall?.copyWith(
-                        color: context.colorScheme.onSurfaceVariant,
+                  child: Padding(
+                    padding: EdgeInsets.only(top: 14.ap),
+                    child: TooltipText(
+                      text: Text(
+                        appLocalizations.networkDetection,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.textTheme.titleSmall?.copyWith(
+                          color: context.colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(width: 2),
-                AspectRatio(
-                  aspectRatio: 1,
-                  child: _buildSettingsButton(context),
-                ),
+                _buildSettingsButton(context, trailing.isEmpty ? 16.ap : 12),
               ],
             ),
           ),
-          if (trailing.isNotEmpty) ...[
-            const SizedBox(width: 12),
+          if (trailing.isNotEmpty)
             DashboardMarkPadding(
-              padding: EdgeInsets.only(right: 16.ap),
+              padding: EdgeInsets.only(top: 14.ap, right: 16.ap),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 160),
                 child: Text(
@@ -185,7 +192,6 @@ class _NetworkDetectionState extends ConsumerState<NetworkDetection> {
                 ),
               ),
             ),
-          ],
         ],
       ),
     );
@@ -389,55 +395,7 @@ class _NetworkDetectionState extends ConsumerState<NetworkDetection> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Container(
-                  height: globalState.measure.titleMediumHeight + 14,
-                  padding: baseInfoEdgeInsets.copyWith(top: 14.ap, bottom: 0),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.max,
-                    children: [
-                      ipInfo != null
-                          ? Text(
-                              _countryCodeToEmoji(ipInfo.countryCode),
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
-                                  ?.toLight
-                                  .copyWith(
-                                    fontFamily: FontFamily.twEmoji.value,
-                                    fontFamilyFallback: [
-                                      FontFamily.twEmoji.value,
-                                    ],
-                                  ),
-                            )
-                          : AppIcon(
-                              Icons.network_check,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurfaceVariant,
-                            ),
-                      const SizedBox(width: 8),
-                      Flexible(
-                        flex: 1,
-                        child: TooltipText(
-                          text: Text(
-                            appLocalizations.networkDetection,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.titleSmall
-                                ?.copyWith(
-                                  color: context.colorScheme.onSurfaceVariant,
-                                ),
-                          ),
-                        ),
-                      ),
-                      SizedBox(width: 2),
-                      AspectRatio(
-                        aspectRatio: 1,
-                        child: _buildSettingsButton(context),
-                      ),
-                    ],
-                  ),
-                ),
+                _buildHeader(context, ipInfo),
                 Container(
                   padding: baseInfoEdgeInsets.copyWith(top: 0),
                   child: SizedBox(
@@ -449,8 +407,11 @@ class _NetworkDetectionState extends ConsumerState<NetworkDetection> {
                               TooltipText(
                                 text: Text(
                                   ipInfo.ip,
-                                  style: context.textTheme.bodyMedium?.toLight
-                                      .adjustSize(1),
+                                  style: dashboardAddressStyle(
+                                    context,
+                                    context.textTheme.bodyMedium?.toLight
+                                        .adjustSize(1),
+                                  ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),

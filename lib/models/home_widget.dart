@@ -14,6 +14,7 @@ abstract class HomeWidgetColors with _$HomeWidgetColors {
     required int onPrimary,
     required int active,
     required int onActive,
+    @Default(0) int delay,
   }) = _HomeWidgetColors;
 
   factory HomeWidgetColors.fromJson(Map<String, Object?> json) =>
@@ -42,7 +43,6 @@ abstract class HomeWidgetSnapshot with _$HomeWidgetSnapshot {
     @Default('') String nodeLabel,
     @Default('') String node,
     @Default('') String delay,
-    @Default(0) int delayColor,
     @Default(false) bool canRefresh,
     @Default(false) bool refreshing,
     @Default('') String onLabel,

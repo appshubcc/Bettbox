@@ -36,11 +36,11 @@ bool _isVirtualInterface(String name) =>
     _bridgeInterfaceRegExp.hasMatch(name);
 
 class Utils {
-  Color? getDelayColor(int? delay) {
+  Color? getDelayColor(int? delay, ColorScheme colorScheme) {
     if (delay == null) return null;
-    if (delay < 0) return Colors.red;
-    if (delay < 600) return Colors.green;
-    return const Color(0xFFC57F0A);
+    if (delay < 0) return colorScheme.dangerColor;
+    if (delay < 600) return colorScheme.successColor;
+    return colorScheme.warningColor;
   }
 
   String countryCodeToEmoji(String countryCode) {

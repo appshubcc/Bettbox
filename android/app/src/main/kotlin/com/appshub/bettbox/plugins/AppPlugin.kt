@@ -28,6 +28,7 @@ import com.appshub.bettbox.BettboxApplication
 import com.appshub.bettbox.GlobalState
 import com.appshub.bettbox.MainActivity
 import com.appshub.bettbox.R
+import com.appshub.bettbox.core.Core
 import com.appshub.bettbox.extensions.awaitResult
 import com.appshub.bettbox.extensions.getActionIntent
 import com.appshub.bettbox.models.Package
@@ -197,8 +198,10 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
     }
 
     private fun isAndroidTV(): Boolean {
-        val uiMode = BettboxApplication.getAppContext().resources.configuration.uiMode
-        return (uiMode and Configuration.UI_MODE_TYPE_MASK) == Configuration.UI_MODE_TYPE_TELEVISION
+        val context = BettboxApplication.getAppContext()
+        val uiMode = context.resources.configuration.uiMode
+        return (uiMode and Configuration.UI_MODE_TYPE_MASK) == Configuration.UI_MODE_TYPE_TELEVISION ||
+            context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
@@ -257,7 +260,12 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
                 }
             }
             "notifyLowMemory" -> {
+                scope.launch { packagesMutex.withLock { packages = emptyList() } }
                 GlobalState.notifyLowMemory()
+                result.success(true)
+            }
+            "releaseCodePages" -> scope.launch {
+                withContext(Dispatchers.IO) { Core.dropCodePages() }
                 result.success(true)
             }
             "updateExcludeFromRecents" -> {

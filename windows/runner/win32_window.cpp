@@ -24,6 +24,8 @@ namespace
   constexpr const wchar_t kWindowClassName[] = L"BETTBOX_RUNNER_WIN32_WINDOW";
 #endif
 
+  const UINT kActivateMessage = RegisterWindowMessage(L"BETTBOX_ACTIVATE_WINDOW");
+
   /// Registry key for app theme preference.
   ///
   /// A value of 0 indicates apps should use dark mode. A non-zero or missing
@@ -61,6 +63,28 @@ namespace
       enable_non_client_dpi_scaling(hwnd);
     }
     FreeLibrary(user32_module);
+  }
+
+  void BringToFront(HWND hwnd)
+  {
+    WINDOWPLACEMENT place = {sizeof(WINDOWPLACEMENT)};
+    GetWindowPlacement(hwnd, &place);
+
+    switch (place.showCmd)
+    {
+    case SW_SHOWMAXIMIZED:
+      ShowWindow(hwnd, SW_SHOWMAXIMIZED);
+      break;
+    case SW_SHOWMINIMIZED:
+      ShowWindow(hwnd, SW_RESTORE);
+      break;
+    default:
+      ShowWindow(hwnd, SW_NORMAL);
+      break;
+    }
+
+    SetWindowPos(hwnd, HWND_TOP, 0, 0, 0, 0, SWP_SHOWWINDOW | SWP_NOSIZE | SWP_NOMOVE);
+    SetForegroundWindow(hwnd);
   }
 
 } // namespace
@@ -170,6 +194,9 @@ bool Win32Window::Create(const std::wstring &title,
     return false;
   }
 
+  ChangeWindowMessageFilterEx(window, WM_COPYDATA, MSGFLT_ALLOW, nullptr);
+  ChangeWindowMessageFilterEx(window, kActivateMessage, MSGFLT_ALLOW, nullptr);
+
   UpdateTheme(window);
 
   return OnCreate();
@@ -190,25 +217,10 @@ bool Win32Window::SendAppLinkToInstance(const std::wstring &title)
     // Dispatch new link to current window
     SendAppLink(hwnd);
 
-    // (Optional) Restore our window to front in same state
-    WINDOWPLACEMENT place = {sizeof(WINDOWPLACEMENT)};
-    GetWindowPlacement(hwnd, &place);
-
-    switch (place.showCmd)
-    {
-    case SW_SHOWMAXIMIZED:
-      ShowWindow(hwnd, SW_SHOWMAXIMIZED);
-      break;
-    case SW_SHOWMINIMIZED:
-      ShowWindow(hwnd, SW_RESTORE);
-      break;
-    default:
-      ShowWindow(hwnd, SW_NORMAL);
-      break;
-    }
-
-    SetWindowPos(hwnd, HWND_TOP, 0, 0, 0, 0, SWP_SHOWWINDOW | SWP_NOSIZE | SWP_NOMOVE);
-    SetForegroundWindow(hwnd);
+    DWORD process_id = 0;
+    GetWindowThreadProcessId(hwnd, &process_id);
+    AllowSetForegroundWindow(process_id);
+    PostMessage(hwnd, kActivateMessage, 0, 0);
 
     // Window has been found, don't create another one.
     return true;
@@ -247,6 +259,12 @@ Win32Window::MessageHandler(HWND hwnd,
                             WPARAM const wparam,
                             LPARAM const lparam) noexcept
 {
+  if (message == kActivateMessage)
+  {
+    BringToFront(hwnd);
+    return 0;
+  }
+
   switch (message)
   {
   case WM_DESTROY:
@@ -293,11 +311,13 @@ Win32Window::MessageHandler(HWND hwnd,
     return 0;
 
   case WM_POWERBROADCAST:
-    if (wparam == PBT_APMRESUMESUSPEND ||
-        wparam == PBT_APMRESUMEAUTOMATIC ||
-        wparam == PBT_APMRESUMECRITICAL)
+    if ((wparam == PBT_APMRESUMESUSPEND ||
+         wparam == PBT_APMRESUMEAUTOMATIC ||
+         wparam == PBT_APMRESUMECRITICAL) &&
+        IsWindowVisible(hwnd) && !IsIconic(hwnd))
     {
-      PostMessage(hwnd, WM_SIZE, SIZE_RESTORED, 0);
+      PostMessage(hwnd, WM_SIZE,
+                  IsZoomed(hwnd) ? SIZE_MAXIMIZED : SIZE_RESTORED, 0);
     }
     return TRUE;
 

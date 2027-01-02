@@ -164,7 +164,7 @@ class DashboardTileCard extends StatelessWidget {
   final double markAngle;
   final VoidCallback? onPressed;
   final VoidCallback? onLongPress;
-  final List<Widget> actions;
+  final Widget? corner;
   final Widget child;
 
   const DashboardTileCard({
@@ -177,7 +177,7 @@ class DashboardTileCard extends StatelessWidget {
     this.markAngle = 0,
     this.onPressed,
     this.onLongPress,
-    this.actions = const [],
+    this.corner,
   });
 
   @override
@@ -188,8 +188,11 @@ class DashboardTileCard extends StatelessWidget {
       children: [
         InfoHeader(
           info: info,
-          actions: actions,
-          padding: baseInfoEdgeInsets.copyWith(bottom: 0),
+          corner: corner,
+          padding: baseInfoEdgeInsets.copyWith(
+            bottom: 0,
+            right: corner == null ? null : 0,
+          ),
         ),
         Expanded(child: child),
       ],
@@ -211,6 +214,31 @@ class DashboardTileCard extends StatelessWidget {
     );
   }
 }
+
+TextStyle? dashboardFigureStyle(BuildContext context, TextStyle? mobile) =>
+    system.isDesktop
+    ? context.textTheme.titleLarge?.copyWith(
+        fontWeight: FontWeight.w600,
+        height: 1,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      )
+    : mobile;
+
+TextStyle? dashboardUnitStyle(BuildContext context, TextStyle? mobile) =>
+    system.isDesktop
+    ? context.textTheme.bodySmall?.copyWith(
+        color: context.colorScheme.onSurfaceVariant,
+      )
+    : mobile;
+
+TextStyle? dashboardAddressStyle(BuildContext context, TextStyle? mobile) =>
+    system.isDesktop
+    ? context.textTheme.titleMedium?.copyWith(
+        fontWeight: FontWeight.w600,
+        height: 1.2,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      )
+    : mobile;
 
 Color dashboardBlockColor(ColorScheme colorScheme) =>
     colorScheme.onSurface.withValues(
@@ -377,15 +405,19 @@ class DashboardChip extends StatelessWidget {
       );
     }
 
-    return Material(
-      color: primary.withValues(alpha: 0.1),
-      borderRadius: BorderRadius.circular(8),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          child: content,
+    return TapMargin(
+      margin: const EdgeInsets.symmetric(vertical: 4),
+      onTap: onTap,
+      child: Material(
+        color: primary.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(8),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            child: content,
+          ),
         ),
       ),
     );

@@ -21,8 +21,11 @@ class AndroidManager extends ConsumerStatefulWidget {
 
 class _AndroidContainerState extends ConsumerState<AndroidManager>
     with WidgetsBindingObserver {
+  static const _keyboardRetryWindow = Duration(seconds: 1);
+
   ProviderSubscription<HomeWidgetSnapshot>? _homeWidget;
   String? _lastHomeWidget;
+  ({Offset position, DateTime time})? _lastTap;
 
   @override
   void initState() {
@@ -50,7 +53,29 @@ class _AndroidContainerState extends ConsumerState<AndroidManager>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _syncHomeWidgets();
+    if (state != AppLifecycleState.resumed) return;
+    _retryKeyboard();
+    _syncHomeWidgets();
+  }
+
+  void _handlePointerUp(PointerUpEvent event) {
+    _lastTap = (position: event.position, time: DateTime.now());
+  }
+
+  void _retryKeyboard() {
+    final tap = _lastTap;
+    if (tap == null ||
+        DateTime.now().difference(tap.time) > _keyboardRetryWindow) {
+      return;
+    }
+    final focusContext = FocusManager.instance.primaryFocus?.context;
+    final editable = focusContext?.findAncestorStateOfType<EditableTextState>();
+    final field = focusContext?.findAncestorStateOfType<State<TextField>>();
+    if (editable == null || editable.widget.readOnly || field == null) return;
+    final box = field.context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return;
+    if (!box.size.contains(box.globalToLocal(tap.position))) return;
+    editable.requestKeyboard();
   }
 
   Future<void> _syncHomeWidgets() async {
@@ -109,6 +134,6 @@ class _AndroidContainerState extends ConsumerState<AndroidManager>
 
   @override
   Widget build(BuildContext context) {
-    return widget.child;
+    return Listener(onPointerUp: _handlePointerUp, child: widget.child);
   }
 }

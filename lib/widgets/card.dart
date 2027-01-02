@@ -1,3 +1,7 @@
+import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui';
+
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/widgets/fade_box.dart';
@@ -5,6 +9,7 @@ import 'package:bett_box/widgets/wallpaper.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'text.dart';
+import 'tv_focus.dart';
 
 class Info {
   final String label;
@@ -14,20 +19,57 @@ class Info {
   const Info({required this.label, this.iconData, this.style});
 }
 
+class TapMargin extends StatelessWidget {
+  final EdgeInsetsGeometry margin;
+  final VoidCallback? onTap;
+  final Widget child;
+
+  const TapMargin({
+    super.key,
+    required this.margin,
+    required this.onTap,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      onTap: onTap,
+      child: Padding(padding: margin, child: child),
+    );
+  }
+}
+
 class InfoHeader extends StatelessWidget {
   final Info info;
   final List<Widget> actions;
+  final Widget? corner;
   final EdgeInsetsGeometry? padding;
 
   const InfoHeader({
     super.key,
     required this.info,
     this.padding,
+    this.corner,
     List<Widget>? actions,
   }) : actions = actions ?? const [];
 
   @override
   Widget build(BuildContext context) {
+    final corner = this.corner;
+    final header = _buildHeader(context);
+    if (corner == null) return header;
+    return Row(
+      children: [
+        Expanded(child: header),
+        corner,
+      ],
+    );
+  }
+
+  Widget _buildHeader(BuildContext context) {
     return Padding(
       padding: padding ?? baseInfoEdgeInsets,
       child: Row(
@@ -66,7 +108,7 @@ class InfoHeader extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          if (corner == null) const SizedBox(width: 8),
           Row(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.end,
@@ -106,6 +148,93 @@ const _lightSubtleShadows = [
 const _darkSubtleShadows = [
   BoxShadow(color: Color(0x30000000), offset: Offset(0, 1.5), blurRadius: 3.5),
 ];
+
+class _SoftShadowPainter extends CustomPainter {
+  const _SoftShadowPainter({required this.shadows, required this.radius});
+
+  static const _rings = 10;
+  static const _arcs = 7;
+  static const _ringLength = (_arcs + 1) * 4;
+
+  static final _directions = [
+    for (var i = 0; i < _ringLength; i++)
+      Offset.fromDirection((i - i ~/ (_arcs + 1)) * math.pi / 2 / _arcs),
+  ];
+
+  static final _indices = Uint16List.fromList([
+    for (var ring = 0; ring < _rings; ring++)
+      for (var i = 0; i < _ringLength; i++)
+        for (final (step, side) in const [
+          (0, 0),
+          (1, 0),
+          (1, 1),
+          (0, 0),
+          (1, 1),
+          (0, 1),
+        ])
+          (ring + step) * _ringLength + (i + side) % _ringLength,
+  ]);
+
+  final List<BoxShadow> shadows;
+  final double radius;
+
+  Vertices _buildMesh(Rect bounds, BoxShadow shadow) {
+    final reach = shadow.blurSigma * 2;
+    final halfSide = bounds.shortestSide / 2;
+    final outermost = shadow.spreadRadius + reach;
+    final innermost = math.max(shadow.spreadRadius - reach, -halfSide);
+    final positions = Float32List((_rings + 1) * _ringLength * 2);
+    final colors = Int32List((_rings + 1) * _ringLength);
+    for (var ring = 0; ring <= _rings; ring++) {
+      final spread = innermost + (outermost - innermost) * ring / _rings;
+      final fade = (outermost - spread) / (reach * 2);
+      final color = shadow.color
+          .withValues(alpha: shadow.color.a * fade * fade * (3 - 2 * fade))
+          .toARGB32();
+      final corner = clampDouble(radius + spread, 0, halfSide + spread);
+      final centers = bounds.inflate(spread - corner);
+      for (var i = 0; i < _ringLength; i++) {
+        final quadrant = i ~/ (_arcs + 1);
+        final direction = _directions[i];
+        final index = ring * _ringLength + i;
+        positions[index * 2] =
+            (quadrant == 0 || quadrant == 3 ? centers.right : centers.left) +
+            direction.dx * corner;
+        positions[index * 2 + 1] =
+            (quadrant < 2 ? centers.bottom : centers.top) +
+            direction.dy * corner;
+        colors[index] = color;
+      }
+    }
+    return Vertices.raw(
+      VertexMode.triangles,
+      positions,
+      colors: colors,
+      indices: _indices,
+    );
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (final shadow in shadows) {
+      final bounds = (Offset.zero & size).shift(shadow.offset);
+      if (shadow.blurRadius == 0) {
+        canvas.drawRSuperellipse(
+          RSuperellipse.fromRectAndRadius(bounds, Radius.circular(radius)),
+          Paint()..color = shadow.color,
+        );
+        continue;
+      }
+      final mesh = _buildMesh(bounds, shadow);
+      canvas.drawVertices(mesh, BlendMode.dst, Paint());
+      mesh.dispose();
+    }
+  }
+
+  @override
+  bool shouldRepaint(_SoftShadowPainter oldDelegate) =>
+      shadows != oldDelegate.shadows || radius != oldDelegate.radius;
+}
 
 class CommonCard extends StatelessWidget {
   const CommonCard({
@@ -162,8 +291,10 @@ class CommonCard extends StatelessWidget {
     if (!isSelected && WallpaperScope.translucencyOf(context) != null) {
       return WallpaperScope.borderSideOf(colorScheme);
     }
-    if (elevated && !isSelected && !subtle) return BorderSide.none;
     final isLight = colorScheme.brightness == Brightness.light;
+    if (elevated && !isSelected && !subtle && _allowsShadows(isLight)) {
+      return BorderSide.none;
+    }
     final alpha = isSelected
         ? 1.0
         : (subtle
@@ -177,6 +308,8 @@ class CommonCard extends StatelessWidget {
       strokeAlign: BorderSide.strokeAlignInside,
     );
   }
+
+  bool _allowsShadows(bool isLight) => isLight || !system.isDesktop;
 
   Color getBackgroundColor(BuildContext context, Set<WidgetState> states) {
     final colorScheme = context.colorScheme;
@@ -230,7 +363,9 @@ class CommonCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(actualRadius),
     );
     final hasShadows =
-        (elevated || subtle) && WallpaperScope.translucencyOf(context) == null;
+        (elevated || subtle) &&
+        _allowsShadows(isLight) &&
+        WallpaperScope.translucencyOf(context) == null;
     Widget buildCard(BuildContext context, Set<WidgetState> states) {
       final colorScheme = context.colorScheme;
       final cardShape = shape.copyWith(side: getBorderSide(context, states));
@@ -268,20 +403,31 @@ class CommonCard extends StatelessWidget {
         final shadows = subtle
             ? (isLight ? _lightSubtleShadows : _darkSubtleShadows)
             : (isLight ? _lightShadows : _darkShadows);
-        card = DecoratedBox(
-          decoration: ShapeDecoration(shape: shape, shadows: shadows),
-          child: card,
-        );
+        card = system.isDesktop
+            ? CustomPaint(
+                painter: _SoftShadowPainter(
+                  shadows: shadows,
+                  radius: actualRadius,
+                ),
+                child: card,
+              )
+            : DecoratedBox(
+                decoration: ShapeDecoration(shape: shape, shadows: shadows),
+                child: card,
+              );
       }
       return card;
     }
 
     final card = isInteractive
-        ? _InteractiveCard(
-            onPressed: onPressed,
+        ? TvLongPress(
             onLongPress: onLongPress,
-            selected: _selectable ? isSelected : null,
-            builder: buildCard,
+            child: _InteractiveCard(
+              onPressed: onPressed,
+              onLongPress: onLongPress,
+              selected: _selectable ? isSelected : null,
+              builder: buildCard,
+            ),
           )
         : buildCard(context, const <WidgetState>{});
 

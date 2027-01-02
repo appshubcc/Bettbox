@@ -478,7 +478,7 @@ class _RouteSnapshotState extends State<RouteSnapshot> {
 
   @override
   Widget build(BuildContext context) {
-    return _RouteEntranceScope(
+    return RouteEntranceScope(
       animation: _animation,
       child: SnapshotWidget(
         controller: _controller,
@@ -490,18 +490,22 @@ class _RouteSnapshotState extends State<RouteSnapshot> {
   }
 }
 
-class _RouteEntranceScope extends InheritedWidget {
+class RouteEntranceScope extends InheritedWidget {
   final Animation<double>? animation;
 
-  const _RouteEntranceScope({required this.animation, required super.child});
+  const RouteEntranceScope({
+    super.key,
+    required this.animation,
+    required super.child,
+  });
 
   @override
-  bool updateShouldNotify(_RouteEntranceScope oldWidget) => false;
+  bool updateShouldNotify(RouteEntranceScope oldWidget) => false;
 }
 
 VoidCallback whenRouteEntered(BuildContext context, VoidCallback callback) {
   final animation = context
-      .getInheritedWidgetOfExactType<_RouteEntranceScope>()
+      .getInheritedWidgetOfExactType<RouteEntranceScope>()
       ?.animation;
   if (animation == null || animation.isCompleted) {
     callback();

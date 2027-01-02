@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:bett_box/common/common.dart';
+import 'package:bett_box/common/theme.dart';
 import 'package:bett_box/providers/app.dart';
 import 'package:bett_box/widgets/pop_scope.dart';
 import 'package:material_ui/material_ui.dart';
@@ -55,7 +56,7 @@ class CommonDialog extends ConsumerWidget {
             style: TextButton.styleFrom(
               backgroundColor: backgroundColor,
               padding: const EdgeInsets.symmetric(horizontal: 24),
-            ),
+            ).copyWith(side: tvTextButtonSide(colorScheme)),
           ),
           child: actions.last,
         ),

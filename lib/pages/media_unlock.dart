@@ -17,6 +17,14 @@ import 'speed_test.dart';
 
 part 'media_unlock/batch_sheet.dart';
 
+void showMediaUnlock(BuildContext context) {
+  showSheet<void>(
+    context: context,
+    props: const SheetProps(initialFraction: 0.86),
+    builder: (_, type) => MediaUnlockPage(type: type),
+  );
+}
+
 class MediaUnlockPage extends ConsumerStatefulWidget with WallpaperToolsTarget {
   final SheetType type;
 
@@ -135,8 +143,9 @@ class _MediaUnlockPageState extends ConsumerState<MediaUnlockPage>
     final categories = isChinese
         ? MediaCategory.values
         : MediaCategory.values.where((c) => c != MediaCategory.china).toList();
-    showExtend(
-      context,
+    showSheet(
+      context: context,
+      props: const SheetProps(initialFraction: 0.86),
       builder: (_, type) {
         return AdaptiveSheetScaffold(
           type: type,
@@ -148,10 +157,13 @@ class _MediaUnlockPageState extends ConsumerState<MediaUnlockPage>
               onPressed: _showMiscSettingsDialog,
             ),
           ],
-          body: _PinnedSettingsView(
-            categories: categories,
-            labelBuilder: _getCategoryLabel,
-            iconBuilder: (platform) => _buildPlatformIcon(platform, size: 18),
+          body: Material(
+            type: MaterialType.transparency,
+            child: _PinnedSettingsView(
+              categories: categories,
+              labelBuilder: _getCategoryLabel,
+              iconBuilder: (platform) => _buildPlatformIcon(platform, size: 18),
+            ),
           ),
         );
       },
@@ -296,7 +308,7 @@ class _MediaUnlockPageState extends ConsumerState<MediaUnlockPage>
                 ? appLocalizations.mediaUnlocked
                 : appLocalizations.unlocked,
             '$unlocked',
-            mediaUnlockGreen,
+            mediaUnlockGreen(context.colorScheme),
           ),
           Container(
             height: 24,
@@ -320,7 +332,7 @@ class _MediaUnlockPageState extends ConsumerState<MediaUnlockPage>
           _buildSummaryItem(
             appLocalizations.other,
             '$other',
-            mediaUnlockOrange,
+            mediaUnlockOrange(context.colorScheme),
           ),
         ],
       ),
@@ -484,7 +496,8 @@ class _MediaUnlockPageState extends ConsumerState<MediaUnlockPage>
                               vertical: 1,
                             ),
                             decoration: BoxDecoration(
-                              color: mediaUnlockOrange.withValues(alpha: 0.15),
+                              color: mediaUnlockOrange(context.colorScheme)
+                                  .withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
@@ -492,7 +505,7 @@ class _MediaUnlockPageState extends ConsumerState<MediaUnlockPage>
                               style: context.textTheme.labelSmall?.copyWith(
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
-                                color: mediaUnlockOrange,
+                                color: mediaUnlockOrange(context.colorScheme),
                               ),
                             ),
                           ),
@@ -797,7 +810,7 @@ class _MediaUnlockPageState extends ConsumerState<MediaUnlockPage>
               ? appLocalizations.mediaUnlocked
               : appLocalizations.unlocked,
           icon: Icons.check_circle_outline_rounded,
-          color: mediaUnlockGreen,
+          color: mediaUnlockGreen(context.colorScheme),
           platforms: unlockedList,
           state: state,
           showExtraDetails: showExtraDetails,
@@ -813,7 +826,7 @@ class _MediaUnlockPageState extends ConsumerState<MediaUnlockPage>
         ..._buildStatusSectionSlivers(
           title: appLocalizations.other,
           icon: Icons.help_outline_rounded,
-          color: mediaUnlockOrange,
+          color: mediaUnlockOrange(context.colorScheme),
           platforms: otherList,
           state: state,
           showExtraDetails: showExtraDetails,
@@ -877,7 +890,12 @@ class _PinnedSettingsView extends ConsumerWidget with WallpaperToolsTarget {
       ],
     ];
     return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        8,
+        16,
+        20 + MediaQuery.paddingOf(context).bottom,
+      ),
       itemCount: items.length + 1,
       itemBuilder: (context, index) {
         if (index == 0) {

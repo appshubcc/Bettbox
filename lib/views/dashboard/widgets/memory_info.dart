@@ -135,8 +135,10 @@ class _MemoryInfoState extends State<MemoryInfo> {
       mark: DashboardDecor.icon(context, Icons.memory, 80),
       markAngle: 0.28,
       onPressed: () => showCoreStatusDialog(context),
-      actions: [
-        SizedBox(
+      corner: TapMargin(
+        margin: EdgeInsets.fromLTRB(8, 16.ap, 16.ap, 0),
+        onTap: () => _showMemoryInfoDialog(context),
+        child: SizedBox(
           width: 24,
           height: 20,
           child: IconButton(
@@ -149,7 +151,7 @@ class _MemoryInfoState extends State<MemoryInfo> {
             ),
           ),
         ),
-      ],
+      ),
       child: RepaintBoundary(
         child: ValueListenableBuilder<int>(
           valueListenable: _revision,
@@ -244,38 +246,48 @@ class _MemoryInfoState extends State<MemoryInfo> {
           children: [
             Container(
               height: globalState.measure.titleMediumHeight + 14,
-              padding: baseInfoEdgeInsets.copyWith(top: 14.ap, bottom: 0),
+              padding: EdgeInsets.only(left: 16.ap),
               child: Row(
                 mainAxisSize: MainAxisSize.max,
                 children: [
-                  Icon(
-                    context.resolveIcon(Icons.memory),
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  Padding(
+                    padding: EdgeInsets.only(top: 14.ap),
+                    child: Icon(
+                      context.resolveIcon(Icons.memory),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(width: 8),
                   Flexible(
                     flex: 1,
-                    child: TooltipText(
-                      text: Text(
-                        appLocalizations.memoryInfo,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          color: context.colorScheme.onSurfaceVariant,
+                    child: Padding(
+                      padding: EdgeInsets.only(top: 14.ap),
+                      child: TooltipText(
+                        text: Text(
+                          appLocalizations.memoryInfo,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(
+                                color: context.colorScheme.onSurfaceVariant,
+                              ),
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 2),
-                  AspectRatio(
-                    aspectRatio: 1,
-                    child: IconButton(
-                      padding: EdgeInsets.zero,
-                      onPressed: () => _showMemoryInfoDialog(context),
-                      icon: AppIcon(
-                        size: 16.ap,
-                        context.resolveIcon(Icons.info_outline),
-                        color: context.colorScheme.onSurfaceVariant,
+                  TapMargin(
+                    margin: EdgeInsets.fromLTRB(2, 14.ap, 16.ap, 0),
+                    onTap: () => _showMemoryInfoDialog(context),
+                    child: AspectRatio(
+                      aspectRatio: 1,
+                      child: IconButton(
+                        padding: EdgeInsets.zero,
+                        onPressed: () => _showMemoryInfoDialog(context),
+                        icon: AppIcon(
+                          size: 16.ap,
+                          context.resolveIcon(Icons.info_outline),
+                          color: context.colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ),
                   ),
@@ -296,17 +308,27 @@ class _MemoryInfoState extends State<MemoryInfo> {
                         height: globalState.measure.bodyMediumHeight + 2,
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: system.isDesktop
+                              ? CrossAxisAlignment.baseline
+                              : CrossAxisAlignment.center,
+                          textBaseline: TextBaseline.alphabetic,
                           children: [
                             Text(
                               _memoryValue.showValue,
-                              style: context.textTheme.bodyMedium?.toLight
-                                  .adjustSize(1),
+                              style: dashboardFigureStyle(
+                                context,
+                                context.textTheme.bodyMedium?.toLight
+                                    .adjustSize(1),
+                              ),
                             ),
                             const SizedBox(width: 8),
                             Text(
                               _memoryValue.showUnit,
-                              style: context.textTheme.bodyMedium?.toLight
-                                  .adjustSize(1),
+                              style: dashboardUnitStyle(
+                                context,
+                                context.textTheme.bodyMedium?.toLight
+                                    .adjustSize(1),
+                              ),
                             ),
                           ],
                         ),

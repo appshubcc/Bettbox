@@ -89,7 +89,6 @@ const (
 	updateConfigMethod                   Method = "updateConfig"
 	getProxiesMethod                     Method = "getProxies"
 	changeProxyMethod                    Method = "changeProxy"
-	getTrafficMethod                     Method = "getTraffic"
 	getTrafficSnapshotMethod             Method = "getTrafficSnapshot"
 	resetTrafficMethod                   Method = "resetTraffic"
 	asyncTestDelayMethod                 Method = "asyncTestDelay"
@@ -98,13 +97,12 @@ const (
 	getConnectionsMethod                 Method = "getConnections"
 	getConnectionsSummaryMethod          Method = "getConnectionsSummary"
 	closeConnectionsMethod               Method = "closeConnections"
-	resetConnectionsMethod               Method = "resetConnectionsMethod"
+	resetConnectionsMethod               Method = "resetConnections"
 	closeConnectionMethod                Method = "closeConnection"
 	closeGroupConnectionsMethod          Method = "closeGroupConnections"
 	checkDialerUDPMethod                 Method = "checkDialerUdp"
 	getExternalProvidersMethod           Method = "getExternalProviders"
 	getExternalProviderMethod            Method = "getExternalProvider"
-	getCountryCodeMethod                 Method = "getCountryCode"
 	getMemoryMethod                      Method = "getMemory"
 	updateGeoDataMethod                  Method = "updateGeoData"
 	updateExternalProviderMethod         Method = "updateExternalProvider"
@@ -202,6 +200,8 @@ const (
 	GroupsChangedMessage MessageType = "groupsChanged"
 	RequestMessage       MessageType = "request"
 	TunForwardingMessage MessageType = "tunForwarding"
+	TunFailedMessage     MessageType = "tunFailed"
+	MixedPortMessage     MessageType = "mixedPort"
 )
 
 func (message *Message) Json() (string, error) {

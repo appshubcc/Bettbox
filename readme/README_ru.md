@@ -205,6 +205,31 @@ const Compatible_With_Bettbox = {
 };
 ```
 
+Для объединённой подписки скрипт выполняется отдельно для каждого участника. Различать их помогают:
+
+- `main(config, profileName)`: второй аргумент — название текущей подписки или префикс узлов, если вы его изменили
+- `BettboxContext`: глобальная переменная со всеми участниками объединённой подписки; доступна и при чтении переключателей, и при выполнении скрипта. Для обычной подписки список пуст, а в старых версиях переменной нет, поэтому сначала проверьте её наличие
+
+В этом примере для каждого участника создаётся переключатель, а список обновляется при добавлении и удалении участников:
+
+```js
+const ruleOptionsEnable = { Гонконг: true };
+
+if (typeof BettboxContext !== 'undefined') {
+  // prefix задан, только если вы изменили префикс узлов; prefix || name совпадает с profileName
+  for (const { prefix, name } of BettboxContext.members) {
+    ruleOptionsEnable[`Airport ${prefix || name}`] = true;
+  }
+}
+
+function main(config, profileName) {
+  if (ruleOptionsEnable[`Airport ${profileName}`]) {
+    // Здесь создайте группы политик для этого участника
+  }
+  return config;
+}
+```
+
 </details>
 
 <br />

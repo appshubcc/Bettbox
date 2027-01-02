@@ -5,6 +5,7 @@ import 'package:bett_box/enum/enum.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'clash_config.dart';
+import 'profile.dart';
 
 part 'generated/node.freezed.dart';
 part 'generated/node.g.dart';
@@ -101,7 +102,9 @@ extension ProxyNodeExt on ProxyNode {
     bool scripted = false,
   }) {
     if (managed) return managedEnable ? this.managed : null;
-    if (scripted) return scriptEnable ? script : null;
+    if (scripted && profileId != localProfileId) {
+      return scriptEnable ? script : null;
+    }
     return bindings[profileId];
   }
 
@@ -122,6 +125,7 @@ extension ProxyNodeExt on ProxyNode {
     final binding = bindingOf(profileId, managed: managed, scripted: scripted);
     if (!enable || !isSupported || binding == null) return null;
     final all = managed && binding.all;
+    final follow = !isLanding && profileId == localProfileId;
     return {
       if (isOverlay) 'id': id,
       if (isOverlay && autoConnect) 'auto-connect': true,
@@ -129,7 +133,10 @@ extension ProxyNodeExt on ProxyNode {
       'dialer': isLanding ? binding.front ?? '' : '',
       'groups': all
           ? [managedDefaultGroup, managedManualGroup]
+          : follow
+          ? const []
           : binding.groups,
+      if (follow) 'follow': true,
       if (all) 'beside': managedDefaultGroup,
       if (all && !isLanding) 'regions': true,
       if (isLanding) 'landing': true,
@@ -148,12 +155,24 @@ extension ProxyNodesExt on List<ProxyNode> {
       ?node.patchOf(profileId, managed: managed, scripted: scripted),
   ];
 
-  List<Map<String, dynamic>> get scriptProxies => [
+  List<Map<String, dynamic>> scriptProxiesOf(String profileId) => [
     for (final node in this)
       if (node.isScriptable &&
-          node.activeOf('', managed: false, scripted: true))
+          node.activeOf(profileId, managed: false, scripted: true))
         node.proxy,
   ];
+
+  Set<String> localOnlyIds(List<Profile> profiles) => {
+    for (final node in this)
+      if (node.bindings.containsKey(localProfileId) &&
+          !node.managedEnable &&
+          !node.scriptEnable &&
+          !profiles.any(
+            (profile) =>
+                !profile.isLocalNodes && node.bindings.containsKey(profile.id),
+          ))
+        node.id,
+  };
 
   List<String> get regionNodeNames => [
     for (final node in this)
@@ -171,7 +190,7 @@ extension ProxyNodesExt on List<ProxyNode> {
     required bool managed,
     bool scripted = false,
   }) {
-    final used = _usedRuleTargets(snippet);
+    final used = usedRuleTargets(snippet);
     final targets = <String, String>{};
     for (final node in this) {
       if (!node.activeOf(profileId, managed: managed, scripted: scripted) ||
@@ -190,7 +209,7 @@ extension ProxyNodesExt on List<ProxyNode> {
     required bool managed,
     bool scripted = false,
   }) {
-    final used = _usedRuleTargets(snippet);
+    final used = usedRuleTargets(snippet);
     final kept = Set<String>.of(used);
     final removed = <String>{};
     final activeIds = <String>{};
@@ -229,7 +248,7 @@ const _reservedRuleTargets = {
   'GLOBAL',
 };
 
-Set<String> _usedRuleTargets(ClashConfigSnippet snippet) => {
+Set<String> usedRuleTargets(ClashConfigSnippet snippet) => {
   ...snippet.proxies,
   for (final group in snippet.proxyGroups) group.name,
   ..._reservedRuleTargets,

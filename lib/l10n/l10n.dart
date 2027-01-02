@@ -400,6 +400,81 @@ class AppLocalizations {
     );
   }
 
+  /// `Stops the proxy when you connect to a matching network and resumes it automatically after you leave. Suited to networks that already have a proxy, such as on the router`
+  String get networkMatchTip {
+    return Intl.message(
+      'Stops the proxy when you connect to a matching network and resumes it automatically after you leave. Suited to networks that already have a proxy, such as on the router',
+      name: 'networkMatchTip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Device LAN IP`
+  String get networkMatchIp {
+    return Intl.message(
+      'Device LAN IP',
+      name: 'networkMatchIp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Device LAN IP range`
+  String get networkMatchCidr {
+    return Intl.message(
+      'Device LAN IP range',
+      name: 'networkMatchCidr',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Gateway IP`
+  String get networkMatchGateway {
+    return Intl.message(
+      'Gateway IP',
+      name: 'networkMatchGateway',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Mobile data (Android only)`
+  String get networkMatchCellular {
+    return Intl.message(
+      'Mobile data (Android only)',
+      name: 'networkMatchCellular',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Example`
+  String get example {
+    return Intl.message('Example', name: 'example', desc: '', args: []);
+  }
+
+  /// `Stops the proxy when the device IP is within 192.168.10.0/24 or the gateway is 192.168.60.1`
+  String get networkMatchExampleDesc {
+    return Intl.message(
+      'Stops the proxy when the device IP is within 192.168.10.0/24 or the gateway is 192.168.60.1',
+      name: 'networkMatchExampleDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Separate entries with commas, up to 5. Matching any one of them stops the proxy. Gateway and Cellular are case-insensitive`
+  String get networkMatchRule {
+    return Intl.message(
+      'Separate entries with commas, up to 5. Matching any one of them stops the proxy. Gateway and Cellular are case-insensitive',
+      name: 'networkMatchRule',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Smart Auto-Stop running`
   String get smartAutoStopServiceRunning {
     return Intl.message(
@@ -1000,10 +1075,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Check updates on app launch`
+  /// `Check for updates after the service starts`
   String get autoCheckUpdateDesc {
     return Intl.message(
-      'Check updates on app launch',
+      'Check for updates after the service starts',
       name: 'autoCheckUpdateDesc',
       desc: '',
       args: [],
@@ -1320,10 +1395,10 @@ class AppLocalizations {
     return Intl.message('QR Code', name: 'qrcode', desc: '', args: []);
   }
 
-  /// `Scan QR code to import profile`
+  /// `Scan a subscription or node QR code`
   String get qrcodeDesc {
     return Intl.message(
-      'Scan QR code to import profile',
+      'Scan a subscription or node QR code',
       name: 'qrcodeDesc',
       desc: '',
       args: [],
@@ -1335,10 +1410,10 @@ class AppLocalizations {
     return Intl.message('Clipboard', name: 'clipboard', desc: '', args: []);
   }
 
-  /// `Get profile link from clipboard`
+  /// `Recognize subscription links or node share links`
   String get clipboardDesc {
     return Intl.message(
-      'Get profile link from clipboard',
+      'Recognize subscription links or node share links',
       name: 'clipboardDesc',
       desc: '',
       args: [],
@@ -1432,6 +1507,26 @@ class AppLocalizations {
       name: 'profileAutoUpdateIntervalNullValidationDesc',
       desc: '',
       args: [],
+    );
+  }
+
+  /// `The subscription is checked and updated automatically when you open the app or bring it back to the foreground`
+  String get autoUpdateIntervalTip {
+    return Intl.message(
+      'The subscription is checked and updated automatically when you open the app or bring it back to the foreground',
+      name: 'autoUpdateIntervalTip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The interval cannot be shorter than {minutes} minutes`
+  String autoUpdateIntervalMin(Object minutes) {
+    return Intl.message(
+      'The interval cannot be shorter than $minutes minutes',
+      name: 'autoUpdateIntervalMin',
+      desc: '',
+      args: [minutes],
     );
   }
 
@@ -2255,16 +2350,6 @@ class AppLocalizations {
     return Intl.message('Address', name: 'address', desc: '', args: []);
   }
 
-  /// `WebDAV server address`
-  String get addressHelp {
-    return Intl.message(
-      'WebDAV server address',
-      name: 'addressHelp',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Please enter a valid WebDAV address`
   String get addressTip {
     return Intl.message(
@@ -2272,6 +2357,16 @@ class AppLocalizations {
       name: 'addressTip',
       desc: '',
       args: [],
+    );
+  }
+
+  /// `Enter the WebDAV details from your storage provider. Backups are saved in its {name} folder, and turning on AES encryption for backups is recommended`
+  String webDAVTip(Object name) {
+    return Intl.message(
+      'Enter the WebDAV details from your storage provider. Backups are saved in its $name folder, and turning on AES encryption for backups is recommended',
+      name: 'webDAVTip',
+      desc: '',
+      args: [name],
     );
   }
 
@@ -3355,6 +3450,48 @@ class AppLocalizations {
     return Intl.message('Local File', name: 'localFile', desc: '', args: []);
   }
 
+  /// `My Profile`
+  String get localProfile {
+    return Intl.message('My Profile', name: 'localProfile', desc: '', args: []);
+  }
+
+  /// `Single nodes`
+  String get singleNode {
+    return Intl.message('Single nodes', name: 'singleNode', desc: '', args: []);
+  }
+
+  /// `Added {count} nodes to {label}`
+  String nodesAdded(Object count, Object label) {
+    return Intl.message(
+      'Added $count nodes to $label',
+      name: 'nodesAdded',
+      desc: '',
+      args: [count, label],
+    );
+  }
+
+  /// `Proxy`
+  String get localSelectGroup {
+    return Intl.message('Proxy', name: 'localSelectGroup', desc: '', args: []);
+  }
+
+  /// `Auto`
+  String get localAutoGroup {
+    return Intl.message('Auto', name: 'localAutoGroup', desc: '', args: []);
+  }
+
+  /// `{count, plural, one{Its {count} node will also be deleted} other{Its {count} nodes will also be deleted}}`
+  String deleteLocalNodesTip(num count) {
+    return Intl.plural(
+      count,
+      one: 'Its $count node will also be deleted',
+      other: 'Its $count nodes will also be deleted',
+      name: 'deleteLocalNodesTip',
+      desc: '',
+      args: [count],
+    );
+  }
+
   /// `Expired`
   String get expired {
     return Intl.message('Expired', name: 'expired', desc: '', args: []);
@@ -3545,6 +3682,46 @@ class AppLocalizations {
     return Intl.message(
       'HK|Hong Kong|🇭🇰',
       name: 'nodeExclusionPlaceholder',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Hides nodes whose names contain a keyword, in every profile`
+  String get nodeExclusionTip {
+    return Intl.message(
+      'Hides nodes whose names contain a keyword, in every profile',
+      name: 'nodeExclusionTip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Traffic|Expire|剩余|到期`
+  String get nodeExclusionExample {
+    return Intl.message(
+      'Traffic|Expire|剩余|到期',
+      name: 'nodeExclusionExample',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Removes the entries a subscription uses to show its traffic and expiry date`
+  String get nodeExclusionExampleDesc {
+    return Intl.message(
+      'Removes the entries a subscription uses to show its traffic and expiry date',
+      name: 'nodeExclusionExampleDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Separate keywords with |, not commas. Regular expressions also work. Case matters: HK does not match hk`
+  String get nodeExclusionRule {
+    return Intl.message(
+      'Separate keywords with |, not commas. Regular expressions also work. Case matters: HK does not match hk',
+      name: 'nodeExclusionRule',
       desc: '',
       args: [],
     );
@@ -4915,16 +5092,76 @@ class AppLocalizations {
     return Intl.message('TUN', name: 'action_tun', desc: '', args: []);
   }
 
-  /// `Disclaimer`
+  /// `Disclaimer & Privacy`
   String get disclaimer {
-    return Intl.message('Disclaimer', name: 'disclaimer', desc: '', args: []);
+    return Intl.message(
+      'Disclaimer & Privacy',
+      name: 'disclaimer',
+      desc: '',
+      args: [],
+    );
   }
 
-  /// `This free open-source software is for non-commercial learning and personal use only. Proxy services are independent of this software. By agreeing, you acknowledge this; otherwise, please exit.`
+  /// `Disclaimer`
+  String get disclaimerTitle {
+    return Intl.message(
+      'Disclaimer',
+      name: 'disclaimerTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This is free, open-source software for personal use only, such as learning, testing and network debugging. It is not affiliated with or responsible for any proxy provider or node server`
   String get disclaimerDesc {
     return Intl.message(
-      'This free open-source software is for non-commercial learning and personal use only. Proxy services are independent of this software. By agreeing, you acknowledge this; otherwise, please exit.',
+      'This is free, open-source software for personal use only, such as learning, testing and network debugging. It is not affiliated with or responsible for any proxy provider or node server',
       name: 'disclaimerDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `By tapping "Agree", you confirm that you have read the above`
+  String get disclaimerAgree {
+    return Intl.message(
+      'By tapping "Agree", you confirm that you have read the above',
+      name: 'disclaimerAgree',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Privacy`
+  String get privacyTitle {
+    return Intl.message('Privacy', name: 'privacyTitle', desc: '', args: []);
+  }
+
+  /// `Bettbox does not collect any personal data, and all your data stays on this device. It may access the third-party services below`
+  String get privacyDesc {
+    return Intl.message(
+      'Bettbox does not collect any personal data, and all your data stays on this device. It may access the third-party services below',
+      name: 'privacyDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Uses free public third-party APIs to look up the location and details of your current IP (the services may change, and the actual requests prevail)\nTo turn off: Home menu → Edit, then remove "Network"`
+  String get privacyNetworkDesc {
+    return Intl.message(
+      'Uses free public third-party APIs to look up the location and details of your current IP (the services may change, and the actual requests prevail)\nTo turn off: Home menu → Edit, then remove "Network"',
+      name: 'privacyNetworkDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Uses the official open-source GitHub repository and checks only after the service has started. Updates are never forced`
+  String get privacyUpdateDesc {
+    return Intl.message(
+      'Uses the official open-source GitHub repository and checks only after the service has started. Updates are never forced',
+      name: 'privacyUpdateDesc',
       desc: '',
       args: [],
     );
@@ -5105,36 +5342,6 @@ class AppLocalizations {
     return Intl.message(
       'Take over system DNS and route it to the core',
       name: 'dnsHijackDesc',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `NAT Enhancement`
-  String get endpointIndependentNat {
-    return Intl.message(
-      'NAT Enhancement',
-      name: 'endpointIndependentNat',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Optimize UDP/P2P application experience`
-  String get endpointIndependentNatDesc {
-    return Intl.message(
-      'Optimize UDP/P2P application experience',
-      name: 'endpointIndependentNatDesc',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Enabling Endpoint-Independent NAT feature may slightly degrade performance. It is recommended to enable it only if necessary and you are familiar with it.`
-  String get endpointIndependentNatConfirmDesc {
-    return Intl.message(
-      'Enabling Endpoint-Independent NAT feature may slightly degrade performance. It is recommended to enable it only if necessary and you are familiar with it.',
-      name: 'endpointIndependentNatConfirmDesc',
       desc: '',
       args: [],
     );
@@ -6455,6 +6662,16 @@ class AppLocalizations {
     );
   }
 
+  /// `Failed to start the TUN adapter: {reason}`
+  String tunStartFailed(Object reason) {
+    return Intl.message(
+      'Failed to start the TUN adapter: $reason',
+      name: 'tunStartFailed',
+      desc: '',
+      args: [reason],
+    );
+  }
+
   /// `Restart TUN for changes to take effect`
   String get restartTip {
     return Intl.message(
@@ -6560,6 +6777,16 @@ class AppLocalizations {
     return Intl.message(
       'Skip certificate verification',
       name: 'skipCertVerify',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Update via direct connection`
+  String get directUpdate {
+    return Intl.message(
+      'Update via direct connection',
+      name: 'directUpdate',
       desc: '',
       args: [],
     );
@@ -7555,6 +7782,16 @@ class AppLocalizations {
     );
   }
 
+  /// `The app is running from a read-only location, so TUN cannot be enabled. Move it to the Applications folder and reopen it`
+  String get coreMountReadOnly {
+    return Intl.message(
+      'The app is running from a read-only location, so TUN cannot be enabled. Move it to the Applications folder and reopen it',
+      name: 'coreMountReadOnly',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Core authorization did not take effect: the running core lacks CAP_NET_ADMIN, TUN may fail`
   String get coreCapabilityNotEffective {
     return Intl.message(
@@ -8485,26 +8722,361 @@ class AppLocalizations {
     );
   }
 
-  /// `Rule Match`
-  String get routeTrace {
-    return Intl.message('Rule Match', name: 'routeTrace', desc: '', args: []);
-  }
-
-  /// `See how the core resolves and matches a domain or IP`
-  String get routeTraceDesc {
+  /// `Network Lookup`
+  String get networkLookup {
     return Intl.message(
-      'See how the core resolves and matches a domain or IP',
-      name: 'routeTraceDesc',
+      'Network Lookup',
+      name: 'networkLookup',
       desc: '',
       args: [],
     );
   }
 
-  /// `Domain, IP or URL`
-  String get routeTraceHint {
+  /// `Rules, DNS, rule sets and IP info for a domain or IP`
+  String get networkLookupDesc {
     return Intl.message(
-      'Domain, IP or URL',
-      name: 'routeTraceHint',
+      'Rules, DNS, rule sets and IP info for a domain or IP',
+      name: 'networkLookupDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `About {name}`
+  String helpAbout(Object name) {
+    return Intl.message(
+      'About $name',
+      name: 'helpAbout',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `About rules`
+  String get helpAboutRules {
+    return Intl.message(
+      'About rules',
+      name: 'helpAboutRules',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Check routing`
+  String get lookupRuleGuideTitle {
+    return Intl.message(
+      'Check routing',
+      name: 'lookupRuleGuideTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Simulates a connection and checks the rules in your current config one by one, showing which node the site would use and which rule decided it. This is only a simulation, and the site is not actually visited`
+  String get lookupRuleGuide {
+    return Intl.message(
+      'Simulates a connection and checks the rules in your current config one by one, showing which node the site would use and which rule decided it. This is only a simulation, and the site is not actually visited',
+      name: 'lookupRuleGuide',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Look up DNS records`
+  String get lookupDnsGuideTitle {
+    return Intl.message(
+      'Look up DNS records',
+      name: 'lookupDnsGuideTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `DNS translates domain names into IP addresses. Pick a resolver and a record type, then search. Turn on "Compare" to see the results of several DNS servers side by side`
+  String get lookupDnsGuide {
+    return Intl.message(
+      'DNS translates domain names into IP addresses. Pick a resolver and a record type, then search. Turn on "Compare" to see the results of several DNS servers side by side',
+      name: 'lookupDnsGuide',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Find matching rule sets`
+  String get lookupMrsGuideTitle {
+    return Intl.message(
+      'Find matching rule sets',
+      name: 'lookupMrsGuideTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `MRS stands for Mihomo Rule Set, a collection of websites or IPs of the same kind. Enter a domain or IP to see which rule sets include it, then reference them directly in your routing rules`
+  String get lookupMrsGuide {
+    return Intl.message(
+      'MRS stands for Mihomo Rule Set, a collection of websites or IPs of the same kind. Enter a domain or IP to see which rule sets include it, then reference them directly in your routing rules',
+      name: 'lookupMrsGuide',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Simulates a connection and checks the rules in your current config one by one, without actually visiting the site`
+  String get lookupRuleHelp {
+    return Intl.message(
+      'Simulates a connection and checks the rules in your current config one by one, without actually visiting the site',
+      name: 'lookupRuleHelp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The node this site ends up using. "Direct" means it does not go through a proxy`
+  String get lookupHelpOutbound {
+    return Intl.message(
+      'The node this site ends up using. "Direct" means it does not go through a proxy',
+      name: 'lookupHelpOutbound',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Rules are checked from top to bottom, and checking stops at the first match`
+  String get lookupHelpMatch {
+    return Intl.message(
+      'Rules are checked from top to bottom, and checking stops at the first match',
+      name: 'lookupHelpMatch',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The domain is resolved to an IP only when a rule needs the IP to decide`
+  String get lookupHelpResolve {
+    return Intl.message(
+      'The domain is resolved to an IP only when a rule needs the IP to decide',
+      name: 'lookupHelpResolve',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Every step from the proxy group down to the actual node`
+  String get lookupHelpChain {
+    return Intl.message(
+      'Every step from the proxy group down to the actual node',
+      name: 'lookupHelpChain',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Some rules depend on the protocol and port. For ordinary websites, use TCP 443`
+  String get lookupHelpPort {
+    return Intl.message(
+      'Some rules depend on the protocol and port. For ordinary websites, use TCP 443',
+      name: 'lookupHelpPort',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `DNS translates domain names into IP addresses, and different DNS servers may give different answers`
+  String get lookupDnsHelp {
+    return Intl.message(
+      'DNS translates domain names into IP addresses, and different DNS servers may give different answers',
+      name: 'lookupDnsHelp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Uses the DNS settings in your current config. The proxy must be running`
+  String get lookupHelpFollow {
+    return Intl.message(
+      'Uses the DNS settings in your current config. The proxy must be running',
+      name: 'lookupHelpFollow',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Uses the DNS configured on this device`
+  String get lookupHelpSystem {
+    return Intl.message(
+      'Uses the DNS configured on this device',
+      name: 'lookupHelpSystem',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Uses the DNS server you specify`
+  String get lookupHelpCustom {
+    return Intl.message(
+      'Uses the DNS server you specify',
+      name: 'lookupHelpCustom',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The IPv4 / IPv6 address of the domain`
+  String get lookupHelpAddress {
+    return Intl.message(
+      'The IPv4 / IPv6 address of the domain',
+      name: 'lookupHelpAddress',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `An alias, meaning the domain points to another domain`
+  String get lookupHelpCname {
+    return Intl.message(
+      'An alias, meaning the domain points to another domain',
+      name: 'lookupHelpCname',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `How long the result may be cached, in seconds`
+  String get lookupHelpTtl {
+    return Intl.message(
+      'How long the result may be cached, in seconds',
+      name: 'lookupHelpTtl',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `MRS stands for Mihomo Rule Set. It packs websites or IPs of the same kind into one file, so a single rule can match the whole group`
+  String get lookupMrsHelp {
+    return Intl.message(
+      'MRS stands for Mihomo Rule Set. It packs websites or IPs of the same kind into one file, so a single rule can match the whole group',
+      name: 'lookupMrsHelp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Rule sets made of domains. For example, youtube contains the domains used by YouTube`
+  String get lookupHelpGeosite {
+    return Intl.message(
+      'Rule sets made of domains. For example, youtube contains the domains used by YouTube',
+      name: 'lookupHelpGeosite',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Rule sets made of IP ranges. For example, telegram contains the IPs of Telegram servers`
+  String get lookupHelpGeoip {
+    return Intl.message(
+      'Rule sets made of IP ranges. For example, telegram contains the IPs of Telegram servers',
+      name: 'lookupHelpGeoip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The path of the rule set inside the built-in bundle. You can use it as is in your config`
+  String get lookupHelpBundle {
+    return Intl.message(
+      'The path of the rule set inside the built-in bundle. You can use it as is in your config',
+      name: 'lookupHelpBundle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your current config already references this rule set`
+  String get lookupHelpReferenced {
+    return Intl.message(
+      'Your current config already references this rule set',
+      name: 'lookupHelpReferenced',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tap a result`
+  String get lookupHelpTap {
+    return Intl.message(
+      'Tap a result',
+      name: 'lookupHelpTap',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Opens the rule list by default. You can switch it to copying the link in the settings at the top of the page`
+  String get lookupHelpTapDesc {
+    return Intl.message(
+      'Opens the rule list by default. You can switch it to copying the link in the settings at the top of the page',
+      name: 'lookupHelpTapDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Shows the location and ISP of an IP. Domains are resolved first, and leaving the field empty shows your own IP`
+  String get lookupIpHelp {
+    return Intl.message(
+      'Shows the location and ISP of an IP. Domains are resolved first, and leaving the field empty shows your own IP',
+      name: 'lookupIpHelp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The IP that websites see when you connect through the proxy`
+  String get lookupHelpNodeIp {
+    return Intl.message(
+      'The IP that websites see when you connect through the proxy',
+      name: 'lookupHelpNodeIp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The IP that websites in mainland China see`
+  String get lookupHelpDomesticIp {
+    return Intl.message(
+      'The IP that websites in mainland China see',
+      name: 'lookupHelpDomesticIp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The IP of this device on the local network`
+  String get lookupHelpLocal {
+    return Intl.message(
+      'The IP of this device on the local network',
+      name: 'lookupHelpLocal',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The number of a network, which tells you which organization the IP belongs to`
+  String get lookupHelpAsn {
+    return Intl.message(
+      'The number of a network, which tells you which organization the IP belongs to',
+      name: 'lookupHelpAsn',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tap the shield icon to see whether the IP is flagged as a proxy or as risky`
+  String get lookupHelpRisk {
+    return Intl.message(
+      'Tap the shield icon to see whether the IP is flagged as a proxy or as risky',
+      name: 'lookupHelpRisk',
       desc: '',
       args: [],
     );
@@ -8735,21 +9307,6 @@ class AppLocalizations {
     );
   }
 
-  /// `IP Lookup`
-  String get ipLookup {
-    return Intl.message('IP Lookup', name: 'ipLookup', desc: '', args: []);
-  }
-
-  /// `Your exit IPs, or look up any IP or domain`
-  String get ipLookupDesc {
-    return Intl.message(
-      'Your exit IPs, or look up any IP or domain',
-      name: 'ipLookupDesc',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `IP or domain`
   String get ipLookupHint {
     return Intl.message(
@@ -8818,31 +9375,6 @@ class AppLocalizations {
   /// `Results`
   String get ipLookupResult {
     return Intl.message('Results', name: 'ipLookupResult', desc: '', args: []);
-  }
-
-  /// `MRS Lookup`
-  String get mrsLookup {
-    return Intl.message('MRS Lookup', name: 'mrsLookup', desc: '', args: []);
-  }
-
-  /// `Find the GEO / RULE-SET rule sets for a domain or IP`
-  String get mrsLookupDesc {
-    return Intl.message(
-      'Find the GEO / RULE-SET rule sets for a domain or IP',
-      name: 'mrsLookupDesc',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Domain or IP`
-  String get mrsLookupHint {
-    return Intl.message(
-      'Domain or IP',
-      name: 'mrsLookupHint',
-      desc: '',
-      args: [],
-    );
   }
 
   /// `Failed to load rule sets`
@@ -8925,21 +9457,6 @@ class AppLocalizations {
     return Intl.message(
       'When on, domains are resolved to IPs with the current DNS config and the IPs are matched too',
       name: 'mrsResolveDnsDesc',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `DNS Lookup`
-  String get dnsQuery {
-    return Intl.message('DNS Lookup', name: 'dnsQuery', desc: '', args: []);
-  }
-
-  /// `Resolve with rules, system or a chosen server`
-  String get dnsQueryDesc {
-    return Intl.message(
-      'Resolve with rules, system or a chosen server',
-      name: 'dnsQueryDesc',
       desc: '',
       args: [],
     );
@@ -9835,21 +10352,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Local Ping`
-  String get localPing {
-    return Intl.message('Local Ping', name: 'localPing', desc: '', args: []);
-  }
-
-  /// `Direct ICMP, TCP and UDP latency and loss test`
-  String get localPingDesc {
-    return Intl.message(
-      'Direct ICMP, TCP and UDP latency and loss test',
-      name: 'localPingDesc',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Domain or IP address`
   String get localPingTargetHint {
     return Intl.message(
@@ -10140,19 +10642,29 @@ class AppLocalizations {
     );
   }
 
+  /// `Ping & Trace`
+  String get pingTrace {
+    return Intl.message('Ping & Trace', name: 'pingTrace', desc: '', args: []);
+  }
+
+  /// `Direct latency, loss and hop-by-hop path`
+  String get pingTraceDesc {
+    return Intl.message(
+      'Direct latency, loss and hop-by-hop path',
+      name: 'pingTraceDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Traceroute`
   String get traceroute {
     return Intl.message('Traceroute', name: 'traceroute', desc: '', args: []);
   }
 
-  /// `Probe the path, latency and loss to a target hop by hop`
-  String get tracerouteDesc {
-    return Intl.message(
-      'Probe the path, latency and loss to a target hop by hop',
-      name: 'tracerouteDesc',
-      desc: '',
-      args: [],
-    );
+  /// `Trace`
+  String get tracerouteShort {
+    return Intl.message('Trace', name: 'tracerouteShort', desc: '', args: []);
   }
 
   /// `Enter a target to start tracing`
@@ -10420,14 +10932,19 @@ class AppLocalizations {
     );
   }
 
-  /// `Port {port} is already in use. Try another port`
-  String iperfErrorPortInUse(Object port) {
+  /// `Port {port} is already in use. Change the port, or close the other app using it`
+  String portInUse(Object port) {
     return Intl.message(
-      'Port $port is already in use. Try another port',
-      name: 'iperfErrorPortInUse',
+      'Port $port is already in use. Change the port, or close the other app using it',
+      name: 'portInUse',
       desc: '',
       args: [port],
     );
+  }
+
+  /// `Change`
+  String get change {
+    return Intl.message('Change', name: 'change', desc: '', args: []);
   }
 
   /// `Couldn't start the server`
@@ -11469,6 +11986,46 @@ class AppLocalizations {
     );
   }
 
+  /// `One per line, full rules are also supported`
+  String get onePerLineTip {
+    return Intl.message(
+      'One per line, full rules are also supported',
+      name: 'onePerLineTip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Full rules detected, missing targets fall back to MATCH`
+  String get fullRulesTip {
+    return Intl.message(
+      'Full rules detected, missing targets fall back to MATCH',
+      name: 'fullRulesTip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{count} lines ignored: unsupported type or missing rule set`
+  String ruleLinesIgnored(Object count) {
+    return Intl.message(
+      '$count lines ignored: unsupported type or missing rule set',
+      name: 'ruleLinesIgnored',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `MATCH is included, rules after it will no longer apply`
+  String get matchRuleTip {
+    return Intl.message(
+      'MATCH is included, rules after it will no longer apply',
+      name: 'matchRuleTip',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Large rule sets use more memory`
   String get largeRuleSetTip {
     return Intl.message(
@@ -11564,6 +12121,61 @@ class AppLocalizations {
     return Intl.message(
       'Custom rule set URL',
       name: 'customRuleSetUrl',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Mixed rules`
+  String get mixedRules {
+    return Intl.message('Mixed rules', name: 'mixedRules', desc: '', args: []);
+  }
+
+  /// `One domain per line, +. covers all subdomains, * covers one level`
+  String get domainRuleSetTip {
+    return Intl.message(
+      'One domain per line, +. covers all subdomains, * covers one level',
+      name: 'domainRuleSetTip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `One range per line with its prefix length, IPv4 or IPv6`
+  String get ipRuleSetTip {
+    return Intl.message(
+      'One range per line with its prefix length, IPv4 or IPv6',
+      name: 'ipRuleSetTip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `One rule per line, apps, domains, IPs, ports and more can be mixed`
+  String get mixedRuleSetTip {
+    return Intl.message(
+      'One rule per line, apps, domains, IPs, ports and more can be mixed',
+      name: 'mixedRuleSetTip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Mixing in IP rules breaks the domain-first routing order, not recommended`
+  String get mixedRuleSetWarning {
+    return Intl.message(
+      'Mixing in IP rules breaks the domain-first routing order, not recommended',
+      name: 'mixedRuleSetWarning',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Formats`
+  String get supportedFormats {
+    return Intl.message(
+      'Formats',
+      name: 'supportedFormats',
       desc: '',
       args: [],
     );
@@ -11719,11 +12331,66 @@ class AppLocalizations {
     return Intl.message('Region Name', name: 'regionName', desc: '', args: []);
   }
 
-  /// `Matching Regex`
-  String get regionRegex {
+  /// `Keywords`
+  String get keywords {
+    return Intl.message('Keywords', name: 'keywords', desc: '', args: []);
+  }
+
+  /// `One keyword`
+  String get keywordSingle {
     return Intl.message(
-      'Matching Regex',
-      name: 'regionRegex',
+      'One keyword',
+      name: 'keywordSingle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Several keywords`
+  String get keywordMultiple {
+    return Intl.message(
+      'Several keywords',
+      name: 'keywordMultiple',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Nodes whose names contain any of the keywords are placed in this region`
+  String get regionTip {
+    return Intl.message(
+      'Nodes whose names contain any of the keywords are placed in this region',
+      name: 'regionTip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Turkey|Türkiye|🇹🇷`
+  String get regionExample {
+    return Intl.message(
+      'Turkey|Türkiye|🇹🇷',
+      name: 'regionExample',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `"Turkey 01" and "Türkiye 02" both go into Turkey`
+  String get regionExampleDesc {
+    return Intl.message(
+      '"Turkey 01" and "Türkiye 02" both go into Turkey',
+      name: 'regionExampleDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Separate keywords with |, not commas. Regular expressions also work. Case is ignored`
+  String get regionRule {
+    return Intl.message(
+      'Separate keywords with |, not commas. Regular expressions also work. Case is ignored',
+      name: 'regionRule',
       desc: '',
       args: [],
     );
@@ -11814,11 +12481,61 @@ class AppLocalizations {
     );
   }
 
-  /// `Apply to all managed profiles`
-  String get applyToAllManaged {
+  /// `Scope`
+  String get ruleScope {
+    return Intl.message('Scope', name: 'ruleScope', desc: '', args: []);
+  }
+
+  /// `This profile`
+  String get scopeProfile {
     return Intl.message(
-      'Apply to all managed profiles',
-      name: 'applyToAllManaged',
+      'This profile',
+      name: 'scopeProfile',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Managed`
+  String get scopeManaged {
+    return Intl.message('Managed', name: 'scopeManaged', desc: '', args: []);
+  }
+
+  /// `All profiles`
+  String get scopeGlobal {
+    return Intl.message(
+      'All profiles',
+      name: 'scopeGlobal',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Applies to this profile only and needs Enable Override`
+  String get scopeProfileDesc {
+    return Intl.message(
+      'Applies to this profile only and needs Enable Override',
+      name: 'scopeProfileDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Applies to every profile in managed mode`
+  String get scopeManagedDesc {
+    return Intl.message(
+      'Applies to every profile in managed mode',
+      name: 'scopeManagedDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Applies to every profile regardless of Enable Override. MATCH follows the default outbound of the current subscription`
+  String get scopeGlobalDesc {
+    return Intl.message(
+      'Applies to every profile regardless of Enable Override. MATCH follows the default outbound of the current subscription',
+      name: 'scopeGlobalDesc',
       desc: '',
       args: [],
     );
@@ -12144,6 +12861,16 @@ class AppLocalizations {
     );
   }
 
+  /// `Connects directly and joins this profile's groups automatically`
+  String get localNodeDesc {
+    return Intl.message(
+      'Connects directly and joins this profile\'s groups automatically',
+      name: 'localNodeDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Apply to managed profiles`
   String get applyManaged {
     return Intl.message(
@@ -12418,16 +13145,6 @@ class AppLocalizations {
   /// `Rule added`
   String get ruleAdded {
     return Intl.message('Rule added', name: 'ruleAdded', desc: '', args: []);
-  }
-
-  /// `When on, the rule applies to all managed profiles. When off, or in non-managed mode, it only applies to the current profile`
-  String get applyToAllManagedDesc {
-    return Intl.message(
-      'When on, the rule applies to all managed profiles. When off, or in non-managed mode, it only applies to the current profile',
-      name: 'applyToAllManagedDesc',
-      desc: '',
-      args: [],
-    );
   }
 
   /// `LAN devices can't reach the Bettbox core until the system firewall allows it. Add a firewall rule that only allows devices on the local subnet? Administrator approval is required.`
@@ -13352,10 +14069,10 @@ class AppLocalizations {
     return Intl.message('Health', name: 'stability', desc: '', args: []);
   }
 
-  /// `Health History`
+  /// `Node Health`
   String get historyHealth {
     return Intl.message(
-      'Health History',
+      'Node Health',
       name: 'historyHealth',
       desc: '',
       args: [],
@@ -13812,6 +14529,86 @@ class AppLocalizations {
   /// `Save image`
   String get saveImage {
     return Intl.message('Save image', name: 'saveImage', desc: '', args: []);
+  }
+
+  /// `Batch delete`
+  String get batchDelete {
+    return Intl.message(
+      'Batch delete',
+      name: 'batchDelete',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Delete {count} selected items?`
+  String deleteItemsTip(Object count) {
+    return Intl.message(
+      'Delete $count selected items?',
+      name: 'deleteItemsTip',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `One per line`
+  String get itemPerLineTip {
+    return Intl.message(
+      'One per line',
+      name: 'itemPerLineTip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `One per line, or separated by commas`
+  String get itemPerLineCommaTip {
+    return Intl.message(
+      'One per line, or separated by commas',
+      name: 'itemPerLineCommaTip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Items to add: {count}`
+  String addItemsTip(Object count) {
+    return Intl.message(
+      'Items to add: $count',
+      name: 'addItemsTip',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Items to add: {count}, already existing: {skipped}`
+  String addItemsSkippedTip(Object count, Object skipped) {
+    return Intl.message(
+      'Items to add: $count, already existing: $skipped',
+      name: 'addItemsSkippedTip',
+      desc: '',
+      args: [count, skipped],
+    );
+  }
+
+  /// `Not a valid IP or subnet: {value}`
+  String invalidCidrTip(Object value) {
+    return Intl.message(
+      'Not a valid IP or subnet: $value',
+      name: 'invalidCidrTip',
+      desc: '',
+      args: [value],
+    );
+  }
+
+  /// `Note: On Android, the IP ranges in this list go through the VPN Service, and all others bypass it automatically`
+  String get vpnRouteTip {
+    return Intl.message(
+      'Note: On Android, the IP ranges in this list go through the VPN Service, and all others bypass it automatically',
+      name: 'vpnRouteTip',
+      desc: '',
+      args: [],
+    );
   }
 }
 

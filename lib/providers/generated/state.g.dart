@@ -310,7 +310,7 @@ final class ProxyStateProvider
   }
 }
 
-String _$proxyStateHash() => r'b1ac8276521b9948d4374ed0ef06a1dac498cfed';
+String _$proxyStateHash() => r'0c4b03c35727a05e293539fb0d7216a8604dc830';
 
 @ProviderFor(WakelockState)
 final wakelockStateProvider = WakelockStateProvider._();
@@ -2683,7 +2683,7 @@ final class NeedSetupProvider
   }
 }
 
-String _$needSetupHash() => r'86ce08ad0af7d26fd6d24659c14fbcf3cd82e1b7';
+String _$needSetupHash() => r'79a061d35241c7fa7ce7f5e7ce6eeec2e8f3057b';
 
 @ProviderFor(currentBrightness)
 final currentBrightnessProvider = CurrentBrightnessProvider._();
@@ -2906,7 +2906,7 @@ final class HomeWidgetSnapshotProvider
 }
 
 String _$homeWidgetSnapshotHash() =>
-    r'd88d6f0a3f36366a4c63fd52acdb09331ccf1aa8';
+    r'3dc34c54a626461dc0cfb41ab59ad22fd2558129';
 
 @ProviderFor(profileProxyCount)
 final profileProxyCountProvider = ProfileProxyCountFamily._();

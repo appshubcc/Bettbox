@@ -57,13 +57,14 @@ class _WindowContainerState extends ConsumerState<WindowManager>
         return;
       }
       if (!bounds.left.isFinite || !bounds.top.isFinite) return;
+      final isCut = window?.isStillCut(bounds.size) ?? false;
 
       ref
           .read(windowSettingProvider.notifier)
           .updateState(
             (state) => state.copyWith(
-              width: bounds.width,
-              height: bounds.height,
+              width: isCut ? state.width : bounds.width,
+              height: isCut ? state.height : bounds.height,
               left: bounds.left,
               top: bounds.top,
               scaleFactor: windowManager.getDevicePixelRatio(),

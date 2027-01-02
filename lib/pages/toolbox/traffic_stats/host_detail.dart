@@ -127,14 +127,10 @@ class _HostDetailState extends State<_HostDetail> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      context.afterRouteTransition(_load);
-    });
+    _load();
   }
 
   Future<void> _load() async {
-    if (!mounted) return;
     TrafficStatsResult result;
     try {
       result = await clashCore.getTrafficStats(
@@ -146,47 +142,15 @@ class _HostDetailState extends State<_HostDetail> {
       result = const TrafficStatsResult();
     }
     if (!mounted) return;
-    setState(() => _result = result);
-  }
+    void apply() {
+      if (mounted) setState(() => _result = result);
+    }
 
-  Widget _buildTools(BuildContext context) {
-    final host = widget.host;
-    final isAddress = _isAddress(host);
-    void open(Widget page) => BaseNavigator.push(context, page);
-    Widget chip(IconData icon, String label, Widget Function() page) =>
-        CommonChip(
-          avatar: AppIcon(icon, size: 16, color: context.colorScheme.primary),
-          label: label,
-          onPressed: () => open(page()),
-        );
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        chip(
-          Icons.route_rounded,
-          appLocalizations.routeTrace,
-          () => RouteTracePage(initialTarget: host),
-        ),
-        if (!isAddress)
-          chip(
-            Icons.dns_rounded,
-            appLocalizations.dnsQuery,
-            () => DnsQueryPage(initialDomain: host),
-          ),
-        chip(
-          Icons.manage_search_rounded,
-          appLocalizations.mrsLookup,
-          () => MrsLookupPage(initialQuery: host),
-        ),
-        if (isAddress)
-          chip(
-            Icons.travel_explore_rounded,
-            appLocalizations.ipLookup,
-            () => IpLookupPage(initialQuery: host),
-          ),
-      ],
-    );
+    if (ModalRoute.of(context)?.animation?.value == 0) {
+      apply();
+    } else {
+      context.afterRouteTransition(apply);
+    }
   }
 
   @override
@@ -195,76 +159,93 @@ class _HostDetailState extends State<_HostDetail> {
     final colorScheme = context.colorScheme;
     final subs = result?.hosts.firstOrNull?.subs ?? const <TrafficStatsItem>[];
     final maxSub = subs.isEmpty ? 1 : math.max(subs.first.total, 1);
-    return ListView(
-      padding: EdgeInsets.fromLTRB(
-        16,
-        4,
-        16,
-        16 + MediaQuery.paddingOf(context).bottom,
-      ),
-      children: [
-        Row(
-          children: [
-            SiteIcon(domain: widget.host, size: 40, enabled: widget.siteIcon),
-            const SizedBox(width: 14),
-            Expanded(
+    return ArrivalHold(
+      ready: result != null,
+      child: ListView(
+        padding: EdgeInsets.fromLTRB(
+          16,
+          4,
+          16,
+          16 + MediaQuery.paddingOf(context).bottom,
+        ),
+        children: [
+          Row(
+            children: [
+              SiteIcon(domain: widget.host, size: 40, enabled: widget.siteIcon),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _bytes(result?.total ?? 0),
+                      style: context.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      '↑ ${_bytes(result?.up ?? 0)}   ↓ ${_bytes(result?.down ?? 0)}',
+                      style: context.textTheme.labelSmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          ToolSectionHeader(appLocalizations.toolbox),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: CommonChip(
+              avatar: AppIcon(
+                Icons.travel_explore_rounded,
+                size: 16,
+                color: colorScheme.primary,
+              ),
+              label: appLocalizations.networkLookup,
+              onPressed: () => BaseNavigator.push(
+                context,
+                NetworkLookupPage(initialTarget: widget.host),
+              ),
+            ),
+          ),
+          if (!widget.hourly && (result?.series.isNotEmpty ?? false)) ...[
+            ToolSectionHeader(appLocalizations.trafficTrend),
+            ToolSurface(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+              child: _TrendChart(
+                series: result?.series ?? const [],
+                hourly: false,
+              ),
+            ),
+          ],
+          if (subs.isNotEmpty) ...[
+            ToolSectionHeader(appLocalizations.subdomains),
+            ToolSurface(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    _bytes(result?.total ?? 0),
-                    style: context.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
+                  for (final sub in subs)
+                    _RankRow(
+                      key: ValueKey(sub.name),
+                      leading: SiteIcon(
+                        domain: widget.host,
+                        size: 24,
+                        enabled: widget.siteIcon,
+                      ),
+                      name: sub.name,
+                      total: sub.total,
+                      ratio: sub.total / maxSub,
                     ),
-                  ),
-                  Text(
-                    '↑ ${_bytes(result?.up ?? 0)}   ↓ ${_bytes(result?.down ?? 0)}',
-                    style: context.textTheme.labelSmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
                 ],
               ),
             ),
           ],
-        ),
-        const SizedBox(height: 12),
-        ToolSectionHeader(appLocalizations.toolbox),
-        _buildTools(context),
-        if (!widget.hourly && (result?.series.isNotEmpty ?? false)) ...[
-          ToolSectionHeader(appLocalizations.trafficTrend),
-          ToolSurface(
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
-            child: _TrendChart(
-              series: result?.series ?? const [],
-              hourly: false,
-            ),
-          ),
         ],
-        if (subs.isNotEmpty) ...[
-          ToolSectionHeader(appLocalizations.subdomains),
-          ToolSurface(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-            child: Column(
-              children: [
-                for (final sub in subs)
-                  _RankRow(
-                    key: ValueKey(sub.name),
-                    leading: SiteIcon(
-                      domain: widget.host,
-                      size: 24,
-                      enabled: widget.siteIcon,
-                    ),
-                    name: sub.name,
-                    total: sub.total,
-                    ratio: sub.total / maxSub,
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ],
+      ),
     );
   }
 }

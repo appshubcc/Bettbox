@@ -376,6 +376,7 @@ class ForceDomainWidget extends ConsumerWidget {
       title: Text(appLocalizations.forceDomain),
       delegate: NextDelegate(
         blur: false,
+        wrap: false,
         title: appLocalizations.forceDomain,
         widget: Consumer(
           builder: (_, ref, _) {
@@ -413,6 +414,7 @@ class SkipDomainWidget extends ConsumerWidget {
       title: Text(appLocalizations.skipDomain),
       delegate: NextDelegate(
         blur: false,
+        wrap: false,
         title: appLocalizations.skipDomain,
         widget: Consumer(
           builder: (_, ref, _) {
@@ -450,6 +452,7 @@ class SkipSrcAddressWidget extends ConsumerWidget {
       title: Text(appLocalizations.skipSrcAddress),
       delegate: NextDelegate(
         blur: false,
+        wrap: false,
         title: appLocalizations.skipSrcAddress,
         widget: Consumer(
           builder: (_, ref, _) {
@@ -488,6 +491,7 @@ class SkipDstAddressWidget extends ConsumerWidget {
       title: Text(appLocalizations.skipDstAddress),
       delegate: NextDelegate(
         blur: false,
+        wrap: false,
         title: appLocalizations.skipDstAddress,
         widget: Consumer(
           builder: (_, ref, _) {

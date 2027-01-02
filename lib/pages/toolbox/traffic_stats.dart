@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:bett_box/clash/clash.dart';
@@ -14,10 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'common.dart';
-import 'dns_query.dart';
-import 'ip_lookup.dart';
-import 'mrs_lookup.dart';
-import 'route_trace.dart';
+import 'network_lookup.dart';
 
 part 'traffic_stats/overview.dart';
 part 'traffic_stats/trend_chart.dart';
@@ -81,8 +77,6 @@ String _rangeLabel(_Period period, _Range range) => switch (period) {
 String _bytes(int value) => TrafficValue(value: value).show;
 
 String _retentionLabel(int days) => '$days ${appLocalizations.days(days)}';
-
-bool _isAddress(String value) => InternetAddress.tryParse(value) != null;
 
 class TrafficStatsPage extends ConsumerStatefulWidget
     with WallpaperToolsTarget {

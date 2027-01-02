@@ -98,7 +98,7 @@ String iperfErrorText(String error, {int port = iperfDefaultPort}) {
     'udp' => appLocalizations.iperfErrorUdp,
     'protocol' => appLocalizations.iperfErrorProtocol,
     'interrupted' || 'cancelled' => appLocalizations.iperfErrorInterrupted,
-    'port-in-use' => appLocalizations.iperfErrorPortInUse(port),
+    'port-in-use' => appLocalizations.portInUse(port),
     'listen' => appLocalizations.iperfErrorListen,
     _ => appLocalizations.iperfErrorUnreachable,
   };
@@ -284,10 +284,7 @@ class _IperfPageState extends ConsumerState<IperfPage>
   }
 
   Future<void> _scan() async {
-    final value = await BaseNavigator.push<String>(
-      context,
-      ScanPage(accept: (_) => true),
-    );
+    final value = await BaseNavigator.push<String>(context, const ScanPage());
     if (!mounted || value == null) return;
     final target = parseIperfLink(value);
     if (target == null) {

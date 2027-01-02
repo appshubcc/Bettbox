@@ -11,10 +11,7 @@ import (
 	"go4.org/netipx"
 )
 
-const (
-	offsetKey = "key-offset-fake-ip"
-	cycleKey  = "key-cycle-fake-ip"
-)
+const offsetKey = "key-offset-fake-ip"
 
 type store interface {
 	GetByHost(host string) (netip.Addr, bool)
@@ -29,14 +26,15 @@ type store interface {
 
 // Pool is an implementation about fake ip generator without storage
 type Pool struct {
-	gateway netip.Addr
-	first   netip.Addr
-	last    netip.Addr
-	offset  netip.Addr
-	cycle   bool
-	mux     sync.Mutex
-	ipnet   netip.Prefix
-	store   store
+	gateway  netip.Addr
+	first    netip.Addr
+	last     netip.Addr
+	offset   netip.Addr
+	cycle    bool
+	restored bool
+	mux      sync.Mutex
+	ipnet    netip.Prefix
+	store    store
 }
 
 // Lookup return a fake ip with host
@@ -44,15 +42,15 @@ func (p *Pool) Lookup(host string) netip.Addr {
 	p.mux.Lock()
 	defer p.mux.Unlock()
 
+	p.restoreState()
+
 	// RFC4343: DNS Case Insensitive, we SHOULD return result with all cases.
 	host = strings.ToLower(host)
 	if ip, exist := p.store.GetByHost(host); exist {
 		return ip
 	}
 
-	ip := p.get(host)
-	p.store.PutByHost(host, ip)
-	return ip
+	return p.get(host)
 }
 
 // LookBack return host with the fake ip
@@ -94,10 +92,11 @@ func (p *Pool) CloneFrom(o *Pool) {
 	o.mux.Lock()
 	defer o.mux.Unlock()
 
+	p.restoreState()
 	o.store.CloneTo(p.store)
 
 	// the allocation state only matches the cloned entries if both pools cover the same range
-	if o.first == p.first && o.last == p.last {
+	if o.restored && o.first == p.first && o.last == p.last {
 		p.offset, p.cycle = o.offset, o.cycle
 	}
 }
@@ -110,15 +109,28 @@ func (p *Pool) get(host string) netip.Addr {
 		p.offset = p.first
 	}
 
+	if s, ok := p.store.(*cachefileStore); ok {
+		s.cache.PutAllocation(p.offset, host, offsetKey)
+		return p.offset
+	}
+
 	if p.cycle || p.store.Exist(p.offset) {
 		p.store.DelByIP(p.offset)
 	}
 
 	p.store.PutByIP(p.offset, host)
+	p.store.PutByHost(host, p.offset)
 	return p.offset
 }
 
 func (p *Pool) FlushFakeIP() error {
+	p.mux.Lock()
+	defer p.mux.Unlock()
+
+	return p.flush()
+}
+
+func (p *Pool) flush() error {
 	err := p.store.FlushFakeIP()
 	if err == nil {
 		p.cycle = false
@@ -132,28 +144,21 @@ func (p *Pool) StoreState() {
 	defer p.mux.Unlock()
 
 	if s, ok := p.store.(*cachefileStore); ok {
-		s.PutByHost(offsetKey, p.offset)
-		if p.cycle {
-			s.PutByHost(cycleKey, p.offset)
-		}
 		_ = s.cache.Flush()
 	}
 }
 
 func (p *Pool) restoreState() {
-	if s, ok := p.store.(*cachefileStore); ok {
-		if _, exist := s.GetByHost(cycleKey); exist {
-			p.cycle = true
-		}
+	if p.restored {
+		return
+	}
+	p.restored = true
 
-		if offset, exist := s.GetByHost(offsetKey); exist {
-			if p.ipnet.Contains(offset) {
-				p.offset = offset
-			} else {
-				_ = p.FlushFakeIP()
-			}
-		} else if s.Exist(p.first) {
-			_ = p.FlushFakeIP()
+	if s, ok := p.store.(*cachefileStore); ok {
+		if offset, exist := s.GetByHost(offsetKey); exist && p.ipnet.Contains(offset) {
+			p.offset = offset
+		} else {
+			_ = p.flush()
 		}
 	}
 }
@@ -196,8 +201,6 @@ func New(options Options) (*Pool, error) {
 	} else {
 		pool.store = newMemoryStore(options.Size)
 	}
-
-	pool.restoreState()
 
 	return pool, nil
 }

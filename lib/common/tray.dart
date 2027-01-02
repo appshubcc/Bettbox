@@ -154,7 +154,7 @@ class Tray {
             : appLocalizations.start,
         onClick: (_) async {
           final appController = globalState.appController;
-          await appController.updateStatus(!globalState.isStart);
+          await appController.updateStatus(!globalState.isStart, manual: true);
           await appController.updateTray(false, false, true);
         },
         checked: false,

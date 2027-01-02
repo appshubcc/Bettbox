@@ -730,16 +730,6 @@ extension _ToolsSearchItems on _ToolViewState {
             const NetworkListView(),
           ),
         ),
-      _SearchItem(
-        title: appLocalizations.endpointIndependentNat,
-        subtitle: appLocalizations.endpointIndependentNatDesc,
-        category: networkCategory,
-        onTap: (context, _) => _pushPage(
-          context,
-          appLocalizations.network,
-          const NetworkListView(),
-        ),
-      ),
       if (system.isDesktop)
         _SearchItem(
           title: appLocalizations.networkInterface,

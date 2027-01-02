@@ -49,30 +49,71 @@ Future<void> _pump(WidgetTester tester, List<String> tiles) async {
 }
 
 void main() {
-  testWidgets('默认布局：测速横跨两列，路由追踪占两行，其余为小卡', (tester) async {
+  Finder card(String title) =>
+      find.ancestor(of: find.text(title), matching: find.byType(CommonCard));
+
+  testWidgets('默认布局：合并后的查询卡横跨两列，探测卡占两行', (tester) async {
     await _pump(tester, const []);
-    Rect card(String title) => tester.getRect(
-      find.ancestor(of: find.text(title), matching: find.byType(CommonCard)),
-    );
-    final speed = card(appLocalizations.speedTest);
-    final route = card(appLocalizations.routeTrace);
-    final ip = card(appLocalizations.ipLookup);
-    final mrs = card(appLocalizations.mrsLookup);
-    final dns = card(appLocalizations.dnsQuery);
-    final nat = card(appLocalizations.natTest);
-    expect(speed.width, greaterThan(ip.width * 1.9));
-    expect(route.height, greaterThan(ip.height * 1.9));
-    expect(route.top, greaterThan(speed.bottom));
-    expect(ip.top, route.top);
-    expect(ip.left, greaterThan(route.right));
-    expect(mrs.left, ip.left);
-    expect(mrs.bottom, route.bottom);
-    expect(dns.left, route.left);
-    expect(dns.top, greaterThan(route.bottom));
-    expect(nat.top, dns.top);
-    expect(find.byIcon(Icons.speed_rounded), findsNWidgets(2));
-    expect(find.byIcon(Icons.route_rounded), findsNWidgets(2));
-    expect(find.byIcon(Icons.dns_rounded), findsOneWidget);
+    Rect rect(String title) => tester.getRect(card(title));
+    final speed = rect(appLocalizations.speedTest);
+    final lookup = rect(appLocalizations.networkLookup);
+    final ping = rect(appLocalizations.pingTrace);
+    final unlock = rect(appLocalizations.mediaUnlock);
+    final nat = rect(appLocalizations.natTest);
+    final traffic = rect(appLocalizations.trafficUsage);
+    final iperf = rect(appLocalizations.iperfTest);
+    final age = rect(appLocalizations.ageTool);
+    expect(find.byType(CommonCard), findsNWidgets(8));
+    expect(speed.width, greaterThan(nat.width * 1.9));
+    expect(lookup.size, speed.size);
+    expect(lookup.top, greaterThan(speed.bottom));
+    expect(ping.height, greaterThan(nat.height * 1.9));
+    expect(ping.top, greaterThan(lookup.bottom));
+    expect(unlock.top, ping.top);
+    expect(unlock.left, greaterThan(ping.right));
+    expect(nat.left, unlock.left);
+    expect(nat.bottom, ping.bottom);
+    expect(traffic.width, speed.width);
+    expect(iperf.top, age.top);
+    for (final label in [appLocalizations.infoRules, 'DNS', 'MRS', 'IP']) {
+      expect(
+        find.descendant(
+          of: card(appLocalizations.networkLookup),
+          matching: find.text(label),
+        ),
+        findsOneWidget,
+      );
+    }
+    for (final label in ['Ping', appLocalizations.traceroute]) {
+      expect(
+        find.descendant(
+          of: card(appLocalizations.pingTrace),
+          matching: find.text(label),
+        ),
+        findsOneWidget,
+      );
+    }
+  });
+
+  testWidgets('沿用旧布局中的位置和尺寸，忽略已并入的工具', (tester) async {
+    await _pump(tester, [
+      'dnsQuery:wide',
+      'routeTrace:tall',
+      'ipLookup:small',
+      'localPing:small',
+      'traceroute:small',
+      'speedTest:wide',
+    ]);
+    final lookup = tester.getRect(card(appLocalizations.networkLookup));
+    final ping = tester.getRect(card(appLocalizations.pingTrace));
+    final speed = tester.getRect(card(appLocalizations.speedTest));
+    expect(find.byType(CommonCard), findsNWidgets(8));
+    expect(lookup.height, greaterThan(ping.height * 1.9));
+    expect(ping.top, lookup.top);
+    expect(speed.top, greaterThan(lookup.bottom));
+    expect(find.text('MRS'), findsOneWidget);
+    expect(find.text('Ping'), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('按保存的布局排列并恢复尺寸', (tester) async {
@@ -113,21 +154,21 @@ void main() {
     tester.takeException();
     expect(find.text(tip), findsOneWidget);
 
-    await tester.tap(find.text(appLocalizations.dnsQuery));
+    await tester.tap(find.text(appLocalizations.natTest));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(milliseconds: 100));
     expect(
       globalState.config.appSetting.toolboxTiles,
-      contains('dnsQuery:wide'),
+      contains('natTest:wide'),
     );
-    await tester.tap(find.text(appLocalizations.dnsQuery));
+    await tester.tap(find.text(appLocalizations.natTest));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(milliseconds: 100));
     expect(
       globalState.config.appSetting.toolboxTiles,
-      contains('dnsQuery:tall'),
+      contains('natTest:tall'),
     );
 
     await tester.tap(find.byIcon(Icons.check_rounded));

@@ -92,17 +92,11 @@ mixin ClashInterface {
 
   FutureOr<String> parseExternalProviderContent(String providerName);
 
-  FutureOr<String> getTraffic();
-
   FutureOr<String> getTrafficSnapshot();
-
-  FutureOr<String> getCountryCode(String ip);
 
   FutureOr<String> getMemory();
 
   FutureOr<String> getCoreStatus();
-
-  FutureOr<String> getInterfaces();
 
   Future<String> startSpeedTest(String params);
 
@@ -658,11 +652,6 @@ abstract class ClashHandlerInterface with ClashInterface {
   }
 
   @override
-  FutureOr<String> getTraffic() {
-    return invoke<String>(method: ActionMethod.getTraffic);
-  }
-
-  @override
   resetTraffic() {
     _invokeAndForget(ActionMethod.resetTraffic);
   }
@@ -709,7 +698,7 @@ abstract class ClashHandlerInterface with ClashInterface {
 
   @override
   Future<bool> startListener() {
-    return invoke<bool>(method: ActionMethod.startListener);
+    return invoke<bool>(method: ActionMethod.startListener, defaultValue: true);
   }
 
   @override
@@ -752,11 +741,6 @@ abstract class ClashHandlerInterface with ClashInterface {
   }
 
   @override
-  FutureOr<String> getCountryCode(String ip) {
-    return invoke<String>(method: ActionMethod.getCountryCode, data: ip);
-  }
-
-  @override
   FutureOr<String> getMemory() {
     return invoke<String>(method: ActionMethod.getMemory);
   }
@@ -764,11 +748,6 @@ abstract class ClashHandlerInterface with ClashInterface {
   @override
   FutureOr<String> getCoreStatus() {
     return invoke<String>(method: ActionMethod.getCoreStatus);
-  }
-
-  @override
-  FutureOr<String> getInterfaces() {
-    return invoke<String>(method: ActionMethod.getInterfaces);
   }
 
   @override

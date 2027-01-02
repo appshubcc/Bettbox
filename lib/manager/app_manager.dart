@@ -65,6 +65,10 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
         detectionState.flushPendingCheck();
       }
     });
+    ref.listenManual(
+      runTimeProvider.select((state) => state != null),
+      (_, next) => globalState.appController.scheduleUpdateCheck(next),
+    );
     ref.listenManual(checkMediaUnlockProvider, (prev, next) {
       if (next.b && (prev?.a != next.a)) {
         mediaUnlockState.startCheckOnNodeChange();

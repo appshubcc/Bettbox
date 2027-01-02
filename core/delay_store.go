@@ -18,6 +18,7 @@ import (
 
 	"github.com/metacubex/bbolt"
 	"github.com/metacubex/mihomo/adapter"
+	"github.com/metacubex/mihomo/component/profile/cachefile"
 	"github.com/metacubex/mihomo/constant"
 	"github.com/metacubex/mihomo/log"
 	"github.com/metacubex/mihomo/tunnel"
@@ -26,8 +27,8 @@ import (
 const (
 	delayStoreFile          = "delay.db"
 	delayStoreFlushInterval = 15 * time.Minute
-	delayStoreFlushLimit    = 512
-	delayStorePendingLimit  = 4096
+	delayStoreFlushLimit    = 1024
+	delayStorePendingLimit  = 8192
 	delayStoreHoldBack      = 15
 	delayStoreGrace         = 15 * time.Second
 	delayDedupWindow        = 60
@@ -328,12 +329,12 @@ func recordDelaySample(url, name string, delay uint16, unified bool) {
 	}
 }
 
-func recordFirstDelay(url, name string, elapsed time.Duration, delay uint16) {
-	first := elapsed.Milliseconds() - int64(delay)
-	if !adapter.UnifiedDelay.Load() || first <= int64(delay) {
+func recordFirstDelay(url, name string, delay uint16, first time.Duration) {
+	value := uint16(min(first.Milliseconds(), 0x7fff))
+	if !adapter.UnifiedDelay.Load() || (value == 0 && delay != 0) {
 		return
 	}
-	recordDelaySample(url, name, uint16(min(first, 0x7fff)), false)
+	recordDelaySample(url, name, value, false)
 }
 
 func flushDelayStore(force bool) {
@@ -496,6 +497,40 @@ func decodeDelayValue(value []byte) (uint64, []delayBucket, []delayRaw) {
 	return binary.LittleEndian.Uint64(value), buckets, raws
 }
 
+func storedDelayValue(bucket *bbolt.Bucket, url, name string, now int64) ([]delayBucket, []delayRaw) {
+	if value := bucket.Get(delayStoreKey(url, name)); value != nil {
+		_, buckets, raws := decodeDelayValue(value)
+		return buckets, raws
+	}
+	var bestBuckets []delayBucket
+	var bestRaws []delayRaw
+	best := -1
+	expire := now - delayRetention
+	cursor := bucket.Cursor()
+	for key, _ := cursor.First(); key != nil; {
+		other, _, _ := strings.Cut(string(key), "\x00")
+		if value := bucket.Get(delayStoreKey(other, name)); value != nil {
+			_, buckets, raws := decodeDelayValue(value)
+			ok := 0
+			for _, item := range buckets {
+				if item.start()+delayHourSpan > expire {
+					ok += item.ok()
+				}
+			}
+			for _, raw := range raws {
+				if raw.sec() > expire && raw.delay() > 0 {
+					ok++
+				}
+			}
+			if ok > best {
+				best, bestBuckets, bestRaws = ok, buckets, raws
+			}
+		}
+		key, _ = cursor.Seek([]byte(other + "\x01"))
+	}
+	return bestBuckets, bestRaws
+}
+
 func encodeDelayValue(fingerprint uint64, buckets []delayBucket, raws []delayRaw) []byte {
 	value := make([]byte, delayHeaderSize+(len(buckets)+len(raws))*8)
 	binary.LittleEndian.PutUint64(value, fingerprint)
@@ -650,14 +685,14 @@ func openDelayDB(create bool) *bbolt.DB {
 		return nil
 	}
 	options := &bbolt.Options{Timeout: time.Second, NoStatistics: true, NoFreelistSync: true, FreelistType: bbolt.FreelistMapType}
-	db, err := bbolt.Open(path, 0o600, options)
+	db, err := cachefile.OpenDB(path, 0o600, options)
 	switch err {
 	case bbolt.ErrInvalid, bbolt.ErrChecksum, bbolt.ErrVersionMismatch:
 		if err = os.Remove(path); err == nil {
 			if !create {
 				return nil
 			}
-			db, err = bbolt.Open(path, 0o600, options)
+			db, err = cachefile.OpenDB(path, 0o600, options)
 		}
 	}
 	if err == nil {
@@ -705,10 +740,12 @@ func writeDelaySamples(samples []delaySample, now int64) error {
 		return nil
 	}
 	type group struct {
-		scope string
-		url   string
-		name  string
-		items []delaySample
+		scope   string
+		url     string
+		name    string
+		items   []delaySample
+		buckets []delayBucket
+		raws    []delayRaw
 	}
 	groups := map[string]*group{}
 	order := make([]string, 0)
@@ -730,6 +767,11 @@ func writeDelaySamples(samples []delaySample, now int64) error {
 		return nil
 	}
 	return db.Update(func(tx *bbolt.Tx) error {
+		for _, item := range groups {
+			if bucket := tx.Bucket([]byte(item.scope)); bucket != nil {
+				item.buckets, item.raws = storedDelayValue(bucket, item.url, item.name, now)
+			}
+		}
 		for _, id := range order {
 			item := groups[id]
 			fingerprint := delayFingerprint(proxies[item.name])
@@ -741,9 +783,8 @@ func writeDelaySamples(samples []delaySample, now int64) error {
 				return err
 			}
 			key := delayStoreKey(item.url, item.name)
-			_, buckets, raws := decodeDelayValue(bucket.Get(key))
-			raws = appendDelayRaws(buckets, raws, item.items, now)
-			buckets, raws = compactDelayValue(buckets, raws, now)
+			raws := appendDelayRaws(item.buckets, item.raws, item.items, now)
+			buckets, raws := compactDelayValue(item.buckets, raws, now)
 			if len(buckets) == 0 && len(raws) == 0 {
 				err = bucket.Delete(key)
 			} else {
@@ -888,7 +929,7 @@ func loadDelaySeries(url string, names []string, now int64) map[string]delaySeri
 				return nil
 			}
 			for name := range recordable {
-				_, buckets, raws := decodeDelayValue(bucket.Get(delayStoreKey(url, name)))
+				buckets, raws := storedDelayValue(bucket, url, name, now)
 				stored[name] = storedValue{buckets: buckets, raws: raws}
 			}
 			return nil

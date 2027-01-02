@@ -14,39 +14,42 @@ import 'package:material_ui/material_ui.dart';
 
 import 'common.dart';
 
-class MrsLookupPage extends ConsumerStatefulWidget with WallpaperToolsTarget {
-  final String? initialQuery;
-
-  const MrsLookupPage({super.key, this.initialQuery});
+class MrsSettingsButton extends StatelessWidget {
+  const MrsSettingsButton({super.key});
 
   @override
-  ConsumerState<MrsLookupPage> createState() => _MrsLookupPageState();
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: appLocalizations.settings,
+      onPressed: () =>
+          globalState.showAdaptiveSheet(child: const _MrsSettingsDialog()),
+      icon: const AppIcon(Icons.settings_outlined),
+    );
+  }
 }
 
-class _MrsLookupPageState extends ConsumerState<MrsLookupPage>
-    with ToolHistoryMixin<MrsLookupPage> {
-  @override
-  ToolHistoryKey get historyKey => ToolHistoryKey.mrs;
+class MrsLookupPanel extends ConsumerStatefulWidget {
+  const MrsLookupPanel({super.key});
 
-  final _controller = TextEditingController();
+  @override
+  ConsumerState<MrsLookupPanel> createState() => _MrsLookupPanelState();
+}
+
+class _MrsLookupPanelState extends ToolLookupState<MrsLookupPanel> {
   MrsPrepareResult? _prepare;
   MrsLookupResult? _result;
   bool _searching = false;
+  int _serial = 0;
+  late Future<void> _preparing;
 
   @override
   void initState() {
     super.initState();
-    loadHistory();
-    final initial = widget.initialQuery?.trim() ?? '';
-    if (initial.isNotEmpty) _controller.text = initial;
-    _load().then((_) {
-      if (initial.isNotEmpty) _search(initial);
-    });
+    _preparing = _load();
   }
 
   @override
   void dispose() {
-    _controller.dispose();
     if (_searching) clashCore.cancelMrsLookup();
     super.dispose();
   }
@@ -60,21 +63,26 @@ class _MrsLookupPageState extends ConsumerState<MrsLookupPage>
 
   bool get _ready => _prepare?.error.isEmpty ?? false;
 
-  Future<void> _search(String raw) async {
-    final target = raw.trim();
-    if (target.isEmpty || _searching || !_ready) return;
-    FocusScope.of(context).unfocus();
+  @override
+  Future<bool> lookup(String target) async {
+    final serial = ++_serial;
     setState(() => _searching = true);
+    await _preparing;
+    if (!mounted || serial != _serial) return false;
+    if (!_ready) {
+      setState(() => _searching = false);
+      return false;
+    }
     final resolve = ref.read(
       appSettingProvider.select((state) => state.mrsResolveDns),
     );
     final result = await clashCore.mrsLookup(target, resolve: resolve);
-    if (!mounted) return;
-    if (result.error.isEmpty) addHistory(target);
+    if (!mounted || serial != _serial) return false;
     setState(() {
       _searching = false;
       _result = result;
     });
+    return result.error.isEmpty;
   }
 
   @override
@@ -82,71 +90,42 @@ class _MrsLookupPageState extends ConsumerState<MrsLookupPage>
     final prepare = _prepare;
     final result = _result;
     final colorScheme = context.colorScheme;
-    return CommonScaffold(
-      title: appLocalizations.mrsLookup,
-      actions: [
-        IconButton(
-          tooltip: appLocalizations.settings,
-          onPressed: () =>
-              globalState.showAdaptiveSheet(child: const _MrsSettingsDialog()),
-          icon: const AppIcon(Icons.settings_outlined),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (prepare != null && prepare.error.isNotEmpty)
+          Row(
+            children: [
+              Expanded(
+                child: ToolNote(
+                  icon: Icons.error_outline_rounded,
+                  text: prepare.error == 'missing'
+                      ? appLocalizations.mrsMissing
+                      : appLocalizations.mrsPrepareFailed,
+                  color: colorScheme.error,
+                ),
+              ),
+              TextButton(
+                onPressed: () => _preparing = _load(),
+                child: Text(appLocalizations.retry),
+              ),
+            ],
+          ),
+        ToolLoadingSwitcher(
+          loading: _searching || (prepare == null && _serial > 0),
+          child: result == null
+              ? const SizedBox(width: double.infinity)
+              : result.error.isNotEmpty
+              ? ToolNote(
+                  icon: Icons.error_outline_rounded,
+                  text: result.error == 'invalid'
+                      ? appLocalizations.ipLookupInvalid
+                      : appLocalizations.mrsPrepareFailed,
+                  color: colorScheme.error,
+                )
+              : _MrsResult(result: result),
         ),
       ],
-      body: ToolPageBody(
-        children: [
-          ToolSearchField(
-            controller: _controller,
-            hintText: appLocalizations.mrsLookupHint,
-            busy: _searching || prepare == null,
-            onSubmitted: _search,
-          ),
-          ToolHistoryBar(
-            items: history,
-            onSelected: (value) {
-              _controller.text = value;
-              _search(value);
-            },
-            onClear: clearHistory,
-          ),
-          if (prepare != null && prepare.error.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: ToolNote(
-                    icon: Icons.error_outline_rounded,
-                    text: prepare.error == 'missing'
-                        ? appLocalizations.mrsMissing
-                        : appLocalizations.mrsPrepareFailed,
-                    color: colorScheme.error,
-                  ),
-                ),
-                TextButton(
-                  onPressed: _load,
-                  child: Text(appLocalizations.retry),
-                ),
-              ],
-            ),
-          ],
-          ToolLoadingSwitcher(
-            loading: _searching || prepare == null,
-            child: result == null
-                ? const SizedBox(width: double.infinity)
-                : Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: result.error.isNotEmpty
-                        ? ToolNote(
-                            icon: Icons.error_outline_rounded,
-                            text: result.error == 'invalid'
-                                ? appLocalizations.ipLookupInvalid
-                                : appLocalizations.mrsPrepareFailed,
-                            color: colorScheme.error,
-                          )
-                        : _MrsResult(result: result),
-                  ),
-          ),
-        ],
-      ),
     );
   }
 }

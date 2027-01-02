@@ -115,8 +115,9 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
               icon: Icons.settings_suggest,
               label: appLocalizations.advancedSettings,
               onPressed: () {
-                showExtend(
-                  context,
+                showSheet(
+                  context: context,
+                  props: const SheetProps(expandable: false),
                   builder: (_, type) {
                     return AdaptiveSheetScaffold(
                       type: type,
@@ -221,13 +222,14 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
 
   Future<void> _handleCustomOptions() async {
     final profile = ref.read(currentProfileProvider);
+    final members = profile?.bundle?.members ?? const <BundleMember>[];
     if (profile?.isManaged ?? false) {
-      await showManagedOptions(context);
+      await showManagedOptions(context, members: members);
       return;
     }
     final script = ref.read(currentProfileScriptProvider);
     if (script != null && script.compatible) {
-      await showScriptCustomOptions(context, script: script);
+      await showScriptCustomOptions(context, script: script, members: members);
       return;
     }
     final profileId = ref.read(currentProfileIdProvider);

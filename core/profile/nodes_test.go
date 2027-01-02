@@ -111,8 +111,8 @@ func TestPatchNodesFallbackAndRename(t *testing.T) {
 	if node["name"] != "hk1 2" {
 		t.Fatalf("name = %v", node["name"])
 	}
-	if _, exist := node["dialer-proxy"]; exist {
-		t.Errorf("missing front must drop dialer-proxy: %v", node)
+	if node["dialer-proxy"] != "REJECT" {
+		t.Errorf("missing front must reject: %v", node)
 	}
 	if got := groupMembers(patchedGroup(t, raw.ProxyGroup, "手动选择")); !reflect.DeepEqual(got, []string{"hk1 2", "hk1", "us1"}) {
 		t.Errorf("手动选择 = %v", got)

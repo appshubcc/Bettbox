@@ -55,6 +55,7 @@ type PatchParams struct {
 	TestTolerance      *int              `json:"test-tolerance"`
 	OverrideRules      *PatchRules       `json:"override-rules"`
 	SharedRules        *PatchSharedRules `json:"shared-rules"`
+	GlobalRules        *PatchRules       `json:"global-rules"`
 	DisabledGroups     []string          `json:"disabled-groups"`
 	SelectGlobal       bool              `json:"select-global"`
 	Nodes              []PatchNode       `json:"nodes"`
@@ -122,6 +123,7 @@ func ApplyPatch(raw *config.RawConfig, params *PatchParams) (string, error) {
 		return "", err
 	}
 	hasFilteredEmpty := patchProxyGroups(raw, params)
+	patchIntervals(raw)
 	patchNodes(raw, params.Nodes)
 	if hasFilteredEmpty {
 		pruneFilteredEmptyGroups(raw, params)
@@ -257,6 +259,7 @@ func patchBettboxRuleSets(raw *config.RawConfig, providersPath string) {
 }
 
 func patchProviderPaths(providers map[string]map[string]any, base string, kind string) {
+	moved := map[string]string{}
 	for _, provider := range providers {
 		if provider["type"] != "http" {
 			continue
@@ -265,7 +268,21 @@ func patchProviderPaths(providers map[string]map[string]any, base string, kind s
 		if !ok {
 			continue
 		}
-		provider["path"] = providerFilePath(base, kind, url)
+		target := providerFilePath(base, kind, url)
+		if path, ok := provider["path"].(string); ok && path != "" {
+			moved[filepath.Clean(path)] = target
+		}
+		provider["path"] = target
+	}
+	for _, provider := range providers {
+		if provider["type"] != "file" {
+			continue
+		}
+		if path, ok := provider["path"].(string); ok {
+			if target, exist := moved[filepath.Clean(path)]; exist {
+				provider["path"] = target
+			}
+		}
 	}
 }
 
@@ -330,6 +347,9 @@ func patchDns(raw *config.RawConfig, params *PatchParams, defaults *config.RawCo
 		if !params.OverrideDns {
 			dns.Enable = true
 		}
+		if !original.Enable && len(dns.ProxyServerNameserver) > 0 {
+			dns.ProxyServerNameserverPolicy = systemNameserverPolicy(dns.NameServerPolicy)
+		}
 		raw.DNS = dns
 		if params.OverrideDns && params.NodeDns && original.Enable && dns.Enable {
 			applyNodeDns(raw, &original)
@@ -356,6 +376,16 @@ func patchDns(raw *config.RawConfig, params *PatchParams, defaults *config.RawCo
 		raw.DNS.Listen = "127.0.0.1" + strings.TrimPrefix(listen, "0.0.0.0")
 	}
 	return nil
+}
+
+func systemNameserverPolicy(policy *orderedmap.OrderedMap[string, any]) *orderedmap.OrderedMap[string, any] {
+	result := orderedmap.New[string, any]()
+	for pair := policy.Oldest(); pair != nil; pair = pair.Next() {
+		if servers, err := utils.ToStringSlice(pair.Value); err == nil && slices.Equal(servers, []string{"system"}) {
+			result.Set(pair.Key, pair.Value)
+		}
+	}
+	return result
 }
 
 func groupName(group map[string]any) (string, bool) {
@@ -573,6 +603,22 @@ func patchProxyGroups(raw *config.RawConfig, params *PatchParams) bool {
 	return hasFilteredEmpty
 }
 
+func patchIntervals(raw *config.RawConfig) {
+	dropNegative := func(target map[string]any) {
+		if strings.HasPrefix(fmt.Sprint(target["interval"]), "-") {
+			delete(target, "interval")
+		}
+	}
+	for _, group := range raw.ProxyGroup {
+		dropNegative(group)
+	}
+	for _, provider := range raw.ProxyProvider {
+		if healthCheck, ok := provider["health-check"].(map[string]any); ok {
+			dropNegative(healthCheck)
+		}
+	}
+}
+
 func referencedGroups(raw *config.RawConfig, params *PatchParams) map[string]bool {
 	referenced := map[string]bool{}
 	addName := func(value any) {
@@ -733,23 +779,31 @@ func ruleTargets(raw *config.RawConfig) map[string]bool {
 	return targets
 }
 
+var nestedRuleSet = regexp.MustCompile(`(?i)\(\s*RULE-SET\s*,\s*([^,)]+)`)
+
 func hasRuleSource(raw *config.RawConfig, rule parsedRule) bool {
 	switch rule.action {
 	case "SUB-RULE":
-		_, ok := raw.SubRules[rule.subRule]
-		return ok
+		if _, ok := raw.SubRules[rule.subRule]; !ok {
+			return false
+		}
 	case "RULE-SET":
 		_, ok := raw.RuleProvider[rule.content]
 		return ok
-	default:
-		return true
 	}
+	for _, match := range nestedRuleSet.FindAllStringSubmatch(rule.content, -1) {
+		if _, ok := raw.RuleProvider[strings.TrimSpace(match[1])]; !ok {
+			return false
+		}
+	}
+	return true
 }
 
 func patchRules(raw *config.RawConfig, params *PatchParams) {
 	hasOverride := params.OverrideRules != nil && len(params.OverrideRules.Rules) > 0
 	hasShared := params.SharedRules != nil && len(params.SharedRules.Rules) > 0
-	if !hasOverride && !hasShared {
+	hasGlobal := params.GlobalRules != nil && len(params.GlobalRules.Rules) > 0
+	if !hasOverride && !hasShared && !hasGlobal {
 		return
 	}
 	targets := ruleTargets(raw)
@@ -761,14 +815,30 @@ func patchRules(raw *config.RawConfig, params *PatchParams) {
 	if hasShared {
 		sharedRules = resolveSharedRules(raw, params.SharedRules, targets)
 	}
-	if len(overrideRules) == 0 && len(sharedRules) == 0 {
-		return
+	var globalRules []string
+	if hasGlobal {
+		globalRules = resolveGlobalRules(raw, params.GlobalRules, targets)
 	}
-	merged := make([]string, 0, len(overrideRules)+len(sharedRules)+len(raw.Rule))
-	merged = append(merged, overrideRules...)
-	merged = append(merged, sharedRules...)
-	merged = append(merged, raw.Rule...)
-	raw.Rule = merged
+	raw.Rule = slices.Concat(overrideRules, sharedRules, globalRules, raw.Rule)
+}
+
+func resolveGlobalRules(raw *config.RawConfig, global *PatchRules, targets map[string]bool) []string {
+	match := "DIRECT"
+	for _, value := range slices.Backward(raw.Rule) {
+		if rule := parseRule(value); rule.action == "MATCH" && (rule.target == "GLOBAL" || targets[rule.target]) {
+			match = rule.target
+			break
+		}
+	}
+	rules := make([]string, 0, len(global.Rules))
+	for _, value := range global.Rules {
+		if rule := parseRule(value); rule.hasTarget && rule.target == "MATCH" {
+			rule.target = match
+			value = rule.String()
+		}
+		rules = append(rules, value)
+	}
+	return resolveOverrideRules(raw, &PatchRules{Rules: rules}, targets)
 }
 
 func resolveOverrideRules(raw *config.RawConfig, override *PatchRules, targets map[string]bool) []string {

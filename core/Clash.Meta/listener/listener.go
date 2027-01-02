@@ -481,15 +481,19 @@ func ReCreateMixed(port int, tunnel C.Tunnel) {
 		return
 	}
 
-	mixedListener, err = mixed.New(addr, tunnel)
-	if err != nil {
-		return
+	if !shouldTCPIgnore {
+		mixedListener, err = mixed.New(addr, tunnel)
+		if err != nil {
+			return
+		}
 	}
 
-	mixedUDPLister, err = socks.NewUDP(addr, tunnel)
-	if err != nil {
-		mixedListener.Close()
-		return
+	if !shouldUDPIgnore {
+		var udpErr error
+		mixedUDPLister, udpErr = socks.NewUDP(addr, tunnel)
+		if udpErr != nil {
+			log.Warnln("Failed to start Mixed(http+socks) UDP Listener: %s", udpErr)
+		}
 	}
 
 	log.Infoln("Mixed(http+socks) proxy listening at: %s", mixedListener.Address())
@@ -630,11 +634,14 @@ func PatchInboundListeners(newListenerMap map[string]C.InboundListener, tunnel C
 
 	for name, newListener := range newListenerMap {
 		if oldListener, ok := inboundListeners[name]; ok {
-			if !oldListener.Config().Equal(newListener.Config()) {
-				_ = oldListener.Close()
-			} else {
+			config := newListener.Config()
+			if oldListener.Config().Equal(config) {
 				continue
 			}
+			if updater, ok := oldListener.(interface{ UpdateConfig(C.InboundConfig) bool }); ok && updater.UpdateConfig(config) {
+				continue
+			}
+			_ = oldListener.Close()
 		}
 		if err := newListener.Listen(tunnel); err != nil {
 			log.Errorln("Listener %s listen err: %s", name, err.Error())

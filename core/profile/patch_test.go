@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/metacubex/mihomo/adapter/outboundgroup"
@@ -693,6 +694,51 @@ rules:
 	}
 	if !reflect.DeepEqual(rawCfg.Rule, want) {
 		t.Fatalf("rules without fallback = %v", rawCfg.Rule)
+	}
+}
+
+func TestApplyPatchGlobalRules(t *testing.T) {
+	const nodes = `
+proxies:
+  - {name: Node, type: ss, server: a.com, port: 1, cipher: aes-128-gcm, password: p}
+proxy-groups:
+  - {name: 机场代理, type: select, proxies: [Node]}
+rules:
+`
+	params := patchParams(t, `{
+		"general": {"mode": "rule"},
+		"override-rules": {"rules": ["DOMAIN,own.com,机场代理"]},
+		"shared-rules": {"fallback": "默认代理", "rules": ["DOMAIN,shared.com,DIRECT"]},
+		"global-rules": {"rules": [
+			"DOMAIN-SUFFIX,corp.com,DIRECT",
+			"PROCESS-NAME,ads,REJECT",
+			"IP-CIDR,1.1.1.1/32,MATCH,no-resolve",
+			"DOMAIN,gone.com,香港",
+			"RULE-SET,missing,DIRECT"
+		]}
+	}`)
+	for _, item := range []struct {
+		rules  []string
+		target string
+	}{
+		{[]string{"MATCH,DIRECT", "DOMAIN,a.com,DIRECT", "MATCH,机场代理"}, "机场代理"},
+		{[]string{"MATCH,GLOBAL"}, "GLOBAL"},
+		{[]string{"DOMAIN,a.com,机场代理"}, "DIRECT"},
+	} {
+		rawCfg := parsePatchProfile(t, nodes+"  - "+strings.Join(item.rules, "\n  - ")+"\n")
+		if _, err := ApplyPatch(rawCfg, params); err != nil {
+			t.Fatal(err)
+		}
+		want := append([]string{
+			"DOMAIN,own.com,机场代理",
+			"DOMAIN,shared.com,DIRECT",
+			"DOMAIN-SUFFIX,corp.com,DIRECT",
+			"PROCESS-NAME,ads,REJECT",
+			"IP-CIDR,1.1.1.1/32," + item.target + ",no-resolve",
+		}, item.rules...)
+		if !reflect.DeepEqual(rawCfg.Rule, want) {
+			t.Fatalf("rules = %v, want %v", rawCfg.Rule, want)
+		}
 	}
 }
 

@@ -9,9 +9,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 class ScanPage extends StatefulWidget {
-  final bool Function(String value)? accept;
+  final bool importProfile;
 
-  const ScanPage({super.key, this.accept});
+  const ScanPage({super.key, this.importProfile = false});
 
   @override
   State<ScanPage> createState() => _ScanPageState();
@@ -48,13 +48,19 @@ class _ScanPageState extends State<ScanPage> with WidgetsBindingObserver {
     final rawValue = barcodeCapture.barcodes.first.rawValue?.trim();
     if (rawValue == null || rawValue.isEmpty) return;
     _handled = true;
-    final accepted =
-        widget.accept?.call(rawValue) ?? rawValue.toLowerCase().isUrl;
-    if (!accepted) {
-      Navigator.pop(context);
+    Navigator.pop<String>(context, rawValue);
+  }
+
+  Future<void> _handlePickImage() async {
+    final appController = globalState.appController;
+    if (widget.importProfile) {
+      unawaited(appController.addProfileFormQrCode());
       return;
     }
-    Navigator.pop<String>(context, rawValue);
+    final text = await appController.safeRun(picker.pickerConfigQRCode);
+    if (text == null || !mounted || _handled) return;
+    _handled = true;
+    Navigator.pop<String>(context, text);
   }
 
   @override
@@ -211,7 +217,7 @@ class _ScanPageState extends State<ScanPage> with WidgetsBindingObserver {
                 ),
                 padding: const EdgeInsets.all(16),
                 iconSize: 32.0,
-                onPressed: globalState.appController.addProfileFormQrCode,
+                onPressed: _handlePickImage,
                 icon: Icon(context.resolveIcon(Icons.photo_camera_back)),
               ),
             ),

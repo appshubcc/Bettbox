@@ -220,30 +220,51 @@ func (b *fakeipBatch) put(key string, val []byte) {
 	b.scheduleLocked()
 }
 
-func (b *fakeipBatch) delByIP(ip netip.Addr) {
+func (b *fakeipBatch) putAllocation(ip netip.Addr, host, offsetKey string) {
 	addr := ip.AsSlice()
-	if len(addr) == 0 {
-		return
-	}
-	ipKey := string(addr)
-
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	if b.closed || b.cache.DB == nil {
 		return
 	}
+	b.delByIPLocked(addr)
+	if b.pending == nil {
+		b.pending = make(map[string]fakeipEntry, 16)
+	}
+	b.pending[string(addr)] = fakeipEntry{val: []byte(host)}
+	b.pending[host] = fakeipEntry{val: addr}
+	b.pending[offsetKey] = fakeipEntry{val: addr}
+	b.scheduleLocked()
+}
 
+func (b *fakeipBatch) delByIP(ip netip.Addr) {
+	addr := ip.AsSlice()
+	if len(addr) == 0 {
+		return
+	}
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.closed || b.cache.DB == nil {
+		return
+	}
+	if b.delByIPLocked(addr) {
+		b.scheduleLocked()
+	}
+}
+
+func (b *fakeipBatch) delByIPLocked(addr []byte) bool {
+	ipKey := string(addr)
 	var host string
 	found := false
 	if e, ok := b.pending[ipKey]; ok {
 		if e.deleted {
-			return
+			return false
 		}
 		host = string(e.val)
 		found = true
 	} else if e, ok := b.flushing[ipKey]; ok {
 		if e.deleted {
-			return
+			return false
 		}
 		host = string(e.val)
 		found = true
@@ -260,7 +281,7 @@ func (b *fakeipBatch) delByIP(ip netip.Addr) {
 	}
 
 	if !found {
-		return
+		return false
 	}
 
 	if b.pending == nil {
@@ -270,7 +291,7 @@ func (b *fakeipBatch) delByIP(ip netip.Addr) {
 	if len(host) > 0 {
 		b.pending[host] = fakeipEntry{deleted: true}
 	}
-	b.scheduleLocked()
+	return true
 }
 
 func (b *fakeipBatch) clearBucket() error {

@@ -15,6 +15,7 @@ import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/state.dart';
 import 'package:bett_box/widgets/app_update_dialog.dart';
 import 'package:bett_box/widgets/dialog.dart';
+import 'package:bett_box/widgets/disclaimer.dart';
 import 'package:bett_box/widgets/input.dart';
 import 'package:collection/collection.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -110,6 +111,7 @@ class AppController {
   bool _isAutoBackupRunning = false;
   bool _isAutoBackupSuppressed = false;
   bool _autoStartPending = false;
+  bool? _canPromptAdmin;
   String? _rolledBackFrom;
   DateTime _lastModeChangeTime = DateTime.fromMillisecondsSinceEpoch(0);
   Mode? _appliedMode;
@@ -261,13 +263,15 @@ class AppController {
 
     if (wasRunning) {
       await globalState.handleStart([updateRunTime, updateTraffic]);
+      stopIfUnreachable();
       _scheduleCheckIpRefresh();
       _backgroundLoad();
     }
   }
 
-  Future<void> updateStatus(bool isStart) {
+  Future<void> updateStatus(bool isStart, {bool manual = false}) {
     _autoStartPending = false;
+    if (isStart) _canPromptAdmin = manual || (_canPromptAdmin ?? true);
     return _coreLifecycleLock.synchronized(() => _updateStatus(isStart));
   }
 
@@ -281,7 +285,6 @@ class AppController {
       if (globalState.isStart && !_ref.read(runTimeProvider.notifier).isStart) {
         _ref.read(runTimeProvider.notifier).value = 0;
       }
-      if (globalState.isStart) _scheduleUpdateCheck();
       unawaited(_autoDownloadAppUpdate());
     } else {
       await globalState.handleStop();
@@ -292,6 +295,24 @@ class AppController {
       _ref.read(runTimeProvider.notifier).value = null;
       addCheckIpNumDebounce();
     }
+  }
+
+  bool get _isUnreachable =>
+      system.isDesktop &&
+      globalState.isStart &&
+      !_ref.read(realTunEnableProvider) &&
+      _ref.read(blockedMixedPortProvider) ==
+          _ref.read(patchClashConfigProvider).mixedPort;
+
+  void stopIfUnreachable() {
+    if (!_isUnreachable) return;
+    Zone.root.run(() {
+      unawaited(
+        _coreLifecycleLock.synchronized(() async {
+          if (_isUnreachable) await _updateStatus(false);
+        }),
+      );
+    });
   }
 
   Future<void> _fastStart() async {
@@ -582,6 +603,12 @@ class AppController {
     final realTunEnable = _ref.read(realTunEnableProvider);
     final hasAdmin = await system.checkIsAdmin();
     if (enableTun && (!realTunEnable || !hasAdmin)) {
+      if (!hasAdmin && _canPromptAdmin != true) {
+        commonPrint.log('TUN disabled, authorization prompt skipped');
+        _ref.read(realTunEnableProvider.notifier).value = false;
+        stopIfUnreachable();
+        return Result.success(false);
+      }
       final code = await system.authorizeCore();
       switch (code) {
         case AuthorizeCode.success:
@@ -591,16 +618,20 @@ class AppController {
           break;
         case AuthorizeCode.error:
           commonPrint.warn('TUN disabled, authorization failed');
-          globalState.showNotifier(
-            appLocalizations.tunEnableRequireAdmin,
-            actionLabel: appPath.isPortable ? appLocalizations.restart : null,
-            onAction: appPath.isPortable ? system.restartAsAdmin : null,
-          );
+          _canPromptAdmin = false;
+          if (system.isWindows) {
+            globalState.showNotifier(
+              appLocalizations.tunEnableRequireAdmin,
+              actionLabel: appPath.isPortable ? appLocalizations.restart : null,
+              onAction: appPath.isPortable ? system.restartAsAdmin : null,
+            );
+          }
           enableTun = false;
           break;
       }
     }
     _ref.read(realTunEnableProvider.notifier).value = enableTun;
+    stopIfUnreachable();
     return Result.success(enableTun);
   }
 

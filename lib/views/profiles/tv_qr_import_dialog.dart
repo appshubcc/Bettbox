@@ -141,7 +141,7 @@ class _TvQrImportDialogState extends State<TvQrImportDialog> {
         }
 
         final url = (data['url'] as String? ?? '').trim();
-        if (url.isEmpty || !url.isUrl) {
+        if (url.isEmpty) {
           _respondJson(
             request,
             statusCode: 400,
@@ -186,13 +186,18 @@ class _TvQrImportDialogState extends State<TvQrImportDialog> {
     if (!mounted) return;
     setState(() {
       _isSuccess = true;
-      _successName = url;
+      _successName = url.isProfileUrl ? url : null;
     });
 
     Future.delayed(const Duration(milliseconds: 1200), () {
       if (mounted) {
         Navigator.of(context).pop();
-        globalState.appController.addProfileFormURL(url);
+        final appController = globalState.appController;
+        unawaited(
+          url.isProfileUrl
+              ? appController.addProfileFormURL(url)
+              : appController.importNodes(url),
+        );
       }
     });
   }
@@ -856,7 +861,7 @@ textarea {
   <div id="tab-url" class="tab-content active">
     <div class="form-group">
       <label id="t-label-url">订阅链接 (URL)</label>
-      <textarea id="url-input" placeholder="在此粘贴 Clash Meta 订阅链接 (https://...)"></textarea>
+      <textarea id="url-input" placeholder="在此粘贴订阅链接或节点分享链接"></textarea>
     </div>
     <div class="form-group">
       <label id="t-label-name">配置名称（可选）</label>
@@ -885,7 +890,7 @@ const I18N = {
     tabUrl: '订阅链接',
     tabFile: '本地配置文件',
     labelUrl: '订阅链接 (URL)',
-    placeholderUrl: '在此粘贴 Clash Meta 订阅链接 (https://...)',
+    placeholderUrl: '在此粘贴订阅链接或节点分享链接',
     labelName: '配置名称（可选）',
     placeholderName: '未填写则自动识别',
     btnPushUrl: '🚀 推送至电视',
@@ -907,7 +912,7 @@ const I18N = {
     tabUrl: 'Subscription URL',
     tabFile: 'Local File',
     labelUrl: 'Subscription URL',
-    placeholderUrl: 'Paste Clash Meta subscription URL here (https://...)',
+    placeholderUrl: 'Paste a subscription URL or node share links here',
     labelName: 'Profile Name (Optional)',
     placeholderName: 'Auto-detected if left empty',
     btnPushUrl: '🚀 Push to TV',

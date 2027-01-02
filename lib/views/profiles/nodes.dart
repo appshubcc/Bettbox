@@ -221,10 +221,7 @@ class AddNodeView extends StatelessWidget {
   }
 
   Future<void> _handleScan(BuildContext context) async {
-    final text = await BaseNavigator.push<String>(
-      context,
-      ScanPage(accept: (_) => true),
-    );
+    final text = await BaseNavigator.push<String>(context, const ScanPage());
     if (text == null || !context.mounted) return;
     await _import(context, text);
   }

@@ -26,6 +26,10 @@ extension StringExtension on String {
     return isRemoteUrl || isLocalUrl;
   }
 
+  bool get isProfileUrl {
+    return isUrl && !contains('\n');
+  }
+
   dynamic get splitByMultipleSeparators {
     final parts = split(RegExp(r'[, ;]+'))
         .where((part) => part.isNotEmpty)

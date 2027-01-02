@@ -56,14 +56,20 @@ const List<DashboardWidget> defaultDashboardWidgets = [
   DashboardWidget.networkSpeed,
   DashboardWidget.systemProxyButton,
   DashboardWidget.tunButton,
-  DashboardWidget.outboundMode,
-  DashboardWidget.networkDetection,
-  DashboardWidget.intranetIp,
-  DashboardWidget.trafficUsage,
-  DashboardWidget.memoryInfo,
+  DashboardWidget.outboundModeV2,
   DashboardWidget.connectionsCount,
-  DashboardWidget.startButton,
+  DashboardWidget.profileInfo,
+  DashboardWidget.trafficUsage,
+  DashboardWidget.networkDetection,
+  DashboardWidget.memoryInfo,
+  DashboardWidget.intranetIp,
 ];
+
+const Map<String, String> defaultDesktopDashboardSizes = {
+  'connectionsCount': 'tall',
+  'profileInfo': 'large',
+  'networkDetection': 'wide',
+};
 
 const List<DashboardWidget> defaultAndroidDashboardWidgets = [
   DashboardWidget.profileInfo,
@@ -254,7 +260,8 @@ abstract class AppSettingProps with _$AppSettingProps {
     @Default(TracerouteOptions()) TracerouteOptions tracerouteOptions,
     @Default(defaultAndroidDashboardSizes)
     Map<String, String> mobileDashboardSizes,
-    @Default(<String, String>{}) Map<String, String> desktopDashboardSizes,
+    @Default(defaultDesktopDashboardSizes)
+    Map<String, String> desktopDashboardSizes,
   }) = _AppSettingProps;
 
   factory AppSettingProps.fromJson(Map<String, Object?> json) =>
@@ -275,6 +282,10 @@ abstract class AppSettingProps with _$AppSettingProps {
         if (json['desktopDashboardWidgets'] == null) {
           props = props.copyWith(desktopDashboardWidgets: parsedOld);
         }
+      }
+      if (json['desktopDashboardSizes'] == null &&
+          (oldWidgets is List || json['desktopDashboardWidgets'] is List)) {
+        props = props.copyWith(desktopDashboardSizes: const {});
       }
     } else if (system.isAndroid) {
       props = props.copyWith(
@@ -315,8 +326,8 @@ extension AccessControlExt on AccessControl {
 @freezed
 abstract class WindowProps with _$WindowProps {
   const factory WindowProps({
-    @Default(910) double width,
-    @Default(620) double height,
+    @Default(1080) double width,
+    @Default(680) double height,
     double? top,
     double? left,
     @Default(false) bool isPinned,
@@ -424,8 +435,8 @@ abstract class ProxiesStyle with _$ProxiesStyle {
     @Default(ProxyCardType.expand) ProxyCardType cardType,
     @Default(DelayAnimationType.pulse) DelayAnimationType delayAnimation,
     @Default(DelayChartMode.scatter) DelayChartMode delayChartMode,
-    @Default(false) bool delayStability,
-    @Default(false) bool smartTakeover,
+    @Default(true) bool delayStability,
+    @Default(true) bool smartTakeover,
     @Default(true) bool smartNetwork,
     @Default(SmartSensitivity.balanced) SmartSensitivity smartSensitivity,
     @Default(true) bool syncDelayAnimation,
@@ -591,6 +602,7 @@ abstract class ManagedProps with _$ManagedProps {
     List<String>? regions,
     @Default([]) List<CustomRegion> customRegions,
     @Default([]) List<Rule> rules,
+    @Default([]) List<Rule> globalRules,
   }) = _ManagedProps;
 
   factory ManagedProps.fromJson(Map<String, Object?> json) =>
